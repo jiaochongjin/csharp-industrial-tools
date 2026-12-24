@@ -1,8 +1,11 @@
 ﻿using System.Windows;
 using BatchPrinter.Infrastructure;
 using BatchPrinter.Infrastructure.Logging;
+using BatchPrinter.Infrastructure.Theme;
+using BatchPrinter.Services;
 using BatchPrinter.ViewModels;
 using BatchPrinter.Views;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace BatchPrinter;
 
@@ -11,6 +14,7 @@ namespace BatchPrinter;
 /// </summary>
 public partial class App : Application
 {
+    private ServiceProvider? _services;
     private FileLogService? _logService;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -25,15 +29,24 @@ public partial class App : Application
             args.Handled = true;
         };
 
-        var folderPicker = new FolderPickerService();
-        var viewModel = new MainViewModel(_logService, folderPicker);
-        var window = new MainWindow(viewModel);
+        var services = new ServiceCollection();
+        services.AddSingleton<IFileLogService>(_ => _logService);
+        services.AddSingleton<IFolderPickerService, FolderPickerService>();
+        services.AddSingleton<IThemeService>(_ => new ThemeService(AppThemeMode.Dark));
+        services.AddSingleton<MainViewModel>();
+        services.AddSingleton<MainWindow>();
+
+        _services = services.BuildServiceProvider();
+
+        var viewModel = _services.GetRequiredService<MainViewModel>();
+        var window = _services.GetRequiredService<MainWindow>();
         MainWindow = window;
         window.Show();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _services?.Dispose();
         _logService?.Dispose();
         _logService = null;
         base.OnExit(e);

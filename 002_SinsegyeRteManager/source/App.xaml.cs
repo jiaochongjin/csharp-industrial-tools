@@ -1,6 +1,8 @@
 ﻿using System.Windows;
+using Microsoft.Extensions.DependencyInjection;
 using SinsegyeRteManager.Infrastructure;
 using SinsegyeRteManager.Infrastructure.Logging;
+using SinsegyeRteManager.Infrastructure.Theme;
 using SinsegyeRteManager.Services;
 using SinsegyeRteManager.ViewModels;
 using SinsegyeRteManager.Views;
@@ -12,7 +14,7 @@ namespace SinsegyeRteManager;
 /// </summary>
 public partial class App : Application
 {
-    private SshService? _sshService;
+    private ServiceProvider? _services;
     private FileLogService? _logService;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -27,20 +29,27 @@ public partial class App : Application
             args.Handled = true;
         };
 
-        _sshService = new SshService();
-        var dialogService = new MessageBoxDialogService();
-        var clipboardService = new ClipboardService();
-        var folderPicker = new FolderPickerService();
-        var viewModel = new MainViewModel(_sshService, dialogService, clipboardService, _logService, folderPicker);
+        var services = new ServiceCollection();
+        services.AddSingleton<IFileLogService>(_ => _logService);
+        services.AddSingleton<ISshService, SshService>();
+        services.AddSingleton<IDialogService, MessageBoxDialogService>();
+        services.AddSingleton<IClipboardService, ClipboardService>();
+        services.AddSingleton<IFolderPickerService, FolderPickerService>();
+        services.AddSingleton<IThemeService>(_ => new ThemeService(AppThemeMode.Dark));
+        services.AddSingleton<MainViewModel>();
+        services.AddSingleton<MainWindow>();
 
-        var window = new MainWindow(viewModel);
+        _services = services.BuildServiceProvider();
+
+        var viewModel = _services.GetRequiredService<MainViewModel>();
+        var window = _services.GetRequiredService<MainWindow>();
         MainWindow = window;
         window.Show();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
-        _sshService?.Dispose();
+        _services?.Dispose();
         _logService?.Dispose();
         _logService = null;
         base.OnExit(e);

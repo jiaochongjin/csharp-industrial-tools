@@ -1,13 +1,21 @@
 ﻿<Application x:Class="BatchPrinter.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:beh="clr-namespace:BatchPrinter.Infrastructure.Behaviors"
              xmlns:mvvm="clr-namespace:BatchPrinter.Mvvm">
     <Application.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ui:ThemesDictionary Theme="Dark" />
+            <ui:ControlsDictionary />
+        </ResourceDictionary.MergedDictionaries>
+
         <mvvm:InvertBooleanConverter x:Key="InvertBool" />
         <mvvm:LogLevelToBrushConverter x:Key="LogLevelBrush" />
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
-        <!-- ===== 颜色（与 SinsegyeRteManager / OmronFinsTest 一致的深色工业风） ===== -->
+        <!-- ===== 颜色（与 SinsegyeRteManager / OmronFinsTest 一致的深色工业风，运行时由 ThemeService 按模式替换） ===== -->
         <SolidColorBrush x:Key="Brush.Bg" Color="#FF171A1F" />
         <SolidColorBrush x:Key="Brush.Panel" Color="#FF20242B" />
         <SolidColorBrush x:Key="Brush.Panel2" Color="#FF2C3340" />
@@ -334,5 +342,6 @@
             <Setter Property="BorderBrush" Value="{StaticResource Brush.Line}" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -3,6 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:infra="clr-namespace:Fins.TestApp.Infrastructure"
+             xmlns:beh="clr-namespace:Fins.TestApp.Infrastructure.Behaviors"
              xmlns:logging="clr-namespace:Fins.TestApp.Infrastructure.Logging">
     <Application.Resources>
         <ResourceDictionary>
@@ -44,6 +45,7 @@
             <SolidColorBrush x:Key="Brush.ChartGrid" Color="#2A3340" />
             <SolidColorBrush x:Key="Brush.ChartGridMinor" Color="#1F2732" />
             <SolidColorBrush x:Key="Brush.ChartFrame" Color="#333A45" />
+            <SolidColorBrush x:Key="Brush.ChartAxis" Color="#333A45" />
             <SolidColorBrush x:Key="Brush.Chart1" Color="#4FC1FF" />
             <SolidColorBrush x:Key="Brush.Chart2" Color="#F97316" />
             <SolidColorBrush x:Key="Brush.Chart3" Color="#22C55E" />
@@ -235,6 +237,8 @@
 
             <!-- ===== 表格 ===== -->
             <Style TargetType="DataGrid">
+                <Setter Property="beh:ScrollViewerHelper.IsWheelScrollEnabled" Value="True" />
+                <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="RowBackground" Value="{DynamicResource Brush.Row}" />
                 <Setter Property="AlternatingRowBackground" Value="{DynamicResource Brush.RowAlt}" />
@@ -299,6 +303,8 @@
             </Style>
 
             <Style TargetType="ListBox">
+                <Setter Property="beh:ScrollViewerHelper.IsWheelScrollEnabled" Value="True" />
+                <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
                 <Setter Property="Background" Value="{DynamicResource Brush.Input}" />
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />

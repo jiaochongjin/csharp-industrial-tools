@@ -1,13 +1,15 @@
 using System.Windows;
 using System.Windows.Media;
+using Fins.TestApp.Infrastructure.Theme;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 
 namespace Fins.TestApp.Infrastructure;
 
 /// <summary>
-/// 深色 / 浅色主题切换服务：调用 WPF-UI 主题管理器切换控件库主题，
+/// 主题调色板与应用门面：调用 WPF-UI 主题管理器切换控件库主题，
 /// 同时替换本程序自定义的 Brush.* 画刷资源（界面使用 DynamicResource 引用，切换后立即生效）。
+/// 支持深色 / 浅色 / 跟随系统；系统主题监听由 <see cref="ThemeService"/> 负责挂到窗口。
 /// </summary>
 public static class ThemeManager
 {
@@ -45,6 +47,7 @@ public static class ThemeManager
         ["Brush.ChartGrid"] = "#2A3340",
         ["Brush.ChartGridMinor"] = "#1F2732",
         ["Brush.ChartFrame"] = "#333A45",
+        ["Brush.ChartAxis"] = "#333A45",
         ["Brush.Chart1"] = "#4FC1FF",
         ["Brush.Chart2"] = "#F97316",
         ["Brush.Chart3"] = "#22C55E",
@@ -102,6 +105,7 @@ public static class ThemeManager
         ["Brush.ChartGrid"] = "#E3E7EE",
         ["Brush.ChartGridMinor"] = "#F0F2F5",
         ["Brush.ChartFrame"] = "#D0D7E2",
+        ["Brush.ChartAxis"] = "#D0D7E2",
         ["Brush.Chart1"] = "#2563EB",
         ["Brush.Chart2"] = "#D97706",
         ["Brush.Chart3"] = "#16A34A",
@@ -129,17 +133,45 @@ public static class ThemeManager
 
     public static event EventHandler? ThemeChanged;
 
+    /// <summary>按三模式应用主题；跟随系统时解析当前系统深浅色。</summary>
+    public static void Apply(AppThemeMode mode)
+    {
+        bool light = ResolveIsLight(mode);
+        ApplyResolved(light);
+    }
+
+    /// <summary>兼容旧调用：直接按深色/浅色应用。</summary>
     public static void Apply(bool light)
+    {
+        ApplyResolved(light);
+    }
+
+    /// <summary>解析跟随系统模式对应的实际深浅色。</summary>
+    public static bool ResolveIsLight(AppThemeMode mode)
+    {
+        if (mode == AppThemeMode.Light)
+        {
+            return true;
+        }
+
+        if (mode == AppThemeMode.Dark)
+        {
+            return false;
+        }
+
+        SystemTheme system = ApplicationThemeManager.GetSystemTheme();
+        return system == SystemTheme.Light;
+    }
+
+    private static void ApplyResolved(bool light)
     {
         IsLight = light;
 
-        // 1) 切换 WPF-UI 控件库主题（按钮、输入框、下拉框、标题栏等会自动跟随）
         ApplicationThemeManager.Apply(
             light ? ApplicationTheme.Light : ApplicationTheme.Dark,
             WindowBackdropType.Mica,
             true);
 
-        // 2) 替换本程序自定义画刷，界面中 DynamicResource 引用会立即刷新
         ApplyPaletteBrushes(light ? LightPalette : DarkPalette);
 
         ThemeChanged?.Invoke(null, EventArgs.Empty);

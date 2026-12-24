@@ -19,6 +19,14 @@
 # 日志与运行期配置
 *.log
 logs/
+**/config/settings.json
+**/config/theme.json
+**/config/log-settings.json
+**/config/connection.json
+004_NetScan/config/
+
+# 图标历史草稿（仅供参考，不参与构建）
+tools/icon-draft/
 
 # 成品部署目录（只保留源码与说明）
 001_OmronFinsTest/界面_FinsTestApp/

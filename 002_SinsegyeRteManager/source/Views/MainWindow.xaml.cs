@@ -3,23 +3,34 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
+using SinsegyeRteManager.Services;
 using SinsegyeRteManager.ViewModels;
+using Wpf.Ui.Controls;
 
 namespace SinsegyeRteManager.Views;
 
 /// <summary>
-/// 主窗口：只负责界面行为（自动滚动、终端输入框按键等），业务都在 MainViewModel 里。
+/// 主窗口：只负责界面行为（导航切换、自动滚动、终端输入框按键等），业务都在 MainViewModel 里。
 /// </summary>
-public partial class MainWindow : Window
+public partial class MainWindow : FluentWindow
 {
+    private readonly MainViewModel _viewModel;
     private bool _scrollPending;
 
-    public MainWindow(MainViewModel viewModel)
+    public MainWindow(MainViewModel viewModel, IThemeService themeService)
     {
         InitializeComponent();
+        _viewModel = viewModel;
         DataContext = viewModel;
 
         viewModel.Logs.CollectionChanged += OnLogsChanged;
+
+        SourceInitialized += (_, _) => themeService.AttachWindow(this);
+        Closed += (_, _) =>
+        {
+            viewModel.Logs.CollectionChanged -= OnLogsChanged;
+            themeService.DetachWindow();
+        };
     }
 
     private void OnLogsChanged(object? sender, NotifyCollectionChangedEventArgs e)
@@ -51,15 +62,22 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>切换到日志页签时自动滚到最底部（显示最新日志）。</summary>
-    private void OnTabSelectionChanged(object sender, SelectionChangedEventArgs e)
+    /// <summary>左侧导航切换：按选中项索引显示对应功能页，切到日志页时滚到底部。</summary>
+    private void OnNavigationSelectionChanged(NavigationView sender, RoutedEventArgs e)
     {
-        if (e.Source is not TabControl || e.AddedItems.Count == 0)
+        if (sender.SelectedItem is not NavigationViewItem item)
         {
             return;
         }
 
-        if (e.AddedItems[0] is TabItem { Header: "运行日志" })
+        var pages = new[] { PageService, PageDeb, PageAsset, PageCpu, PageLog, PageAbout };
+        var index = sender.MenuItems.IndexOf(item);
+        for (var i = 0; i < pages.Length; i++)
+        {
+            pages[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
+        }
+
+        if (index == 4)
         {
             Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(() =>
             {
@@ -82,9 +100,9 @@ public partial class MainWindow : Window
         e.Handled = true;
 
         // 端口框是 LostFocus 绑定，回车不会失焦，这里先强制把文本写回数据源
-        if (sender is TextBox textBox)
+        if (sender is System.Windows.Controls.TextBox textBox)
         {
-            textBox.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+            textBox.GetBindingExpression(System.Windows.Controls.TextBox.TextProperty)?.UpdateSource();
         }
 
         ICommand? command = ((sender as FrameworkElement)?.Tag as string) switch

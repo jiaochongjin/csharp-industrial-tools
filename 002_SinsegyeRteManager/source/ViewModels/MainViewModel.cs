@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Net.Sockets;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -10,6 +11,7 @@ using CommunityToolkit.Mvvm.Input;
 using Renci.SshNet.Common;
 using SinsegyeRteManager.Infrastructure;
 using SinsegyeRteManager.Infrastructure.Logging;
+using SinsegyeRteManager.Infrastructure.Theme;
 using SinsegyeRteManager.Models;
 using SinsegyeRteManager.Services;
 
@@ -51,25 +53,31 @@ public partial class MainViewModel : ObservableObject
     private readonly IClipboardService _clipboardService;
     private readonly IFileLogService _logService;
     private readonly IFolderPickerService _folderPicker;
+    private readonly IThemeService _themeService;
 
     public MainViewModel(
         ISshService sshService,
         IDialogService dialogService,
         IClipboardService clipboardService,
         IFileLogService logService,
-        IFolderPickerService folderPicker)
+        IFolderPickerService folderPicker,
+        IThemeService themeService)
     {
         _sshService = sshService;
         _dialogService = dialogService;
         _clipboardService = clipboardService;
         _logService = logService;
         _folderPicker = folderPicker;
+        _themeService = themeService;
         _logDirectoryText = _logService.Directory;
 
         // 断线自动重连：每 1 秒检查一次，按配置的间隔（最小 5 秒）发起一次重连尝试
         _reconnectTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _reconnectTimer.Tick += OnReconnectTimerTick;
         _reconnectTimer.Start();
+
+        _themeService.Initialize();
+        LoadTheme();
 
         AppendLog("软件启动。", AppLogLevel.Info);
         AppendLog($"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}），当前文件：{_logService.CurrentFilePath}", AppLogLevel.Debug);
@@ -203,6 +211,36 @@ public partial class MainViewModel : ObservableObject
 
     /// <summary>终端输出（带等级，界面按等级着色；最新在末尾）。</summary>
     public ObservableCollection<LogEntry> Logs { get; } = new();
+
+    // ---------------- 主题 ----------------
+
+    /// <summary>主题下拉选项：深色 / 浅色 / 跟随系统。</summary>
+    public IReadOnlyList<ThemeOption> ThemeOptions { get; } = new[]
+    {
+        new ThemeOption("深色", AppThemeMode.Dark),
+        new ThemeOption("浅色", AppThemeMode.Light),
+        new ThemeOption("跟随系统", AppThemeMode.System)
+    };
+
+    [ObservableProperty]
+    private ThemeOption? _selectedThemeOption;
+
+    [ObservableProperty]
+    private string _latestLogText = string.Empty;
+
+    [ObservableProperty]
+    private AppLogLevel _latestLogLevel;
+
+    partial void OnSelectedThemeOptionChanged(ThemeOption? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        _themeService.Apply(value.Mode);
+        SaveThemeMode(value.Mode);
+    }
 
     // ---------------- 日志目录 ----------------
 
@@ -1278,6 +1316,55 @@ public partial class MainViewModel : ObservableObject
         {
             Logs.RemoveAt(0);
         }
+
+        LatestLogText = $"[{entry.TimeText}] {entry.Message}";
+        LatestLogLevel = entry.Level;
+    }
+
+    // ---------------- 主题持久化（config\theme.json） ----------------
+
+    private static string ThemeConfigPath =>
+        Path.Combine(AppContext.BaseDirectory, "config", "theme.json");
+
+    private void LoadTheme()
+    {
+        try
+        {
+            if (File.Exists(ThemeConfigPath))
+            {
+                var mode = JsonSerializer.Deserialize<ThemeSetting>(File.ReadAllText(ThemeConfigPath))?.Mode;
+                if (!string.IsNullOrWhiteSpace(mode) &&
+                    Enum.TryParse<AppThemeMode>(mode, true, out var parsed))
+                {
+                    SelectedThemeOption = ThemeOptions.First(o => o.Mode == parsed);
+                    return;
+                }
+            }
+        }
+        catch
+        {
+            // 主题配置损坏时回退深色
+        }
+
+        SelectedThemeOption = ThemeOptions.First(o => o.Mode == AppThemeMode.Dark);
+    }
+
+    private void SaveThemeMode(AppThemeMode mode)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ThemeConfigPath)!);
+            File.WriteAllText(ThemeConfigPath, JsonSerializer.Serialize(new ThemeSetting { Mode = mode.ToString() }));
+        }
+        catch
+        {
+            // 主题配置写盘失败不影响使用
+        }
+    }
+
+    private sealed class ThemeSetting
+    {
+        public string? Mode { get; set; }
     }
 
     /// <summary>判断异常是否属于连接丢失类（可自动重连后重试）。</summary>

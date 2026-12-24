@@ -1,22 +1,50 @@
 using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Windows;
-using System.Windows.Controls;
 using System.Windows.Threading;
+using BatchPrinter.Services;
 using BatchPrinter.ViewModels;
+using Wpf.Ui.Controls;
 
 namespace BatchPrinter.Views;
 
-public partial class MainWindow : Window
+public partial class MainWindow : FluentWindow
 {
-    public MainWindow(MainViewModel viewModel)
+    private readonly MainViewModel _viewModel;
+
+    public MainWindow(MainViewModel viewModel, IThemeService themeService)
     {
         InitializeComponent();
+        _viewModel = viewModel;
         DataContext = viewModel;
 
         viewModel.Logs.CollectionChanged += OnLogsChanged;
         viewModel.PropertyChanged += OnVmPropertyChanged;
         Loaded += (_, _) => Dispatcher.BeginInvoke(ScrollLogsToEnd, DispatcherPriority.Background);
+
+        SourceInitialized += (_, _) => themeService.AttachWindow(this);
+        Closed += (_, _) =>
+        {
+            viewModel.Logs.CollectionChanged -= OnLogsChanged;
+            viewModel.PropertyChanged -= OnVmPropertyChanged;
+            themeService.DetachWindow();
+        };
+    }
+
+    /// <summary>左侧导航切换：按选中项索引显示对应功能页。</summary>
+    private void OnNavigationSelectionChanged(NavigationView sender, RoutedEventArgs e)
+    {
+        if (sender.SelectedItem is not NavigationViewItem item)
+        {
+            return;
+        }
+
+        var pages = new[] { PageTasks, PageAbout };
+        var index = sender.MenuItems.IndexOf(item);
+        for (var i = 0; i < pages.Length; i++)
+        {
+            pages[i].Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
+        }
     }
 
     private void OnLogsChanged(object? sender, NotifyCollectionChangedEventArgs e)

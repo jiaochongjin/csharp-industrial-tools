@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>OmronFinsTest 功能与程序框架</title>
+<title>OmronFinsTest 欧姆龙 FINS 变量测试台 · 功能与程序框架</title>
 <style>
 :root{--accent:#4fc1ff;}
 *{box-sizing:border-box}
@@ -34,10 +34,7 @@ tr:nth-child(even) td{background:#181d24}
 .box.accent{border-color:var(--accent);box-shadow:0 0 0 1px rgba(255,255,255,.02) inset}
 .arrow{text-align:center;color:var(--accent);font-size:20px;line-height:26px;margin:2px 0}
 .arrow small{font-size:11px;color:#8090a5;margin-left:6px}
-.cols{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
-.cols>.col{flex:1 1 280px}
 .note{color:#93a3b8;font-size:12.5px}
-.pill{display:inline-block;background:#243043;color:#9fd0ff;border-radius:6px;padding:2px 9px;font-size:12px;margin-right:6px}
 a{color:#6db6ff;text-decoration:none}
 footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 </style>
@@ -45,8 +42,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>OmronFinsTest 欧姆龙 FINS 变量测试台</h1>
-  <div class="sub">版本 v1.0.2.1 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59 / Serilog 4.4.2</div>
-  <div><span class="tag">FINS/TCP</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">变量轮询</span><span class="tag">地址诊断</span><span class="tag">测试序列</span><span class="tag">自动重连</span><span class="tag">四级日志与文件落盘</span><span class="tag">可配置日志目录</span><span class="tag">深浅主题</span></div>
+  <div class="sub">版本 v1.1.0.0 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59 / Serilog 4.4.2</div>
+  <div><span class="tag">FINS/TCP</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">变量轮询</span><span class="tag">地址诊断</span><span class="tag">测试序列</span><span class="tag">自动重连</span><span class="tag">四级日志落盘</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
 
@@ -54,13 +51,13 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
-    <tr><td><code>界面_FinsTestApp\Fins.TestApp.exe</code></td><td>WPF 测试界面（主程序）</td></tr>
-    <tr><td><code>后台_FinsBackendHost\Fins.BackendHost.exe</code></td><td>后台 / 命令行控制程序</td></tr>
-    <tr><td><code>界面_FinsTestApp\config\</code>、<code>后台_FinsBackendHost\config\</code></td><td>配置目录，互不影响：tags.json、connection.json、test-sequence*.json（界面配置含 LightTheme、LogDirectory）</td></tr>
+    <tr><td><code>Fins.TestApp.exe</code></td><td>WPF 测试界面（主程序，单工程内启动）</td></tr>
+    <tr><td><code>Fins.BackendHost.exe</code></td><td>后台 / 命令行控制程序，复用同一核心类库</td></tr>
+    <tr><td><code>config\connection.json</code></td><td>连接参数、主题选择（Theme）、日志目录等；界面配置与后台配置互不影响</td></tr>
+    <tr><td><code>config\tags.json</code>、<code>test-sequence*.json</code></td><td>变量表与测试序列定义</td></tr>
     <tr><td><code>FinsTest-yyyyMMdd.log</code></td><td>界面运行日志，按天滚动保留 31 天；默认写入软件（exe）所在目录，可在“运行日志”页单独设置存储目录</td></tr>
-    <tr><td><code>OmronFinsTest-FINS测试台.zip</code></td><td>工程源码压缩包</td></tr>
-    <tr><td><code>OmronFinsTest-可执行版.zip</code></td><td>可执行版打包</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
+    <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标与项目文件（解决方案 <code>OmronFinsTest.sln</code>）</td></tr>
   </table>
 </div>
 
@@ -92,57 +89,88 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   </ul></div>
   <div class="card"><h3>实时曲线（ScottPlot 5 开源库）</h3><ul>
     <li>2×2 子图显示：定位按钮回读、命令位置、命令速度、轴状态，各图独立自动缩放 Y 轴</li>
-    <li>时间轴从 0s 开始按实际经过时间动态增长，未满 5 分钟显示 0 ~ 当前秒数，满 5 分钟后窗口向前滑动（例如 100s ~ 400s），清空曲线后重新从 0s 计时；每张子图最多绘制 10000 个点，超出时按时间分桶保留每桶最小/最大值（尖峰不丢），放大后只取可视范围并恢复原始采样点、时间刻度自动细化；支持滚轮缩放、拖拽平移、右键自适应/保存图片；缩放或拖拽后自动取消“自动跟随”并保留缩放范围，重新勾选恢复动态时间轴</li>
+    <li>时间轴从 0s 开始按实际经过时间动态增长；每张子图最多绘制约 10000 个点，超出时按时间分桶保留每桶最小/最大值（尖峰不丢），放大后恢复原始采样点；支持滚轮缩放、拖拽平移、右键自适应/保存图片；缩放或拖拽后自动取消“自动跟随”并保留缩放范围</li>
     <li>测试序列停止后曲线继续采集 10 秒再自动暂停，保留停止前后波形方便排查；再次运行序列自动恢复</li>
   </ul></div>
-  <div class="card"><h3>界面风格（WPF-UI 4.3.0）</h3><ul>
-    <li>开源组件库 WPF-UI（MIT）Fluent 风格：Fluent 标题栏与连接状态、圆角卡片与页签，按钮/输入框/下拉框/复选框统一风格</li>
-    <li>标题栏右侧提供“切换为浅色 / 切换为深色”按钮，点击立即切换 WPF-UI 控件主题与自定义卡片、页签、表格、实时曲线配色；选择写入 connection.json（LightTheme），下次启动自动恢复</li>
-    <li>按钮、输入框、下拉框、复选框统一为 26px 高度，同一栏控件高度一致、标签与控件垂直居中对齐；WPF-UI 默认不一致的高度、最小宽度与边距均通过全局 Style 统一</li>
-    <li>控件之间保留间隙：标签与输入框约 6px，输入框/下拉框右侧、控件组之间 12px，按钮之间至少 8px；复选框取消库默认 120px 最小宽度，避免与相邻控件间出现大段空白</li>
-    <li>按钮明确区分普通 / 悬停 / 按下 / 禁用四种状态：悬停颜色稍浅、按下更深（主按钮悬停浅蓝、按下深蓝）；禁用态文字在深色与浅色模式下均清晰可读（浅色模式不再白字白底）</li>
-    <li>文本完整显示：下拉框选中文字与列表项垂直居中且不截断，测试序列内容自动换行不截断，变量监视“方向”“说明”等列完整展示</li>
+  <div class="card"><h3>界面 / 主题 / 导航</h3><ul>
+    <li>WPF-UI：FluentWindow + 左侧 NavigationView 侧边栏，导航顺序“双轴控制 → 实时曲线 → 变量监视 → 地址诊断 → 测试序列 → 运行日志 → 更新记录”</li>
+    <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，全局即时生效并持久化到 <code>connection.json</code>；首次启动无配置时按深色显示</li>
+    <li>同一栏按钮、输入框、下拉框、复选框统一 26px 高度并保留间距；按钮悬停稍浅、按下更深，禁用文字深浅模式均可读</li>
+    <li>滚轮跟随鼠标：曲线、变量表、诊断表、日志等可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）</li>
+    <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；用同名 <code>app.ico</code> 直接覆盖即可替换</li>
   </ul></div>
   <div class="card"><h3>日志与版本</h3><ul>
-    <li><b>日志分级与着色：</b>DEBUG（灰）/ INFO（浅色）/ WARN（黄）/ ERROR（红），深色与浅色主题分别使用可读的前景色；协议异常、连接失败、超时、重连、输入校验等按关键字自动归类</li>
-    <li><b>日志界面：</b>底部日志面板和“运行日志”页签均按时间从旧到新排列，最新一条在最下面；打开软件、切换日志页、显示日志面板或新增日志时自动滚动到底部；界面最多保留最近 1000 条，日志文件保留完整记录</li>
-    <li><b>文件存储：</b>基于 Serilog + Serilog.Sinks.File，写入 UTF-8 文本 <code>FinsTest-yyyyMMdd.log</code>，按天滚动、保留最近 31 天，共享读取不阻塞程序运行；默认目录为软件所在目录</li>
-    <li><b>可配置日志目录：</b>“运行日志”页提供日志目录输入框与“应用 / 选择目录… / 恢复默认 / 打开目录”按钮；设置保存到 <code>config\connection.json</code> 的 <code>LogDirectory</code>，重启后自动恢复；目录为空表示使用软件目录；切换前创建目录并写测试文件验证可写，无效目录报 ERROR 日志并回退原目录</li>
-    <li><b>版本号与更新记录：</b>采用四段版本号 <code>主.框架.功能.Bug</code>（当前 v1.0.2.1，低位进位后归零）；标题栏和状态信息展示版本号，“更新记录”页按版本列出新增功能与修复原因；未处理异常写入 ERROR 日志</li>
+    <li><b>日志分级与着色：</b>DEBUG（灰）/ INFO（浅色）/ WARN（黄）/ ERROR（红）；协议异常、连接失败、超时、重连、输入校验等按关键字自动归类</li>
+    <li><b>日志界面：</b>日志面板和“运行日志”页均按时间从旧到新排列，最新一条在最下面；打开软件、切换日志页或新增日志时自动滚动到底部；界面最多保留最近 1000 条，文件保留完整记录；底部状态栏显示最新一条日志</li>
+    <li><b>文件存储：</b>基于 Serilog + Serilog.Sinks.File，写入 UTF-8 文本日志，按天滚动、保留最近 31 天；默认目录为软件所在目录</li>
+    <li><b>可配置日志目录：</b>“运行日志”页提供目录输入框与“应用 / 选择目录… / 恢复默认 / 打开目录”；设置保存到 <code>connection.json</code> 的 <code>LogDirectory</code>，重启后恢复；无效目录报 ERROR 日志并回退原目录</li>
+    <li><b>版本号：</b>四段 <code>主版本.框架更新.功能新增.Bug更新</code>（当前 v1.1.0.0）；标题栏、状态栏与“更新记录”页均显示版本</li>
   </ul></div>
 </div>
 
-<h2>三、程序框架图</h2>
+<h2>三、版本记录</h2>
+<div class="card">
+  <table>
+    <tr><th>版本</th><th>类型</th><th>更新内容</th></tr>
+    <tr><td><code>v1.1.0.0</code></td><td>框架更新（当前版本）</td><td>界面框架对齐项目说明：FluentWindow + 左侧 NavigationView 侧边栏导航；主题由深/浅两态扩展为深色 / 浅色 / 跟随系统三模式并持久化；引入依赖注入（DI）组装服务与视图模型；全局附加行为实现滚轮跟随鼠标；接入应用图标占位；壳层与功能区拆分为独立 Page。FINS 连接、双轴控制、曲线、序列、诊断等业务逻辑保持不变。</td></tr>
+    <tr><td><code>v1.0.2.1</code></td><td>Bug 更新</td><td>日志分级着色、日志目录可配置、界面控件高度与间距统一、禁用态深浅模式可读；修复按钮状态与列表刷新问题。</td></tr>
+    <tr><td><code>v1.0.0.0</code></td><td>初版发布</td><td>FINS/TCP 连接与自动重连、变量轮询监视、A/B 双轴控制、地址诊断、JSON 测试序列、ScottPlot 实时曲线、四级文件日志与更新记录页。</td></tr>
+  </table>
+</div>
+
+<h2>四、程序框架图</h2>
 <div class="diagram">
-  <div class="cols">
-    <div class="col layer">
-      <div class="lt">界面进程 · Fins.TestApp（WPF MVVM）</div>
-      <div class="row">
-        <div class="box"><b>Views</b><span>MainWindow.xaml · AxisPanel.xaml</span></div>
-        <div class="box accent"><b>ViewModels</b><span>MainViewModel（连接/重连/轮询/诊断/序列/日志）· CurveViewModel · AxisViewModel · TagRowViewModel</span></div>
-        <div class="box"><b>Controls / Infrastructure</b><span>TrendChart（ScottPlot 5 2×2 实时曲线）· ThemeManager（深/浅主题与配色切换）· Logging（LogEntry / IFileLogService / FileLogService，Serilog 落盘）· FolderPickerService（选择日志目录）· Mvvm / 转换器</span></div>
-      </div>
-      <div class="arrow">⬇<small>构造注入</small></div>
-      <div class="row"><div class="box accent"><b>App 组合根</b><span>创建并注入 FileLogService、FolderPickerService、OmronPlcChannel 等依赖，处理全局异常写 ERROR 日志与退出释放</span></div></div>
-      <div class="arrow">⬇<small>调用</small></div>
-    </div>
-    <div class="col layer">
-      <div class="lt">命令行宿主 · Fins.BackendHost</div>
-      <div class="row">
-        <div class="box accent"><b>Program / CliOptions</b><span>交互命令与 --script 序列、watch、read/write/axis/probe</span></div>
-      </div>
-      <div class="arrow">⬇<small>复用</small></div>
+  <div class="layer">
+    <div class="lt">界面层 · Views（Fins.TestApp · WPF MVVM）</div>
+    <div class="row">
+      <div class="box accent"><b>MainWindow</b><span>FluentWindow 标题栏（主题下拉、版本、图标）、NavigationView 侧边栏、底部状态栏（最新日志着色 + 连接状态）</span></div>
+      <div class="box"><b>Pages / AxisPage</b><span>A/B 双轴控制：使能/复位/定位/齿轮同步与反馈</span></div>
+      <div class="box"><b>Pages / CurvePage</b><span>实时曲线：2×2 子图、缩放平移、自动跟随</span></div>
+      <div class="box"><b>Pages / TagsPage</b><span>变量监视表：选中写入、脉冲输出、保存 tags</span></div>
+      <div class="box"><b>Pages / ProbePage</b><span>地址诊断：分区读字、区域自检与修正</span></div>
+      <div class="box"><b>Pages / SequencePage</b><span>测试序列：轮数、步骤预览、运行/取消</span></div>
+      <div class="box"><b>Pages / LogPage</b><span>运行日志：分级着色列表、自动滚底、日志目录设置</span></div>
+      <div class="box"><b>Pages / AboutPage</b><span>更新记录（版本倒序）与功能说明</span></div>
+      <div class="box"><b>Controls / TrendChart</b><span>ScottPlot 5 2×2 实时曲线控件（降采样、峰值保留）</span></div>
     </div>
   </div>
-  <div class="arrow">⬇</div>
+  <div class="arrow">⬇<small>数据绑定 · Mvvm 属性 / 命令</small></div>
   <div class="layer">
-    <div class="lt">核心类库 · Fins.Core（与界面无关）</div>
+    <div class="lt">视图模型层 · ViewModels</div>
     <div class="row">
-      <div class="box"><b>Plc</b><span>OmronPlcChannel 变量级读写、PlcPollingService 后台轮询（PeriodicTimer）</span></div>
-      <div class="box accent"><b>Fins</b><span>FinsClient（封装库、超时、串行化、socket 清理）、FinsOptions、FinsProtocol、OmronValueCodec、ProtocolProbe</span></div>
-      <div class="box"><b>Tags</b><span>PlcTag、TagCatalog、TagSnapshot</span></div>
-      <div class="box"><b>Control</b><span>AxisControlService 轴命令</span></div>
-      <div class="box"><b>Sequencing</b><span>TestSequence 模型、TestSequenceRunner 步骤执行器</span></div>
+      <div class="box accent"><b>MainViewModel</b><span>连接/重连/轮询编排、轴命令、诊断、序列、主题切换、日志集合与目录、状态栏汇总、版本号</span></div>
+      <div class="box"><b>AxisViewModel</b><span>单轴使能/定位/反馈状态</span></div>
+      <div class="box"><b>CurveViewModel</b><span>曲线采样、暂停/跟随、清图</span></div>
+      <div class="box"><b>TagRowViewModel</b><span>单行变量的选中、值与显示</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>通过 Service 接口调用（构造函数依赖注入）</small></div>
+  <div class="layer">
+    <div class="lt">服务层 · Services</div>
+    <div class="row">
+      <div class="box accent"><b>IThemeService / ThemeService</b><span>深色 / 浅色 / 跟随系统主题应用、系统主题监听、自定义画刷同步替换</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>基础设施实现</small></div>
+  <div class="layer">
+    <div class="lt">基础设施层 · Infrastructure</div>
+    <div class="row">
+      <div class="box"><b>Theme / ThemeManager</b><span>WPF-UI ApplicationThemeManager / SystemThemeWatcher 与自定义 Brush.* 调色板</span></div>
+      <div class="box"><b>Behaviors / ScrollViewerHelper</b><span>附加行为：滚轮先滚鼠标下控件，到边界后冒泡外层</span></div>
+      <div class="box"><b>Logging / FileLogService</b><span>Serilog 4.4.2 + Serilog.Sinks.File：四级日志、按天滚动保留 31 天、默认软件目录、切换自定义目录</span></div>
+      <div class="box"><b>FolderPickerService</b><span>选择日志目录</span></div>
+      <div class="box"><b>Converters / Mvvm</b><span>值转换器、ViewModel 基类与命令实现</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>核心类库（与界面无关）</small></div>
+  <div class="layer">
+    <div class="lt">核心类库 · Fins.Core</div>
+    <div class="row">
+      <div class="box"><b>Plc / OmronPlcChannel</b><span>变量级读写、PlcPollingService 后台轮询（PeriodicTimer）</span></div>
+      <div class="box accent"><b>Fins / FinsClient</b><span>封装库、超时、串行化、socket 清理；FinsOptions / FinsProtocol / OmronValueCodec / ProtocolProbe</span></div>
+      <div class="box"><b>Tags</b><span>PlcTag · TagCatalog · TagSnapshot</span></div>
+      <div class="box"><b>Control / AxisControlService</b><span>轴命令封装</span></div>
+      <div class="box"><b>Sequencing</b><span>TestSequence 模型 · TestSequenceRunner 步骤执行器</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>协议收发</small></div>
@@ -154,6 +182,16 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     </div>
   </div>
 </div>
-<div class="card note"><b>线程与并发：</b>WPF Dispatcher 负责 UI 更新；轮询运行在后台 Task + PeriodicTimer；所有 FINS 连接/读写经 FinsClient 内部 SemaphoreSlim 串行；重连与轮询通过取消令牌和状态标志协同。</div>
+<div class="card note"><b>线程与并发：</b>WPF Dispatcher 负责 UI 更新；轮询运行在后台 Task + PeriodicTimer；所有 FINS 连接/读写经 FinsClient 内部 SemaphoreSlim 串行；重连与轮询通过取消令牌和状态标志协同。<b>命令行宿主 Fins.BackendHost</b> 复用 Fins.Core，提供交互命令与 <code>--script</code> 序列、watch、read/write/axis/probe 等能力。</div>
+
+<h2>五、使用与注意事项</h2>
+<div class="card">
+  <ul>
+    <li>请在已接入 PLC 的内网环境使用；连接参数（IP、端口、节点号）须与目标 PLC 一致。</li>
+    <li>测试序列中的定位、使能、同步等命令会直接驱动轴动作，请在设备安全状态下运行，确认急停与限位有效。</li>
+    <li>日志文件与 <code>connection.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可。</li>
+    <li>替换软件图标：准备 256×256 的 PNG，执行项目根目录的 <code>tools\png2ico.ps1</code> 生成多尺寸 ico，将生成的 <code>app.ico</code> 覆盖到 <code>source\Assets\app.ico</code> 后重新编译发布。</li>
+  </ul>
+</div>
 <footer>AI生成软件 · 软件功能与程序框架说明</footer>
 </div></body></html>

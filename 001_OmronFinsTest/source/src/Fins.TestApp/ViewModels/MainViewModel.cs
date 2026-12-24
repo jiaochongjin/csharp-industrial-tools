@@ -12,6 +12,8 @@ using Fins.Core.Sequencing;
 using Fins.Core.Tags;
 using Fins.TestApp.Infrastructure;
 using Fins.TestApp.Infrastructure.Logging;
+using Fins.TestApp.Infrastructure.Theme;
+using Fins.TestApp.Services;
 
 namespace Fins.TestApp.ViewModels;
 
@@ -28,6 +30,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly OmronPlcChannel _channel;
     private readonly IFileLogService _logService;
     private readonly IFolderPickerService _folderPicker;
+    private readonly IThemeService _themeService;
     private readonly PlcPollingService _polling;
     private readonly TestSequenceRunner _runner;
     private readonly Dispatcher _dispatcher;
@@ -89,16 +92,16 @@ public sealed class MainViewModel : ObservableObject
     private string _probeWriteValue = "0001";
     private string _probeResult = "读取结果将显示在这里。";
     private bool _isLogVisible = true;
-    private bool _isLightTheme;
     private bool _loadingSettings;
     private string _configuredLogDirectory = string.Empty;
     private string _logDirectoryText = string.Empty;
 
-    public MainViewModel(OmronPlcChannel channel, string configDirectory, IFileLogService logService, IFolderPickerService folderPicker)
+    public MainViewModel(OmronPlcChannel channel, string configDirectory, IFileLogService logService, IFolderPickerService folderPicker, IThemeService themeService)
     {
         _channel = channel ?? throw new ArgumentNullException(nameof(channel));
         _logService = logService ?? throw new ArgumentNullException(nameof(logService));
         _folderPicker = folderPicker ?? throw new ArgumentNullException(nameof(folderPicker));
+        _themeService = themeService ?? throw new ArgumentNullException(nameof(themeService));
         _configDirectory = configDirectory;
         _tagsPath = Path.Combine(configDirectory, "tags.json");
         _sequencePath = Path.Combine(configDirectory, "test-sequence.json");
@@ -152,7 +155,6 @@ public sealed class MainViewModel : ObservableObject
         CancelSequenceCommand = new RelayCommand(CancelSequence, () => IsSequenceRunning);
         ClearLogsCommand = new RelayCommand(() => Logs.Clear());
         ClearCurveCommand = new RelayCommand(ClearCurves);
-        ToggleThemeCommand = new RelayCommand(() => IsLightTheme = !IsLightTheme);
         ApplyLogDirectoryCommand = new RelayCommand(() => TryApplyLogDirectory(LogDirectoryText, saveSettings: true));
         SelectLogDirectoryCommand = new RelayCommand(SelectLogDirectory);
         ResetLogDirectoryCommand = new RelayCommand(() => TryApplyLogDirectory(_logService.DefaultDirectory, saveSettings: true, forceDefault: true));
@@ -194,31 +196,40 @@ public sealed class MainViewModel : ObservableObject
         set => SetProperty(ref _isLogVisible, value);
     }
 
-    /// <summary>是否使用浅色界面模式（false = 深色）。切换后立即应用 WPF-UI 主题与自定义配色，并写入连接设置文件。</summary>
-    public bool IsLightTheme
+    /// <summary>主题下拉选项：深色 / 浅色 / 跟随系统。</summary>
+    public IReadOnlyList<ThemeOption> ThemeOptions { get; } = new[]
     {
-        get => _isLightTheme;
+        new ThemeOption("深色", AppThemeMode.Dark),
+        new ThemeOption("浅色", AppThemeMode.Light),
+        new ThemeOption("跟随系统", AppThemeMode.System)
+    };
+
+    private ThemeOption? _selectedThemeOption;
+
+    /// <summary>当前选中的主题模式；切换后立即应用 WPF-UI 主题与自定义配色，并写入连接设置文件。</summary>
+    public ThemeOption? SelectedThemeOption
+    {
+        get => _selectedThemeOption;
         set
         {
-            if (!SetProperty(ref _isLightTheme, value))
+            if (!SetProperty(ref _selectedThemeOption, value))
             {
                 return;
             }
 
-            ThemeManager.Apply(value);
-            OnPropertyChanged(nameof(ThemeToggleText));
+            if (value is null)
+            {
+                return;
+            }
+
+            _themeService.Apply(value.Mode);
             if (!_loadingSettings)
             {
-                AppLog(value ? "界面主题已切换为浅色模式。" : "界面主题已切换为深色模式。");
+                AppLog($"界面主题已切换为：{value.DisplayName}");
                 SaveSettings();
             }
         }
     }
-
-    /// <summary>标题栏模式切换按钮文案：显示点击后将切换到的模式。</summary>
-    public string ThemeToggleText => IsLightTheme ? "切换为深色" : "切换为浅色";
-
-    public ICommand ToggleThemeCommand { get; }
 
     public AxisViewModel AxisA { get; }
 
@@ -422,6 +433,24 @@ public sealed class MainViewModel : ObservableObject
         $"通讯错误 {ErrorCount} 次 · 变量 {Tags.Count} 个 · {_channel.Options.EndpointText}";
 
     public string ConfigPathText => _settingsPath;
+
+    private string _latestLogText = string.Empty;
+
+    private AppLogLevel _latestLogLevel;
+
+    /// <summary>底部状态栏展示的最新一条日志文本（按等级着色）。</summary>
+    public string LatestLogText
+    {
+        get => _latestLogText;
+        private set => SetProperty(ref _latestLogText, value);
+    }
+
+    /// <summary>最新一条日志的等级，供状态栏取色。</summary>
+    public AppLogLevel LatestLogLevel
+    {
+        get => _latestLogLevel;
+        private set => SetProperty(ref _latestLogLevel, value);
+    }
 
     /// <summary>测试序列示例内容（只读展示）。</summary>
     public string SequenceSampleText
@@ -1202,14 +1231,14 @@ public sealed class MainViewModel : ObservableObject
         {
             if (!File.Exists(_settingsPath))
             {
-                ThemeManager.Apply(false);
+                SelectedThemeOption = ThemeOptions.First(o => o.Mode == AppThemeMode.Dark);
                 return;
             }
 
             var settings = JsonSerializer.Deserialize<ConnectionSettings>(File.ReadAllText(_settingsPath), SettingsJson);
             if (settings is null)
             {
-                ThemeManager.Apply(false);
+                SelectedThemeOption = ThemeOptions.First(o => o.Mode == AppThemeMode.Dark);
                 return;
             }
 
@@ -1224,7 +1253,9 @@ public sealed class MainViewModel : ObservableObject
             ReconnectMaxAttempts = settings.ReconnectMaxAttempts;
             ApplyOptions(settings.Fins);
             TryApplyLogDirectory(settings.LogDirectory, saveSettings: false);
-            IsLightTheme = settings.LightTheme;
+
+            AppThemeMode mode = ParseThemeMode(settings.Theme, settings.LightTheme);
+            SelectedThemeOption = ThemeOptions.First(o => o.Mode == mode);
         }
         catch (Exception ex)
         {
@@ -1247,7 +1278,7 @@ public sealed class MainViewModel : ObservableObject
                 AutoReconnect = AutoReconnect,
                 ReconnectIntervalSeconds = ReconnectIntervalSeconds,
                 ReconnectMaxAttempts = ReconnectMaxAttempts,
-                LightTheme = IsLightTheme,
+                Theme = SelectedThemeOption?.Mode.ToString() ?? nameof(AppThemeMode.Dark),
                 LogDirectory = _configuredLogDirectory
             };
             Directory.CreateDirectory(_configDirectory);
@@ -1366,6 +1397,9 @@ public sealed class MainViewModel : ObservableObject
         {
             Logs.RemoveAt(0);
         }
+
+        LatestLogText = $"[{entry.Timestamp:HH:mm:ss}] {entry.Message}";
+        LatestLogLevel = entry.Level;
     }
 
     /// <summary>按日志文本自动判定等级：核心库/轴/序列回调只有文本，按关键词区分 ERROR / WARN / INFO。</summary>
@@ -1453,10 +1487,25 @@ public sealed class MainViewModel : ObservableObject
 
         public int ReconnectMaxAttempts { get; set; } = 0;
 
-        /// <summary>true = 浅色模式，false = 深色模式（默认）。</summary>
+        /// <summary>主题模式（深色 / 浅色 / 跟随系统）。</summary>
+        public string Theme { get; set; } = nameof(AppThemeMode.Dark);
+
+        /// <summary>旧版布尔主题字段，仅用于兼容历史设置文件，不再写入。</summary>
         public bool LightTheme { get; set; } = false;
 
         /// <summary>日志存储目录；空字符串表示默认目录（软件所在目录）。</summary>
         public string LogDirectory { get; set; } = string.Empty;
+    }
+
+    /// <summary>解析主题模式；优先新字段 Theme，缺失时回退旧布尔 LightTheme。</summary>
+    private static AppThemeMode ParseThemeMode(string? theme, bool legacyLightTheme)
+    {
+        if (!string.IsNullOrWhiteSpace(theme) &&
+            Enum.TryParse(theme, ignoreCase: true, out AppThemeMode mode))
+        {
+            return mode;
+        }
+
+        return legacyLightTheme ? AppThemeMode.Light : AppThemeMode.Dark;
     }
 }

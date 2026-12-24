@@ -5,13 +5,18 @@ using Fins.Core.Plc;
 using Fins.Core.Tags;
 using Fins.TestApp.Infrastructure;
 using Fins.TestApp.Infrastructure.Logging;
+using Fins.TestApp.Infrastructure.Theme;
+using Fins.TestApp.Services;
 using Fins.TestApp.ViewModels;
 using Fins.TestApp.Views;
+using Fins.TestApp.Views.Pages;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Fins.TestApp;
 
 public partial class App : Application
 {
+    private ServiceProvider? _services;
     private FileLogService? _logService;
 
     protected override void OnStartup(StartupEventArgs e)
@@ -29,11 +34,32 @@ public partial class App : Application
 
         string configDirectory = Path.Combine(AppContext.BaseDirectory, "config");
         var catalog = TagCatalog.LoadOrCreate(Path.Combine(configDirectory, "tags.json"));
-        var channel = new OmronPlcChannel(catalog, new FinsOptions());
-        var folderPicker = new FolderPickerService();
-        var viewModel = new MainViewModel(channel, configDirectory, _logService, folderPicker);
 
-        var window = new MainWindow { DataContext = viewModel };
+        var services = new ServiceCollection();
+        services.AddSingleton<IFileLogService>(_ => _logService);
+        services.AddSingleton<IFolderPickerService, FolderPickerService>();
+        services.AddSingleton<IThemeService>(_ => new ThemeService(AppThemeMode.Dark));
+        services.AddSingleton<OmronPlcChannel>(_ => new OmronPlcChannel(catalog, new FinsOptions()));
+        services.AddSingleton(sp => new MainViewModel(
+            sp.GetRequiredService<OmronPlcChannel>(),
+            configDirectory,
+            sp.GetRequiredService<IFileLogService>(),
+            sp.GetRequiredService<IFolderPickerService>(),
+            sp.GetRequiredService<IThemeService>()));
+        services.AddSingleton<AxisPage>();
+        services.AddSingleton<CurvePage>();
+        services.AddSingleton<TagsPage>();
+        services.AddSingleton<ProbePage>();
+        services.AddSingleton<SequencePage>();
+        services.AddSingleton<LogPage>();
+        services.AddSingleton<AboutPage>();
+        services.AddSingleton<MainWindow>();
+
+        _services = services.BuildServiceProvider();
+
+        var viewModel = _services.GetRequiredService<MainViewModel>();
+        var window = _services.GetRequiredService<MainWindow>();
+        window.DataContext = viewModel;
         window.Closing += (_, _) => viewModel.Shutdown();
         MainWindow = window;
         window.Show();
@@ -41,6 +67,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _services?.Dispose();
         _logService?.Dispose();
         _logService = null;
         base.OnExit(e);

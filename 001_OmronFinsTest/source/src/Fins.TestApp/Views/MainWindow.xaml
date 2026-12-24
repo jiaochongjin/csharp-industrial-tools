@@ -2,9 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-        xmlns:views="clr-namespace:Fins.TestApp.Views"
-        xmlns:controls="clr-namespace:Fins.TestApp.Controls"
-        Title="欧姆龙 FINS 变量测试台 · WPF MVVM"
+        xmlns:pages="clr-namespace:Fins.TestApp.Views.Pages"
+        xmlns:logging="clr-namespace:Fins.TestApp.Infrastructure.Logging"
+        Title="欧姆龙 FINS 变量测试台 · v1.1.0.0"
+        Icon="pack://application:,,,/Assets/app.ico"
         Width="1340" Height="880"
         MinWidth="1120" MinHeight="720"
         WindowStartupLocation="CenterScreen"
@@ -20,16 +21,24 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · v1.0.2.1" Margin="6,0,0,0">
+        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · v1.1.0.0" Margin="6,0,0,0">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
+            </ui:TitleBar.Icon>
             <ui:TitleBar.TrailingContent>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
-                    <Button Content="{Binding ThemeToggleText}" Command="{Binding ToggleThemeCommand}"
-                            Height="26" MinWidth="96" Padding="10,0" Margin="0,0,16,0"
-                            FontSize="12" VerticalAlignment="Center"
-                            ToolTip="点击切换深色 / 浅色界面模式" />
+                    <TextBlock Text="主题" Style="{StaticResource CaptionStyle}" />
+                    <ComboBox ItemsSource="{Binding ThemeOptions}"
+                              SelectedItem="{Binding SelectedThemeOption, Mode=TwoWay}"
+                              DisplayMemberPath="DisplayName"
+                              Width="112" Margin="0,0,16,0" VerticalAlignment="Center"
+                              ToolTip="深色 / 浅色 / 跟随系统，选择后自动保存"
+                              AutomationProperties.Name="主题选择" />
                     <Ellipse Width="10" Height="10" Margin="0,0,6,0"
                              Fill="{Binding IsConnected, Converter={StaticResource ConnLamp}}" />
                     <TextBlock Text="{Binding StatusText}" Foreground="{DynamicResource Brush.Sub}" VerticalAlignment="Center" />
@@ -37,16 +46,8 @@
             </ui:TitleBar.TrailingContent>
         </ui:TitleBar>
 
-        <Grid Grid.Row="1" Margin="14,4,14,12">
-        <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
-        </Grid.RowDefinitions>
-
-        <!-- 连接设置 -->
-        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+        <!-- 连接设置（所有功能页共用） -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="14,4,14,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -89,323 +90,81 @@
                     <Button Content="停止轮询" Command="{Binding StopPollCommand}" />
                     <Button Content="读一次" Command="{Binding ReadOnceCommand}" />
                     <Button Content="保存变量表" Command="{Binding SaveTagsCommand}" Margin="0,0,8,0" />
-                    <CheckBox Content="显示日志" IsChecked="{Binding IsLogVisible}" VerticalAlignment="Center" Margin="14,0,0,0"
-                              ToolTip="显示/隐藏底部运行日志面板" />
                 </StackPanel>
             </Grid>
         </Border>
 
-        <!-- 主选项卡 -->
-        <TabControl Grid.Row="1" x:Name="MainTabs" SelectionChanged="OnTabSelectionChanged" Background="Transparent" BorderThickness="0">
+        <ui:NavigationView Grid.Row="2"
+                           x:Name="RootNavigation"
+                           PaneDisplayMode="Left"
+                           IsPaneOpen="True"
+                           OpenPaneLength="190"
+                           CompactPaneLength="48"
+                           IsBackButtonVisible="Collapsed"
+                           IsPaneToggleVisible="True"
+                           AlwaysShowHeader="False"
+                           Background="Transparent"
+                           Foreground="{DynamicResource Brush.Text}">
+            <ui:NavigationView.MenuItems>
+                <ui:NavigationViewItem Content="轴控制"
+                                       TargetPageType="{x:Type pages:AxisPage}"
+                                       Icon="{ui:SymbolIcon Symbol=PlugConnected24}" />
+                <ui:NavigationViewItem Content="实时曲线"
+                                       TargetPageType="{x:Type pages:CurvePage}"
+                                       Icon="{ui:SymbolIcon Symbol=ChartMultiple24}" />
+                <ui:NavigationViewItem Content="变量监视"
+                                       TargetPageType="{x:Type pages:TagsPage}"
+                                       Icon="{ui:SymbolIcon Symbol=List24}" />
+                <ui:NavigationViewItem Content="地址诊断"
+                                       TargetPageType="{x:Type pages:ProbePage}"
+                                       Icon="{ui:SymbolIcon Symbol=Search24}" />
+                <ui:NavigationViewItem Content="测试序列"
+                                       TargetPageType="{x:Type pages:SequencePage}"
+                                       Icon="{ui:SymbolIcon Symbol=Play24}" />
+                <ui:NavigationViewItem Content="运行日志"
+                                       TargetPageType="{x:Type pages:LogPage}"
+                                       Icon="{ui:SymbolIcon Symbol=DocumentText24}" />
+                <ui:NavigationViewItem Content="更新记录"
+                                       TargetPageType="{x:Type pages:AboutPage}"
+                                       Icon="{ui:SymbolIcon Symbol=History24}" />
+            </ui:NavigationView.MenuItems>
+        </ui:NavigationView>
 
-            <!-- 轴控制 -->
-            <TabItem Header="轴控制">
-                <Grid Margin="0,10,0,0">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <views:AxisPanel DataContext="{Binding AxisA}" Margin="0,0,7,0" />
-                    <views:AxisPanel Grid.Column="1" DataContext="{Binding AxisB}" Margin="7,0,0,0" />
-                </Grid>
-            </TabItem>
-
-            <!-- 实时曲线 -->
-            <TabItem Header="实时曲线">
-                <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-
-                        <WrapPanel Grid.Row="0" Margin="0,0,0,8">
-                            <TextBlock Text="显示轴" Style="{StaticResource CaptionStyle}" />
-                            <ComboBox ItemsSource="{Binding CurveAxes}" SelectedIndex="{Binding CurveAxisIndex}" Width="96" />
-                            <CheckBox Content="暂停曲线" IsChecked="{Binding IsCurvePaused}" VerticalAlignment="Center" Margin="0,0,12,0"
-                                      ToolTip="暂停后波形保留；测试序列停止时会继续采集 10 秒再自动暂停" />
-                            <CheckBox Content="自动跟随" IsChecked="{Binding SelectedCurve.AutoFollow, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0"
-                                      ToolTip="勾选时 5 分钟窗口随最新数据滚动并自动缩放；滚轮缩放/拖拽平移会自动取消，重新勾选恢复全览" />
-                            <Button Content="清空曲线" Command="{Binding ClearCurveCommand}" />
-                            <TextBlock Text="{Binding CurveStatusText}" Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center" Margin="8,0,0,0" />
-                            <TextBlock Text="（ScottPlot · 时间轴从 0s 开始动态计时，满 5 分钟后滑动 · 单图最多 1万点自动降采样，放大回原始精度 · 滚轮缩放/拖拽后自动进入手动查看 · 勾选“自动跟随”恢复动态时间轴）"
-                                       Foreground="{DynamicResource Brush.Sub}" VerticalAlignment="Center" Margin="14,0,0,0" />
-                        </WrapPanel>
-
-                        <controls:TrendChart Grid.Row="1" DataContext="{Binding SelectedCurve}" MinHeight="0" />
-                    </Grid>
-                </Border>
-            </TabItem>
-
-            <!-- 变量监视 -->
-            <TabItem Header="变量监视">
-                <Grid Margin="0,10,0,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <DataGrid ItemsSource="{Binding Tags}" SelectedItem="{Binding SelectedTag}">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="变量名" Binding="{Binding Name}" Width="188" />
-                            <DataGridTextColumn Header="类型" Binding="{Binding TypeText}" Width="78" />
-                            <DataGridTextColumn Header="CODESYS 地址 → FINS" Binding="{Binding AddressText}" Width="245" />
-                            <DataGridTextColumn Header="方向" Binding="{Binding DirectionText}" Width="78" />
-                            <DataGridTextColumn Header="当前值" Binding="{Binding ValueText}" Width="185" />
-                            <DataGridTextColumn Header="更新时间" Binding="{Binding UpdatedText}" Width="90" />
-                            <DataGridTextColumn Header="说明" Binding="{Binding Tag.Description}" Width="*" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-
-                    <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,10,0,0">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <TextBlock Text="选中变量" Style="{StaticResource CaptionStyle}" />
-                            <TextBlock Text="{Binding SelectedTag.Name, FallbackValue=—, TargetNullValue=—}"
-                                       Width="200" VerticalAlignment="Center" />
-                            <TextBlock Text="写入值" Style="{StaticResource CaptionStyle}" Margin="16,0,6,0" />
-                            <TextBox Text="{Binding WriteValueText, UpdateSourceTrigger=PropertyChanged}" Width="150"
-                                     ToolTip="BOOL 用 true/false，数组用逗号分隔" />
-                            <Button Content="写入" Command="{Binding WriteSelectedCommand}" Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,0" />
-                            <Button Content="脉冲 200ms" Command="{Binding PulseSelectedCommand}" />
-                            <Button Content="刷新" Command="{Binding ReadOnceCommand}" Margin="0" />
-                        </StackPanel>
-                    </Border>
-                </Grid>
-            </TabItem>
-
-            <!-- 地址诊断 -->
-            <TabItem Header="地址诊断">
-                <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
-                    <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Sub}" Margin="0,0,0,12"
-                                   Text="用于核对 CODESYS %M 地址到 FINS 区域/字地址的映射：例如变量表里 fAAxisTargetPosition(%ML1001) 换算为 D 区 4004 字，可在下方直接读 D4004 校验是否同值。若整段数据错位，优先检查 PLC 侧 %M 内存映射到哪个区域（D/W/CIO）。" />
-                        <WrapPanel>
-                            <TextBlock Text="区域" Style="{StaticResource CaptionStyle}" />
-                            <ComboBox ItemsSource="{Binding Areas}" SelectedItem="{Binding ProbeArea}" Width="128" />
-                            <TextBlock Text="字地址" Style="{StaticResource CaptionStyle}" />
-                            <TextBox Text="{Binding ProbeWord, UpdateSourceTrigger=PropertyChanged}" Width="90" />
-                            <TextBlock Text="字数" Style="{StaticResource CaptionStyle}" />
-                            <TextBox Text="{Binding ProbeCount, UpdateSourceTrigger=PropertyChanged}" Width="70" />
-                            <Button Content="读取" Command="{Binding ProbeReadCommand}" Style="{StaticResource AccentButtonStyle}" />
-                            <TextBlock Text="写一个字(HEX)" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
-                            <TextBox Text="{Binding ProbeWriteValue, UpdateSourceTrigger=PropertyChanged}" Width="90" />
-                            <Button Content="写入" Command="{Binding ProbeWriteCommand}" Margin="0" />
-                            <Button Content="协议自检（自动试节点/区域）" Command="{Binding ProbeProtocolCommand}"
-                                    Margin="12,0,0,0"
-                                    ToolTip="逐个尝试 目标节点 × 源节点 × 区域代码 组合，找到能通的就回填参数并重连"
-                                    AutomationProperties.Name="协议自检" />
-                        </WrapPanel>
-                        <TextBox Text="{Binding ProbeResult, Mode=OneWay}" IsReadOnly="True" Margin="0,12,0,0" Height="260"
-                                 AcceptsReturn="True" TextWrapping="Wrap" Padding="8,6"
-                                 VerticalScrollBarVisibility="Auto"
-                                 FontFamily="Consolas" FontSize="12" />
-                    </StackPanel>
-                </Border>
-            </TabItem>
-
-            <!-- 测试序列 -->
-            <TabItem Header="测试序列">
-                <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
-                    <StackPanel>
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Sub}" Margin="0,0,0,12"
-                                   Text="后台程序（Fins.Core.Sequencing）按 config/test-sequence.json 逐步执行：写目标值 → 按钮脉冲 → 等待反馈到位 → 判定公差，并按「轮数」整条循环（0 = 一直往返，点取消停止）。序列与界面解耦，命令行 Fins.BackendHost 可直接跑同一条脚本。" />
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                            <Button Content="运行测试序列" Command="{Binding RunSequenceCommand}" Style="{StaticResource AccentButtonStyle}" />
-                            <Button Content="取消" Command="{Binding CancelSequenceCommand}" />
-                            <TextBlock Text="轮数" Style="{StaticResource CaptionStyle}" Margin="4,0,6,0" />
-                            <TextBox Text="{Binding RepeatCountText, UpdateSourceTrigger=PropertyChanged}" Width="70"
-                                     AutomationProperties.Name="循环轮数"
-                                     ToolTip="1 = 只跑一遍；0 = 无限循环（轴 0↔100 一直往返，点取消停止）；N = 跑 N 轮" />
-                            <TextBlock Text="状态：" Style="{StaticResource CaptionStyle}" Margin="0,0,6,0" />
-                            <TextBlock Text="{Binding SequenceStatus}" VerticalAlignment="Center" />
-                        </StackPanel>
-                        <TextBlock Text="序列内容（config/test-sequence.json，可直接编辑后重启生效）" Foreground="{DynamicResource Brush.Sub}" Margin="0,0,0,6" />
-                        <TextBox IsReadOnly="True" Height="230" AcceptsReturn="True" FontFamily="Consolas" FontSize="12" Margin="0"
-                                 TextWrapping="Wrap" Padding="8,6" VerticalScrollBarVisibility="Auto"
-                                 Text="{Binding SequenceSampleText, Mode=OneTime}" />
-                    </StackPanel>
-                </Border>
-            </TabItem>
-
-            <!-- 运行日志 -->
-            <TabItem Header="运行日志">
-                <Grid Margin="0,10,0,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <WrapPanel Grid.Row="0" Margin="0,0,0,8">
-                        <TextBlock Text="日志目录" Style="{StaticResource CaptionStyle}" />
-                        <TextBox Text="{Binding LogDirectoryText, UpdateSourceTrigger=PropertyChanged}" Width="560" Margin="0,0,8,0"
-                                 AutomationProperties.Name="日志目录" ToolTip="{Binding LogDirectoryText}"
-                                 ToolTipService.ShowOnDisabled="True" />
-                        <Button Content="应用" Command="{Binding ApplyLogDirectoryCommand}" MinWidth="56"
-                                ToolTip="应用输入框中的日志目录（目录不存在会自动创建）" />
-                        <Button Content="选择目录…" Command="{Binding SelectLogDirectoryCommand}" MinWidth="86" />
-                        <Button Content="恢复默认" Command="{Binding ResetLogDirectoryCommand}" MinWidth="76"
-                                ToolTip="恢复为软件所在目录" />
-                        <Button Content="打开目录" Command="{Binding OpenLogDirectoryCommand}" MinWidth="76" Margin="0" />
-                    </WrapPanel>
-
-                    <TextBlock Grid.Row="1" Foreground="{DynamicResource Brush.Sub}" FontSize="12" Margin="0,0,0,6"
-                               TextTrimming="CharacterEllipsis"
-                               Text="{Binding LogFilePathText, StringFormat='当前日志文件（按天滚动、保留 31 天）：{0}'}" />
-
-                    <ListBox Grid.Row="2" x:Name="LogListTab" ItemsSource="{Binding Logs}" Style="{StaticResource LogListBoxStyle}" />
-                </Grid>
-            </TabItem>
-
-            <!-- 更新记录 -->
-            <TabItem Header="更新记录">
-                <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
-                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="22">
-                        <Run Text="欧姆龙 FINS 变量测试台 · 更新记录" FontSize="14" FontWeight="SemiBold" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.0.2.1" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />  <Run Text="（当前版本 · 版本号格式：主版本.框架更新.功能新增.Bug更新）" Foreground="{DynamicResource Brush.Sub}" />
-                        <LineBreak />
-                        <Run Text="· 按项目说明统一控件间距：输入框与下拉框右侧统一留 12px 间隙，修复连接区、轴控制目标值行、实时曲线及测试序列栏控件贴靠问题；所有按钮、输入框、下拉框、复选框仍保持 26px 统一高度。" />
-                        <LineBreak />
-                        <Run Text="· 更新软件功能说明文档（版本号、26px 控件、日志分级着色与文件落盘、可配置日志目录、当前程序框架图）。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.0.2.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 日志功能按项目说明完善：日志分 DEBUG / INFO / WARN / ERROR 四个等级，界面按等级着色（灰 / 浅 / 黄 / 红），深色与浅色模式各自适配可读颜色。" />
-                        <LineBreak />
-                        <Run Text="· 日志自动写入文件（采用 Serilog + Serilog.Sinks.File）：按天滚动生成 FinsTest-yyyyMMdd.log，保留最近 31 天；默认存软件所在目录，可在“运行日志”页选择/应用/恢复默认日志目录，并记住设置。" />
-                        <LineBreak />
-                        <Run Text="· 日志仍保持最新一条在底部、新增或切换到日志页自动滚动到底部；界面最多保留最近 1000 条，文件完整记录。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.0.1.1" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 版本号改用四段格式：主版本.框架更新.功能新增.Bug更新（本版为 Bug 更新）。" />
-                        <LineBreak />
-                        <Run Text="· 输入框、下拉框、按钮、复选框高度由 32px 降为 26px，更贴近文字高度。" />
-                        <LineBreak />
-                        <Run Text="· 修复下拉框文字显示不全：文字垂直居中、内边距重设，协议与轴选择下拉框适当加宽；下拉列表项同步紧凑居中。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.7.3" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 按钮状态配色：悬停（鼠标进入）颜色稍浅、按下颜色更深，两者明显区分；主按钮悬停浅蓝、按下深蓝。" />
-                        <LineBreak />
-                        <Run Text="· 修复浅色模式下禁用按钮文字接近白色看不见的问题，禁用文字改为清晰的中灰/浅灰蓝；深色模式同步优化。" />
-                        <LineBreak />
-                        <Run Text="· 修复显示不完整：测试序列内容改为自动换行不再右侧截断；变量监视列宽重新分配，“说明”列完整显示。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.7.2" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 控件高度由 36px 调整为 32px（按钮、输入框、下拉框、复选框仍保持统一高度与间距），界面更紧凑。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.7.1" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 统一控件高度：按钮、输入框、下拉框、复选框全部为 36px，连接配置行与轴控制输入行对齐一致。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.7.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 按钮间距调整：统一为所有按钮增加右间距（8px）和最小宽度，连接按钮行与轴控制命令按钮不再紧贴。" />
-                        <LineBreak />
-                        <Run Text="· 新增深色 / 浅色模式切换：标题栏右侧提供切换开关，切换后 WPF-UI 控件与自定义卡片、页签、表格、实时曲线配色同步变化，并记住上次选择。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.6.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 实时曲线时间轴改为动态计时：从 0s 开始，按实际经过时间持续增长，满 5 分钟后窗口向前滑动（显示 100s~400s 这类绝对秒数）；清空曲线后重新从 0s 计时；刻度和缩放范围均可正常使用。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.5.5" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 实时曲线增加自适应降采样：每张子图最多绘制 10000 个点，超出时按时间分桶保留每桶最小/最大值（尖峰不丢）；放大后只取可视范围并恢复原始采样点，时间刻度随缩放自动细化。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.5.4" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 修复实时曲线无法缩放的问题：原因是不停刷新时每 100ms 重新 SetLimits 覆盖了用户缩放；现增加“自动跟随”开关，滚轮缩放/拖拽平移自动转入手动查看并保留缩放，重新勾选恢复 5 分钟全览与 Y 轴自适应。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.5.3" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 实时曲线改用开源绘图库 ScottPlot 5（MIT）：四张独立子图 2×2 排布，带坐标刻度、网格、当前值显示，支持滚轮缩放、拖拽平移、右键菜单自适应/导出图片。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.5.2" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 测试序列 waitUntil / assert 未显式配置 timeoutMs 时的默认超时由 10 秒改为 100 秒（100000 ms）。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.5.1" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 实时曲线时间窗口由 30 秒改为 5 分钟（最近 300 秒），保留更长的往返运动过程方便排查问题。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.5.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 新增“实时曲线”页签：按 A/B 轴分条带显示定位按钮回读（1/0）、写入的命令位置、命令速度、轴状态，30 秒滑动窗口，自动缩放，支持暂停/清空。" />
-                        <LineBreak />
-                        <Run Text="· 测试序列停止后曲线继续采集 10 秒再自动暂停，保留停止前后的波形方便排查问题；再次运行序列自动恢复采集。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.4.4" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 写入后增加回读校验：测试序列 write 步骤写后立即回读并输出实际值（不一致直接报错停止）；变量监视写入/脉冲立即回读刷新；使能/齿轮同步切换后回读校验。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.4.3" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 修复重连不上的问题：连接失败/超时时真正关闭底层 socket，避免后台残留连接占满 PLC 连接数；读写与连接串行化，防止同时收发打乱 FINS 报文；重连后先验证读数据成功才判定重连成功。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.4.2" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 修复重连问题：重连前先完全停止轮询并等待轮询循环退出，重连期间不再循环读取数据，忽略残留的轮询结果。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.4.1" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 使能按钮、齿轮同步按钮改为切换开关：读当前值后取反写入（当前 1 写 0，当前 0 写 1）。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.4.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 自动重连可配置：勾选开关，设置重连间隔（最小 5 秒）和次数（0 = 一直尝试）。" />
-                        <LineBreak />
-                        <Run Text="· 仅首次连接成功后异常断开才自动重连；首次连接失败不重连，手动断开不重连。" />
-                        <LineBreak />
-                        <Run Text="· 新增底部常驻“运行日志”面板（可勾选“显示日志”开关），日志最新在下自动滚动。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.3.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 使能按钮改为只写 1 并保持，不再写 1 后写 0。" />
-                        <LineBreak />
-                        <Run Text="· 变量监视轮询回读全部带 FINS 地址的变量（含写方向命令变量），方向列显示“写 / 回读”。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.2.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 增加通讯中断自动重连初版（轮询连续失败判定断线，重连后恢复轮询）。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.1.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 增加轴控制、变量监视、地址诊断、测试序列、运行日志页签，支持 GUI 与后台命令行共用协议栈。" />
-                        <LineBreak /><LineBreak />
-                        <Run Text="v1.0.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                        <LineBreak />
-                        <Run Text="· 初版 FINS/TCP 测试台（引入开源库 POmronFinsTCP.Net）。" />
-                    </TextBlock>
-                </Border>
-            </TabItem>
-        </TabControl>
-
-        <!-- 底部运行日志面板（所有标签页可见，最新在下） -->
-        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Margin="0,10,0,0"
-                Visibility="{Binding IsLogVisible, Converter={StaticResource BoolToVisibility}}">
+        <!-- 状态栏：左侧最新日志（按等级着色），右侧状态汇总 -->
+        <Border Grid.Row="3"
+                Background="{DynamicResource Brush.Panel}"
+                BorderBrush="{DynamicResource Brush.Line}"
+                BorderThickness="0,1,0,0"
+                Padding="14,5">
             <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="140" />
-                </Grid.RowDefinitions>
-                <Grid Grid.Row="0">
-                    <TextBlock Text="运行日志（最新在下，按等级着色：灰=DEBUG / 浅=INFO / 黄=WARN / 红=ERROR；自动写入日志文件）"
-                               Foreground="{DynamicResource Brush.Sub}" Margin="0,0,0,6" />
-                    <Button Content="清空日志" Command="{Binding ClearLogsCommand}" HorizontalAlignment="Right" Margin="0" />
-                </Grid>
-                <ListBox x:Name="LogListPanel" Grid.Row="1" ItemsSource="{Binding Logs}" Style="{StaticResource LogListBoxStyle}" />
+                <TextBlock Text="{Binding LatestLogText}"
+                           FontSize="12"
+                           TextTrimming="CharacterEllipsis"
+                           Margin="0,0,320,0"
+                           ToolTip="{Binding LatestLogText}">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.LogInfo}" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding LatestLogLevel}" Value="{x:Static logging:AppLogLevel.Debug}">
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.LogDebug}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding LatestLogLevel}" Value="{x:Static logging:AppLogLevel.Warn}">
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.LogWarn}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding LatestLogLevel}" Value="{x:Static logging:AppLogLevel.Error}">
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.LogError}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <TextBlock Text="{Binding FooterText}"
+                           Foreground="{DynamicResource Brush.Sub}"
+                           FontSize="12"
+                           HorizontalAlignment="Right" />
             </Grid>
         </Border>
-
-        <!-- 状态栏 -->
-        <Grid Grid.Row="3" Margin="0,10,0,0">
-            <TextBlock Text="{Binding FooterText}" Foreground="{DynamicResource Brush.Sub}" FontSize="12" />
-            <TextBlock Text="{Binding ConfigPathText}" Foreground="{DynamicResource Brush.FooterPath}" FontSize="11"
-                       HorizontalAlignment="Right" />
-        </Grid>
-        </Grid>
     </Grid>
 </ui:FluentWindow>

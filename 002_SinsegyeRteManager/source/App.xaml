@@ -1,11 +1,33 @@
 <Application x:Class="SinsegyeRteManager.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+             xmlns:beh="clr-namespace:SinsegyeRteManager.Infrastructure.Behaviors"
+             xmlns:logging="clr-namespace:SinsegyeRteManager.Infrastructure.Logging">
     <Application.Resources>
         <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ui:ThemesDictionary Theme="Dark" />
+                <ui:ControlsDictionary />
+            </ResourceDictionary.MergedDictionaries>
 
-            <!-- ========== 深色工业风配色 ========== -->
-            <!-- 窗口底 #191C21 / 卡片 #22262D / 边框 #343B46 / 输入框 #171A1F / 主色 #2F6FED -->
+            <!-- ========== 深色工业风配色（默认深色，运行时由 ThemeService 按模式替换画刷） ========== -->
+            <SolidColorBrush x:Key="Brush.Bg" Color="#191C21" />
+            <SolidColorBrush x:Key="Brush.Panel" Color="#22262D" />
+            <SolidColorBrush x:Key="Brush.Panel2" Color="#1B1F26" />
+            <SolidColorBrush x:Key="Brush.Input" Color="#171A1F" />
+            <SolidColorBrush x:Key="Brush.Line" Color="#343B46" />
+            <SolidColorBrush x:Key="Brush.LineSoft" Color="#2E3540" />
+            <SolidColorBrush x:Key="Brush.Text" Color="#E6EAF2" />
+            <SolidColorBrush x:Key="Brush.Sub" Color="#9AA4B2" />
+            <SolidColorBrush x:Key="Brush.SubSoft" Color="#7C8798" />
+            <SolidColorBrush x:Key="Brush.Accent" Color="#2F6FED" />
+            <SolidColorBrush x:Key="Brush.AccentBorder" Color="#2F6FED" />
+            <SolidColorBrush x:Key="Brush.LogDebug" Color="#7C8798" />
+            <SolidColorBrush x:Key="Brush.LogInfo" Color="#E6EAF2" />
+            <SolidColorBrush x:Key="Brush.LogWarn" Color="#F2C14E" />
+            <SolidColorBrush x:Key="Brush.LogError" Color="#FF6B63" />
+            <SolidColorBrush x:Key="Brush.TerminalBg" Color="#13161A" />
 
             <!-- 竖向滚动条 -->
             <ControlTemplate x:Key="DarkScrollBarVertical" TargetType="ScrollBar">

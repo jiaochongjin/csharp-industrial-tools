@@ -1,11 +1,13 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
+using System.Text.Json;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using BatchPrinter.Infrastructure;
 using BatchPrinter.Infrastructure.Logging;
+using BatchPrinter.Infrastructure.Theme;
 using BatchPrinter.Models;
 using BatchPrinter.Mvvm;
 using BatchPrinter.Services;
@@ -20,6 +22,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly AsyncRelayCommand _printCommand;
     private readonly IFileLogService _logService;
     private readonly IFolderPickerService _folderPicker;
+    private readonly IThemeService _themeService;
     private CancellationTokenSource? _cts;
 
     private string? _selectedPrinter;
@@ -29,13 +32,16 @@ public sealed class MainViewModel : ObservableObject
     private bool _isLogVisible = true;
     private bool _isReimbursePrint;
     private string _logDirectoryText = string.Empty;
+    private string _latestLogText = string.Empty;
+    private AppLogLevel _latestLogLevel;
 
     private const int MaxLogLines = 500;
 
-    public MainViewModel(IFileLogService logService, IFolderPickerService folderPicker)
+    public MainViewModel(IFileLogService logService, IFolderPickerService folderPicker, IThemeService themeService)
     {
         _logService = logService;
         _folderPicker = folderPicker;
+        _themeService = themeService;
         _logDirectoryText = _logService.Directory;
 
         Printers = new ObservableCollection<string>();
@@ -60,6 +66,9 @@ public sealed class MainViewModel : ObservableObject
         RemoveSelectedCommand = new RelayCommand(RemoveSelected);
         ClearAllCommand = new RelayCommand(ClearAll);
 
+        _themeService.Initialize();
+        LoadTheme();
+
         AddLog("软件启动。", AppLogLevel.Info);
         AddLog($"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}），当前文件：{_logService.CurrentFilePath}", AppLogLevel.Debug);
         LoadPrinters();
@@ -69,6 +78,42 @@ public sealed class MainViewModel : ObservableObject
     public ObservableCollection<string> Printers { get; }
     public ObservableCollection<LogEntry> Logs { get; }
     public PrintSettings Settings { get; } = new();
+
+    // ---------------- 主题 ----------------
+
+    /// <summary>主题下拉选项：深色 / 浅色 / 跟随系统。</summary>
+    public IReadOnlyList<ThemeOption> ThemeOptions { get; } = new[]
+    {
+        new ThemeOption("深色", AppThemeMode.Dark),
+        new ThemeOption("浅色", AppThemeMode.Light),
+        new ThemeOption("跟随系统", AppThemeMode.System)
+    };
+
+    private ThemeOption? _selectedThemeOption;
+    public ThemeOption? SelectedThemeOption
+    {
+        get => _selectedThemeOption;
+        set
+        {
+            if (SetProperty(ref _selectedThemeOption, value) && value is not null)
+            {
+                _themeService.Apply(value.Mode);
+                SaveThemeMode(value.Mode);
+            }
+        }
+    }
+
+    public string LatestLogText
+    {
+        get => _latestLogText;
+        set => SetProperty(ref _latestLogText, value);
+    }
+
+    public AppLogLevel LatestLogLevel
+    {
+        get => _latestLogLevel;
+        set => SetProperty(ref _latestLogLevel, value);
+    }
 
     public string AppVersion =>
         "v" + (System.Reflection.Assembly.GetExecutingAssembly()
@@ -186,6 +231,55 @@ public sealed class MainViewModel : ObservableObject
     {
         Logs.Add(entry);
         while (Logs.Count > MaxLogLines) Logs.RemoveAt(0);
+
+        LatestLogText = $"[{entry.TimeText}] {entry.Message}";
+        LatestLogLevel = entry.Level;
+    }
+
+    // ---------------- 主题持久化（config\theme.json） ----------------
+
+    private static string ThemeConfigPath =>
+        Path.Combine(AppContext.BaseDirectory, "config", "theme.json");
+
+    private void LoadTheme()
+    {
+        try
+        {
+            if (File.Exists(ThemeConfigPath))
+            {
+                var mode = JsonSerializer.Deserialize<ThemeSetting>(File.ReadAllText(ThemeConfigPath))?.Mode;
+                if (!string.IsNullOrWhiteSpace(mode) &&
+                    Enum.TryParse<AppThemeMode>(mode, true, out var parsed))
+                {
+                    SelectedThemeOption = ThemeOptions.First(o => o.Mode == parsed);
+                    return;
+                }
+            }
+        }
+        catch
+        {
+            // 主题配置损坏时回退深色
+        }
+
+        SelectedThemeOption = ThemeOptions.First(o => o.Mode == AppThemeMode.Dark);
+    }
+
+    private void SaveThemeMode(AppThemeMode mode)
+    {
+        try
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(ThemeConfigPath)!);
+            File.WriteAllText(ThemeConfigPath, JsonSerializer.Serialize(new ThemeSetting { Mode = mode.ToString() }));
+        }
+        catch
+        {
+            // 主题配置写盘失败不影响使用
+        }
+    }
+
+    private sealed class ThemeSetting
+    {
+        public string? Mode { get; set; }
     }
 
     private void ClearLogs()
