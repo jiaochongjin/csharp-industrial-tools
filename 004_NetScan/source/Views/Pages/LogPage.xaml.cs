@@ -24,8 +24,8 @@ public partial class LogPage : Page
     {
         if (_viewModel is not null)
         {
-            _viewModel.Logs.CollectionChanged -= OnLogsChanged;
-            _viewModel.Logs.CollectionChanged += OnLogsChanged;
+            _viewModel.VisibleLogs.CollectionChanged -= OnLogsChanged;
+            _viewModel.VisibleLogs.CollectionChanged += OnLogsChanged;
         }
 
         ScheduleScrollToEnd();
@@ -35,7 +35,7 @@ public partial class LogPage : Page
     {
         if (_viewModel is not null)
         {
-            _viewModel.Logs.CollectionChanged -= OnLogsChanged;
+            _viewModel.VisibleLogs.CollectionChanged -= OnLogsChanged;
         }
     }
 

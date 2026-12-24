@@ -4,6 +4,7 @@ using System.IO;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using NetScan.Core.Collections;
 using NetScan.Core.Models;
 using NetScan.Core.Network;
 using NetScan.Infrastructure.Logging;
@@ -23,6 +24,7 @@ public enum AppPage
 public sealed partial class MainViewModel : ObservableObject
 {
     private const int MaxLogEntries = 2000;
+    private const string DefaultPortEmptyHint = "暂无扫描结果。请选择目标设备、扫描协议与端口预设后点击“开始扫描端口”。";
 
     private readonly INetworkAdapterService _adapterService;
     private readonly IHostScanService _hostScanService;
@@ -37,6 +39,7 @@ public sealed partial class MainViewModel : ObservableObject
     private int _hostScanGeneration;
     private int _portScanGeneration;
     private string _customPortText = "80,443,8000-8100";
+    private bool _suppressLogFilter;
 
     public MainViewModel(
         INetworkAdapterService adapterService,
@@ -58,9 +61,33 @@ public sealed partial class MainViewModel : ObservableObject
         ThemeOptions = new[] { new ThemeOption("深色", AppThemeMode.Dark), new ThemeOption("浅色", AppThemeMode.Light), new ThemeOption("跟随系统", AppThemeMode.System) };
         _selectedThemeOption = ThemeOptions.FirstOrDefault(t => t.Mode == _themeService.CurrentMode) ?? ThemeOptions[0];
 
-        _selectedPortPreset = PortCatalog.Presets[0];
+        PortProtocols = new[]
+        {
+            new PortProtocolOption("TCP 连接探测", "TCP", PortScanProtocol.Tcp),
+            new PortProtocolOption("UDP 数据报探测", "UDP", PortScanProtocol.Udp)
+        };
+        _selectedPortProtocol = PortProtocols[0];
+        IReadOnlyList<PortScanPreset> initialPresets = PortCatalog.GetPresets(PortScanProtocol.Tcp);
+        _portPresets = initialPresets;
+        _selectedPortPreset = initialPresets[0];
         _portRangeText = _selectedPortPreset.DisplayText;
         _isCustomPorts = false;
+
+        LogFilterPresets = new[]
+        {
+            new LogFilterPresetOption("全部等级", true, true, true, true),
+            new LogFilterPresetOption("INFO 及以上（隐藏 DEBUG）", false, true, true, true),
+            new LogFilterPresetOption("警告与错误（WARN+ERROR）", false, false, true, true),
+            new LogFilterPresetOption("仅错误（ERROR）", false, false, false, true),
+            new LogFilterPresetOption("自定义", false, false, false, false, IsCustom: true)
+        };
+        _isDebugLogEnabled = _settings.Current.LogFilterDebug;
+        _isInfoLogEnabled = _settings.Current.LogFilterInfo;
+        _isWarnLogEnabled = _settings.Current.LogFilterWarn;
+        _isErrorLogEnabled = _settings.Current.LogFilterError;
+        _logKeyword = _settings.Current.LogFilterKeyword ?? string.Empty;
+        _selectedLogFilterPreset = FindMatchingLogFilterPreset() ?? LogFilterPresets[^1];
+        UpdateLogFilterSummary();
 
         Logs.CollectionChanged += (_, _) => UpdateStatusSummary();
         ActiveDevices.CollectionChanged += (_, _) => UpdateStatusSummary();
@@ -70,7 +97,7 @@ public sealed partial class MainViewModel : ObservableObject
             ClearPortsCommand.NotifyCanExecuteChanged();
         };
 
-        LogDirectoryText = _settings.Current.LogDirectory;
+        LogDirectoryText = _logService.Directory;
         UpdateLogDirectoryInfo();
         UpdatePortCountPreview();
 
@@ -80,15 +107,17 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         AppendLog(AppLogLevel.Info, $"局域网扫描工具 v{VersionText} 启动，日志目录：{_logService.Directory}");
-        AppendLog(AppLogLevel.Debug, "网络探测使用 .NET 内置 Ping / TcpClient；ARP 补充探测使用 Windows iphlpapi!SendARP，不发送任何应用层数据。");
+        AppendLog(AppLogLevel.Debug, "网络探测使用 .NET 内置 Ping / TcpClient / Socket(UDP)；ARP 补充探测使用 Windows iphlpapi!SendARP，不发送任何应用层数据。");
         RefreshAdaptersCore();
     }
 
     public event Action<AppPage>? NavigationRequested;
 
-    public string VersionText { get; } = "1.1.0.3";
+    public string VersionText { get; } = "1.1.2.1";
 
-    public IReadOnlyList<PortScanPreset> PortPresets { get; } = PortCatalog.Presets;
+    public IReadOnlyList<PortProtocolOption> PortProtocols { get; }
+
+    public IReadOnlyList<LogFilterPresetOption> LogFilterPresets { get; }
 
     public IReadOnlyList<ThemeOption> ThemeOptions { get; }
 
@@ -96,9 +125,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     public ObservableCollection<ActiveDevice> ActiveDevices { get; } = new();
 
-    public ObservableCollection<PortScanResult> OpenPorts { get; } = new();
+    public RangeObservableCollection<PortScanResult> OpenPorts { get; } = new();
 
     public ObservableCollection<LogEntry> Logs { get; } = new();
+
+    /// <summary>按当前日志筛选条件过滤后的日志列表（绑定到运行日志页）。</summary>
+    public RangeObservableCollection<LogEntry> VisibleLogs { get; } = new();
 
     // ===== 网卡与活跃 IP 扫描 =====
 
@@ -135,6 +167,12 @@ public sealed partial class MainViewModel : ObservableObject
     // ===== 端口扫描 =====
 
     [ObservableProperty]
+    private PortProtocolOption _selectedPortProtocol;
+
+    [ObservableProperty]
+    private IReadOnlyList<PortScanPreset> _portPresets = Array.Empty<PortScanPreset>();
+
+    [ObservableProperty]
     private PortScanPreset _selectedPortPreset;
 
     [ObservableProperty]
@@ -164,6 +202,12 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _portScanProgressText = string.Empty;
 
+    [ObservableProperty]
+    private bool _showOpenOrFiltered;
+
+    [ObservableProperty]
+    private string _portEmptyHint = DefaultPortEmptyHint;
+
     // ===== 日志 / 主题 / 状态栏 =====
 
     [ObservableProperty]
@@ -187,9 +231,36 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _statusSummaryText = string.Empty;
 
+    // ===== 日志筛选（等级多选 / 快捷组合 / 关键字，持久化） =====
+
+    [ObservableProperty]
+    private bool _isDebugLogEnabled;
+
+    [ObservableProperty]
+    private bool _isInfoLogEnabled;
+
+    [ObservableProperty]
+    private bool _isWarnLogEnabled;
+
+    [ObservableProperty]
+    private bool _isErrorLogEnabled;
+
+    [ObservableProperty]
+    private string _logKeyword = string.Empty;
+
+    [ObservableProperty]
+    private LogFilterPresetOption _selectedLogFilterPreset;
+
+    [ObservableProperty]
+    private string _logFilterSummaryText = "显示 0 / 0 条";
+
     public bool CanEditAdapter => !IsHostScanning;
 
     public bool CanEditPortSettings => !IsPortScanning;
+
+    public bool IsUdpProtocol => SelectedPortProtocol?.Protocol == PortScanProtocol.Udp;
+
+    public bool CanShowOpenOrFiltered => !IsPortScanning && IsUdpProtocol;
 
     public bool HasSelectedDevice => SelectedDevice is not null;
 
@@ -199,6 +270,10 @@ public sealed partial class MainViewModel : ObservableObject
         ? "尚未选择活跃设备。请先到“设备发现”页扫描并选择一台设备。"
         : $"IP {SelectedDevice.IPAddress} · MAC {SelectedDevice.MacText} · 主机名 {SelectedDevice.HostNameText} · 探测方式 {SelectedDevice.DetectionMethod}"
           + (SelectedDevice.IsLocal ? " · 本机" : string.Empty);
+
+    public string PortResultHint => SelectedPortProtocol?.Protocol == PortScanProtocol.Udp
+        ? "UDP 无连接：收到应答 = 开放；ICMP 端口不可达 = 关闭（不列出）；超时无应答 = 开放或过滤"
+        : "仅列出可建立 TCP 连接的端口，不发送任何应用层数据";
 
     // ===== 网卡刷新 =====
 
@@ -264,6 +339,7 @@ public sealed partial class MainViewModel : ObservableObject
         ActiveDevices.Clear();
         SelectedDevice = null;
         OpenPorts.Clear();
+        PortEmptyHint = DefaultPortEmptyHint;
         HostScanProgress = 0;
         HostScanProgressText = string.Empty;
         HostScanStatusText = value is null
@@ -313,6 +389,7 @@ public sealed partial class MainViewModel : ObservableObject
         ActiveDevices.Clear();
         SelectedDevice = null;
         OpenPorts.Clear();
+        PortEmptyHint = DefaultPortEmptyHint;
         HostScanProgress = 0;
         HostScanProgressText = $"0 / {adapter.UsableHostCount:N0}";
         HostScanStatusText = $"正在扫描 {adapter.RangeText}（共 {adapter.UsableHostCount:N0} 个地址）...";
@@ -452,6 +529,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         OpenPorts.Clear();
+        PortEmptyHint = DefaultPortEmptyHint;
         PortScanProgress = 0;
         PortScanProgressText = string.Empty;
         PortScanStatusText = value is null
@@ -493,6 +571,36 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     // ===== 端口扫描 =====
+
+    partial void OnSelectedPortProtocolChanged(PortProtocolOption value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        int selectedIndex = 0;
+        if (SelectedPortPreset is not null)
+        {
+            for (int i = 0; i < PortPresets.Count; i++)
+            {
+                if (PortPresets[i].Name == SelectedPortPreset.Name)
+                {
+                    selectedIndex = i;
+                    break;
+                }
+            }
+        }
+
+        IReadOnlyList<PortScanPreset> presets = PortCatalog.GetPresets(value.Protocol);
+        PortPresets = presets;
+        SelectedPortPreset = presets[Math.Clamp(selectedIndex, 0, presets.Count - 1)];
+        OnPropertyChanged(nameof(PortResultHint));
+        OnPropertyChanged(nameof(IsUdpProtocol));
+        OnPropertyChanged(nameof(CanShowOpenOrFiltered));
+        UpdatePortCountPreview();
+        AppendLog(AppLogLevel.Info, $"端口扫描协议切换为 {value.DisplayName}");
+    }
 
     partial void OnSelectedPortPresetChanged(PortScanPreset value)
     {
@@ -539,7 +647,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         PortCountPreviewText = TryGetPorts(out List<int> ports, out string? error)
-            ? $"将扫描 {ports.Count:N0} 个 TCP 端口"
+            ? $"将扫描 {ports.Count:N0} 个 {SelectedPortProtocol?.ShortName ?? "TCP"} 端口"
             : "端口格式错误：" + error;
     }
 
@@ -598,6 +706,9 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
+        PortScanProtocol protocol = SelectedPortProtocol?.Protocol ?? PortScanProtocol.Tcp;
+        string protocolName = protocol == PortScanProtocol.Udp ? "UDP" : "TCP";
+
         if (!TryGetPorts(out List<int> ports, out string? portError))
         {
             PortScanStatusText = "端口设置错误：" + portError;
@@ -605,7 +716,7 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
-        if (!TryReadInt(PortTimeoutText, 50, 5000, "连接超时", out int timeoutMs, out string? timeoutError))
+        if (!TryReadInt(PortTimeoutText, 50, 5000, "探测超时", out int timeoutMs, out string? timeoutError))
         {
             PortScanStatusText = "扫描参数错误：" + timeoutError;
             AppendLog(AppLogLevel.Error, "端口扫描参数错误：" + timeoutError);
@@ -626,12 +737,19 @@ public sealed partial class MainViewModel : ObservableObject
 
         IsPortScanning = true;
         OpenPorts.Clear();
+        PortEmptyHint = DefaultPortEmptyHint;
         PortScanProgress = 0;
         PortScanProgressText = $"0 / {ports.Count:N0}";
-        PortScanStatusText = $"正在扫描 {device.IPAddress} 的 {ports.Count:N0} 个 TCP 端口...";
+        PortScanStatusText = $"正在扫描 {device.IPAddress} 的 {ports.Count:N0} 个 {protocolName} 端口...";
 
         AppendLog(AppLogLevel.Info,
-            $"开始扫描 TCP 端口：目标 {device.IPAddress}（{device.HostNameText}），预设“{SelectedPortPreset?.Name}”，共 {ports.Count:N0} 个端口，超时 {timeoutMs} ms，并发 {concurrency}");
+            $"开始扫描 {protocolName} 端口：目标 {device.IPAddress}（{device.HostNameText}），预设“{SelectedPortPreset?.Name}”，共 {ports.Count:N0} 个端口，超时 {timeoutMs} ms，并发 {concurrency}"
+            + (protocol == PortScanProtocol.Udp ? $"，显示开放或过滤={(ShowOpenOrFiltered ? "开（最多 2,000 条）" : "关")}" : string.Empty));
+        if (protocol == PortScanProtocol.Udp)
+        {
+            AppendLog(AppLogLevel.Info,
+                "UDP 无连接探测：发送空数据报；收到应答 = 开放，收到 ICMP 端口不可达 = 关闭，超时无应答 = 开放或过滤（无法确认开放，可能被防火墙过滤；默认只统计不列出）");
+        }
 
         var progress = new Progress<PortScanProgress>(p =>
         {
@@ -642,10 +760,12 @@ public sealed partial class MainViewModel : ObservableObject
 
             PortScanProgress = p.Total > 0 ? p.Scanned * 100.0 / p.Total : 0;
             PortScanProgressText = $"{p.Scanned:N0} / {p.Total:N0}";
-            PortScanStatusText = $"正在扫描：已探测 {p.Scanned:N0} / {p.Total:N0} 个端口，发现 {p.OpenCount} 个开放端口";
+            PortScanStatusText = protocol == PortScanProtocol.Udp
+                ? $"正在扫描：已探测 {p.Scanned:N0} / {p.Total:N0} 个端口，确认开放 {p.OpenCount} 个，开放或过滤 {p.FilteredCount} 个"
+                : $"正在扫描：已探测 {p.Scanned:N0} / {p.Total:N0} 个端口，发现 {p.OpenCount} 个开放端口";
 
             if (p.NewOpenPort is not null && IsPortScanning
-                && !OpenPorts.Any(r => r.Port == p.NewOpenPort.Port))
+                && !OpenPorts.Any(r => r.Port == p.NewOpenPort.Port && r.Protocol == p.NewOpenPort.Protocol))
             {
                 OpenPorts.Add(p.NewOpenPort);
             }
@@ -654,35 +774,79 @@ public sealed partial class MainViewModel : ObservableObject
         var stopwatch = Stopwatch.StartNew();
         try
         {
-            var options = new PortScanOptions { TimeoutMs = timeoutMs, Concurrency = concurrency };
-            IReadOnlyList<PortScanResult> results = await _portScanService.ScanAsync(device.IPAddress, ports, options, progress, cts.Token);
+            var options = new PortScanOptions
+            {
+                TimeoutMs = timeoutMs,
+                Concurrency = concurrency,
+                Protocol = protocol,
+                ShowOpenOrFiltered = protocol == PortScanProtocol.Udp && ShowOpenOrFiltered,
+                MaxOpenOrFilteredResults = 2000
+            };
+            PortScanReport report = await _portScanService.ScanAsync(device.IPAddress, ports, options, progress, cts.Token);
             if (generation != _portScanGeneration)
             {
                 return;
             }
 
             stopwatch.Stop();
-            OpenPorts.Clear();
-            foreach (PortScanResult openPort in results)
-            {
-                OpenPorts.Add(openPort);
-            }
+            // 整体替换集合，只触发一次界面刷新，避免海量结果逐条 Add 卡死界面
+            OpenPorts.ReplaceAll(report.Results);
 
             PortScanProgress = 100;
             PortScanProgressText = $"{ports.Count:N0} / {ports.Count:N0}";
+            PortEmptyHint = DefaultPortEmptyHint;
 
-            if (results.Count == 0)
+            if (protocol == PortScanProtocol.Udp)
             {
-                PortScanStatusText = $"扫描完成：未发现开放端口（共探测 {ports.Count:N0} 个 TCP 端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒）";
-                AppendLog(AppLogLevel.Warn, $"端口扫描完成：目标 {device.IPAddress} 未发现开放端口，共探测 {ports.Count:N0} 个端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒");
+                int shownFilteredCount = report.Results.Count(r => r.State != "开放");
+                string listNote = string.Empty;
+                if (report.FilteredCount > 0)
+                {
+                    if (!ShowOpenOrFiltered)
+                    {
+                        listNote = "；列表仅列出确认开放端口";
+                        if (report.OpenCount == 0)
+                        {
+                            PortEmptyHint = $"未确认开放端口；开放或过滤 {report.FilteredCount:N0} 个（未列出，可勾选“显示开放或过滤”后重新扫描查看）";
+                        }
+                    }
+                    else if (shownFilteredCount < report.FilteredCount)
+                    {
+                        listNote = $"；开放或过滤仅列出前 {shownFilteredCount:N0} 个";
+                    }
+                }
+
+                if (report.OpenCount == 0 && report.FilteredCount == 0)
+                {
+                    PortScanStatusText = $"扫描完成：未发现开放端口（共探测 {report.Total:N0} 个 UDP 端口，关闭 {report.ClosedCount:N0} 个，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒）";
+                    AppendLog(AppLogLevel.Warn, $"UDP 端口扫描完成：目标 {device.IPAddress} 未发现开放端口，关闭 {report.ClosedCount:N0} 个，共探测 {report.Total:N0} 个端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒");
+                }
+                else
+                {
+                    PortScanStatusText = $"扫描完成：确认开放 {report.OpenCount:N0} 个，开放或过滤 {report.FilteredCount:N0} 个，关闭 {report.ClosedCount:N0} 个（共探测 {report.Total:N0} 个 UDP 端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒）{listNote}";
+                    AppendLog(report.OpenCount > 0 ? AppLogLevel.Info : AppLogLevel.Warn,
+                        $"UDP 端口扫描完成：目标 {device.IPAddress} 确认开放 {report.OpenCount:N0} 个，开放或过滤 {report.FilteredCount:N0} 个，关闭 {report.ClosedCount:N0} 个，共探测 {report.Total:N0} 个端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒{listNote}");
+                    foreach (PortScanResult result in report.Results)
+                    {
+                        if (result.State == "开放")
+                        {
+                            AppendLog(AppLogLevel.Info, $"  开放 {result.Port} · {result.Service} · UDP · {result.Description} · 耗时 {result.ConnectTimeText}");
+                        }
+                    }
+                }
+            }
+            else if (report.OpenCount == 0)
+            {
+                PortScanStatusText = $"扫描完成：未发现开放端口（共探测 {report.Total:N0} 个 TCP 端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒）";
+                AppendLog(AppLogLevel.Warn, $"端口扫描完成：目标 {device.IPAddress} 未发现开放端口，共探测 {report.Total:N0} 个 TCP 端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒");
             }
             else
             {
-                PortScanStatusText = $"扫描完成：发现 {results.Count} 个开放端口（共探测 {ports.Count:N0} 个 TCP 端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒）";
-                AppendLog(AppLogLevel.Info, $"端口扫描完成：目标 {device.IPAddress} 发现 {results.Count} 个开放端口，共探测 {ports.Count:N0} 个端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒");
-                foreach (PortScanResult result in results)
+                PortScanStatusText = $"扫描完成：发现 {report.OpenCount} 个开放端口（共探测 {report.Total:N0} 个 TCP 端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒）";
+                AppendLog(AppLogLevel.Info, $"端口扫描完成：目标 {device.IPAddress} 发现 {report.OpenCount} 个开放端口，共探测 {report.Total:N0} 个端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒");
+                foreach (PortScanResult result in report.Results)
                 {
-                    AppendLog(AppLogLevel.Info, $"  开放端口 {result.Port} · {result.Service} · {result.Protocol} · 连接耗时 {result.ConnectTimeText}");
+                    AppendLog(AppLogLevel.Info, $"  开放端口 {result.Port} · {result.Service} · TCP · 开放 · 连接耗时 {result.ConnectTimeText}");
                 }
             }
         }
@@ -690,8 +854,12 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (generation == _portScanGeneration)
             {
-                PortScanStatusText = $"已停止扫描：已发现 {OpenPorts.Count} 个开放端口";
-                AppendLog(AppLogLevel.Warn, $"端口扫描已取消，已发现 {OpenPorts.Count} 个开放端口");
+                PortScanStatusText = protocol == PortScanProtocol.Udp
+                    ? $"已停止扫描：已确认开放 {OpenPorts.Count} 个（开放或过滤结果仅在扫描完成后列出）"
+                    : $"已停止扫描：已发现 {OpenPorts.Count} 个开放端口";
+                AppendLog(AppLogLevel.Warn, protocol == PortScanProtocol.Udp
+                    ? $"UDP 端口扫描已取消，已确认开放 {OpenPorts.Count} 个"
+                    : $"端口扫描已取消，已发现 {OpenPorts.Count} 个开放端口");
             }
         }
         catch (Exception ex)
@@ -738,6 +906,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         OpenPorts.Clear();
+        PortEmptyHint = DefaultPortEmptyHint;
         PortScanProgress = 0;
         PortScanProgressText = string.Empty;
         PortScanStatusText = SelectedDevice is null
@@ -771,6 +940,7 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnIsPortScanningChanged(bool value)
     {
         OnPropertyChanged(nameof(CanEditPortSettings));
+        OnPropertyChanged(nameof(CanShowOpenOrFiltered));
         UpdateCommandStates();
     }
 
@@ -794,9 +964,17 @@ public sealed partial class MainViewModel : ObservableObject
         Logs.Add(entry);
         while (Logs.Count > MaxLogEntries)
         {
+            LogEntry oldest = Logs[0];
             Logs.RemoveAt(0);
+            VisibleLogs.Remove(oldest);
         }
 
+        if (MatchesLogFilter(entry))
+        {
+            VisibleLogs.Add(entry);
+        }
+
+        UpdateLogFilterSummary();
         LatestLogLevel = entry.Level;
         LatestLogText = entry.DisplayText;
     }
@@ -805,8 +983,128 @@ public sealed partial class MainViewModel : ObservableObject
     private void ClearLogs()
     {
         Logs.Clear();
+        VisibleLogs.Clear();
+        UpdateLogFilterSummary();
         LatestLogText = string.Empty;
         LatestLogLevel = AppLogLevel.Info;
+    }
+
+    // ===== 日志筛选（等级多选 / 快捷组合 / 关键字，持久化） =====
+
+    partial void OnIsDebugLogEnabledChanged(bool value) => HandleLogLevelFilterChanged();
+
+    partial void OnIsInfoLogEnabledChanged(bool value) => HandleLogLevelFilterChanged();
+
+    partial void OnIsWarnLogEnabledChanged(bool value) => HandleLogLevelFilterChanged();
+
+    partial void OnIsErrorLogEnabledChanged(bool value) => HandleLogLevelFilterChanged();
+
+    partial void OnLogKeywordChanged(string value)
+    {
+        if (_suppressLogFilter)
+        {
+            return;
+        }
+
+        RefreshVisibleLogs();
+        SaveLogFilterSettings();
+    }
+
+    partial void OnSelectedLogFilterPresetChanged(LogFilterPresetOption value)
+    {
+        if (_suppressLogFilter || value is null || value.IsCustom)
+        {
+            return;
+        }
+
+        _suppressLogFilter = true;
+        IsDebugLogEnabled = value.Debug;
+        IsInfoLogEnabled = value.Info;
+        IsWarnLogEnabled = value.Warn;
+        IsErrorLogEnabled = value.Error;
+        _suppressLogFilter = false;
+
+        RefreshVisibleLogs();
+        SaveLogFilterSettings();
+    }
+
+    [RelayCommand]
+    private void ResetLogFilter()
+    {
+        _suppressLogFilter = true;
+        IsDebugLogEnabled = true;
+        IsInfoLogEnabled = true;
+        IsWarnLogEnabled = true;
+        IsErrorLogEnabled = true;
+        LogKeyword = string.Empty;
+        SelectedLogFilterPreset = LogFilterPresets[0];
+        _suppressLogFilter = false;
+
+        RefreshVisibleLogs();
+        SaveLogFilterSettings();
+    }
+
+    private void HandleLogLevelFilterChanged()
+    {
+        if (_suppressLogFilter)
+        {
+            return;
+        }
+
+        LogFilterPresetOption matched = FindMatchingLogFilterPreset() ?? LogFilterPresets[^1];
+        if (!ReferenceEquals(SelectedLogFilterPreset, matched))
+        {
+            _suppressLogFilter = true;
+            SelectedLogFilterPreset = matched;
+            _suppressLogFilter = false;
+        }
+
+        RefreshVisibleLogs();
+        SaveLogFilterSettings();
+    }
+
+    private LogFilterPresetOption? FindMatchingLogFilterPreset() =>
+        LogFilterPresets.FirstOrDefault(p => p.Matches(IsDebugLogEnabled, IsInfoLogEnabled, IsWarnLogEnabled, IsErrorLogEnabled));
+
+    private bool MatchesLogFilter(LogEntry entry)
+    {
+        bool levelMatched = entry.Level switch
+        {
+            AppLogLevel.Debug => IsDebugLogEnabled,
+            AppLogLevel.Info => IsInfoLogEnabled,
+            AppLogLevel.Warn => IsWarnLogEnabled,
+            AppLogLevel.Error => IsErrorLogEnabled,
+            _ => true
+        };
+        if (!levelMatched)
+        {
+            return false;
+        }
+
+        string keyword = (LogKeyword ?? string.Empty).Trim();
+        return keyword.Length == 0 || entry.DisplayText.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void RefreshVisibleLogs()
+    {
+        VisibleLogs.ReplaceAll(Logs.Where(MatchesLogFilter));
+        UpdateLogFilterSummary();
+    }
+
+    private void UpdateLogFilterSummary()
+    {
+        LogFilterSummaryText = $"显示 {VisibleLogs.Count:N0} / {Logs.Count:N0} 条";
+    }
+
+    private void SaveLogFilterSettings()
+    {
+        AppSettings settings = _settings.Current;
+        settings.LogFilterDebug = IsDebugLogEnabled;
+        settings.LogFilterInfo = IsInfoLogEnabled;
+        settings.LogFilterWarn = IsWarnLogEnabled;
+        settings.LogFilterError = IsErrorLogEnabled;
+        settings.LogFilterKeyword = LogKeyword ?? string.Empty;
+        _settings.Save();
     }
 
     private void UpdateLogDirectoryInfo()
@@ -832,7 +1130,7 @@ public sealed partial class MainViewModel : ObservableObject
                 AppendLog(AppLogLevel.Warn, "保存日志目录设置失败：" + _settings.LastError);
             }
 
-            LogDirectoryText = _settings.Current.LogDirectory;
+            LogDirectoryText = _logService.Directory;
             UpdateLogDirectoryInfo();
             AppendLog(AppLogLevel.Info, $"日志存储目录已切换为：{_logService.Directory}");
         }
@@ -856,7 +1154,7 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void ResetLogDirectory()
     {
-        LogDirectoryText = string.Empty;
+        LogDirectoryText = _logService.DefaultDirectory;
         ApplyLogDirectory();
     }
 
@@ -902,7 +1200,7 @@ public sealed partial class MainViewModel : ObservableObject
     private void UpdateStatusSummary()
     {
         string deviceText = SelectedDevice is null ? "未选择设备" : $"已选 {SelectedDevice.IPAddress}";
-        StatusSummaryText = $"网卡 {Adapters.Count} 个 · 活跃设备 {ActiveDevices.Count} 台（{deviceText}） · 开放端口 {OpenPorts.Count} 个";
+        StatusSummaryText = $"网卡 {Adapters.Count} 个 · 活跃设备 {ActiveDevices.Count} 台（{deviceText}） · 扫描结果 {OpenPorts.Count} 个";
     }
 
     private static bool TryReadInt(string? text, int min, int max, string label, out int value, out string? error)

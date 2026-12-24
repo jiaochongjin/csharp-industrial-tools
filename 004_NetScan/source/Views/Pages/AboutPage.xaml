@@ -25,11 +25,65 @@
                            FontSize="12"
                            Margin="0,4,0,14" />
 
+                <TextBlock Text="v1.1.2.1"
+                           Foreground="{DynamicResource Brush.Accent}"
+                           FontSize="14"
+                           FontWeight="Bold" />
+                <TextBlock Text="（当前版本 · Bug 更新 · 发布日期：2026-12-24）"
+                           Foreground="{DynamicResource Brush.Sub}"
+                           Margin="0,2,0,8" />
+
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                    <Run Text="· 修复运行日志页“日志目录”输入框默认为空的问题：现在始终显示当前实际生效的日志目录（默认即软件所在目录），恢复默认后同样回显默认目录路径。" />
+                </TextBlock>
+
+                <TextBlock Text="v1.1.2.0"
+                           Foreground="{DynamicResource Brush.Accent}"
+                           FontSize="14"
+                           FontWeight="Bold" />
+                <TextBlock Text="（功能新增 · 发布日期：2026-12-24）"
+                           Foreground="{DynamicResource Brush.Sub}"
+                           Margin="0,2,0,8" />
+
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                    <Run Text="· 运行日志新增筛选：DEBUG / INFO / WARN / ERROR 等级多选，快捷组合（全部等级 / INFO 及以上 / 警告与错误 / 仅错误 / 自定义），按时间、等级、内容关键字包含匹配（不区分大小写）；筛选条件自动保存到 config\settings.json，下次启动保持。" />
+                    <LineBreak />
+                    <Run Text="· 更新记录为每个版本标注发布日期。" />
+                </TextBlock>
+
+                <TextBlock Text="v1.1.1.1"
+                           Foreground="{DynamicResource Brush.Accent}"
+                           FontSize="14"
+                           FontWeight="Bold" />
+                <TextBlock Text="（Bug 更新 · 发布日期：2026-12-24）"
+                           Foreground="{DynamicResource Brush.Sub}"
+                           Margin="0,2,0,8" />
+
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                    <Run Text="· 修复 UDP 扫描 1-65535 等大范围时界面无响应：UDP“开放或过滤”端口默认只统计数量、不逐条加入列表和日志；需要查看时可在端口扫描页勾选“显示开放或过滤”，最多列出前 2000 个。" />
+                    <LineBreak />
+                    <Run Text="· 扫描结果改为整体批量替换集合、一次刷新界面；仅对确认开放的端口逐条记录日志，避免海量结果导致界面卡死和日志文件暴涨。" />
+                </TextBlock>
+
+                <TextBlock Text="v1.1.1.0"
+                           Foreground="{DynamicResource Brush.Accent}"
+                           FontSize="14"
+                           FontWeight="Bold" />
+                <TextBlock Text="（功能新增 · 发布日期：2026-12-24）"
+                           Foreground="{DynamicResource Brush.Sub}"
+                           Margin="0,2,0,8" />
+
+                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                    <Run Text="· 新增 UDP 端口扫描：端口扫描页可选择 TCP 或 UDP 协议；UDP 采用空数据报探测，收到 UDP 应答判定为“开放”，收到 ICMP 端口不可达判定为“关闭”，超时无应答判定为“开放或过滤”。" />
+                    <LineBreak />
+                    <Run Text="· 常用端口预设随协议切换（UDP 内置 DNS、DHCP、NTP、SNMP、mDNS、EtherNet/IP 2222、PROFINET、BACnet/IP 等常用端口），服务名库补充 UDP 服务；结果列表增加“说明”列并展示 UDP 统计（确认开放 / 开放或过滤 / 关闭）。" />
+                </TextBlock>
+
                 <TextBlock Text="v1.1.0.3"
                            Foreground="{DynamicResource Brush.Accent}"
                            FontSize="14"
                            FontWeight="Bold" />
-                <TextBlock Text="（当前版本 · Bug 更新）"
+                <TextBlock Text="（Bug 更新 · 发布日期：2026-12-24）"
                            Foreground="{DynamicResource Brush.Sub}"
                            Margin="0,2,0,8" />
 
@@ -43,7 +97,7 @@
                            Foreground="{DynamicResource Brush.Accent}"
                            FontSize="14"
                            FontWeight="Bold" />
-                <TextBlock Text="（Bug 更新）"
+                <TextBlock Text="（Bug 更新 · 发布日期：2026-12-24）"
                            Foreground="{DynamicResource Brush.Sub}"
                            Margin="0,2,0,8" />
 
@@ -57,7 +111,7 @@
                            Foreground="{DynamicResource Brush.Accent}"
                            FontSize="14"
                            FontWeight="Bold" />
-                <TextBlock Text="（Bug 更新）"
+                <TextBlock Text="（Bug 更新 · 发布日期：2026-12-24）"
                            Foreground="{DynamicResource Brush.Sub}"
                            Margin="0,2,0,8" />
 
@@ -75,7 +129,7 @@
                            Foreground="{DynamicResource Brush.Accent}"
                            FontSize="14"
                            FontWeight="Bold" />
-                <TextBlock Text="（框架更新）"
+                <TextBlock Text="（框架更新 · 发布日期：2026-12-24）"
                            Foreground="{DynamicResource Brush.Sub}"
                            Margin="0,2,0,8" />
 
@@ -89,7 +143,7 @@
                            Foreground="{DynamicResource Brush.Accent}"
                            FontSize="14"
                            FontWeight="Bold" />
-                <TextBlock Text="（初版发布）"
+                <TextBlock Text="（初版发布 · 发布日期：2026-12-24）"
                            Foreground="{DynamicResource Brush.Sub}"
                            Margin="0,2,0,8" />
 
@@ -115,7 +169,7 @@
                            FontWeight="SemiBold"
                            Margin="0,0,0,6" />
                 <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Sub}" LineHeight="22">
-                    <Run Text="本软件仅用于已获授权的本地网络巡检：端口扫描采用 TCP 连接探测（connect scan），不发送任何应用层数据，不进行漏洞利用或弱口令尝试。" />
+                    <Run Text="本软件仅用于已获授权的本地网络巡检：TCP 端口扫描采用连接探测（connect scan），UDP 端口扫描仅发送空数据报，不发送任何应用层数据，不进行漏洞利用或弱口令尝试。" />
                     <LineBreak />
                     <Run Text="ICMP 被防火墙拦截的设备可能漏报，可勾选“ARP 补充探测”（仅对本网段有效）；扫描范围为所选网卡 IPv4 子网的可用主机地址，最大支持 /16（65534 个地址）。" />
                     <LineBreak />

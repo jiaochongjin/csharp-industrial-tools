@@ -9,4 +9,16 @@ public sealed class AppSettings
 
     /// <summary>自定义日志目录；空白表示默认（软件所在目录）。</summary>
     public string LogDirectory { get; set; } = string.Empty;
+
+    /// <summary>日志筛选：各等级是否显示。</summary>
+    public bool LogFilterDebug { get; set; } = true;
+
+    public bool LogFilterInfo { get; set; } = true;
+
+    public bool LogFilterWarn { get; set; } = true;
+
+    public bool LogFilterError { get; set; } = true;
+
+    /// <summary>日志筛选：关键字（空白表示不过滤）。</summary>
+    public string LogFilterKeyword { get; set; } = string.Empty;
 }

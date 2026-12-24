@@ -44,8 +44,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>NetScan 局域网扫描工具</h1>
-  <div class="sub">版本 v1.1.0.3 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
-  <div><span class="tag">网卡选择</span><span class="tag">活跃 IP 扫描</span><span class="tag">ICMP + ARP 双阶段</span><span class="tag">TCP 端口扫描</span><span class="tag">四级日志落盘</span><span class="tag">跟随系统主题</span></div>
+  <div class="sub">版本 v1.1.2.1 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
+  <div><span class="tag">网卡选择</span><span class="tag">活跃 IP 扫描</span><span class="tag">ICMP + ARP 双阶段</span><span class="tag">TCP / UDP 端口扫描</span><span class="tag">日志分级与筛选</span><span class="tag">日志落盘与目录设置</span><span class="tag">跟随系统主题</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
 
@@ -56,7 +56,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <tr><td><code>NetScan.exe</code></td><td>主程序（单文件、框架依赖 .NET 10 Desktop Runtime）；运行时在软件目录写入 <code>NetScan-yyyyMMdd.log</code> 日志</td></tr>
     <tr><td><code>NetScan-src.zip</code></td><td>工程源码压缩包（不含 bin / obj / 日志 / 可执行产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
-    <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择（深色 / 浅色 / 跟随系统）与自定义日志目录</td></tr>
+    <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择（深色 / 浅色 / 跟随系统）、自定义日志目录与日志筛选条件（等级多选 / 关键字）</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标与项目文件 <code>NetScan.csproj</code></td></tr>
   </table>
 </div>
@@ -81,30 +81,35 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>列：IP 地址、主机名、MAC 地址、延迟、探测方式、备注（本机）</li>
     <li>自动选中第一台非本机设备，选中后可直接“端口扫描选中设备”进入端口扫描页</li>
   </ul></div>
-  <div class="card"><h3>TCP 端口扫描</h3><ul>
+  <div class="card"><h3>端口扫描（TCP / UDP）</h3><ul>
     <li>目标为设备发现页选中的活跃设备，支持“去设备发现页选择”返回</li>
-    <li>端口预设：常用端口（含 S7 102、Modbus TCP 502、EtherNet/IP 44818、OPC UA 4840 等工业端口）、1-1024、1-65535、自定义</li>
+    <li>端口扫描页可选择扫描协议：<b>TCP 连接探测</b> 或 <b>UDP 数据报探测</b></li>
+    <li>端口预设随协议切换（含 S7 102、Modbus TCP 502、EtherNet/IP 44818、OPC UA 4840 等工业端口；UDP 含 DNS、DHCP、NTP、SNMP、mDNS、PROFINET、BACnet/IP 等常用端口），另有 1-1024、1-65535、自定义</li>
     <li>自定义端口支持 <code>80,443,8000-8100</code> 形式的列表与范围组合，实时预览端口数量</li>
-    <li>TCP connect 探测（只建立连接，不发送任何应用层数据），可设置连接超时与并发数，支持停止与清空结果</li>
-    <li>结果列：端口、服务、协议、状态、连接耗时、说明；实时进度与已发现数量</li>
+    <li>TCP：connect 探测（只建立连接，不发送任何应用层数据），收到连接成功即“开放”</li>
+    <li>UDP：发送空数据报探测；收到 UDP 应答 = “开放”，收到 ICMP 端口不可达 = “关闭”（不列出），超时无应答 = “开放或过滤”；不发送任何应用层数据</li>
+    <li>UDP 大范围扫描（如 1-65535）默认只统计“开放或过滤”数量、不逐条加入结果和日志；勾选“显示开放或过滤”可列出，最多显示前 2000 个；结果集合整体批量替换刷新，仅对确认开放端口逐条写日志</li>
+    <li>可设置探测超时与并发数，支持停止与清空结果；结果列：端口、服务、协议、状态、耗时、说明；实时进度与统计（TCP：开放 / 关闭；UDP：确认开放 / 开放或过滤 / 关闭）</li>
   </ul></div>
-  <div class="card"><h3>日志功能</h3><ul>
+  <div class="card"><h3>日志功能与筛选</h3><ul>
     <li>DEBUG（灰）/ INFO（浅色）/ WARN（黄）/ ERROR（红）四级分级着色</li>
-    <li>按时间从旧到新排列，最新在底部；打开日志页、切换日志页或新增日志时自动滚动到底部</li>
+    <li>按时间从旧到新排列，最新在底部；打开日志页、切换日志页、筛选变化或新增日志时自动滚动到底部</li>
+    <li>日志筛选：DEBUG / INFO / WARN / ERROR 等级多选（勾选即生效）；快捷组合（全部等级 / INFO 及以上（隐藏 DEBUG）/ 警告与错误（WARN+ERROR）/ 仅错误（ERROR）/ 自定义）；关键字按时间、等级、内容包含匹配（不区分大小写）；支持一键“重置筛选”，显示“显示 X / Y 条”</li>
+    <li>筛选只影响界面显示，不删除界面日志、不影响日志落文件与自动滚动；筛选条件即时持久化到 <code>config\settings.json</code>，重启后保持</li>
     <li>底部状态栏左侧显示最新一条日志（<code>HH:mm:ss.fff [级别] 内容</code>）并按级别着色</li>
     <li>Serilog 写入文件，按天滚动，保留最近 31 天；默认存软件所在目录</li>
-    <li>可在“运行日志”页输入或选择目录、应用、恢复默认、打开目录；自定义目录持久化到 <code>config\settings.json</code></li>
+    <li>“运行日志”页“日志目录”输入框始终显示当前实际生效的目录（默认即软件完整路径）；可输入或“选择目录…”、应用、恢复默认、打开目录；自定义目录持久化到 <code>config\settings.json</code></li>
   </ul></div>
   <div class="card"><h3>界面 / 主题 / 图标</h3><ul>
     <li>WPF-UI：FluentWindow + 左侧 NavigationView 侧边栏，导航顺序“设备发现 → 端口扫描 → 运行日志 → 更新记录”</li>
-    <li>标题栏右侧主题下拉：跟随系统 / 深色 / 浅色，即时生效并持久化；首次启动默认跟随系统</li>
+    <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，即时生效并持久化；首次启动默认跟随系统</li>
     <li>同一栏按钮、输入框、下拉框、复选框统一 26 px 高度并保留间距；按钮悬停稍浅、按下更深，禁用文字深浅模式均可读</li>
     <li>滚轮跟随鼠标：设备列表、端口列表、运行日志、更新记录等可滚动区域优先滚动鼠标下控件，到达顶部 / 底部边界后再交给外层；各页面高度贴合内容视口，内层控件独立滚动</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；用同名 <code>app.ico</code> 直接覆盖即可替换</li>
   </ul></div>
   <div class="card"><h3>版本号与更新记录</h3><ul>
-    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.1.0.3</code></li>
-    <li>标题栏、底部状态与“更新记录”页均显示版本；更新记录按版本倒序、强调色版本号并标注当前版本 / 初版发布</li>
+    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.1.2.1</code></li>
+    <li>标题栏、底部状态与“更新记录”页均显示版本；更新记录按版本倒序、强调色版本号，每个版本均标注发布日期（<code>YYYY-MM-DD</code>），并标注当前版本 / 初版发布</li>
     <li>更新记录页使用页面内 <code>ScrollViewer</code> 滚动并禁用横向滚动，长文本自动换行完整显示；滚轮优先滚动更新记录，到边界后再交给外层</li>
     <li>更新记录页说明最近几个版本的更新内容与原因，并在页面底部附功能边界说明</li>
   </ul></div>
@@ -113,12 +118,16 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <h2>三、版本记录</h2>
 <div class="card">
   <table>
-    <tr><th>版本</th><th>类型</th><th>更新内容</th></tr>
-    <tr><td><code>v1.1.0.3</code></td><td>Bug 更新（当前版本）</td><td>修复滚轮跟随鼠标滚动：页面高度贴合 NavigationView 内容视口，避免外层页面抢走滚轮，鼠标停在活跃设备列表、开放端口列表、运行日志或更新记录页时，滚轮直接滚动当前控件，滚到顶部 / 底部边界后再冒泡给外层；更新记录页重新使用页面内 ScrollViewer 并禁用横向滚动，长文本自动换行完整显示。</td></tr>
-    <tr><td><code>v1.1.0.2</code></td><td>Bug 更新</td><td>修复启动后进入更新记录页触发 <code>StaticResourceHolder</code> 异常（移除了对不存在的 <code>ScrollViewerStyle</code> 资源的引用）；修复关闭窗口时 <code>SystemThemeWatcher.UnWatch</code> 抛出窗口句柄无效异常，主题监听增加安全启停。</td></tr>
-    <tr><td><code>v1.1.0.1</code></td><td>Bug 更新</td><td>首次启动默认主题改为跟随系统；接入 <code>Assets\app.ico</code> 应用图标（含标题栏）；全局附加行为实现滚轮跟随鼠标；底部状态栏最新日志按等级着色；设备发现、端口扫描页补齐页面标题与一行说明。</td></tr>
-    <tr><td><code>v1.1.0.0</code></td><td>性能优化 / 框架更新</td><td>活跃 IP 扫描拆分为 ICMP Ping + ARP 补充探测两阶段；默认 Ping 超时 800→300 ms、并发 64→128；Ping 无响应地址改用独立工作线程并发 SendARP，不再占用线程池；按阶段显示进度与状态。实测 /24 网段由约 29 秒降至约 8~9 秒（关闭 ARP 约 3.4 秒）。</td></tr>
-    <tr><td><code>v1.0.0.0</code></td><td>初版发布</td><td>网卡枚举与网段计算、活跃 IP 扫描、TCP 端口扫描、四级文件日志与自定义日志目录、深色/浅色/跟随系统主题、更新记录页。</td></tr>
+    <tr><th>版本</th><th>类型</th><th>发布日期</th><th>更新内容</th></tr>
+    <tr><td><code>v1.1.2.1</code></td><td>Bug 更新（当前版本）</td><td>2026-12-24</td><td>修复运行日志页“日志目录”输入框默认为空的问题：现在始终显示当前实际生效的日志目录（默认即软件所在目录），恢复默认后同样回显默认目录路径；配置仍保留“默认（软件所在目录）”模式。</td></tr>
+    <tr><td><code>v1.1.2.0</code></td><td>功能新增</td><td>2026-12-24</td><td>运行日志新增筛选：DEBUG / INFO / WARN / ERROR 等级多选，快捷组合（全部等级 / INFO 及以上 / 警告与错误 / 仅错误 / 自定义），关键字按时间、等级、内容包含匹配（不区分大小写）；筛选条件自动保存到 <code>config\settings.json</code>；更新记录为每个版本标注发布日期。</td></tr>
+    <tr><td><code>v1.1.1.1</code></td><td>Bug 更新</td><td>2026-12-24</td><td>修复 UDP 扫描 1-65535 等大范围时界面无响应：UDP“开放或过滤”默认只统计数量，勾选“显示开放或过滤”最多列出前 2000 个；结果批量刷新，仅对确认开放端口逐条记日志，避免界面卡死与日志暴涨。</td></tr>
+    <tr><td><code>v1.1.1.0</code></td><td>功能新增</td><td>2026-12-24</td><td>新增 UDP 端口扫描：空数据报探测，应答 = 开放，ICMP 端口不可达 = 关闭，超时无应答 = 开放或过滤；端口预设与服务名随协议切换，结果增加“说明”列与 UDP 统计。</td></tr>
+    <tr><td><code>v1.1.0.3</code></td><td>Bug 更新</td><td>2026-12-24</td><td>修复滚轮跟随鼠标滚动：页面高度贴合 NavigationView 内容视口，避免外层页面抢走滚轮，鼠标停在活跃设备列表、开放端口列表、运行日志或更新记录页时，滚轮直接滚动当前控件，滚到顶部 / 底部边界后再冒泡给外层；更新记录页重新使用页面内 ScrollViewer 并禁用横向滚动，长文本自动换行完整显示。</td></tr>
+    <tr><td><code>v1.1.0.2</code></td><td>Bug 更新</td><td>2026-12-24</td><td>修复启动后进入更新记录页触发 <code>StaticResourceHolder</code> 异常（移除了对不存在的 <code>ScrollViewerStyle</code> 资源的引用）；修复关闭窗口时 <code>SystemThemeWatcher.UnWatch</code> 抛出窗口句柄无效异常，主题监听增加安全启停。</td></tr>
+    <tr><td><code>v1.1.0.1</code></td><td>Bug 更新</td><td>2026-12-24</td><td>首次启动默认主题改为跟随系统；接入 <code>Assets\app.ico</code> 应用图标（含标题栏）；全局附加行为实现滚轮跟随鼠标；底部状态栏最新日志按等级着色；设备发现、端口扫描页补齐页面标题与一行说明。</td></tr>
+    <tr><td><code>v1.1.0.0</code></td><td>性能优化 / 框架更新</td><td>2026-12-24</td><td>活跃 IP 扫描拆分为 ICMP Ping + ARP 补充探测两阶段；默认 Ping 超时 800→300 ms、并发 64→128；Ping 无响应地址改用独立工作线程并发 SendARP，不再占用线程池；按阶段显示进度与状态。实测 /24 网段由约 29 秒降至约 8~9 秒（关闭 ARP 约 3.4 秒）。</td></tr>
+    <tr><td><code>v1.0.0.0</code></td><td>初版发布</td><td>2026-12-24</td><td>网卡枚举与网段计算、活跃 IP 扫描、TCP 端口扫描、四级文件日志与自定义日志目录、深色/浅色/跟随系统主题、更新记录页。</td></tr>
   </table>
 </div>
 
@@ -129,8 +138,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="row">
       <div class="box accent"><b>MainWindow.xaml(.cs)</b><span>FluentWindow 标题栏（主题下拉、版本、图标）、NavigationView 侧边栏、底部状态栏（最新日志着色 + 状态汇总）</span></div>
       <div class="box"><b>Pages / DiscoveryPage</b><span>设备发现：网卡选择、扫描参数、进度、活跃设备 DataGrid</span></div>
-      <div class="box"><b>Pages / PortScanPage</b><span>端口扫描：目标设备、端口预设、进度、开放端口 DataGrid</span></div>
-      <div class="box"><b>Pages / LogPage</b><span>运行日志：分级着色列表、自动滚底、日志目录设置</span></div>
+      <div class="box"><b>Pages / PortScanPage</b><span>端口扫描：目标设备、协议（TCP / UDP）、端口预设、进度、结果 DataGrid</span></div>
+      <div class="box"><b>Pages / LogPage</b><span>运行日志：分级着色、等级多选 / 快捷组合 / 关键字筛选、自动滚底、日志目录设置</span></div>
       <div class="box"><b>Pages / AboutPage</b><span>更新记录（版本倒序）与功能边界说明</span></div>
     </div>
   </div>
@@ -138,7 +147,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="layer">
     <div class="lt">视图模型层 · ViewModels</div>
     <div class="row">
-      <div class="box accent"><b>MainViewModel</b><span>网卡刷新与选择、活跃 IP 扫描编排（参数校验 / 进度 / 取消）、端口扫描编排、设备选择与页间导航、主题切换、日志集合与日志目录、状态栏汇总、版本号</span></div>
+      <div class="box accent"><b>MainViewModel</b><span>网卡刷新与选择、活跃 IP 扫描编排（参数校验 / 进度 / 取消）、TCP / UDP 端口扫描编排、设备选择与页间导航、主题切换、日志集合与筛选（VisibleLogs）、日志目录、状态栏汇总、版本号</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>通过 Service 接口调用（构造函数依赖注入）</small></div>
@@ -146,8 +155,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="lt">服务与核心层 · Services / Core</div>
     <div class="row">
       <div class="box"><b>Services 接口</b><span>INetworkAdapterService · IHostScanService · IPortScanService · IThemeService · IFolderPickerService · IFileLogService</span></div>
-      <div class="box accent"><b>Core / Network</b><span>SubnetCalculator 网段与地址换算 · PortCatalog 端口预设（工业端口）· PortSpecParser 自定义端口解析</span></div>
-      <div class="box"><b>Core / Models</b><span>NetworkAdapterInfo · ActiveDevice · HostScanOptions / HostScanProgress · PortScanPreset / PortScanResult / PortScanOptions / PortScanProgress</span></div>
+      <div class="box accent"><b>Core / Network</b><span>SubnetCalculator 网段与地址换算 · PortCatalog 端口预设（TCP / UDP 工业端口）· PortSpecParser 自定义端口解析</span></div>
+      <div class="box"><b>Core / Models</b><span>NetworkAdapterInfo · ActiveDevice · HostScanOptions / HostScanProgress · PortScanProtocol · PortScanPreset / PortScanResult / PortScanOptions / PortScanProgress · LogFilterPresetOption</span></div>
+      <div class="box"><b>Core / Collections</b><span>RangeObservableCollection：ReplaceAll 批量替换并一次刷新（端口结果 / 筛选后日志）</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>基础设施实现</small></div>
@@ -155,12 +165,12 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="lt">基础设施层 · Infrastructure</div>
     <div class="row">
       <div class="box accent"><b>Network / HostScanService</b><span>阶段一 Parallel.ForEachAsync 异步 Ping（受控并发 + 取消）；阶段二 LongRunning 独立工作线程队列执行 SendARP（最多 256 线程）；IProgress 上报总体与阶段进度</span></div>
-      <div class="box"><b>Network / PortScanService</b><span>TcpClient TCP connect 探测，受控并发、超时、取消与进度上报</span></div>
+      <div class="box"><b>Network / PortScanService</b><span>TCP：TcpClient connect 探测；UDP：Socket(Dgram) 空数据报探测（应答 / ICMP 不可达 / 超时）；受控并发、超时、取消与进度上报</span></div>
       <div class="box"><b>Network / ArpHelper</b><span>Windows iphlpapi!SendARP 获取 MAC，修正字节序并过滤组播 / 广播 MAC</span></div>
       <div class="box"><b>Network / HostNameResolver</b><span>反向 DNS 解析主机名，超时跳过</span></div>
       <div class="box"><b>Network / NetworkAdapterService</b><span>NetworkInterface 枚举 IPv4 网卡、过滤与排序</span></div>
       <div class="box"><b>Logging / FileLogService</b><span>Serilog 4.4.2 + Serilog.Sinks.File：四级日志、按天滚动保留 31 天、默认软件目录、切换自定义目录</span></div>
-      <div class="box"><b>Settings / AppSettingsService</b><span>config\settings.json 持久化主题与日志目录，原子写入</span></div>
+      <div class="box"><b>Settings / AppSettingsService</b><span>config\settings.json 持久化主题、日志目录与日志筛选条件（等级多选 / 关键字），原子写入</span></div>
       <div class="box"><b>Theme / ThemeService · ThemePalette</b><span>WPF-UI ApplicationThemeManager / SystemThemeWatcher，深 / 浅 / 跟随系统与自定义画刷同步替换</span></div>
       <div class="box"><b>Behaviors / ScrollViewerHelper</b><span>附加行为：滚轮先滚鼠标下控件，到边界后冒泡外层</span></div>
       <div class="box"><b>FolderPickerService</b><span>Microsoft.Win32.OpenFolderDialog 选择日志目录</span></div>
@@ -171,17 +181,18 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="lt">外部依赖与输出</div>
     <div class="row">
       <div class="box"><b>NuGet 库</b><span>WPF-UI 4.3.0 · CommunityToolkit.Mvvm 8.4.2 · Microsoft.Extensions.DependencyInjection 10.0.8 · Serilog 4.4.2 · Serilog.Sinks.File 8.0.0</span></div>
-      <div class="box"><b>系统能力</b><span>.NET 10 内置 Ping / TcpClient / NetworkInterface · Windows iphlpapi!SendARP</span></div>
-      <div class="box accent"><b>局域网设备</b><span>ICMP / ARP 活跃探测 · TCP 端口探测 · 反向 DNS</span></div>
+      <div class="box"><b>系统能力</b><span>.NET 10 内置 Ping / TcpClient / Socket(Dgram) / NetworkInterface · Windows iphlpapi!SendARP</span></div>
+      <div class="box accent"><b>局域网设备</b><span>ICMP / ARP 活跃探测 · TCP / UDP 端口探测 · 反向 DNS</span></div>
     </div>
   </div>
 </div>
-<div class="card note"><b>关键流程：</b>选择网卡（NetworkAdapterService + SubnetCalculator）→ 点击“开始扫描活跃 IP”→ MainViewModel 校验 Ping 超时 / 并发数并生成 CancellationToken → HostScanService 阶段一并发 Ping 活跃地址并解析 MAC / 主机名，阶段二用独立工作线程对 Ping 无响应地址并发 SendARP → IProgress&lt;HostScanProgress&gt; 切回 UI 更新进度、状态与活跃设备列表 → 选中设备进入“端口扫描”→ PortScanService 对预设 / 自定义端口并发 TCP connect → 结果更新开放端口列表；全过程写入 Logger 与界面日志，并同步落盘。</div>
+<div class="card note"><b>关键流程：</b>选择网卡（NetworkAdapterService + SubnetCalculator）→ 点击“开始扫描活跃 IP”→ MainViewModel 校验 Ping 超时 / 并发数并生成 CancellationToken → HostScanService 阶段一并发 Ping 活跃地址并解析 MAC / 主机名，阶段二用独立工作线程对 Ping 无响应地址并发 SendARP → IProgress&lt;HostScanProgress&gt; 切回 UI 更新进度、状态与活跃设备列表 → 选中设备进入“端口扫描”→ 选择 TCP / UDP 与端口预设 → PortScanService 并发 TCP connect 或 UDP 空数据报探测 → 结果批量更新结果列表（UDP“开放或过滤”默认只计数）→ 全过程写入 FileLogService 与界面日志并同步落盘；MainViewModel 按等级 / 快捷组合 / 关键字筛选出 VisibleLogs 供运行日志页显示，筛选条件变化即写入配置。</div>
 
 <h2>五、使用与注意事项</h2>
 <div class="card">
   <ul>
-    <li>请仅对已获授权的本地网络进行巡检：端口扫描为 TCP connect 探测，不发送应用层数据，不进行漏洞利用或弱口令尝试。</li>
+    <li>请仅对已获授权的本地网络进行巡检：TCP 端口扫描为 connect 探测，UDP 端口扫描仅发送空数据报，均不发送任何应用层数据，不进行漏洞利用或弱口令尝试。</li>
+    <li>UDP 无连接，超时无应答仅表示“开放或过滤”（可能被防火墙过滤）；扫描 1-65535 等大范围时建议保持“显示开放或过滤”未勾选，避免大量结果影响查看；勾选后最多列出前 2000 个“开放或过滤”。</li>
     <li>ICMP 被防火墙拦截的设备可能漏报，可保持勾选“ARP 补充探测”（仅对所选网卡所在本网段有效）；ARP 对无响应地址单次约 3~4 秒，已并发处理，网段越大耗时越长，只需快速发现常规在线设备时可关闭该选项。</li>
     <li>扫描范围最大支持 /16（65,534 个地址），网段过大时请选择掩码更大的网卡或关闭 ARP 补充探测。</li>
     <li>日志文件与 <code>config\settings.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可。</li>

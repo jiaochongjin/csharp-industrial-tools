@@ -20,7 +20,7 @@
                 <Grid>
                     <StackPanel>
                         <TextBlock Text="端口扫描" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,2" />
-                        <TextBlock Text="选择目标设备后按预设或自定义端口范围探测开放 TCP 端口"
+                        <TextBlock Text="选择目标设备后按预设或自定义端口范围探测开放 TCP / UDP 端口"
                                    Foreground="{DynamicResource Brush.Sub}"
                                    FontSize="12" />
                     </StackPanel>
@@ -51,9 +51,16 @@
         <!-- 扫描设置 -->
         <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
             <StackPanel>
-                <TextBlock Text="端口扫描设置（TCP connect）" Style="{StaticResource SectionTitleStyle}" />
+                <TextBlock Text="端口扫描设置（TCP connect / UDP 探测）" Style="{StaticResource SectionTitleStyle}" />
 
                 <WrapPanel Margin="0,0,0,8">
+                    <TextBlock Text="扫描协议" Style="{StaticResource CaptionStyle}" />
+                    <ComboBox ItemsSource="{Binding PortProtocols}"
+                              SelectedItem="{Binding SelectedPortProtocol, Mode=TwoWay}"
+                              DisplayMemberPath="DisplayName"
+                              Width="170"
+                              IsEnabled="{Binding CanEditPortSettings}"
+                              AutomationProperties.Name="扫描协议" />
                     <TextBlock Text="端口预设" Style="{StaticResource CaptionStyle}" />
                     <ComboBox ItemsSource="{Binding PortPresets}"
                               SelectedItem="{Binding SelectedPortPreset, Mode=TwoWay}"
@@ -73,7 +80,7 @@
                 </WrapPanel>
 
                 <WrapPanel Margin="0,0,0,8">
-                    <TextBlock Text="连接超时(ms)" Style="{StaticResource CaptionStyle}" />
+                    <TextBlock Text="探测超时(ms)" Style="{StaticResource CaptionStyle}" />
                     <TextBox Text="{Binding PortTimeoutText, UpdateSourceTrigger=PropertyChanged}"
                              Width="56"
                              IsEnabled="{Binding CanEditPortSettings}"
@@ -83,6 +90,11 @@
                              Width="52"
                              IsEnabled="{Binding CanEditPortSettings}"
                              AutomationProperties.Name="端口扫描并发数" />
+                    <CheckBox Content="显示开放或过滤"
+                              IsChecked="{Binding ShowOpenOrFiltered, Mode=TwoWay}"
+                              IsEnabled="{Binding CanShowOpenOrFiltered}"
+                              ToolTip="UDP 超时无应答端口数量可能很多，默认不列出只统计数量；勾选后最多列出前 2000 个"
+                              AutomationProperties.Name="显示开放或过滤" />
                     <Button Content="开始扫描端口"
                             Command="{Binding StartPortScanCommand}"
                             Style="{StaticResource AccentButtonStyle}"
@@ -130,34 +142,38 @@
 
                 <Grid Grid.Row="0" Margin="0,0,0,8">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="开放端口" Style="{StaticResource SectionTitleStyle}" Margin="0" />
+                        <TextBlock Text="扫描结果" Style="{StaticResource SectionTitleStyle}" Margin="0" />
                         <TextBlock Text="{Binding OpenPorts.Count, StringFormat='共 {0} 个'}"
                                    Foreground="{DynamicResource Brush.Sub}"
                                    VerticalAlignment="Center"
-                                   Margin="12,0,0,0" />
-                        <TextBlock Text="仅列出可建立 TCP 连接的端口，不发送任何应用层数据"
+                                   Margin="8,0,0,0" />
+                        <TextBlock Text="{Binding PortResultHint}"
                                    Foreground="{DynamicResource Brush.Sub}"
+                                   TextWrapping="Wrap"
                                    VerticalAlignment="Center"
-                                   Margin="16,0,0,0" />
+                                   Margin="12,0,0,0" />
                     </StackPanel>
                 </Grid>
 
                 <DataGrid Grid.Row="1"
                           ItemsSource="{Binding OpenPorts}"
-                          AutomationProperties.Name="开放端口列表">
+                          AutomationProperties.Name="扫描结果列表">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="端口" Binding="{Binding Port}" Width="96" />
-                        <DataGridTextColumn Header="服务" Binding="{Binding Service}" Width="220" />
-                        <DataGridTextColumn Header="协议" Binding="{Binding Protocol}" Width="84" />
-                        <DataGridTextColumn Header="状态" Binding="{Binding State}" Width="84" />
-                        <DataGridTextColumn Header="连接耗时" Binding="{Binding ConnectTimeText}" Width="110" />
-                        <DataGridTextColumn Header="说明" Binding="{Binding Port, StringFormat='TCP {0} 可建立连接'}" Width="*" />
+                        <DataGridTextColumn Header="端口" Binding="{Binding Port}" Width="80" />
+                        <DataGridTextColumn Header="服务" Binding="{Binding Service}" Width="200" />
+                        <DataGridTextColumn Header="协议" Binding="{Binding Protocol}" Width="70" />
+                        <DataGridTextColumn Header="状态" Binding="{Binding State}" Width="110" />
+                        <DataGridTextColumn Header="耗时" Binding="{Binding ConnectTimeText}" Width="90" />
+                        <DataGridTextColumn Header="说明" Binding="{Binding Description}" Width="*" />
                     </DataGrid.Columns>
                 </DataGrid>
 
                 <TextBlock Grid.Row="1"
-                           Text="暂无开放端口结果。请选择目标设备与端口预设后点击“开始扫描端口”。"
+                           Text="{Binding PortEmptyHint}"
                            Foreground="{DynamicResource Brush.Sub}"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"
+                           Margin="20,0"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
                            IsHitTestVisible="False">

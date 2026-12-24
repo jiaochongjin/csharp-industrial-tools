@@ -14,6 +14,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
@@ -60,9 +61,54 @@
                                Margin="400,0,0,0" />
                 </Grid>
 
-                <ListBox Grid.Row="3"
+                <!-- 日志筛选：等级多选 / 快捷组合 / 关键字，持久化到 config/settings.json -->
+                <Border Grid.Row="3" Style="{StaticResource InfoStripStyle}" Margin="0,0,0,8" Padding="10,8">
+                    <StackPanel>
+                        <WrapPanel Margin="0,0,0,6">
+                            <TextBlock Text="日志等级" Style="{StaticResource CaptionStyle}" />
+                            <CheckBox Content="DEBUG"
+                                      IsChecked="{Binding IsDebugLogEnabled, Mode=TwoWay}"
+                                      AutomationProperties.Name="筛选等级 DEBUG" />
+                            <CheckBox Content="INFO"
+                                      IsChecked="{Binding IsInfoLogEnabled, Mode=TwoWay}"
+                                      AutomationProperties.Name="筛选等级 INFO" />
+                            <CheckBox Content="WARN"
+                                      IsChecked="{Binding IsWarnLogEnabled, Mode=TwoWay}"
+                                      AutomationProperties.Name="筛选等级 WARN" />
+                            <CheckBox Content="ERROR"
+                                      IsChecked="{Binding IsErrorLogEnabled, Mode=TwoWay}"
+                                      AutomationProperties.Name="筛选等级 ERROR" />
+                            <TextBlock Text="快捷组合" Style="{StaticResource CaptionStyle}" Margin="4,0,6,0" />
+                            <ComboBox ItemsSource="{Binding LogFilterPresets}"
+                                      SelectedItem="{Binding SelectedLogFilterPreset, Mode=TwoWay}"
+                                      DisplayMemberPath="Name"
+                                      Width="220"
+                                      AutomationProperties.Name="日志筛选快捷组合" />
+                            <Button Content="重置筛选"
+                                    Command="{Binding ResetLogFilterCommand}"
+                                    MinWidth="76" />
+                            <TextBlock Text="{Binding LogFilterSummaryText}"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       VerticalAlignment="Center"
+                                       Margin="4,0,0,0" />
+                        </WrapPanel>
+                        <WrapPanel>
+                            <TextBlock Text="关键字" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding LogKeyword, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="300"
+                                     AutomationProperties.Name="日志筛选关键字"
+                                     ToolTip="匹配时间 / 等级 / 内容，不区分大小写" />
+                            <TextBlock Text="按时间 / 等级 / 内容包含匹配（不区分大小写），筛选条件自动保存"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="12"
+                                       VerticalAlignment="Center" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <ListBox Grid.Row="4"
                          x:Name="LogList"
-                         ItemsSource="{Binding Logs}"
+                         ItemsSource="{Binding VisibleLogs}"
                          Style="{StaticResource LogListBoxStyle}" />
             </Grid>
         </Border>
