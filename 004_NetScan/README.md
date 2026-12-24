@@ -1,6 +1,6 @@
 # NetScan 局域网扫描工具 · 源码分发包
 
-- 版本：v1.1.3.1
+- 版本：v1.1.3.2
 - 发布日期：2026-12-24
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
 - 界面库：WPF-UI 4.3.0　MVVM：CommunityToolkit.Mvvm 8.4.2　日志：Serilog 4.4.2
