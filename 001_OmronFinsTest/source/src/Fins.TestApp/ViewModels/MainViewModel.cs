@@ -1398,7 +1398,7 @@ public sealed class MainViewModel : ObservableObject
             Logs.RemoveAt(0);
         }
 
-        LatestLogText = $"[{entry.Timestamp:HH:mm:ss}] {entry.Message}";
+        LatestLogText = entry.DisplayText;
         LatestLogLevel = entry.Level;
     }
 

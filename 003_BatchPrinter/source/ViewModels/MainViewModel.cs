@@ -29,11 +29,11 @@ public sealed class MainViewModel : ObservableObject
     private string _currentProgressText = "就绪";
     private string _listCountText = "列表中有 0 个文档";
     private bool _isPrinting;
-    private bool _isLogVisible = true;
     private bool _isReimbursePrint;
     private string _logDirectoryText = string.Empty;
     private string _latestLogText = string.Empty;
     private AppLogLevel _latestLogLevel;
+    private string _statusSummaryText = string.Empty;
 
     private const int MaxLogLines = 500;
 
@@ -66,12 +66,13 @@ public sealed class MainViewModel : ObservableObject
         RemoveSelectedCommand = new RelayCommand(RemoveSelected);
         ClearAllCommand = new RelayCommand(ClearAll);
 
-        _themeService.Initialize();
-        LoadTheme();
+        // 主题初始化由 App 启动时完成，这里只按当前主题选中下拉项（不触发保存）
+        _selectedThemeOption = ThemeOptions.FirstOrDefault(o => o.Mode == _themeService.CurrentMode) ?? ThemeOptions[0];
 
         AddLog("软件启动。", AppLogLevel.Info);
         AddLog($"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}），当前文件：{_logService.CurrentFilePath}", AppLogLevel.Debug);
         LoadPrinters();
+        UpdateStatusSummary();
     }
 
     public ObservableCollection<PrintJobItem> Documents { get; }
@@ -98,7 +99,7 @@ public sealed class MainViewModel : ObservableObject
             if (SetProperty(ref _selectedThemeOption, value) && value is not null)
             {
                 _themeService.Apply(value.Mode);
-                SaveThemeMode(value.Mode);
+                AddLog($"界面主题已切换为：{value.DisplayName}", AppLogLevel.Info);
             }
         }
     }
@@ -115,16 +116,33 @@ public sealed class MainViewModel : ObservableObject
         set => SetProperty(ref _latestLogLevel, value);
     }
 
-    public string AppVersion =>
-        "v" + (System.Reflection.Assembly.GetExecutingAssembly()
-            .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
-            .OfType<System.Reflection.AssemblyInformationalVersionAttribute>()
-            .FirstOrDefault()?.InformationalVersion ?? "1.0.0");
-
-    public bool IsLogVisible
+    /// <summary>底部状态栏右侧：打印机、文档数量、打印状态与版本号汇总。</summary>
+    public string StatusSummaryText
     {
-        get => _isLogVisible;
-        set => SetProperty(ref _isLogVisible, value);
+        get => _statusSummaryText;
+        set => SetProperty(ref _statusSummaryText, value);
+    }
+
+    public string AppVersion
+    {
+        get
+        {
+            var raw = System.Reflection.Assembly.GetExecutingAssembly()
+                .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+                .OfType<System.Reflection.AssemblyInformationalVersionAttribute>()
+                .FirstOrDefault()?.InformationalVersion ?? "1.0.0";
+            // 去掉 SourceLink 追加的 “+提交哈希” 构建元数据，只保留四段版本号
+            var plusIndex = raw.IndexOf('+');
+            return "v" + (plusIndex >= 0 ? raw[..plusIndex] : raw);
+        }
+    }
+
+    private void UpdateStatusSummary()
+    {
+        var printerText = string.IsNullOrEmpty(SelectedPrinter) ? "未选择打印机" : SelectedPrinter;
+        var selectedCount = Documents.Count(d => d.IsSelected);
+        var stateText = IsPrinting ? "正在打印" : "空闲";
+        StatusSummaryText = $"打印机 {printerText} · 文档 {Documents.Count} 个（已勾选 {selectedCount} 个） · {stateText} · {AppVersion}";
     }
 
     /// <summary>报销打印：勾选后，文件名含火车票/飞机票/专票关键字的文档自动打印 2 份。</summary>
@@ -232,54 +250,26 @@ public sealed class MainViewModel : ObservableObject
         Logs.Add(entry);
         while (Logs.Count > MaxLogLines) Logs.RemoveAt(0);
 
-        LatestLogText = $"[{entry.TimeText}] {entry.Message}";
+        LatestLogText = entry.DisplayText;
         LatestLogLevel = entry.Level;
     }
 
-    // ---------------- 主题持久化（config\theme.json） ----------------
+    // ---------------- 退出清理 ----------------
 
-    private static string ThemeConfigPath =>
-        Path.Combine(AppContext.BaseDirectory, "config", "theme.json");
-
-    private void LoadTheme()
+    /// <summary>关闭窗口时中止正在进行的打印任务并释放取消令牌。</summary>
+    public void Shutdown()
     {
         try
         {
-            if (File.Exists(ThemeConfigPath))
-            {
-                var mode = JsonSerializer.Deserialize<ThemeSetting>(File.ReadAllText(ThemeConfigPath))?.Mode;
-                if (!string.IsNullOrWhiteSpace(mode) &&
-                    Enum.TryParse<AppThemeMode>(mode, true, out var parsed))
-                {
-                    SelectedThemeOption = ThemeOptions.First(o => o.Mode == parsed);
-                    return;
-                }
-            }
+            _cts?.Cancel();
         }
         catch
         {
-            // 主题配置损坏时回退深色
+            // 退出阶段忽略取消失败
         }
 
-        SelectedThemeOption = ThemeOptions.First(o => o.Mode == AppThemeMode.Dark);
-    }
-
-    private void SaveThemeMode(AppThemeMode mode)
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(ThemeConfigPath)!);
-            File.WriteAllText(ThemeConfigPath, JsonSerializer.Serialize(new ThemeSetting { Mode = mode.ToString() }));
-        }
-        catch
-        {
-            // 主题配置写盘失败不影响使用
-        }
-    }
-
-    private sealed class ThemeSetting
-    {
-        public string? Mode { get; set; }
+        _cts?.Dispose();
+        _cts = null;
     }
 
     private void ClearLogs()
@@ -363,6 +353,7 @@ public sealed class MainViewModel : ObservableObject
             {
                 PrinterPropertiesCommand.RaiseCanExecuteChanged();
                 _printCommand.RaiseCanExecuteChanged();
+                UpdateStatusSummary();
             }
         }
     }
@@ -388,6 +379,7 @@ public sealed class MainViewModel : ObservableObject
             StopCommand.RaiseCanExecuteChanged();
             _printCommand.RaiseCanExecuteChanged();
             OnPropertyChanged(nameof(IsIdle));
+            UpdateStatusSummary();
         }
     }
 
@@ -504,11 +496,16 @@ public sealed class MainViewModel : ObservableObject
             foreach (PrintJobItem item in e.OldItems) item.PropertyChanged -= OnDocumentPropertyChanged;
         }
         _printCommand.RaiseCanExecuteChanged();
+        UpdateStatusSummary();
     }
 
     private void OnDocumentPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(PrintJobItem.IsSelected)) _printCommand.RaiseCanExecuteChanged();
+        if (e.PropertyName == nameof(PrintJobItem.IsSelected))
+        {
+            _printCommand.RaiseCanExecuteChanged();
+            UpdateStatusSummary();
+        }
     }
 
     private void Renumber()
@@ -516,11 +513,13 @@ public sealed class MainViewModel : ObservableObject
         for (var i = 0; i < Documents.Count; i++) Documents[i].Index = i + 1;
         ListCountText = $"列表中有 {Documents.Count} 个文档";
         _printCommand.RaiseCanExecuteChanged();
+        UpdateStatusSummary();
     }
 
     private void SetAllSelected(bool selected)
     {
         foreach (var d in Documents) d.IsSelected = selected;
+        UpdateStatusSummary();
     }
 
     private void RemoveSelected()

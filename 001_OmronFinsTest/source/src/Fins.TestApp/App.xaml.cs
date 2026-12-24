@@ -46,13 +46,13 @@ public partial class App : Application
             sp.GetRequiredService<IFileLogService>(),
             sp.GetRequiredService<IFolderPickerService>(),
             sp.GetRequiredService<IThemeService>()));
-        services.AddSingleton<AxisPage>();
-        services.AddSingleton<CurvePage>();
-        services.AddSingleton<TagsPage>();
-        services.AddSingleton<ProbePage>();
-        services.AddSingleton<SequencePage>();
-        services.AddSingleton<LogPage>();
-        services.AddSingleton<AboutPage>();
+        services.AddTransient<AxisPage>();
+        services.AddTransient<CurvePage>();
+        services.AddTransient<TagsPage>();
+        services.AddTransient<ProbePage>();
+        services.AddTransient<SequencePage>();
+        services.AddTransient<LogPage>();
+        services.AddTransient<AboutPage>();
         services.AddSingleton<MainWindow>();
 
         _services = services.BuildServiceProvider();

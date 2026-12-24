@@ -1,37 +1,50 @@
 <Page x:Class="Fins.TestApp.Views.Pages.TagsPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      Background="{DynamicResource Brush.Bg}">
-    <Grid Margin="14,10,14,14">
+      Background="Transparent"
+      Foreground="{DynamicResource Brush.Text}"
+      FontFamily="Microsoft YaHei UI"
+      FontSize="13"
+      UseLayoutRounding="True"
+      Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
+    <Grid Margin="16,10,16,12">
         <Grid.RowDefinitions>
-            <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <DataGrid ItemsSource="{Binding Tags}" SelectedItem="{Binding SelectedTag}">
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="变量名" Binding="{Binding Name}" Width="188" />
-                <DataGridTextColumn Header="类型" Binding="{Binding TypeText}" Width="78" />
-                <DataGridTextColumn Header="CODESYS 地址 → FINS" Binding="{Binding AddressText}" Width="245" />
-                <DataGridTextColumn Header="方向" Binding="{Binding DirectionText}" Width="78" />
-                <DataGridTextColumn Header="当前值" Binding="{Binding ValueText}" Width="185" />
-                <DataGridTextColumn Header="更新时间" Binding="{Binding UpdatedText}" Width="90" />
-                <DataGridTextColumn Header="说明" Binding="{Binding Tag.Description}" Width="*" />
-            </DataGrid.Columns>
-        </DataGrid>
+        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="变量监视" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,2" />
+                <TextBlock Text="按 config/tags.json 中的 FINS 地址轮询显示各变量当前值；选中一行可在下方写入或脉冲"
+                           Foreground="{DynamicResource Brush.Sub}" FontSize="12" TextWrapping="Wrap" />
 
-        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,10,0,0">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="选中变量" Style="{StaticResource CaptionStyle}" />
-                <TextBlock Text="{Binding SelectedTag.Name, FallbackValue=—, TargetNullValue=—}"
-                           Width="200" VerticalAlignment="Center" />
-                <TextBlock Text="写入值" Style="{StaticResource CaptionStyle}" Margin="16,0,6,0" />
-                <TextBox Text="{Binding WriteValueText, UpdateSourceTrigger=PropertyChanged}" Width="150"
-                         ToolTip="BOOL 用 true/false，数组用逗号分隔" />
-                <Button Content="写入" Command="{Binding WriteSelectedCommand}" Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,0" />
-                <Button Content="脉冲 200ms" Command="{Binding PulseSelectedCommand}" />
-                <Button Content="刷新" Command="{Binding ReadOnceCommand}" Margin="0" />
+                <WrapPanel Margin="0,10,0,0">
+                    <TextBlock Text="选中变量" Style="{StaticResource CaptionStyle}" />
+                    <TextBlock Text="{Binding SelectedTag.Name, FallbackValue=—, TargetNullValue=—}"
+                               Style="{StaticResource ValueTextStyle}" Width="200" />
+                    <TextBlock Text="写入值" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Text="{Binding WriteValueText, UpdateSourceTrigger=PropertyChanged}" Width="150"
+                             ToolTip="BOOL 用 true/false，数组用逗号分隔" />
+                    <Button Content="写入" Command="{Binding WriteSelectedCommand}" Style="{StaticResource AccentButtonStyle}" />
+                    <Button Content="脉冲 200ms" Command="{Binding PulseSelectedCommand}" />
+                    <Button Content="读一次" Command="{Binding ReadOnceCommand}" Margin="0" />
+                </WrapPanel>
             </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="0">
+            <DataGrid ItemsSource="{Binding Tags}" SelectedItem="{Binding SelectedTag}" BorderThickness="0">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="变量名" Binding="{Binding Name}" Width="188" />
+                    <DataGridTextColumn Header="类型" Binding="{Binding TypeText}" Width="78" />
+                    <DataGridTextColumn Header="CODESYS 地址 → FINS" Binding="{Binding AddressText}" Width="245" />
+                    <DataGridTextColumn Header="方向" Binding="{Binding DirectionText}" Width="78" />
+                    <DataGridTextColumn Header="当前值" Binding="{Binding ValueText}" Width="185" />
+                    <DataGridTextColumn Header="更新时间" Binding="{Binding UpdatedText}" Width="90" />
+                    <DataGridTextColumn Header="说明" Binding="{Binding Tag.Description}" Width="*" />
+                </DataGrid.Columns>
+            </DataGrid>
         </Border>
     </Grid>
 </Page>

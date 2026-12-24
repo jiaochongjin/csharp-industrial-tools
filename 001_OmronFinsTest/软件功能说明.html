@@ -51,13 +51,13 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
-    <tr><td><code>Fins.TestApp.exe</code></td><td>WPF 测试界面（主程序，单工程内启动）</td></tr>
-    <tr><td><code>Fins.BackendHost.exe</code></td><td>后台 / 命令行控制程序，复用同一核心类库</td></tr>
-    <tr><td><code>config\connection.json</code></td><td>连接参数、主题选择（Theme）、日志目录等；界面配置与后台配置互不影响</td></tr>
-    <tr><td><code>config\tags.json</code>、<code>test-sequence*.json</code></td><td>变量表与测试序列定义</td></tr>
+    <tr><td><code>OmronFinsTest.exe</code></td><td>主程序（win-x64 自包含单文件发布，WPF 测试界面），运行后写入软件目录日志并生成 <code>config\</code> 运行期配置</td></tr>
+    <tr><td><code>config\connection.json</code></td><td>连接参数、主题选择（Theme）、日志目录等；界面配置与命令行配置互不影响</td></tr>
+    <tr><td><code>config\tags.json</code>、<code>test-sequence*.json</code></td><td>变量表与测试序列定义（首次运行自动生成默认变量表；序列文件随包提供，可直接编辑后重启生效）</td></tr>
     <tr><td><code>FinsTest-yyyyMMdd.log</code></td><td>界面运行日志，按天滚动保留 31 天；默认写入软件（exe）所在目录，可在“运行日志”页单独设置存储目录</td></tr>
+    <tr><td><code>OmronFinsTest-src.zip</code></td><td>完整工程源码压缩包（平铺 <code>source\</code> 内容，不含 bin/obj）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
-    <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标与项目文件（解决方案 <code>OmronFinsTest.sln</code>）</td></tr>
+    <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标与项目文件（解决方案 <code>OmronFinsTest.sln</code>，含界面 <code>Fins.TestApp</code>、命令行 <code>Fins.BackendHost</code> 与核心库 <code>Fins.Core</code>）</td></tr>
   </table>
 </div>
 
@@ -93,15 +93,17 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>测试序列停止后曲线继续采集 10 秒再自动暂停，保留停止前后波形方便排查；再次运行序列自动恢复</li>
   </ul></div>
   <div class="card"><h3>界面 / 主题 / 导航</h3><ul>
-    <li>WPF-UI：FluentWindow + 左侧 NavigationView 侧边栏，导航顺序“双轴控制 → 实时曲线 → 变量监视 → 地址诊断 → 测试序列 → 运行日志 → 更新记录”</li>
-    <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，全局即时生效并持久化到 <code>connection.json</code>；首次启动无配置时按深色显示</li>
+    <li>WPF-UI：FluentWindow + 左侧 NavigationView 侧边栏，侧边栏内置 Frame 导航到独立 Page，导航顺序“轴控制 → 实时曲线 → 变量监视 → 地址诊断 → 测试序列 → 运行日志 → 更新记录”</li>
+    <li>每个功能页顶部为“页面标题（加粗）+ 一行说明”，正文用统一圆角卡片分区（<code>SectionTitleStyle</code> / <code>CardStyle</code> / <code>InfoStripStyle</code>）；页面高度贴合导航内容视口</li>
+    <li>标题栏仅显示“标题 + 主题下拉”；连接状态灯与状态文字位于顶部共享连接设置卡片右侧；底部固定状态栏：左侧最新日志（<code>HH:mm:ss.fff [级别] 内容</code> 按等级着色），右侧连接 / 轮询 / 周期 / 通讯错误 / 变量数 / 端点汇总</li>
+    <li>主题下拉：深色 / 浅色 / 跟随系统，全局即时生效并持久化到 <code>connection.json</code>；首次启动无配置时按深色显示</li>
     <li>同一栏按钮、输入框、下拉框、复选框统一 26px 高度并保留间距；按钮悬停稍浅、按下更深，禁用文字深浅模式均可读</li>
-    <li>滚轮跟随鼠标：曲线、变量表、诊断表、日志等可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）</li>
+    <li>滚轮跟随鼠标：曲线、变量表、诊断结果、测试序列、日志、更新记录等可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；用同名 <code>app.ico</code> 直接覆盖即可替换</li>
   </ul></div>
   <div class="card"><h3>日志与版本</h3><ul>
     <li><b>日志分级与着色：</b>DEBUG（灰）/ INFO（浅色）/ WARN（黄）/ ERROR（红）；协议异常、连接失败、超时、重连、输入校验等按关键字自动归类</li>
-    <li><b>日志界面：</b>日志面板和“运行日志”页均按时间从旧到新排列，最新一条在最下面；打开软件、切换日志页或新增日志时自动滚动到底部；界面最多保留最近 1000 条，文件保留完整记录；底部状态栏显示最新一条日志</li>
+    <li><b>日志界面：</b>“运行日志”独立成页，按时间从旧到新排列，最新一条在最下面；打开软件、切换日志页或新增日志时自动滚动到底部；界面最多保留最近 1000 条，文件保留完整记录；底部状态栏显示最新一条日志（<code>HH:mm:ss.fff [级别] 内容</code>）</li>
     <li><b>文件存储：</b>基于 Serilog + Serilog.Sinks.File，写入 UTF-8 文本日志，按天滚动、保留最近 31 天；默认目录为软件所在目录</li>
     <li><b>可配置日志目录：</b>“运行日志”页提供目录输入框与“应用 / 选择目录… / 恢复默认 / 打开目录”；设置保存到 <code>connection.json</code> 的 <code>LogDirectory</code>，重启后恢复；无效目录报 ERROR 日志并回退原目录</li>
     <li><b>版本号：</b>四段 <code>主版本.框架更新.功能新增.Bug更新</code>（当前 v1.1.0.0）；标题栏、状态栏与“更新记录”页均显示版本</li>
@@ -112,7 +114,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>类型</th><th>更新内容</th></tr>
-    <tr><td><code>v1.1.0.0</code></td><td>框架更新（当前版本）</td><td>界面框架对齐项目说明：FluentWindow + 左侧 NavigationView 侧边栏导航；主题由深/浅两态扩展为深色 / 浅色 / 跟随系统三模式并持久化；引入依赖注入（DI）组装服务与视图模型；全局附加行为实现滚轮跟随鼠标；接入应用图标占位；壳层与功能区拆分为独立 Page。FINS 连接、双轴控制、曲线、序列、诊断等业务逻辑保持不变。</td></tr>
+    <tr><td><code>v1.1.0.0</code></td><td>框架更新（当前版本）</td><td>界面框架对齐项目说明与 NetScan 样板：FluentWindow 标题栏仅保留主题下拉，连接状态移入顶部共享连接卡片；左侧 NavigationView 侧边栏内置 Frame 导航到独立 Page（轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 更新记录）；每个功能页顶部为“页面标题 + 一行说明”，正文统一圆角卡片分区；母版 App.xaml 统一全局样式（26px 控件、表格、日志模板）；底部固定状态栏显示最新日志（按等级着色）与状态汇总；主题扩展为深色 / 浅色 / 跟随系统并持久化；页面改为 DI 瞬态注册；修复关闭窗口时主题监听注销异常；发布改为 win-x64 自包含单文件 OmronFinsTest.exe。FINS 连接、双轴控制、曲线、序列、诊断等业务逻辑保持不变。</td></tr>
     <tr><td><code>v1.0.2.1</code></td><td>Bug 更新</td><td>日志分级着色、日志目录可配置、界面控件高度与间距统一、禁用态深浅模式可读；修复按钮状态与列表刷新问题。</td></tr>
     <tr><td><code>v1.0.0.0</code></td><td>初版发布</td><td>FINS/TCP 连接与自动重连、变量轮询监视、A/B 双轴控制、地址诊断、JSON 测试序列、ScottPlot 实时曲线、四级文件日志与更新记录页。</td></tr>
   </table>
@@ -123,14 +125,14 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="layer">
     <div class="lt">界面层 · Views（Fins.TestApp · WPF MVVM）</div>
     <div class="row">
-      <div class="box accent"><b>MainWindow</b><span>FluentWindow 标题栏（主题下拉、版本、图标）、NavigationView 侧边栏、底部状态栏（最新日志着色 + 连接状态）</span></div>
-      <div class="box"><b>Pages / AxisPage</b><span>A/B 双轴控制：使能/复位/定位/齿轮同步与反馈</span></div>
-      <div class="box"><b>Pages / CurvePage</b><span>实时曲线：2×2 子图、缩放平移、自动跟随</span></div>
-      <div class="box"><b>Pages / TagsPage</b><span>变量监视表：选中写入、脉冲输出、保存 tags</span></div>
-      <div class="box"><b>Pages / ProbePage</b><span>地址诊断：分区读字、区域自检与修正</span></div>
-      <div class="box"><b>Pages / SequencePage</b><span>测试序列：轮数、步骤预览、运行/取消</span></div>
-      <div class="box"><b>Pages / LogPage</b><span>运行日志：分级着色列表、自动滚底、日志目录设置</span></div>
-      <div class="box"><b>Pages / AboutPage</b><span>更新记录（版本倒序）与功能说明</span></div>
+      <div class="box accent"><b>MainWindow</b><span>FluentWindow 标题栏（标题 + 主题下拉）、顶部共享连接设置卡片（含连接状态灯与状态文字）、NavigationView 侧边栏（内置 Frame 导航到独立 Page）、底部固定状态栏（最新日志着色 + 状态汇总）</span></div>
+      <div class="box"><b>Pages / AxisPage</b><span>页面标题+说明卡片；A/B 双轴 AxisPanel 卡片：使能/复位/定位/齿轮同步与反馈</span></div>
+      <div class="box"><b>Pages / CurvePage</b><span>页面标题+说明与工具栏卡片；实时曲线卡片：2×2 子图、缩放平移、自动跟随</span></div>
+      <div class="box"><b>Pages / TagsPage</b><span>页面标题+说明与写入工具栏卡片；变量监视表卡片：选中写入、脉冲输出、读一次</span></div>
+      <div class="box"><b>Pages / ProbePage</b><span>页面标题+说明与参数卡片；诊断结果卡片：分区读字、区域自检与修正</span></div>
+      <div class="box"><b>Pages / SequencePage</b><span>页面标题+说明与运行控制卡片；序列内容卡片：轮数、步骤预览、运行/取消</span></div>
+      <div class="box"><b>Pages / LogPage</b><span>运行日志页（整页卡片）：分级着色列表、自动滚底、日志目录设置与清空</span></div>
+      <div class="box"><b>Pages / AboutPage</b><span>更新记录页（页面内 ScrollViewer、禁用横向滚动、自动换行）</span></div>
       <div class="box"><b>Controls / TrendChart</b><span>ScottPlot 5 2×2 实时曲线控件（降采样、峰值保留）</span></div>
     </div>
   </div>
@@ -159,7 +161,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="box"><b>Behaviors / ScrollViewerHelper</b><span>附加行为：滚轮先滚鼠标下控件，到边界后冒泡外层</span></div>
       <div class="box"><b>Logging / FileLogService</b><span>Serilog 4.4.2 + Serilog.Sinks.File：四级日志、按天滚动保留 31 天、默认软件目录、切换自定义目录</span></div>
       <div class="box"><b>FolderPickerService</b><span>选择日志目录</span></div>
-      <div class="box"><b>Converters / Mvvm</b><span>值转换器、ViewModel 基类与命令实现</span></div>
+      <div class="box"><b>App / DI 容器</b><span>Microsoft.Extensions.DependencyInjection 10.0.8：注册日志、主题、PLC 通道、MainViewModel、MainWindow 与各 Page（AddTransient）</span></div>
+      <div class="box"><b>Converters / Mvvm</b><span>值转换器（BoolToBrush / BoolToText / 布尔可见性）、ViewModel 基类与命令实现</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>核心类库（与界面无关）</small></div>

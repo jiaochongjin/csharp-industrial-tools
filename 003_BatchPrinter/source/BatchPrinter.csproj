@@ -27,4 +27,16 @@
     <Resource Include="Assets\app.ico" />
   </ItemGroup>
 
+  <!--
+    PDFtoPrinter 包的 build/PDFtoPrinter.targets 会把绝对路径的 PDFtoPrinter_m.exe / PDF-XChange Viewer Settings.dat
+    作为 Content 加进 Publish，单文件打包时会生成形如 “C:\Users\...” 的包内路径，运行解包报错（错误 123）。
+    这里在 AssignTargetPaths 之前把这两项从 Content 移除；发布目录里的伴随文件仍由包自带的 CopyResources / CopyPDFtoPrinterExe 目标复制。
+  -->
+  <Target Name="RemovePdfToPrinterAbsoluteContent" AfterTargets="PrepareStaticToPublish">
+    <ItemGroup>
+      <Content Remove="@(Content)" Condition="'%(Content.Filename)%(Content.Extension)' == 'PDFtoPrinter_m.exe' Or '%(Content.Filename)%(Content.Extension)' == 'PDF-XChange Viewer Settings.dat'" />
+    </ItemGroup>
+    <Message Importance="low" Text="RemovePdfToPrinterAbsoluteContent: remaining Content=@(Content->Count())" />
+  </Target>
+
 </Project>

@@ -24,6 +24,9 @@ logs/
 **/config/log-settings.json
 **/config/connection.json
 004_NetScan/config/
+001_OmronFinsTest/config/
+002_SinsegyeRteManager/config/
+003_BatchPrinter/config/
 
 # 图标历史草稿（仅供参考，不参与构建）
 tools/icon-draft/

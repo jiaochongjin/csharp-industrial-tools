@@ -1,0 +1,136 @@
+using System.Windows;
+using System.Windows.Media;
+
+namespace SinsegyeRteManager.Infrastructure.Theme;
+
+/// <summary>自定义画刷资源：随深 / 浅主题切换即时替换，界面通过 DynamicResource 引用。</summary>
+public static class ThemePalette
+{
+    private static readonly Dictionary<string, string> DarkPalette = new(StringComparer.Ordinal)
+    {
+        ["Brush.Bg"] = "#14171C",
+        ["Brush.Panel"] = "#1E232B",
+        ["Brush.Panel2"] = "#2A313D",
+        ["Brush.Input"] = "#181D24",
+        ["Brush.Line"] = "#2D3541",
+        ["Brush.Text"] = "#E8ECF2",
+        ["Brush.Sub"] = "#97A2B2",
+        ["Brush.Accent"] = "#3D7DF6",
+        ["Brush.AccentBorder"] = "#5C93FF",
+        ["Brush.Ok"] = "#31C46B",
+        ["Brush.Err"] = "#E5534B",
+        ["Brush.Warn"] = "#F2C14E",
+        ["Brush.Row"] = "#1B2028",
+        ["Brush.RowAlt"] = "#212832",
+        ["Brush.GridLine"] = "#2A323D",
+        ["Brush.HeaderBg"] = "#252C37",
+        ["Brush.RowSelected"] = "#2D4166",
+        ["Brush.LogHover"] = "#242B35",
+        ["Brush.LogDebug"] = "#7C8798",
+        ["Brush.LogInfo"] = "#DCE3EE",
+        ["Brush.LogWarn"] = "#F2C14E",
+        ["Brush.LogError"] = "#FF6B63",
+        ["Brush.BadgeBg"] = "#2A313C",
+        ["Brush.BtnBg"] = "#262C36",
+        ["Brush.BtnBorder"] = "#394250",
+        ["Brush.BtnText"] = "#E8ECF2",
+        ["Brush.BtnHover"] = "#3A4555",
+        ["Brush.BtnHoverBorder"] = "#56687F",
+        ["Brush.BtnPressed"] = "#13171D",
+        ["Brush.BtnPressedBorder"] = "#262D38",
+        ["Brush.BtnDisabledBg"] = "#1E232A",
+        ["Brush.BtnDisabledBorder"] = "#2A303A",
+        ["Brush.BtnDisabledText"] = "#6F7A8A",
+        ["Brush.AccentHover"] = "#5C96FF",
+        ["Brush.AccentHoverBorder"] = "#7AABFF",
+        ["Brush.AccentPressed"] = "#2B63D9",
+        ["Brush.AccentPressedBorder"] = "#2153BD",
+        ["Brush.AccentDisabledBg"] = "#2B3B57",
+        ["Brush.AccentDisabledBorder"] = "#334766",
+        ["Brush.AccentDisabledText"] = "#8FA3C4",
+        ["Brush.DangerBg"] = "#3A2427",
+        ["Brush.DangerBorder"] = "#7E3F45",
+        ["Brush.DangerText"] = "#FF9A92",
+        ["Brush.DangerHover"] = "#4A2E33",
+        ["Brush.DangerHoverBorder"] = "#9A535D",
+        ["Brush.DangerPressed"] = "#2A191B",
+        ["Brush.DangerPressedBorder"] = "#5E3036",
+        ["Brush.DangerDisabledBg"] = "#2A2224",
+        ["Brush.DangerDisabledBorder"] = "#35292B",
+        ["Brush.DangerDisabledText"] = "#9A8A8C"
+    };
+
+    private static readonly Dictionary<string, string> LightPalette = new(StringComparer.Ordinal)
+    {
+        ["Brush.Bg"] = "#F3F4F6",
+        ["Brush.Panel"] = "#FFFFFF",
+        ["Brush.Panel2"] = "#E9EDF3",
+        ["Brush.Input"] = "#FFFFFF",
+        ["Brush.Line"] = "#D9DEE6",
+        ["Brush.Text"] = "#1B2028",
+        ["Brush.Sub"] = "#5F6B7A",
+        ["Brush.Accent"] = "#2563EB",
+        ["Brush.AccentBorder"] = "#1D4ED8",
+        ["Brush.Ok"] = "#16A34A",
+        ["Brush.Err"] = "#DC2626",
+        ["Brush.Warn"] = "#D97706",
+        ["Brush.Row"] = "#FFFFFF",
+        ["Brush.RowAlt"] = "#F7F8FA",
+        ["Brush.GridLine"] = "#E5E9EF",
+        ["Brush.HeaderBg"] = "#EEF1F6",
+        ["Brush.RowSelected"] = "#D6E4FF",
+        ["Brush.LogHover"] = "#EEF2F8",
+        ["Brush.LogDebug"] = "#7A8594",
+        ["Brush.LogInfo"] = "#1B2028",
+        ["Brush.LogWarn"] = "#B45309",
+        ["Brush.LogError"] = "#DC2626",
+        ["Brush.BadgeBg"] = "#E8EDF4",
+        ["Brush.BtnBg"] = "#F8FAFD",
+        ["Brush.BtnBorder"] = "#CFD6E0",
+        ["Brush.BtnText"] = "#1B2028",
+        ["Brush.BtnHover"] = "#FFFFFF",
+        ["Brush.BtnHoverBorder"] = "#9DB9E0",
+        ["Brush.BtnPressed"] = "#D3DFF0",
+        ["Brush.BtnPressedBorder"] = "#9EB3CF",
+        ["Brush.BtnDisabledBg"] = "#F3F5F8",
+        ["Brush.BtnDisabledBorder"] = "#E3E8EF",
+        ["Brush.BtnDisabledText"] = "#8A94A3",
+        ["Brush.AccentHover"] = "#4F8DF7",
+        ["Brush.AccentHoverBorder"] = "#6EA6FF",
+        ["Brush.AccentPressed"] = "#1D4ED8",
+        ["Brush.AccentPressedBorder"] = "#1A45C0",
+        ["Brush.AccentDisabledBg"] = "#DCE6F7",
+        ["Brush.AccentDisabledBorder"] = "#CBD9F0",
+        ["Brush.AccentDisabledText"] = "#7D93B5",
+        ["Brush.DangerBg"] = "#FDECEC",
+        ["Brush.DangerBorder"] = "#F0B4B4",
+        ["Brush.DangerText"] = "#B42318",
+        ["Brush.DangerHover"] = "#FEE2E2",
+        ["Brush.DangerHoverBorder"] = "#E89A9A",
+        ["Brush.DangerPressed"] = "#FAD4D4",
+        ["Brush.DangerPressedBorder"] = "#DB8C8C",
+        ["Brush.DangerDisabledBg"] = "#F7F1F1",
+        ["Brush.DangerDisabledBorder"] = "#EAD5D5",
+        ["Brush.DangerDisabledText"] = "#A08F8F"
+    };
+
+    public static bool IsLight { get; private set; }
+
+    public static void Apply(bool light)
+    {
+        IsLight = light;
+        var resources = Application.Current?.Resources;
+        if (resources is null)
+        {
+            return;
+        }
+
+        Dictionary<string, string> palette = light ? LightPalette : DarkPalette;
+        foreach (var (key, hex) in palette)
+        {
+            var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex)!);
+            brush.Freeze();
+            resources[key] = brush;
+        }
+    }
+}

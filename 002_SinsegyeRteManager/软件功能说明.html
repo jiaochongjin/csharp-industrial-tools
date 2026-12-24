@@ -50,11 +50,10 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <h2>一、目录内容</h2>
 <div class="card">
   <table>
-    <tr><th>文件</th><th>说明</th></tr>
-    <tr><td><code>SinsegyeRteManager.exe</code></td><td>可执行程序；运行后在软件目录写入 <code>SinsegyeRte-yyyyMMdd.log</code> 日志</td></tr>
-    <tr><td><code>config\settings.json</code></td><td>运行时生成：保存用户单独设置的日志存储目录（未设置时不生成或为空）</td></tr>
-    <tr><td><code>config\theme.json</code></td><td>运行时生成：保存主题选择（深色 / 浅色 / 跟随系统）</td></tr>
-    <tr><td><code>README.md</code></td><td>详细使用说明</td></tr>
+    <tr><th>文件 / 目录</th><th>说明</th></tr>
+    <tr><td><code>SinsegyeRteManager.exe</code></td><td>主程序（win-x64 自包含单文件发布）；运行后在软件目录写入 <code>SinsegyeRte-yyyyMMdd.log</code> 日志</td></tr>
+    <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择与日志存储目录设置</td></tr>
+    <tr><td><code>SinsegyeRteManager-src.zip</code></td><td>完整工程源码压缩包（平铺 <code>source\</code> 内容，不含 bin/obj）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标；内嵌 <code>amidelnx_64</code> 工具随发布打包</td></tr>
   </table>
@@ -91,14 +90,17 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>支持手动输入命令回车执行；sudo 开头命令自动用保存的密码走 sudo；↑ / ↓ 翻历史命令；可复制全部、清空</li>
   </ul></div>
   <div class="card"><h3>界面 / 主题 / 导航</h3><ul>
-    <li>WPF-UI：FluentWindow + 左侧 NavigationView 侧边栏，导航顺序“RTE 服务操作 → 安装 DEB 包 → 资产信息写入 → CPU 分配（GRUB）→ 运行日志 → 更新记录”</li>
-    <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，全局即时生效并持久化到 <code>config\theme.json</code>；首次启动无配置时按深色显示</li>
-    <li>同一栏按钮、输入框、下拉框、复选框统一 26px 高度并保留间距；按钮悬停稍浅、按下更深，禁用态深浅模式可读</li>
+    <li>WPF-UI：FluentWindow 标题栏（标题 + 主题下拉 + 图标），NavigationView 侧边栏内置 Frame 导航到独立 Page，导航顺序“RTE 服务操作 → 安装 DEB 包 → 资产信息写入 → CPU 分配（GRUB）→ 运行日志 → 更新记录”</li>
+    <li>顶部共享连接设置卡片固定显示在所有页面上方（IP / 端口 / 用户名 / 密码 / 自动重连 / 连接按钮 / 状态灯与状态文字）；页面区域为 NavigationView；底部固定终端卡片与状态栏</li>
+    <li>每个功能页顶部为“页面标题（加粗）+ 一行说明”，正文用统一圆角卡片分区；底部终端卡片显示 stdout/stderr、退出码徽标与命令输入框（回车执行、↑↓ 翻历史、复制全部、清空）</li>
+    <li>底部状态栏：左侧最新日志（<code>HH:mm:ss.fff [级别] 内容</code> 按等级着色），右侧显示连接状态 / 处理中提示 / 版本号汇总</li>
+    <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，全局即时生效并持久化到 <code>config\settings.json</code>；首次启动无配置时按深色显示</li>
+    <li>同一栏按钮、输入框、密码框、下拉框、复选框统一 26px 高度并保留间距；按钮悬停稍浅、按下更深，禁用态深浅模式可读；删除操作使用红色 Danger 按钮</li>
     <li>滚轮跟随鼠标：终端、日志列表、各功能页可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；同名覆盖即可替换</li>
   </ul></div>
   <div class="card"><h3>日志与版本</h3><ul>
-    <li>DEBUG（灰）/ INFO（浅色）/ WARN（黄）/ ERROR（红）四级分级着色；按时间从旧到新排列，最新在底部，打开或新增日志时自动滚动到底部；底部状态栏显示最新一条日志</li>
+    <li>DEBUG（灰）/ INFO（浅色）/ WARN（黄）/ ERROR（红）四级分级着色；“运行日志”独立成页，按时间从旧到新排列，最新在底部，打开或新增日志时自动滚动到底部</li>
     <li>日志落盘（Serilog + Serilog.Sinks.File）：按天滚动保留 31 天；默认存软件所在目录，可在“运行日志”页输入或选择目录、应用、恢复默认、打开目录，设置持久化到 <code>config\settings.json</code></li>
     <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>（当前 v1.4.0.0）；标题栏、状态栏与“更新记录”页均显示版本</li>
   </ul></div>
@@ -108,7 +110,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>类型</th><th>更新内容</th></tr>
-    <tr><td><code>v1.4.0.0</code></td><td>框架更新（当前版本）</td><td>.NET 8 升级到 .NET 10；界面框架对齐项目说明：FluentWindow + 左侧 NavigationView 侧边栏导航；主题扩展为深色 / 浅色 / 跟随系统三模式并持久化；引入依赖注入（DI）组装服务与视图模型；全局附加行为实现滚轮跟随鼠标；接入应用图标占位。SSH 连接、RTE 操作、DEB 安装、资产写入、CPU 分配、终端等业务逻辑保持不变。</td></tr>
+    <tr><td><code>v1.4.0.0</code></td><td>框架更新（当前版本）</td><td>.NET 8 升级到 .NET 10；主界面按项目说明与 NetScan 样板重构：FluentWindow 标题栏（仅主题下拉）+ 左侧 NavigationView 侧边栏（内置 Frame 导航到独立 Page，汉堡可收起）；连接设置固定为顶部共享卡片（状态灯与状态文字在卡片右侧）；功能拆分为“RTE 服务操作 / 安装 DEB 包 / 资产信息写入 / CPU 分配（GRUB）/ 运行日志 / 更新记录”六个独立页面，每页顶部“页面标题 + 一行说明”，正文圆角卡片分区；母版 App.xaml 全局样式统一基于 WPF-UI 默认样式（26px 控件、主/普通/危险按钮、PasswordBox 全局样式、表格、日志模板）；命令终端固定为底部卡片；底部状态栏显示最新日志（按等级着色）与连接状态 / 处理中提示 / 版本号汇总；主题深色 / 浅色 / 跟随系统持久化到 config\settings.json；DI 注册页面（AddTransient）；发布改为 win-x64 自包含单文件。SSH 连接、自动重连、RTE 操作、DEB 安装、资产写入、CPU 分配、终端等业务逻辑保持不变。</td></tr>
     <tr><td><code>v1.3.1.0</code></td><td>Bug 更新 / 功能完善</td><td>日志四级分级着色与自动滚底；日志落盘可配置目录；界面控件高度与间距统一；stderr 仅在退出码非 0 时标红。</td></tr>
     <tr><td><code>v1.3.0</code></td><td>功能新增</td><td>自动重连可配置（间隔 / 次数，0 一直尝试）；新增运行日志页签。</td></tr>
     <tr><td><code>v1.2.0</code></td><td>Bug 更新 / 功能完善</td><td>修复 stderr 误标红；断线自动重连并重试一次。</td></tr>
@@ -122,9 +124,16 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="layer">
     <div class="lt">界面层 · Views</div>
     <div class="row">
-      <div class="box accent"><b>MainWindow</b><span>FluentWindow 标题栏（主题下拉、连接状态、图标）、NavigationView 侧边栏、连接设置卡、常驻终端、底部状态栏（最新日志着色 + 处理中提示）</span></div>
+      <div class="box accent"><b>MainWindow</b><span>FluentWindow 标题栏（标题 + 主题下拉）、顶部共享连接设置卡片（含状态灯与状态文字）、NavigationView 侧边栏（内置 Frame 导航到独立 Page）、底部命令终端卡片、底部固定状态栏（最新日志着色 + 状态汇总）</span></div>
+      <div class="box"><b>Pages / RteServicePage</b><span>RTE 服务操作页：重启 / 停止 / 删除 Application.app（二次确认）</span></div>
+      <div class="box"><b>Pages / DebInstallPage</b><span>安装 DEB 包页：选择本地 deb、上传并 dpkg 安装</span></div>
+      <div class="box"><b>Pages / AssetInfoPage</b><span>资产信息写入页：读写 SN 与产品型号（DMI）</span></div>
+      <div class="box"><b>Pages / CpuAllocationPage</b><span>CPU 分配（GRUB）页：读取核心、勾选实时核、写入并 update-grub</span></div>
+      <div class="box"><b>Pages / LogPage</b><span>运行日志页（整页卡片）：分级着色列表、自动滚底、日志目录设置与清空</span></div>
+      <div class="box"><b>Pages / AboutPage</b><span>更新记录页（页面内 ScrollViewer、禁用横向滚动、自动换行）</span></div>
+      <div class="box"><b>FieldEnterHelper</b><span>连接卡片输入框回车直接触发“连接”</span></div>
       <div class="box"><b>PasswordBoxHelper</b><span>PasswordBox 绑定辅助行为</span></div>
-      <div class="box"><b>Converters</b><span>EqualsConverter · InverseBooleanConverter · LogLevelToBrushConverter</span></div>
+      <div class="box"><b>Converters</b><span>EqualsConverter · InverseBooleanConverter</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>数据绑定 · CommunityToolkit.Mvvm 命令 / 属性</small></div>
@@ -150,7 +159,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="lt">基础设施层 · Infrastructure</div>
     <div class="row">
       <div class="box"><b>Logging / FileLogService</b><span>Serilog 4.4.2 + Serilog.Sinks.File 8.0.0：四级日志、按天滚动保留 31 天、默认软件目录、自定义目录持久化、目录可用性校验</span></div>
-      <div class="box"><b>Theme / ThemeManager</b><span>WPF-UI ApplicationThemeManager / SystemThemeWatcher 与自定义 Brush.* 调色板</span></div>
+      <div class="box"><b>Theme / ThemePalette + Settings</b><span>WPF-UI ApplicationThemeManager / SystemThemeWatcher 与自定义 Brush.* 调色板；AppSettingsService 持久化 config/settings.json（主题选择）</span></div>
+      <div class="box"><b>App / DI 容器</b><span>Microsoft.Extensions.DependencyInjection 10.0.8：注册 SSH、对话框、剪贴板、日志、设置、主题、MainViewModel、MainWindow 与各 Page（AddTransient）</span></div>
       <div class="box"><b>Behaviors / ScrollViewerHelper</b><span>附加行为：滚轮先滚鼠标下控件，到边界后冒泡外层</span></div>
       <div class="box"><b>FolderPickerService</b><span>OpenFolderDialog 选择日志目录</span></div>
       <div class="box"><b>Models</b><span>ConnectionSettings（IP/端口/账号/重连）· CpuCoreOption（核心号与实时核）</span></div>

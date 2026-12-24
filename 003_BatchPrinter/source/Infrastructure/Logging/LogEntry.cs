@@ -34,5 +34,5 @@ public sealed class LogEntry
         _ => "INFO"
     };
 
-    public string DisplayText => $"[{TimeText}] [{LevelText}] {Message}";
+    public string DisplayText => $"{TimeText}  [{LevelText,-5}]  {Message}";
 }

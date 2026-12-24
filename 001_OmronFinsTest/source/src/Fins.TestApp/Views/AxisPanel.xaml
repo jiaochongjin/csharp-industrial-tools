@@ -1,7 +1,7 @@
 <UserControl x:Class="Fins.TestApp.Views.AxisPanel"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-    <Border Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+    <Border Style="{StaticResource CardStyle}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -14,7 +14,7 @@
             <!-- 标题与状态灯 -->
             <Grid Grid.Row="0" Margin="0,0,0,10">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" Margin="0" />
                     <Border Background="{DynamicResource Brush.BadgeBg}" CornerRadius="3" Padding="6,2" Margin="10,0,0,0">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="RunStep" Foreground="{DynamicResource Brush.Sub}" FontSize="11" />
@@ -36,16 +36,16 @@
             </Grid>
 
             <!-- 目标值 -->
-            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+            <WrapPanel Grid.Row="1" Margin="0,0,0,6">
                 <TextBlock Text="目标位置" Style="{StaticResource CaptionStyle}" />
-                <TextBox Text="{Binding TargetPosition, UpdateSourceTrigger=LostFocus, StringFormat=0.###}" Width="100" AutomationProperties.Name="目标位置" />
+                <TextBox Text="{Binding TargetPosition, UpdateSourceTrigger=LostFocus, StringFormat=0.###}" Width="90" AutomationProperties.Name="目标位置" />
                 <TextBlock Text="目标速度" Style="{StaticResource CaptionStyle}" />
-                <TextBox Text="{Binding TargetVelocity, UpdateSourceTrigger=LostFocus, StringFormat=0.###}" Width="80" AutomationProperties.Name="目标速度" />
-                <Button Content="下发目标值" Command="{Binding ApplyTargetCommand}" Style="{StaticResource AccentButtonStyle}" />
-            </StackPanel>
+                <TextBox Text="{Binding TargetVelocity, UpdateSourceTrigger=LostFocus, StringFormat=0.###}" Width="74" AutomationProperties.Name="目标速度" />
+                <Button Content="下发目标值" Command="{Binding ApplyTargetCommand}" Style="{StaticResource AccentButtonStyle}" Margin="0" />
+            </WrapPanel>
 
             <!-- 命令按钮 -->
-            <WrapPanel Grid.Row="2" Margin="0,0,0,10">
+            <WrapPanel Grid.Row="2" Margin="0,0,0,6">
                 <Button Content="使能" Command="{Binding PowerCommand}" />
                 <Button Content="停止" Command="{Binding StopCommand}" />
                 <Button Content="复位" Command="{Binding ResetCommand}" />
@@ -53,11 +53,12 @@
                 <Button Content="移动到位置" Command="{Binding MoveCommand}" />
                 <Button Content="齿轮同步" Command="{Binding GearCommand}"
                         Visibility="{Binding HasInGear, Converter={StaticResource BoolToVisibility}}"
-                        Margin="0,0,8,0" />
+                        Margin="0" />
             </WrapPanel>
 
             <!-- 反馈 -->
-            <DataGrid Grid.Row="3" ItemsSource="{Binding Feedback}" Height="260">
+            <DataGrid Grid.Row="3" ItemsSource="{Binding Feedback}" Height="Auto" MinHeight="180"
+                      VerticalAlignment="Stretch">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="轴号" Binding="{Binding Index}" Width="50" />
                     <DataGridTextColumn Header="位置" Binding="{Binding Position, StringFormat=0.###}" Width="*" />

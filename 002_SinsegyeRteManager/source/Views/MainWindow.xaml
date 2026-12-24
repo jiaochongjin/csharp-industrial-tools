@@ -2,29 +2,24 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:pages="clr-namespace:SinsegyeRteManager.Views.Pages"
         xmlns:behaviors="clr-namespace:SinsegyeRteManager.Behaviors"
-        xmlns:converters="clr-namespace:SinsegyeRteManager.Converters"
-        xmlns:beh="clr-namespace:SinsegyeRteManager.Infrastructure.Behaviors"
         xmlns:logging="clr-namespace:SinsegyeRteManager.Infrastructure.Logging"
         Title="Sinsegye RTE 控制器管理工具 · v1.4.0.0"
         Icon="pack://application:,,,/Assets/app.ico"
-        Height="900" Width="1000"
-        MinHeight="640" MinWidth="820"
+        Width="1180" Height="900"
+        MinWidth="1000" MinHeight="720"
         WindowStartupLocation="CenterScreen"
         ExtendsContentIntoTitleBar="True"
         WindowBackdropType="Mica"
         WindowCornerPreference="Round"
         Background="{DynamicResource Brush.Bg}"
         Foreground="{DynamicResource Brush.Text}"
-        FontFamily="Microsoft YaHei UI, Segoe UI" FontSize="13">
+        FontFamily="Microsoft YaHei UI"
+        FontSize="13"
+        UseLayoutRounding="True">
 
-    <Window.Resources>
-        <converters:InverseBooleanConverter x:Key="InverseBoolean" />
-        <converters:LogLevelToBrushConverter x:Key="LogLevelBrush" />
-        <converters:EqualsConverter x:Key="StrEquals" />
-    </Window.Resources>
-
-    <Grid Margin="14,12,14,12">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -33,455 +28,141 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- ===== 标题栏：标题 + 主题选择 + 连接状态 ===== -->
+        <!-- ===== 标题栏：标题 + 主题选择 ===== -->
         <ui:TitleBar Grid.Row="0" Title="Sinsegye RTE 控制器管理工具 · v1.4.0.0" Margin="6,0,0,0">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
             </ui:TitleBar.Icon>
             <ui:TitleBar.TrailingContent>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
-                    <TextBlock Text="主题" Style="{StaticResource FieldLabel}" />
+                    <TextBlock Text="主题" Style="{StaticResource CaptionStyle}" />
                     <ComboBox ItemsSource="{Binding ThemeOptions}"
                               SelectedItem="{Binding SelectedThemeOption, Mode=TwoWay}"
                               DisplayMemberPath="DisplayName"
-                              Width="112" Margin="0,0,16,0" VerticalAlignment="Center"
-                              ToolTip="深色 / 浅色 / 跟随系统，选择后自动保存" />
-                    <Ellipse Width="9" Height="9" VerticalAlignment="Center" Fill="{DynamicResource Brush.SubSoft}" />
-                    <TextBlock Text="{Binding StatusText}" Margin="7,0,0,0" Foreground="{DynamicResource Brush.Sub}" VerticalAlignment="Center" />
+                              Width="112" Margin="0" VerticalAlignment="Center"
+                              ToolTip="深色 / 浅色 / 跟随系统，选择后自动保存"
+                              AutomationProperties.Name="主题选择" />
                 </StackPanel>
             </ui:TitleBar.TrailingContent>
         </ui:TitleBar>
 
-        <!-- ===== 连接设置（所有页共用，固定在上方） ===== -->
-        <GroupBox Grid.Row="1" Header="连接设置">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="1.2*" />
-                    <ColumnDefinition Width="Auto" />
-                    <ColumnDefinition Width="0.8*" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+        <!-- ===== 连接设置（所有功能页共用） ===== -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="14,6,14,0">
+            <StackPanel>
+                <WrapPanel Margin="0,0,0,6">
+                    <TextBlock Text="IP 地址" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Width="150" Margin="0,0,12,0"
+                             Text="{Binding Settings.Host, UpdateSourceTrigger=PropertyChanged}"
+                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                             Tag="Connect" KeyDown="OnFieldKeyDown" ToolTip="回车直接连接"
+                             AutomationProperties.Name="IP 地址" />
 
-                <TextBlock Grid.Row="0" Grid.Column="0" Text="IP 地址" Style="{StaticResource FieldLabel}" />
-                <TextBox Grid.Row="0" Grid.Column="1" Margin="0,4,16,4" Tag="Connect"
-                         KeyDown="OnFieldKeyDown" ToolTip="回车直接连接"
-                         Text="{Binding Settings.Host, UpdateSourceTrigger=PropertyChanged}"
-                         IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}" />
+                    <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Width="64" Margin="0,0,12,0"
+                             Text="{Binding Settings.Port, UpdateSourceTrigger=LostFocus}"
+                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                             Tag="Connect" KeyDown="OnFieldKeyDown" ToolTip="回车直接连接"
+                             AutomationProperties.Name="端口" />
 
-                <TextBlock Grid.Row="0" Grid.Column="2" Text="端口" Style="{StaticResource FieldLabel}" />
-                <TextBox Grid.Row="0" Grid.Column="3" Margin="0,4,0,4" Width="120" HorizontalAlignment="Left" Tag="Connect"
-                         KeyDown="OnFieldKeyDown" ToolTip="回车直接连接"
-                         Text="{Binding Settings.Port, UpdateSourceTrigger=LostFocus}"
-                         IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}" />
+                    <TextBlock Text="用户名" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Width="120" Margin="0,0,12,0"
+                             Text="{Binding Settings.UserName, UpdateSourceTrigger=PropertyChanged}"
+                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                             Tag="Connect" KeyDown="OnFieldKeyDown" ToolTip="回车直接连接"
+                             AutomationProperties.Name="用户名" />
 
-                <TextBlock Grid.Row="1" Grid.Column="0" Text="用户名" Style="{StaticResource FieldLabel}" />
-                <TextBox Grid.Row="1" Grid.Column="1" Margin="0,4,16,4" Tag="Connect"
-                         KeyDown="OnFieldKeyDown" ToolTip="回车直接连接"
-                         Text="{Binding Settings.UserName, UpdateSourceTrigger=PropertyChanged}"
-                         IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}" />
+                    <TextBlock Text="密码" Style="{StaticResource CaptionStyle}" />
+                    <PasswordBox Width="110" Margin="0"
+                                 behaviors:PasswordBoxHelper.BoundPassword="{Binding Settings.Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                                 Tag="Connect" KeyDown="OnFieldKeyDown" ToolTip="回车直接连接"
+                                 AutomationProperties.Name="密码" />
+                </WrapPanel>
 
-                <TextBlock Grid.Row="1" Grid.Column="2" Text="密码" Style="{StaticResource FieldLabel}" />
-                <PasswordBox Grid.Row="1" Grid.Column="3" Margin="0,4,0,4" Width="120" HorizontalAlignment="Left" Tag="Connect"
-                             KeyDown="OnFieldKeyDown" ToolTip="回车直接连接"
-                             behaviors:PasswordBoxHelper.BoundPassword="{Binding Settings.Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}" />
+                <WrapPanel Margin="0,0,0,8">
+                    <CheckBox Content="自动重连" IsChecked="{Binding Settings.AutoReconnect}"
+                              ToolTip="首次连接成功后若连接断开，按设定间隔自动重连；首次连接失败不自动重连" />
+                    <TextBlock Text="重连间隔(秒，最小5)" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Width="52"
+                             Text="{Binding Settings.ReconnectIntervalSeconds, UpdateSourceTrigger=LostFocus}"
+                             ToolTip="最小 5 秒，输入小于 5 会按 5 处理"
+                             AutomationProperties.Name="重连间隔秒数" />
+                    <TextBlock Text="重连次数(0=一直尝试)" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Width="52"
+                             Text="{Binding Settings.ReconnectMaxAttempts, UpdateSourceTrigger=LostFocus}"
+                             ToolTip="0 表示一直尝试；负数按 0 处理"
+                             AutomationProperties.Name="重连次数" />
+                </WrapPanel>
 
-                <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="4"
-                            Orientation="Horizontal" Margin="0,6,0,0" VerticalAlignment="Center">
-                    <CheckBox Content="自动重连" IsChecked="{Binding Settings.AutoReconnect}" VerticalAlignment="Center"
-                              ToolTip="连接断开后按设定的间隔自动重连" />
-                    <TextBlock Text="重连间隔(秒，最小5)" Style="{StaticResource HintText}" Margin="14,0,6,0" />
-                    <TextBox Text="{Binding Settings.ReconnectIntervalSeconds, UpdateSourceTrigger=LostFocus}"
-                             Width="52" VerticalAlignment="Center" ToolTip="最小 5 秒，输入小于 5 会按 5 处理" />
-                    <TextBlock Text="重连次数(0=一直尝试)" Style="{StaticResource HintText}" Margin="14,0,6,0" />
-                    <TextBox Text="{Binding Settings.ReconnectMaxAttempts, UpdateSourceTrigger=LostFocus}"
-                             Width="52" VerticalAlignment="Center" ToolTip="0 表示一直尝试；负数按 0 处理" />
-                </StackPanel>
-
-                <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="4"
-                            Orientation="Horizontal" Margin="0,8,0,0">
-                    <Button Content="连接" Style="{StaticResource PrimaryButton}" Command="{Binding ConnectCommand}" />
-                    <Button Content="断开" Style="{StaticResource BaseButton}" Margin="10,0,0,0" Command="{Binding DisconnectCommand}" />
-                    <Button Content="基本系统信息" Style="{StaticResource BaseButton}" Margin="10,0,0,0"
-                            ToolTip="执行 uname -a，输出显示在下方终端" Command="{Binding ShowSystemInfoCommand}" />
-                </StackPanel>
-            </Grid>
-        </GroupBox>
-
-        <!-- ===== 功能区：左侧导航 + 右侧内容 ===== -->
-        <Grid Grid.Row="2" Margin="0,10,0,0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="190" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <ui:NavigationView x:Name="RootNavigation" Grid.Column="0"
-                               PaneDisplayMode="Left" IsPaneOpen="True" OpenPaneLength="190"
-                               IsBackButtonVisible="Collapsed" IsPaneToggleVisible="False"
-                               AlwaysShowHeader="False" Background="Transparent"
-                               SelectionChanged="OnNavigationSelectionChanged">
-                <ui:NavigationView.MenuItems>
-                    <ui:NavigationViewItem Content="RTE 服务操作"
-                                           Icon="{ui:SymbolIcon Symbol=PlugConnected24}" />
-                    <ui:NavigationViewItem Content="安装 DEB 包" Icon="{ui:SymbolIcon Symbol=DocumentText24}" />
-                    <ui:NavigationViewItem Content="资产信息写入" Icon="{ui:SymbolIcon Symbol=Settings24}" />
-                    <ui:NavigationViewItem Content="CPU 分配（GRUB）" Icon="{ui:SymbolIcon Symbol=List24}" />
-                    <ui:NavigationViewItem Content="运行日志" Icon="{ui:SymbolIcon Symbol=Search24}" />
-                    <ui:NavigationViewItem Content="更新记录" Icon="{ui:SymbolIcon Symbol=History24}" />
-                </ui:NavigationView.MenuItems>
-            </ui:NavigationView>
-
-            <Grid Grid.Column="1" Margin="10,0,0,0">
-
-                <!-- 页 1：RTE 服务操作 -->
-                <Grid x:Name="PageService" Visibility="Visible">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                                  beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
-                        <StackPanel>
-                            <GroupBox Header="RTE 服务控制（systemctl）">
-                                <WrapPanel Orientation="Horizontal">
-                                    <StackPanel Margin="0,4,24,4">
-                                        <Button Content="重启 RTE" Style="{StaticResource PrimaryButton}" Width="150"
-                                                HorizontalAlignment="Left" Command="{Binding RestartRteCommand}" />
-                                        <TextBlock Text="systemctl restart sinsegyerte.service" Margin="0,6,0,0" Style="{StaticResource HintText}" />
-                                    </StackPanel>
-                                    <StackPanel Margin="0,4,24,4">
-                                        <Button Content="停止 RTE" Style="{StaticResource BaseButton}" Width="150"
-                                                HorizontalAlignment="Left" Command="{Binding StopRteCommand}" />
-                                        <TextBlock Text="systemctl stop sinsegyerte.service" Margin="0,6,0,0" Style="{StaticResource HintText}" />
-                                    </StackPanel>
-                                    <StackPanel Margin="0,4,0,4">
-                                        <Button Content="删除 Application.app" Style="{StaticResource DangerButton}" Width="190"
-                                                HorizontalAlignment="Left" Command="{Binding DeleteApplicationCommand}" />
-                                        <TextBlock Text="rm -rf …/PlcLogic/Application/Application.app（不可恢复）" Margin="0,6,0,0" Style="{StaticResource HintText}" />
-                                    </StackPanel>
-                                </WrapPanel>
-                            </GroupBox>
-                        </StackPanel>
-                    </ScrollViewer>
+                <Grid>
+                    <WrapPanel VerticalAlignment="Center">
+                        <Button Content="连接" Style="{StaticResource AccentButtonStyle}"
+                                Command="{Binding ConnectCommand}"
+                                ToolTip="使用上面的 IP / 端口 / 用户名 / 密码建立 SSH 连接" />
+                        <Button Content="断开" Command="{Binding DisconnectCommand}" />
+                        <Button Content="基本系统信息" Margin="0"
+                                ToolTip="执行 uname -a，输出显示在下方终端"
+                                Command="{Binding ShowSystemInfoCommand}" />
+                    </WrapPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Ellipse Width="9" Height="9" VerticalAlignment="Center">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Fill" Value="{DynamicResource Brush.Sub}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource Brush.Ok}" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                            <Setter Property="Fill" Value="{DynamicResource Brush.Warn}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                        <TextBlock Text="{Binding StatusText}" Margin="7,0,0,0"
+                                   Foreground="{DynamicResource Brush.Sub}" VerticalAlignment="Center" />
+                    </StackPanel>
                 </Grid>
+            </StackPanel>
+        </Border>
 
-                <!-- 页 2：安装 DEB 包 -->
-                <Grid x:Name="PageDeb" Visibility="Collapsed">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                                  beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
-                        <StackPanel>
-                            <Expander Style="{StaticResource SectionExpander}" IsExpanded="True"
-                                      Header="安装 DEB 包（上传到控制器后 sudo dpkg -i 安装）">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="DEB 包" Style="{StaticResource FieldLabel}" />
-                                    <TextBox Grid.Row="0" Grid.Column="1" Margin="0,4,10,4" Tag="InstallDeb" KeyDown="OnFieldKeyDown"
-                                             Text="{Binding DebPackagePath, UpdateSourceTrigger=PropertyChanged}"
-                                             ToolTip="例如 SF1000_MetaCore_1.0.2_amd64.deb；也可以直接粘贴本地路径，回车直接上传并安装"
-                                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}" />
-                                    <Button Grid.Row="0" Grid.Column="2" Content="选择文件…" Width="100" VerticalAlignment="Center"
-                                            Margin="0,0,10,0" Style="{StaticResource BaseButton}"
-                                            IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
-                                            Command="{Binding BrowseDebPackageCommand}" />
-                                    <Button Grid.Row="0" Grid.Column="3" Content="上传并安装" Width="120" VerticalAlignment="Center"
-                                            Style="{StaticResource PrimaryButton}" Command="{Binding InstallDebCommand}" />
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="4" Margin="0,4,0,0" TextWrapping="Wrap"
-                                               Text="流程：SFTP 上传到 /home/用户名/（校验字节数）→ 在 /home/用户名/ 下执行 sudo dpkg -i 包名，安装输出与退出码显示在下方终端。"
-                                               Style="{StaticResource HintText}" />
-                                </Grid>
-                            </Expander>
-                        </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-
-                <!-- 页 3：资产信息写入 -->
-                <Grid x:Name="PageAsset" Visibility="Collapsed">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                                  beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
-                        <StackPanel>
-                            <Expander Style="{StaticResource SectionExpander}" IsExpanded="True"
-                                      Header="资产信息写入（BIOS / DMI，amidelnx_64；型号同时写 /BP 与 /SP）">
-                                <Grid>
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                        <ColumnDefinition Width="Auto" />
-                                    </Grid.ColumnDefinitions>
-                                    <Grid.RowDefinitions>
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                        <RowDefinition Height="Auto" />
-                                    </Grid.RowDefinitions>
-                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="SN" Style="{StaticResource FieldLabel}" />
-                                    <TextBox Grid.Row="0" Grid.Column="1" Margin="0,4,16,4" Tag="WriteSerialNumber" KeyDown="OnFieldKeyDown"
-                                             Text="{Binding SerialNumber, UpdateSourceTrigger=PropertyChanged}"
-                                             ToolTip="输入什么就原样写入什么，程序不添加任何前缀（如 X5100123456）；回车直接写入"
-                                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}" />
-                                    <Button Grid.Row="0" Grid.Column="2" Content="写入 SN" Width="130" VerticalAlignment="Center"
-                                            Style="{StaticResource PrimaryButton}" Command="{Binding WriteSerialNumberCommand}" />
-
-                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="产品型号" Style="{StaticResource FieldLabel}" />
-                                    <TextBox Grid.Row="1" Grid.Column="1" Margin="0,4,16,4" Tag="WriteProductModel" KeyDown="OnFieldKeyDown"
-                                             Text="{Binding ProductModel, UpdateSourceTrigger=PropertyChanged}"
-                                             ToolTip="同时写入 /BP 基板型号（dmidecode -t 2）与 /SP 系统型号（dmidecode -t 1）；回车直接写入"
-                                             IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}" />
-                                    <Button Grid.Row="1" Grid.Column="2" Content="写入型号" Width="130" VerticalAlignment="Center"
-                                            Style="{StaticResource PrimaryButton}" Command="{Binding WriteProductModelCommand}" />
-
-                                    <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,8,0,0"
-                                            Background="{DynamicResource Brush.Panel2}" BorderBrush="{DynamicResource Brush.LineSoft}"
-                                            BorderThickness="1" CornerRadius="4" Padding="10,4,6,4">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <WrapPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <TextBlock Text="系统 SN：" FontSize="11" Style="{StaticResource HintText}" VerticalAlignment="Center" />
-                                                <TextBlock Text="{Binding CurrentSerialNumber}" FontSize="12" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource Brush.Text}" Margin="0,0,14,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="系统型号（-t 1）：" FontSize="11" Style="{StaticResource HintText}" VerticalAlignment="Center" />
-                                                <TextBlock Text="{Binding CurrentSystemModel}" FontSize="12" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource Brush.Text}" Margin="0,0,14,0" VerticalAlignment="Center" />
-                                                <TextBlock Text="基板型号（-t 2）：" FontSize="11" Style="{StaticResource HintText}" VerticalAlignment="Center" />
-                                                <TextBlock Text="{Binding CurrentBaseboardModel}" FontSize="12" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center" />
-                                            </WrapPanel>
-                                            <Button Grid.Column="1" Content="读取" Style="{StaticResource BaseButton}" MinWidth="72" VerticalAlignment="Center"
-                                                    ToolTip="通过 dmidecode 重新读取系统 SN、系统型号和基板型号" Command="{Binding ReadAssetInfoCommand}" />
-                                        </Grid>
-                                    </Border>
-
-                                    <TextBlock Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,8,0,0" TextWrapping="Wrap"
-                                               Text="写入前会先检查控制器上是否有 amidelnx_64；没有就只把这一个文件拷贝到控制器的 /home/用户名/ 下并授权，无需手动上传或选目录。"
-                                               Style="{StaticResource HintText}" />
-                                </Grid>
-                            </Expander>
-                        </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-
-                <!-- 页 4：CPU 分配 -->
-                <Grid x:Name="PageCpu" Visibility="Collapsed">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                                  beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
-                        <StackPanel>
-                            <GroupBox Header="CPU 分配（修改 /etc/default/grub 内核参数；勾选需要设为实时核的 CPU）">
-                                <StackPanel>
-                                    <TextBlock Text="{Binding CpuCoreSummary}" Style="{StaticResource HintText}" Margin="0,2,0,8" TextWrapping="Wrap" />
-
-                                    <Border Background="{DynamicResource Brush.Panel2}" BorderBrush="{DynamicResource Brush.LineSoft}"
-                                            BorderThickness="1" CornerRadius="4" Padding="10,6,10,4" MinHeight="46">
-                                        <ItemsControl ItemsSource="{Binding CpuCores}">
-                                            <ItemsControl.ItemsPanel>
-                                                <ItemsPanelTemplate>
-                                                    <WrapPanel Orientation="Horizontal" />
-                                                </ItemsPanelTemplate>
-                                            </ItemsControl.ItemsPanel>
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate>
-                                                    <CheckBox Content="{Binding Label}" Margin="0,4,22,4"
-                                                              IsEnabled="{Binding DataContext.IsBusy, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InverseBoolean}}"
-                                                              IsChecked="{Binding IsRealtime, Mode=TwoWay}" />
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </Border>
-
-                                    <Border Background="{DynamicResource Brush.Panel2}" BorderBrush="{DynamicResource Brush.LineSoft}"
-                                            BorderThickness="1" CornerRadius="4" Padding="10,6" Margin="0,8,0,0">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <Grid.RowDefinitions>
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                                <RowDefinition Height="Auto" />
-                                            </Grid.RowDefinitions>
-                                            <TextBlock Grid.Row="0" Grid.Column="0" Text="实时核（勾选）：" Style="{StaticResource HintText}" Margin="0,2,8,2" />
-                                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding RealtimeCoresText}" FontSize="12" FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource Brush.Text}" FontFamily="Consolas, Microsoft YaHei UI" Margin="0,2" />
-                                            <TextBlock Grid.Row="1" Grid.Column="0" Text="非实时核（irqaffinity）：" Style="{StaticResource HintText}" Margin="0,2,8,2" />
-                                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding NonRealtimeCoresText}" FontSize="12" FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource Brush.Text}" FontFamily="Consolas, Microsoft YaHei UI" Margin="0,2" />
-                                            <TextBlock Grid.Row="2" Grid.Column="0" Text="将写入参数：" Style="{StaticResource HintText}" Margin="0,2,8,2" />
-                                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ComputedCpuParams}" FontSize="12" FontWeight="SemiBold"
-                                                       Foreground="{DynamicResource Brush.Text}" FontFamily="Consolas, Microsoft YaHei UI" Margin="0,2" TextWrapping="Wrap" />
-                                        </Grid>
-                                    </Border>
-
-                                    <Border Background="{DynamicResource Brush.Panel2}" BorderBrush="{DynamicResource Brush.LineSoft}"
-                                            BorderThickness="1" CornerRadius="4" Padding="10,4,6,4" Margin="0,8,0,0">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                                                <TextBlock Text="当前生效参数：" Style="{StaticResource HintText}" VerticalAlignment="Center" />
-                                                <TextBlock Text="{Binding CurrentCpuParams}" FontSize="12" FontWeight="SemiBold"
-                                                           Foreground="{DynamicResource Brush.Text}" FontFamily="Consolas, Microsoft YaHei UI"
-                                                           VerticalAlignment="Center" TextWrapping="Wrap" />
-                                            </StackPanel>
-                                            <Button Grid.Column="1" Content="读取核心与当前配置" Style="{StaticResource BaseButton}" MinWidth="140" VerticalAlignment="Center"
-                                                    ToolTip="读取 CPU 核心数量（nproc --all）、/etc/default/grub 与 /proc/cmdline，并按当前 isolcpus 预勾选"
-                                                    Command="{Binding ReadCpuConfigCommand}" />
-                                        </Grid>
-                                    </Border>
-
-                                    <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                        <Button Content="应用并更新 GRUB" Style="{StaticResource PrimaryButton}" Width="170" Command="{Binding ApplyCpuProfileCommand}" />
-                                    </StackPanel>
-
-                                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap"
-                                               Text="规则：勾选的实时核写入 isolcpus / nohz_full / rcu_nocbs，未勾选的核写入 irqaffinity；至少勾 1 个实时核，且至少保留 1 个非实时核。应用流程：备份 /etc/default/grub → 删除旧参数 → 在 GRUB_CMDLINE_LINUX_DEFAULT 引号内写入新参数 → 执行 sudo update-grub。修改后需给控制器断电重启才生效，重启后再点“读取核心与当前配置”核对。"
-                                               Style="{StaticResource HintText}" />
-                                </StackPanel>
-                            </GroupBox>
-                        </StackPanel>
-                    </ScrollViewer>
-                </Grid>
-
-                <!-- 页 5：运行日志 -->
-                <Grid x:Name="PageLog" Visibility="Collapsed">
-                    <Grid Margin="0,6,0,0">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="*" />
-                        </Grid.RowDefinitions>
-
-                        <Border Grid.Row="0" Background="{DynamicResource Brush.Panel2}" BorderBrush="{DynamicResource Brush.LineSoft}"
-                                BorderThickness="1" CornerRadius="4" Padding="8,6" Margin="0,0,0,6">
-                            <StackPanel>
-                                <WrapPanel Orientation="Horizontal">
-                                    <TextBlock Text="日志目录" Style="{StaticResource FieldLabel}" />
-                                    <TextBox Text="{Binding LogDirectoryText, UpdateSourceTrigger=PropertyChanged}" Width="300"
-                                             ToolTip="默认存软件目录；输入其它目录后点“应用”，或点“选择目录…”" />
-                                    <Button Content="应用" Style="{StaticResource BaseButton}" MinWidth="64" Margin="8,0,0,0" Command="{Binding ApplyLogDirectoryCommand}" />
-                                    <Button Content="选择目录…" Style="{StaticResource BaseButton}" MinWidth="88" Margin="8,0,0,0" Command="{Binding SelectLogDirectoryCommand}" />
-                                    <Button Content="恢复默认" Style="{StaticResource BaseButton}" MinWidth="78" Margin="8,0,0,0" Command="{Binding ResetLogDirectoryCommand}" />
-                                    <Button Content="打开目录" Style="{StaticResource BaseButton}" MinWidth="78" Margin="8,0,0,0" Command="{Binding OpenLogDirectoryCommand}" />
-                                </WrapPanel>
-                                <TextBlock Margin="0,4,0,0" FontSize="11" Style="{StaticResource HintText}" TextWrapping="Wrap"
-                                           TextTrimming="CharacterEllipsis" ToolTip="{Binding LogFilePathText}"
-                                           Text="{Binding LogFilePathText, StringFormat=当前日志文件：{0}}" />
-                            </StackPanel>
-                        </Border>
-
-                        <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,6">
-                            <Button Content="复制全部" Style="{StaticResource BaseButton}" MinWidth="86" Command="{Binding CopyLogCommand}" />
-                            <Button Content="清空" Style="{StaticResource BaseButton}" MinWidth="70" Margin="8,0,0,0" Command="{Binding ClearLogCommand}" />
-                        </StackPanel>
-                        <Border Grid.Row="2" Background="{DynamicResource Brush.TerminalBg}" BorderBrush="{DynamicResource Brush.LineSoft}"
-                                BorderThickness="1" CornerRadius="4">
-                            <ListBox x:Name="LogTabList" ItemsSource="{Binding Logs}" BorderThickness="0" Background="Transparent" Padding="6,4"
-                                     beh:ScrollViewerHelper.IsWheelScrollEnabled="True"
-                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                     ScrollViewer.VerticalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True">
-                                <ListBox.ItemContainerStyle>
-                                    <Style TargetType="ListBoxItem">
-                                        <Setter Property="Padding" Value="0,1" />
-                                        <Setter Property="Focusable" Value="False" />
-                                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                        <Setter Property="Background" Value="Transparent" />
-                                        <Setter Property="Template">
-                                            <Setter.Value>
-                                                <ControlTemplate TargetType="ListBoxItem">
-                                                    <ContentPresenter Margin="{TemplateBinding Padding}" />
-                                                </ControlTemplate>
-                                            </Setter.Value>
-                                        </Setter>
-                                    </Style>
-                                </ListBox.ItemContainerStyle>
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <TextBlock Text="{Binding DisplayText}" TextWrapping="Wrap"
-                                                   Foreground="{Binding Level, Converter={StaticResource LogLevelBrush}}"
-                                                   FontFamily="Consolas, Microsoft YaHei UI" FontSize="12" />
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                        </Border>
-                    </Grid>
-                </Grid>
-
-                <!-- 页 6：更新记录 -->
-                <Grid x:Name="PageAbout" Visibility="Collapsed">
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,6,0,0" beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
-                        <Border Background="{DynamicResource Brush.Panel2}" BorderBrush="{DynamicResource Brush.LineSoft}"
-                                BorderThickness="1" CornerRadius="4" Padding="14,10">
-                            <StackPanel>
-                                <TextBlock Text="Sinsegye RTE 控制器管理工具 · 更新记录" FontSize="14" FontWeight="SemiBold"
-                                           Foreground="{DynamicResource Brush.Text}" Margin="0,0,0,8" />
-                                <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Sub}" LineHeight="22">
-                                    <Run Text="v1.4.0.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />  <Run Text="（当前版本 · 版本号格式：主版本.框架更新.功能新增.Bug更新）" Style="{StaticResource HintText}" />
-                                    <LineBreak />
-                                    <Run Text="· 界面框架按项目说明统一为 WPF-UI FluentWindow + 左侧 NavigationView 侧边栏导航。" />
-                                    <LineBreak />
-                                    <Run Text="· 主题支持深色 / 浅色 / 跟随系统三种模式，选择持久化到配置文件，首次启动默认深色。" />
-                                    <LineBreak />
-                                    <Run Text="· 引入依赖注入（DI）组装服务与视图模型；全局统一滚轮跟随鼠标行为；接入应用图标占位。" />
-                                    <LineBreak />
-                                    <Run Text="· SSH 连接、RTE 服务、DEB 安装、资产写入、CPU 分配、终端等业务功能保持不变。" />
-                                    <LineBreak /><LineBreak />
-                                    <Run Text="v1.3.1.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                                    <LineBreak />
-                                    <Run Text="· 日志功能按项目说明重构：DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红 四级分级着色，最新日志在底部并自动滚动。" />
-                                    <LineBreak />
-                                    <Run Text="· 日志落盘（Serilog）：按天滚动保留 31 天；默认存软件目录，可在“运行日志”页单独设置目录、恢复默认，设置保存到 config\settings.json。" />
-                                    <LineBreak />
-                                    <Run Text="· 界面统一：同一栏按钮/文本/输入框统一 26px 高度，控件间保留间距；按钮悬停变浅、按下变深，禁用态清晰可读。" />
-                                    <LineBreak />
-                                    <Run Text="· 版本号统一为四段（主.框架.功能.Bug）。" />
-                                    <LineBreak /><LineBreak />
-                                    <Run Text="v1.3.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                                    <LineBreak />
-                                    <Run Text="· 自动重连可配置：界面勾选开关，设置重连间隔（最小 5 秒）和次数（0 = 一直尝试）。" />
-                                    <LineBreak />
-                                    <Run Text="· 仅首次连接成功后异常断开才自动重连；首次连接失败不重连，手动断开不重连。" />
-                                    <LineBreak />
-                                    <Run Text="· 新增“运行日志”页签，日志按时间顺序排列，打开或新增日志时自动滚动到最底部显示最新一条。" />
-                                    <LineBreak /><LineBreak />
-                                    <Run Text="v1.2.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                                    <LineBreak />
-                                    <Run Text="· 修复 stderr 在命令退出码为 0 时被标红的问题：只有退出码非 0 才标红。" />
-                                    <LineBreak />
-                                    <Run Text="· 增加断线自动重连初版（命令/上传中途断线自动重连并重试一次）。" />
-                                    <LineBreak /><LineBreak />
-                                    <Run Text="v1.1.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                                    <LineBreak />
-                                    <Run Text="· 新增通用 CPU 分配页：读取核心 → 勾选实时核 → 自动生成并写入 GRUB 参数。" />
-                                    <LineBreak />
-                                    <Run Text="· 新增资产信息写入/读取（SN、产品型号）与 amidelnx_64 自动拷贝授权；新增 DEB 安装、手动终端。" />
-                                    <LineBreak /><LineBreak />
-                                    <Run Text="v1.0.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
-                                    <LineBreak />
-                                    <Run Text="· 初版：SSH 连接控制器，重启/停止 RTE 服务，删除 Application.app。" />
-                                </TextBlock>
-                            </StackPanel>
-                        </Border>
-                    </ScrollViewer>
-                </Grid>
-            </Grid>
-        </Grid>
+        <!-- ===== 侧边栏导航 + 页面 ===== -->
+        <ui:NavigationView Grid.Row="2"
+                           x:Name="RootNavigation"
+                           PaneDisplayMode="Left"
+                           IsPaneOpen="True"
+                           OpenPaneLength="190"
+                           CompactPaneLength="48"
+                           IsBackButtonVisible="Collapsed"
+                           IsPaneToggleVisible="True"
+                           AlwaysShowHeader="False"
+                           Background="Transparent"
+                           Foreground="{DynamicResource Brush.Text}">
+            <ui:NavigationView.MenuItems>
+                <ui:NavigationViewItem Content="RTE 服务操作"
+                                       TargetPageType="{x:Type pages:RteServicePage}"
+                                       Icon="{ui:SymbolIcon Symbol=PlugConnected24}" />
+                <ui:NavigationViewItem Content="安装 DEB 包"
+                                       TargetPageType="{x:Type pages:DebInstallPage}"
+                                       Icon="{ui:SymbolIcon Symbol=ArrowDownload24}" />
+                <ui:NavigationViewItem Content="资产信息写入"
+                                       TargetPageType="{x:Type pages:AssetInfoPage}"
+                                       Icon="{ui:SymbolIcon Symbol=Settings24}" />
+                <ui:NavigationViewItem Content="CPU 分配（GRUB）"
+                                       TargetPageType="{x:Type pages:CpuAllocationPage}"
+                                       Icon="{ui:SymbolIcon Symbol=List24}" />
+                <ui:NavigationViewItem Content="运行日志"
+                                       TargetPageType="{x:Type pages:LogPage}"
+                                       Icon="{ui:SymbolIcon Symbol=DocumentText24}" />
+                <ui:NavigationViewItem Content="更新记录"
+                                       TargetPageType="{x:Type pages:AboutPage}"
+                                       Icon="{ui:SymbolIcon Symbol=History24}" />
+            </ui:NavigationView.MenuItems>
+        </ui:NavigationView>
 
         <!-- ===== 命令行终端（固定底部） ===== -->
-        <GroupBox Grid.Row="3" Header="命令行终端 / 实时日志" Height="208">
+        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Margin="14,8,14,0" Height="208">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -489,9 +170,10 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Margin="0,0,0,4">
+                <Grid Grid.Row="0" Margin="0,0,0,6">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="最近一次退出码" Style="{StaticResource HintText}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <TextBlock Text="命令行终端 / 实时日志" Style="{StaticResource SectionTitleStyle}" Margin="0,0,14,0" />
+                        <TextBlock Text="最近一次退出码" Style="{StaticResource CaptionStyle}" />
                         <Border CornerRadius="3" Padding="10,2" VerticalAlignment="Center">
                             <Border.Style>
                                 <Style TargetType="Border">
@@ -511,45 +193,18 @@
                         </Border>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="复制全部" Style="{StaticResource BaseButton}" MinWidth="86" Command="{Binding CopyLogCommand}" />
-                        <Button Content="清空" Style="{StaticResource BaseButton}" MinWidth="70" Margin="8,0,0,0" Command="{Binding ClearLogCommand}" />
+                        <Button Content="复制全部" Command="{Binding CopyLogCommand}" ToolTip="复制终端中的全部日志到剪贴板" />
+                        <Button Content="清空" Command="{Binding ClearLogCommand}" Margin="0" ToolTip="清空终端显示" />
                     </StackPanel>
                 </Grid>
 
-                <Border Grid.Row="1" Background="{DynamicResource Brush.TerminalBg}" BorderBrush="{DynamicResource Brush.LineSoft}"
-                        BorderThickness="1" CornerRadius="4">
-                    <ListBox x:Name="LogList" ItemsSource="{Binding Logs}" BorderThickness="0" Background="Transparent" Padding="6,4"
-                             beh:ScrollViewerHelper.IsWheelScrollEnabled="True"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             ScrollViewer.VerticalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="Padding" Value="0,1" />
-                                <Setter Property="Focusable" Value="False" />
-                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                                <Setter Property="Background" Value="Transparent" />
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ListBoxItem">
-                                            <ContentPresenter Margin="{TemplateBinding Padding}" />
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ListBox.ItemContainerStyle>
-                        <ListBox.ItemTemplate>
-                            <DataTemplate>
-                                <TextBlock Text="{Binding DisplayText}" TextWrapping="Wrap"
-                                           Foreground="{Binding Level, Converter={StaticResource LogLevelBrush}}"
-                                           FontFamily="Consolas, Microsoft YaHei UI" FontSize="12" />
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </Border>
+                <ListBox Grid.Row="1"
+                         x:Name="TerminalLogList"
+                         ItemsSource="{Binding Logs}"
+                         Style="{StaticResource LogListBoxStyle}" />
 
-                <Grid Grid.Row="2" Margin="0,4,0,0">
-                    <Border Background="{DynamicResource Brush.Panel2}" BorderBrush="{DynamicResource Brush.LineSoft}" BorderThickness="1" CornerRadius="4" />
-                    <Grid Margin="8,0,4,0">
+                <Border Grid.Row="2" Style="{StaticResource InfoStripStyle}" Padding="8,2" Margin="0,6,0,0">
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -560,41 +215,56 @@
                         <TextBox x:Name="CommandBox" Grid.Column="1"
                                  Text="{Binding CommandInput, UpdateSourceTrigger=PropertyChanged}"
                                  Background="Transparent" Foreground="{DynamicResource Brush.Text}" CaretBrush="{DynamicResource Brush.Text}"
-                                 BorderThickness="0" Padding="0" FontFamily="Consolas, Microsoft YaHei UI"
+                                 BorderThickness="0" Padding="0" Margin="0" Height="26" FontFamily="Consolas, Microsoft YaHei UI"
                                  FontSize="12" VerticalContentAlignment="Center"
                                  IsEnabled="{Binding IsConnected}"
                                  ToolTip="手动输入要执行的命令，回车执行；sudo 开头的命令会自动用上面的密码走 sudo；↑↓ 翻历史"
+                                 AutomationProperties.Name="终端命令输入"
                                  KeyDown="OnCommandBoxKeyDown" />
-                        <Button Grid.Column="2" Content="执行" Style="{StaticResource PrimaryButton}"
+                        <Button Grid.Column="2" Content="执行" Style="{StaticResource AccentButtonStyle}"
                                 MinWidth="64" Margin="8,0,0,0" VerticalAlignment="Center"
                                 Command="{Binding SubmitCommandInputCommand}" />
                     </Grid>
-                </Grid>
+                </Border>
             </Grid>
-        </GroupBox>
+        </Border>
 
-        <!-- ===== 状态栏 ===== -->
-        <Border Grid.Row="4" Margin="0,10,0,0" Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.LineSoft}"
-                BorderThickness="1" CornerRadius="4" Padding="12,6">
+        <!-- ===== 状态栏：左侧最新日志（按等级着色），右侧状态汇总 ===== -->
+        <Border Grid.Row="4"
+                Background="{DynamicResource Brush.Panel}"
+                BorderBrush="{DynamicResource Brush.Line}"
+                BorderThickness="0,1,0,0"
+                Margin="0,8,0,0"
+                Padding="14,5">
             <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <TextBlock Grid.Column="0" Text="{Binding LatestLogText}" Foreground="{DynamicResource Brush.Sub}" FontSize="12"
-                           TextTrimming="CharacterEllipsis" ToolTip="{Binding LatestLogText}" />
-                <TextBlock Grid.Column="1" Text="处理中…" Foreground="{DynamicResource Brush.Accent}" FontWeight="SemiBold" FontSize="12">
+                <TextBlock Text="{Binding LatestLogText}"
+                           FontSize="12"
+                           TextTrimming="CharacterEllipsis"
+                           Margin="0,0,320,0"
+                           ToolTip="{Binding LatestLogText}">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
-                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.LogInfo}" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
                             <Style.Triggers>
-                                <DataTrigger Binding="{Binding IsBusy}" Value="True">
-                                    <Setter Property="Visibility" Value="Visible" />
+                                <DataTrigger Binding="{Binding LatestLogLevel}" Value="{x:Static logging:AppLogLevel.Debug}">
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.LogDebug}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding LatestLogLevel}" Value="{x:Static logging:AppLogLevel.Warn}">
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.LogWarn}" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding LatestLogLevel}" Value="{x:Static logging:AppLogLevel.Error}">
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.LogError}" />
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
+                <TextBlock Text="{Binding StatusSummaryText}"
+                           Foreground="{DynamicResource Brush.Sub}"
+                           FontSize="12"
+                           HorizontalAlignment="Right"
+                           VerticalAlignment="Center" />
             </Grid>
         </Border>
     </Grid>

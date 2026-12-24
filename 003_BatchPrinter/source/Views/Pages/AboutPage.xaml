@@ -1,0 +1,198 @@
+<Page x:Class="BatchPrinter.Views.Pages.AboutPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:beh="clr-namespace:BatchPrinter.Infrastructure.Behaviors"
+      Background="Transparent"
+      Foreground="{DynamicResource Brush.Text}"
+      FontFamily="Microsoft YaHei UI"
+      FontSize="13"
+      VerticalAlignment="Stretch"
+      UseLayoutRounding="True"
+      Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
+    <Grid Margin="16,10,16,12">
+        <ScrollViewer VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalAlignment="Stretch"
+                      beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
+            <Border Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+                <StackPanel>
+                    <TextBlock Text="批量打印工具 · BatchPrinter · 更新记录"
+                               Foreground="{DynamicResource Brush.Text}"
+                               FontSize="16"
+                               FontWeight="SemiBold" />
+                    <TextBlock Text="版本号格式：主版本.框架更新.功能新增.Bug更新"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               FontSize="12"
+                               Margin="0,4,0,14" />
+
+                    <TextBlock Text="v1.6.0.0"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="（当前版本 · 框架更新：按项目说明统一界面框架）"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 主界面按项目说明统一为 WPF-UI FluentWindow + 左侧 NavigationView 侧边栏（汉堡按钮可收起为仅图标），导航项为 SymbolIcon 字体图标 + 文字，选中项高亮并带左侧竖条。" />
+                        <LineBreak />
+                        <Run Text="· 功能拆分为独立页面并使用 Frame 导航：打印任务 → 运行日志 → 更新记录；每页顶部为“页面标题（加粗）+ 一行说明”，正文使用圆角卡片承载。" />
+                        <LineBreak />
+                        <Run Text="· 全局控件样式改为基于 WPF-UI 默认控件样式统一覆盖（按钮、输入框、下拉框、复选框、单选框统一 26px 高度，按钮 8px 间距，输入框 12px 间距），主按钮 / 普通按钮 / 危险按钮悬停与按下分色，禁用态在深浅模式下均可读。" />
+                        <LineBreak />
+                        <Run Text="· 深色 / 浅色 / 跟随系统三主题：标题栏切换即时生效并持久化到 config\settings.json，首次启动默认深色；自定义配色全部走 DynamicResource 画刷，随主题同步切换。" />
+                        <LineBreak />
+                        <Run Text="· 运行日志独立成“运行日志”页：保持按等级着色（DEBUG 灰 / INFO 浅 / WARN 黄 / ERROR 红）、最新在底部并自动滚动、日志目录可设置并恢复默认。" />
+                        <LineBreak />
+                        <Run Text="· 底部状态栏固定高度：左侧显示最新一条日志（按等级着色），右侧显示打印机、文档数量、打印状态与版本号汇总；滚轮优先滚动鼠标下的可滚动控件。" />
+                        <LineBreak />
+                        <Run Text="· 引入依赖注入（DI）组装服务、视图模型与页面；接入应用图标占位（替换 Assets\app.ico 即可换图标）。" />
+                        <LineBreak />
+                        <Run Text="· 批量打印、报销识别、文件夹分隔页等业务功能保持不变。" />
+                    </TextBlock>
+
+                    <TextBlock Text="v1.5.1.0"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="（Bug 更新）"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 日志功能按项目说明重构：DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红 四级分级着色，最新日志在底部并自动滚动。" />
+                        <LineBreak />
+                        <Run Text="· 日志落盘（Serilog）：按天滚动保留 31 天；默认存软件目录，可在日志面板单独设置目录、恢复默认，设置保存到 config\log-settings.json。" />
+                        <LineBreak />
+                        <Run Text="· 界面统一：按钮/输入框/下拉框/复选框统一 26px 高度并保留间距；表格内文字完整显示；按钮悬停变浅、按下变深，禁用态可读。" />
+                        <LineBreak />
+                        <Run Text="· 版本号统一为四段（主.框架.功能.Bug）；修复“打印设置”窗口按钮行与说明文字共用同一网格行的问题。" />
+                    </TextBlock>
+
+                    <TextBlock Text="v1.5.0"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="（功能新增）"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 报销打印改为扫描 PDF 文本内容识别（PdfPig）：匹配 铁路电子客票/火车票/12306、航空运输电子客票行程单/电子客票/机票/航班、增值税专用发票/专用发票/专票；非 PDF 或文本未命中时回退文件名关键字判断。" />
+                    </TextBlock>
+
+                    <TextBlock Text="v1.4.0"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="（功能新增）"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 新增“报销打印”开关：勾选后自动识别文件名中的火车票、飞机票、专票，命中票据自动打印 2 份，其余文档按原份数打印。" />
+                    </TextBlock>
+
+                    <TextBlock Text="v1.3.0"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="（功能新增）"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 按文件夹分组打印：每个文件夹的文档打印完成后，若后面还有另一个文件夹的文档，自动插入 1 张空白分隔页；单独添加的文档不插页。" />
+                        <LineBreak />
+                        <Run Text="· 默认使用单面打印：图片/渲染路径与 PDF 直接打印都会临时应用“单面”设置，打印结束后恢复打印机原有默认值。" />
+                    </TextBlock>
+
+                    <TextBlock Text="v1.2.0"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="（功能新增）"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 改用成熟 NuGet 库 PDFtoPrinter（1.5.6）直接打印 PDF，原始 PDF 直接送给打印机，不再先转图片；直打失败自动回退 PDFium 渲染打印。" />
+                        <LineBreak />
+                        <Run Text="· “打印设置”中可勾选/取消“PDF 直接打印”，取消后强制走渲染打印，便于兼容不支持 PDF 直接打印的打印机。" />
+                    </TextBlock>
+
+                    <TextBlock Text="v1.1.2"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="（Bug 更新）"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 修复 PDF 打印全部失败（Cannot access a closed file）：PDFtoImage 每次调用后会关闭输入流，改为每页使用独立的 MemoryStream 重新读取。" />
+                    </TextBlock>
+
+                    <TextBlock Text="v1.1.1"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="（Bug 更新）"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 修复添加文档后“开始打印”按钮未刷新可用状态、始终为禁用导致无法打印的问题；文档勾选状态变化时也会同步刷新。" />
+                        <LineBreak />
+                        <Run Text="· 修复“开始打印 / 停止打印”按钮重叠问题：打印操作独立成行，“停止打印”常驻并按打印状态启用/禁用。" />
+                    </TextBlock>
+
+                    <TextBlock Text="v1.1.0"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="（功能新增）"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· “添加文件夹”支持一次多选多个文件夹，自动递归扫描每个文件夹及其所有子文件夹中的支持文档。" />
+                        <LineBreak />
+                        <Run Text="· 界面调整为卡片布局，增加“更新记录”页，集中显示版本号、版本说明与各版本修改原因。" />
+                    </TextBlock>
+
+                    <TextBlock Text="v1.0.0"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="（初版发布）"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,16">
+                        <Run Text="· 初版：批量打印软件，界面与功能参考 Print Conductor。" />
+                        <LineBreak />
+                        <Run Text="· 支持添加文档 / 添加文件夹、打印机选择与打印机属性、打印设置（份数、纸张、方向、双面）。" />
+                        <LineBreak />
+                        <Run Text="· 文档列表支持全选 / 取消全选 / 移除勾选 / 清空，逐文档显示打印状态与进度。" />
+                        <LineBreak />
+                        <Run Text="· 增加运行日志（最新日志在底部自动滚动）与版本号。" />
+                    </TextBlock>
+
+                    <TextBlock Text="功能说明"
+                               Foreground="{DynamicResource Brush.Text}"
+                               FontSize="14"
+                               FontWeight="SemiBold"
+                               Margin="0,0,0,6" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Sub}" LineHeight="22">
+                        <Run Text="支持 PDF、图片（png/jpg/bmp/tif）及 Office/txt。PDF 优先由 PDFtoPrinter 直接送入打印队列（失败回退 PDFium 渲染打印）；Office/txt 调用系统关联程序打印。" />
+                        <LineBreak />
+                        <Run Text="“添加文件夹”支持多选文件夹并自动递归扫描所有子文件夹；勾选“报销打印”后，识别为火车票 / 飞机票 / 专票的文档自动打印 2 份，其余文档按原份数打印。" />
+                        <LineBreak />
+                        <Run Text="日志文件与 config\settings.json 属于运行期产物，升级或移动软件时无需拷贝。" />
+                    </TextBlock>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+    </Grid>
+</Page>

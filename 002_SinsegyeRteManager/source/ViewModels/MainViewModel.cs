@@ -76,8 +76,8 @@ public partial class MainViewModel : ObservableObject
         _reconnectTimer.Tick += OnReconnectTimerTick;
         _reconnectTimer.Start();
 
-        _themeService.Initialize();
-        LoadTheme();
+        // 主题初始化由 App 启动时完成，这里只按当前主题选中下拉项（不触发保存）
+        _selectedThemeOption = ThemeOptions.FirstOrDefault(o => o.Mode == _themeService.CurrentMode) ?? ThemeOptions[0];
 
         AppendLog("软件启动。", AppLogLevel.Info);
         AppendLog($"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}），当前文件：{_logService.CurrentFilePath}", AppLogLevel.Debug);
@@ -239,7 +239,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         _themeService.Apply(value.Mode);
-        SaveThemeMode(value.Mode);
+        AppendLog($"界面主题已切换为：{value.DisplayName}", AppLogLevel.Info);
     }
 
     // ---------------- 日志目录 ----------------
@@ -307,10 +307,29 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(SubmitCommandInputCommand))]
     [NotifyCanExecuteChangedFor(nameof(ReadCpuConfigCommand))]
     [NotifyCanExecuteChangedFor(nameof(ApplyCpuProfileCommand))]
+    [NotifyPropertyChangedFor(nameof(StatusSummaryText))]
     private bool _isBusy;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(StatusSummaryText))]
     private string _statusText = "未连接";
+
+    /// <summary>底部状态栏右侧：连接状态、是否处理中与版本号汇总。</summary>
+    public string StatusSummaryText => IsBusy ? $"{StatusText} · 处理中… · {AppVersion}" : $"{StatusText} · {AppVersion}";
+
+    public string AppVersion
+    {
+        get
+        {
+            var raw = System.Reflection.Assembly.GetExecutingAssembly()
+                .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
+                .OfType<System.Reflection.AssemblyInformationalVersionAttribute>()
+                .FirstOrDefault()?.InformationalVersion ?? "1.0.0";
+            // 去掉 SourceLink 追加的 “+提交哈希” 构建元数据，只保留四段版本号
+            var plusIndex = raw.IndexOf('+');
+            return "v" + (plusIndex >= 0 ? raw[..plusIndex] : raw);
+        }
+    }
 
     // ---------------- 资产信息输入 ----------------
 
@@ -1317,54 +1336,22 @@ public partial class MainViewModel : ObservableObject
             Logs.RemoveAt(0);
         }
 
-        LatestLogText = $"[{entry.TimeText}] {entry.Message}";
+        LatestLogText = entry.DisplayText;
         LatestLogLevel = entry.Level;
     }
 
-    // ---------------- 主题持久化（config\theme.json） ----------------
-
-    private static string ThemeConfigPath =>
-        Path.Combine(AppContext.BaseDirectory, "config", "theme.json");
-
-    private void LoadTheme()
+    /// <summary>关闭主窗口/退出程序时调用：停止重连定时器并断开 SSH。</summary>
+    public void Shutdown()
     {
+        _reconnectTimer.Stop();
         try
         {
-            if (File.Exists(ThemeConfigPath))
-            {
-                var mode = JsonSerializer.Deserialize<ThemeSetting>(File.ReadAllText(ThemeConfigPath))?.Mode;
-                if (!string.IsNullOrWhiteSpace(mode) &&
-                    Enum.TryParse<AppThemeMode>(mode, true, out var parsed))
-                {
-                    SelectedThemeOption = ThemeOptions.First(o => o.Mode == parsed);
-                    return;
-                }
-            }
+            _sshService.Disconnect();
         }
         catch
         {
-            // 主题配置损坏时回退深色
+            // 退出阶段忽略断开异常
         }
-
-        SelectedThemeOption = ThemeOptions.First(o => o.Mode == AppThemeMode.Dark);
-    }
-
-    private void SaveThemeMode(AppThemeMode mode)
-    {
-        try
-        {
-            Directory.CreateDirectory(Path.GetDirectoryName(ThemeConfigPath)!);
-            File.WriteAllText(ThemeConfigPath, JsonSerializer.Serialize(new ThemeSetting { Mode = mode.ToString() }));
-        }
-        catch
-        {
-            // 主题配置写盘失败不影响使用
-        }
-    }
-
-    private sealed class ThemeSetting
-    {
-        public string? Mode { get; set; }
     }
 
     /// <summary>判断异常是否属于连接丢失类（可自动重连后重试）。</summary>
