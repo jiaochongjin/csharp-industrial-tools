@@ -12,7 +12,7 @@
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
-        <Border Grid.Row="0" Grid.Column="0" Background="#FF141920" BorderBrush="#FF333A45" BorderThickness="1"
+        <Border Grid.Row="0" Grid.Column="0" Background="{DynamicResource Brush.ChartBg}" BorderBrush="{DynamicResource Brush.ChartFrame}" BorderThickness="1"
                 CornerRadius="5" Margin="0,0,5,5">
             <Grid>
                 <Grid.RowDefinitions>
@@ -20,16 +20,16 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <DockPanel Margin="10,6,10,2">
-                    <Ellipse Width="9" Height="9" Fill="#FF4FC1FF" VerticalAlignment="Center" Margin="0,0,7,0" />
+                    <Ellipse Width="9" Height="9" Fill="{DynamicResource Brush.Chart1}" VerticalAlignment="Center" Margin="0,0,7,0" />
                     <TextBlock x:Name="Value0" DockPanel.Dock="Right" FontWeight="SemiBold" FontSize="12"
-                               Foreground="#FF4FC1FF" VerticalAlignment="Center" />
+                               Foreground="{DynamicResource Brush.Chart1}" VerticalAlignment="Center" />
                     <TextBlock x:Name="Title0" Text="定位按钮（回读）" FontWeight="SemiBold" FontSize="12" />
                 </DockPanel>
                 <sp:WpfPlot x:Name="Plot0" Grid.Row="1" MinHeight="0" MinWidth="0" />
             </Grid>
         </Border>
 
-        <Border Grid.Row="0" Grid.Column="1" Background="#FF141920" BorderBrush="#FF333A45" BorderThickness="1"
+        <Border Grid.Row="0" Grid.Column="1" Background="{DynamicResource Brush.ChartBg}" BorderBrush="{DynamicResource Brush.ChartFrame}" BorderThickness="1"
                 CornerRadius="5" Margin="5,0,0,5">
             <Grid>
                 <Grid.RowDefinitions>
@@ -37,16 +37,16 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <DockPanel Margin="10,6,10,2">
-                    <Ellipse Width="9" Height="9" Fill="#FFF97316" VerticalAlignment="Center" Margin="0,0,7,0" />
+                    <Ellipse Width="9" Height="9" Fill="{DynamicResource Brush.Chart2}" VerticalAlignment="Center" Margin="0,0,7,0" />
                     <TextBlock x:Name="Value1" DockPanel.Dock="Right" FontWeight="SemiBold" FontSize="12"
-                               Foreground="#FFF97316" VerticalAlignment="Center" />
+                               Foreground="{DynamicResource Brush.Chart2}" VerticalAlignment="Center" />
                     <TextBlock x:Name="Title1" Text="命令位置" FontWeight="SemiBold" FontSize="12" />
                 </DockPanel>
                 <sp:WpfPlot x:Name="Plot1" Grid.Row="1" MinHeight="0" MinWidth="0" />
             </Grid>
         </Border>
 
-        <Border Grid.Row="1" Grid.Column="0" Background="#FF141920" BorderBrush="#FF333A45" BorderThickness="1"
+        <Border Grid.Row="1" Grid.Column="0" Background="{DynamicResource Brush.ChartBg}" BorderBrush="{DynamicResource Brush.ChartFrame}" BorderThickness="1"
                 CornerRadius="5" Margin="0,5,5,0">
             <Grid>
                 <Grid.RowDefinitions>
@@ -54,16 +54,16 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <DockPanel Margin="10,6,10,2">
-                    <Ellipse Width="9" Height="9" Fill="#FF22C55E" VerticalAlignment="Center" Margin="0,0,7,0" />
+                    <Ellipse Width="9" Height="9" Fill="{DynamicResource Brush.Chart3}" VerticalAlignment="Center" Margin="0,0,7,0" />
                     <TextBlock x:Name="Value2" DockPanel.Dock="Right" FontWeight="SemiBold" FontSize="12"
-                               Foreground="#FF22C55E" VerticalAlignment="Center" />
+                               Foreground="{DynamicResource Brush.Chart3}" VerticalAlignment="Center" />
                     <TextBlock x:Name="Title2" Text="命令速度" FontWeight="SemiBold" FontSize="12" />
                 </DockPanel>
                 <sp:WpfPlot x:Name="Plot2" Grid.Row="1" MinHeight="0" MinWidth="0" />
             </Grid>
         </Border>
 
-        <Border Grid.Row="1" Grid.Column="1" Background="#FF141920" BorderBrush="#FF333A45" BorderThickness="1"
+        <Border Grid.Row="1" Grid.Column="1" Background="{DynamicResource Brush.ChartBg}" BorderBrush="{DynamicResource Brush.ChartFrame}" BorderThickness="1"
                 CornerRadius="5" Margin="5,5,0,0">
             <Grid>
                 <Grid.RowDefinitions>
@@ -71,9 +71,9 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
                 <DockPanel Margin="10,6,10,2">
-                    <Ellipse Width="9" Height="9" Fill="#FFC084FC" VerticalAlignment="Center" Margin="0,0,7,0" />
+                    <Ellipse Width="9" Height="9" Fill="{DynamicResource Brush.Chart4}" VerticalAlignment="Center" Margin="0,0,7,0" />
                     <TextBlock x:Name="Value3" DockPanel.Dock="Right" FontWeight="SemiBold" FontSize="12"
-                               Foreground="#FFC084FC" VerticalAlignment="Center" />
+                               Foreground="{DynamicResource Brush.Chart4}" VerticalAlignment="Center" />
                     <TextBlock x:Name="Title3" Text="轴状态" FontWeight="SemiBold" FontSize="12" />
                 </DockPanel>
                 <sp:WpfPlot x:Name="Plot3" Grid.Row="1" MinHeight="0" MinWidth="0" />

@@ -86,6 +86,8 @@ public sealed class MainViewModel : ObservableObject
     private string _probeWriteValue = "0001";
     private string _probeResult = "读取结果将显示在这里。";
     private bool _isLogVisible = true;
+    private bool _isLightTheme;
+    private bool _loadingSettings;
 
     public MainViewModel(OmronPlcChannel channel, string configDirectory)
     {
@@ -142,6 +144,7 @@ public sealed class MainViewModel : ObservableObject
         CancelSequenceCommand = new RelayCommand(CancelSequence, () => IsSequenceRunning);
         ClearLogsCommand = new RelayCommand(() => Logs.Clear());
         ClearCurveCommand = new RelayCommand(ClearCurves);
+        ToggleThemeCommand = new RelayCommand(() => IsLightTheme = !IsLightTheme);
 
         LoadSettings();
         AppLog($"变量表已加载：{Tags.Count} 个变量（远程可读写 {Tags.Count(t => !t.Tag.IsInternal)} 个）。");
@@ -160,6 +163,32 @@ public sealed class MainViewModel : ObservableObject
         get => _isLogVisible;
         set => SetProperty(ref _isLogVisible, value);
     }
+
+    /// <summary>是否使用浅色界面模式（false = 深色）。切换后立即应用 WPF-UI 主题与自定义配色，并写入连接设置文件。</summary>
+    public bool IsLightTheme
+    {
+        get => _isLightTheme;
+        set
+        {
+            if (!SetProperty(ref _isLightTheme, value))
+            {
+                return;
+            }
+
+            ThemeManager.Apply(value);
+            OnPropertyChanged(nameof(ThemeToggleText));
+            AppLog(value ? "界面主题已切换为浅色模式。" : "界面主题已切换为深色模式。");
+            if (!_loadingSettings)
+            {
+                SaveSettings();
+            }
+        }
+    }
+
+    /// <summary>标题栏模式切换按钮文案：显示点击后将切换到的模式。</summary>
+    public string ThemeToggleText => IsLightTheme ? "切换为深色" : "切换为浅色";
+
+    public ICommand ToggleThemeCommand { get; }
 
     public AxisViewModel AxisA { get; }
 
@@ -1130,16 +1159,19 @@ public sealed class MainViewModel : ObservableObject
 
     private void LoadSettings()
     {
+        _loadingSettings = true;
         try
         {
             if (!File.Exists(_settingsPath))
             {
+                ThemeManager.Apply(false);
                 return;
             }
 
             var settings = JsonSerializer.Deserialize<ConnectionSettings>(File.ReadAllText(_settingsPath), SettingsJson);
             if (settings is null)
             {
+                ThemeManager.Apply(false);
                 return;
             }
 
@@ -1153,10 +1185,15 @@ public sealed class MainViewModel : ObservableObject
             ReconnectIntervalSeconds = settings.ReconnectIntervalSeconds;
             ReconnectMaxAttempts = settings.ReconnectMaxAttempts;
             ApplyOptions(settings.Fins);
+            IsLightTheme = settings.LightTheme;
         }
         catch (Exception ex)
         {
             AppLog("读取连接设置失败，使用默认值：" + ex.Message);
+        }
+        finally
+        {
+            _loadingSettings = false;
         }
     }
 
@@ -1170,7 +1207,8 @@ public sealed class MainViewModel : ObservableObject
                 PeriodMs = ParseInt(PeriodText, 200),
                 AutoReconnect = AutoReconnect,
                 ReconnectIntervalSeconds = ReconnectIntervalSeconds,
-                ReconnectMaxAttempts = ReconnectMaxAttempts
+                ReconnectMaxAttempts = ReconnectMaxAttempts,
+                LightTheme = IsLightTheme
             };
             Directory.CreateDirectory(_configDirectory);
             File.WriteAllText(_settingsPath, JsonSerializer.Serialize(settings, SettingsJson));
@@ -1249,5 +1287,8 @@ public sealed class MainViewModel : ObservableObject
         public int ReconnectIntervalSeconds { get; set; } = 5;
 
         public int ReconnectMaxAttempts { get; set; } = 0;
+
+        /// <summary>true = 浅色模式，false = 深色模式（默认）。</summary>
+        public bool LightTheme { get; set; } = false;
     }
 }

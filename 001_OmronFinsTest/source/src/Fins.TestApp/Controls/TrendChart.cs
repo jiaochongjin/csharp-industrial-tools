@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Fins.TestApp.Infrastructure;
 using Fins.TestApp.ViewModels;
 using ScottPlot.WPF;
 
@@ -21,13 +22,13 @@ public partial class TrendChart : UserControl
         public required TextBlock Title { get; init; }
         public required TextBlock Value { get; init; }
         public required Func<CurveSample, double> Selector { get; init; }
-        public required string ColorHex { get; init; }
+        public required int ColorIndex { get; init; }
         public required string Name { get; init; }
         public string Format { get; init; } = "0.###";
         public bool FixedBool { get; init; }
         public bool KeepZeroMin { get; init; }
         public ScottPlot.Plottables.Scatter? Current { get; set; }
-        public Brush ValueBrush { get; init; } = Brushes.White;
+        public string ColorKey => $"Brush.Chart{ColorIndex}";
     }
 
     private readonly PlotSlot[] _slots;
@@ -41,23 +42,25 @@ public partial class TrendChart : UserControl
 
         _slots = new[]
         {
-            MakeSlot(Plot0, Title0, Value0, "定位按钮（回读）", "#4FC1FF",
+            MakeSlot(Plot0, Title0, Value0, "定位按钮（回读）", 1,
                 s => s.MoveButton, "0", fixedBool: true, keepZeroMin: false),
-            MakeSlot(Plot1, Title1, Value1, "命令位置", "#F97316",
+            MakeSlot(Plot1, Title1, Value1, "命令位置", 2,
                 s => s.CommandPosition, "0.###", fixedBool: false, keepZeroMin: true),
-            MakeSlot(Plot2, Title2, Value2, "命令速度", "#22C55E",
+            MakeSlot(Plot2, Title2, Value2, "命令速度", 3,
                 s => s.CommandVelocity, "0.###", fixedBool: false, keepZeroMin: true),
-            MakeSlot(Plot3, Title3, Value3, "轴状态", "#C084FC",
+            MakeSlot(Plot3, Title3, Value3, "轴状态", 4,
                 s => s.AxisState, "0.###", fixedBool: false, keepZeroMin: false)
         };
 
         foreach (var slot in _slots)
         {
             InitPlot(slot.Plot);
+            slot.Value.Foreground = ThemeManager.GetBrush(slot.ColorKey);
         }
 
         HookUserViewInteraction();
         DataContextChanged += OnDataContextChanged;
+        ThemeManager.ThemeChanged += OnThemeChanged;
 
         // 数据可能 20~30 Hz 刷新，绘图限速到 10 Hz，避免高频重绘拖慢界面
         _refreshTimer = new DispatcherTimer(DispatcherPriority.Render)
@@ -77,23 +80,20 @@ public partial class TrendChart : UserControl
         _refreshTimer.Start();
     }
 
-    private static PlotSlot MakeSlot(WpfPlot plot, TextBlock title, TextBlock value, string name, string hex,
+    private static PlotSlot MakeSlot(WpfPlot plot, TextBlock title, TextBlock value, string name, int colorIndex,
         Func<CurveSample, double> selector, string format, bool fixedBool, bool keepZeroMin)
     {
-        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
-        brush.Freeze();
         return new PlotSlot
         {
             Plot = plot,
             Title = title,
             Value = value,
             Name = name,
-            ColorHex = hex,
+            ColorIndex = colorIndex,
             Selector = selector,
             Format = format,
             FixedBool = fixedBool,
-            KeepZeroMin = keepZeroMin,
-            ValueBrush = brush
+            KeepZeroMin = keepZeroMin
         };
     }
 
@@ -132,23 +132,46 @@ public partial class TrendChart : UserControl
     private static void InitPlot(WpfPlot wpfPlot)
     {
         var plt = wpfPlot.Plot;
-        plt.FigureBackground.Color = ScottPlot.Color.FromHex("#141920");
-        plt.DataBackground.Color = ScottPlot.Color.FromHex("#1A1F26");
-        plt.Grid.MajorLineColor = ScottPlot.Color.FromHex("#2A3340");
-        plt.Grid.MinorLineColor = ScottPlot.Color.FromHex("#1F2732");
+        ApplyPlotTheme(plt);
         plt.Grid.MajorLineWidth = 1;
-        plt.Axes.Color(ScottPlot.Color.FromHex("#6B7788"));
-        plt.Axes.FrameColor(ScottPlot.Color.FromHex("#333A45"));
         plt.Axes.FrameWidth(1);
 
-        var tickColor = ScottPlot.Color.FromHex("#9AA6B6");
         plt.Axes.Bottom.TickLabelStyle.FontSize = 10;
-        plt.Axes.Bottom.TickLabelStyle.ForeColor = tickColor;
         plt.Axes.Left.TickLabelStyle.FontSize = 10;
-        plt.Axes.Left.TickLabelStyle.ForeColor = tickColor;
 
         // 绘图区边距（X 轴范围由 SetLimits 精确控制）
         plt.Axes.SetLimits(-300, 0, 0, 1.2);
+    }
+
+    private static void ApplyPlotTheme(ScottPlot.Plot plt)
+    {
+        plt.FigureBackground.Color = ThemeManager.GetPlotColor("Brush.ChartBg");
+        plt.DataBackground.Color = ThemeManager.GetPlotColor("Brush.ChartDataBg");
+        plt.Grid.MajorLineColor = ThemeManager.GetPlotColor("Brush.ChartGrid");
+        plt.Grid.MinorLineColor = ThemeManager.GetPlotColor("Brush.ChartGridMinor");
+        plt.Axes.Color(ThemeManager.GetPlotColor("Brush.ChartAxis"));
+        plt.Axes.FrameColor(ThemeManager.GetPlotColor("Brush.ChartFrame"));
+
+        var tickColor = ThemeManager.GetPlotColor("Brush.Sub");
+        plt.Axes.Bottom.TickLabelStyle.ForeColor = tickColor;
+        plt.Axes.Left.TickLabelStyle.ForeColor = tickColor;
+    }
+
+    private void OnThemeChanged(object? sender, EventArgs e)
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(new Action(() => OnThemeChanged(sender, e)));
+            return;
+        }
+
+        foreach (var slot in _slots)
+        {
+            ApplyPlotTheme(slot.Plot.Plot);
+            slot.Value.Foreground = ThemeManager.GetBrush(slot.ColorKey);
+        }
+
+        _dirty = true;
     }
 
     private void OnDataContextChanged(object sender, DependencyPropertyChangedEventArgs e)
@@ -169,7 +192,7 @@ public partial class TrendChart : UserControl
         {
             slot.Title.Text = $"{axisTitle} · {slot.Name}";
             slot.Value.Text = "当前 —";
-            slot.Value.Foreground = slot.ValueBrush;
+            slot.Value.Foreground = ThemeManager.GetBrush(slot.ColorKey);
         }
 
         _dirty = true;
@@ -261,7 +284,7 @@ public partial class TrendChart : UserControl
             slot.Value.Text = latest.HasValue
                 ? $"当前 {latest.Value.ToString(slot.Format, CultureInfo.InvariantCulture)}"
                 : "当前 —";
-            slot.Value.Foreground = slot.ValueBrush;
+            slot.Value.Foreground = ThemeManager.GetBrush(slot.ColorKey);
 
             if (points.Count == 0)
             {
@@ -289,7 +312,7 @@ public partial class TrendChart : UserControl
                 ys[i] = renderPoints[i].Y;
             }
 
-            var color = ScottPlot.Color.FromHex(slot.ColorHex);
+            var color = ThemeManager.GetPlotColor(slot.ColorKey);
             var scatter = plt.Add.Scatter(xs, ys, color);
             scatter.MarkerSize = 0;
             scatter.LineWidth = 1.8f;

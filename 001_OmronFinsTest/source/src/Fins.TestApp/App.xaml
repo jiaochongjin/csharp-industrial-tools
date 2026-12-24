@@ -10,43 +10,74 @@
                 <ui:ControlsDictionary />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- ===== 颜色 ===== -->
-            <SolidColorBrush x:Key="Brush.Bg" Color="#FF14171C" />
-            <SolidColorBrush x:Key="Brush.Panel" Color="#FF1E232B" />
-            <SolidColorBrush x:Key="Brush.Panel2" Color="#FF2A313D" />
-            <SolidColorBrush x:Key="Brush.Input" Color="#FF181D24" />
-            <SolidColorBrush x:Key="Brush.Line" Color="#FF2D3541" />
-            <SolidColorBrush x:Key="Brush.Text" Color="#FFE8ECF2" />
-            <SolidColorBrush x:Key="Brush.Sub" Color="#FF97A2B2" />
-            <SolidColorBrush x:Key="Brush.Accent" Color="#FF3D7DF6" />
-            <SolidColorBrush x:Key="Brush.Ok" Color="#FF31C46B" />
-            <SolidColorBrush x:Key="Brush.Err" Color="#FFE5534B" />
-            <SolidColorBrush x:Key="Brush.Warn" Color="#FFF2C14E" />
+            <!-- ===== 颜色（默认深色，运行时由 ThemeManager 按深/浅模式替换为对应画刷） ===== -->
+            <SolidColorBrush x:Key="Brush.Bg" Color="#14171C" />
+            <SolidColorBrush x:Key="Brush.Panel" Color="#1E232B" />
+            <SolidColorBrush x:Key="Brush.Panel2" Color="#2A313D" />
+            <SolidColorBrush x:Key="Brush.Input" Color="#181D24" />
+            <SolidColorBrush x:Key="Brush.Line" Color="#2D3541" />
+            <SolidColorBrush x:Key="Brush.Text" Color="#E8ECF2" />
+            <SolidColorBrush x:Key="Brush.Sub" Color="#97A2B2" />
+            <SolidColorBrush x:Key="Brush.Accent" Color="#3D7DF6" />
+            <SolidColorBrush x:Key="Brush.AccentBorder" Color="#5C93FF" />
+            <SolidColorBrush x:Key="Brush.Ok" Color="#31C46B" />
+            <SolidColorBrush x:Key="Brush.Err" Color="#E5534B" />
+            <SolidColorBrush x:Key="Brush.Warn" Color="#F2C14E" />
+            <SolidColorBrush x:Key="Brush.Row" Color="#1B2028" />
+            <SolidColorBrush x:Key="Brush.RowAlt" Color="#212832" />
+            <SolidColorBrush x:Key="Brush.GridLine" Color="#2A323D" />
+            <SolidColorBrush x:Key="Brush.HeaderBg" Color="#252C37" />
+            <SolidColorBrush x:Key="Brush.RowSelected" Color="#2D4166" />
+            <SolidColorBrush x:Key="Brush.TabSelected" Color="#26334A" />
+            <SolidColorBrush x:Key="Brush.TabSelectedText" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Brush.TabHover" Color="#1B2230" />
+            <SolidColorBrush x:Key="Brush.LogHover" Color="#242B35" />
+            <SolidColorBrush x:Key="Brush.BadgeBg" Color="#2A313C" />
+            <SolidColorBrush x:Key="Brush.FooterPath" Color="#6C7686" />
+            <SolidColorBrush x:Key="Brush.ChartBg" Color="#141920" />
+            <SolidColorBrush x:Key="Brush.ChartDataBg" Color="#1A1F26" />
+            <SolidColorBrush x:Key="Brush.ChartGrid" Color="#2A3340" />
+            <SolidColorBrush x:Key="Brush.ChartGridMinor" Color="#1F2732" />
+            <SolidColorBrush x:Key="Brush.ChartFrame" Color="#333A45" />
+            <SolidColorBrush x:Key="Brush.Chart1" Color="#4FC1FF" />
+            <SolidColorBrush x:Key="Brush.Chart2" Color="#F97316" />
+            <SolidColorBrush x:Key="Brush.Chart3" Color="#22C55E" />
+            <SolidColorBrush x:Key="Brush.Chart4" Color="#C084FC" />
 
             <!-- ===== 转换器 ===== -->
-            <infra:BoolToBrushConverter x:Key="ConnLamp" TrueBrush="{StaticResource Brush.Ok}" FalseBrush="#FF5A6373" />
-            <infra:BoolToBrushConverter x:Key="OkLamp" TrueBrush="{StaticResource Brush.Ok}" FalseBrush="#FF5A6373" />
-            <infra:BoolToBrushConverter x:Key="ErrLamp" TrueBrush="{StaticResource Brush.Err}" FalseBrush="#FF5A6373" />
-            <infra:BoolToBrushConverter x:Key="GearLamp" TrueBrush="{StaticResource Brush.Warn}" FalseBrush="#FF5A6373" />
+            <infra:BoolToBrushConverter x:Key="ConnLamp" TrueBrush="{StaticResource Brush.Ok}" FalseBrush="#5A6373" />
+            <infra:BoolToBrushConverter x:Key="OkLamp" TrueBrush="{StaticResource Brush.Ok}" FalseBrush="#5A6373" />
+            <infra:BoolToBrushConverter x:Key="ErrLamp" TrueBrush="{StaticResource Brush.Err}" FalseBrush="#5A6373" />
+            <infra:BoolToBrushConverter x:Key="GearLamp" TrueBrush="{StaticResource Brush.Warn}" FalseBrush="#5A6373" />
             <infra:BoolToTextConverter x:Key="StateText" TrueText="TRUE" FalseText="FALSE" />
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
+            <!-- ===== 按钮统一间距（WPF-UI 默认按钮无边距，这里统一拉开按钮之间的距离） ===== -->
+            <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Margin" Value="0,0,8,0" />
+                <Setter Property="MinWidth" Value="72" />
+                <Setter Property="MinHeight" Value="34" />
+            </Style>
+
             <Style x:Key="CaptionStyle" TargetType="TextBlock">
-                <Setter Property="Foreground" Value="{StaticResource Brush.Sub}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Sub}" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="Margin" Value="0,0,6,0" />
             </Style>
 
-            <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                <Setter Property="Background" Value="{StaticResource Brush.Accent}" />
-                <Setter Property="BorderBrush" Value="#FF5C93FF" />
+            <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}" />
                 <Setter Property="Foreground" Value="White" />
+                <Setter Property="Margin" Value="0,0,8,0" />
+                <Setter Property="MinWidth" Value="72" />
+                <Setter Property="MinHeight" Value="34" />
             </Style>
 
             <!-- ===== 卡片 ===== -->
             <Style x:Key="CardStyle" TargetType="Border">
-                <Setter Property="Background" Value="{StaticResource Brush.Panel}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Brush.Line}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="8" />
                 <Setter Property="Padding" Value="14,12" />
@@ -54,7 +85,7 @@
 
             <!-- ===== 选项卡（Fluent 风格圆角页签） ===== -->
             <Style TargetType="TabItem">
-                <Setter Property="Foreground" Value="{StaticResource Brush.Sub}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Sub}" />
                 <Setter Property="Padding" Value="14,7" />
                 <Setter Property="Margin" Value="0,0,4,0" />
                 <Setter Property="Template">
@@ -67,13 +98,13 @@
                                 <ContentPresenter ContentSource="Header" VerticalAlignment="Center" />
                             </Border>
                             <ControlTemplate.Triggers>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter TargetName="TabBd" Property="Background" Value="#FF26334A" />
-                                    <Setter Property="Foreground" Value="#FFFFFFFF" />
-                                </Trigger>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter TargetName="TabBd" Property="Background" Value="#FF202938" />
-                                    <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                                    <Setter TargetName="TabBd" Property="Background" Value="{DynamicResource Brush.TabHover}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter TargetName="TabBd" Property="Background" Value="{DynamicResource Brush.TabSelected}" />
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush.TabSelectedText}" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
@@ -84,13 +115,13 @@
             <!-- ===== 表格 ===== -->
             <Style TargetType="DataGrid">
                 <Setter Property="Background" Value="Transparent" />
-                <Setter Property="RowBackground" Value="#FF1B2028" />
-                <Setter Property="AlternatingRowBackground" Value="#FF212832" />
-                <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Brush.Line}" />
+                <Setter Property="RowBackground" Value="{DynamicResource Brush.Row}" />
+                <Setter Property="AlternatingRowBackground" Value="{DynamicResource Brush.RowAlt}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="GridLinesVisibility" Value="Horizontal" />
-                <Setter Property="HorizontalGridLinesBrush" Value="#FF2A323D" />
+                <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource Brush.GridLine}" />
                 <Setter Property="HeadersVisibility" Value="Column" />
                 <Setter Property="RowHeaderWidth" Value="0" />
                 <Setter Property="AutoGenerateColumns" Value="False" />
@@ -104,9 +135,9 @@
                 <Setter Property="ColumnHeaderStyle">
                     <Setter.Value>
                         <Style TargetType="DataGridColumnHeader">
-                            <Setter Property="Background" Value="#FF252C37" />
-                            <Setter Property="Foreground" Value="{StaticResource Brush.Sub}" />
-                            <Setter Property="BorderBrush" Value="{StaticResource Brush.Line}" />
+                            <Setter Property="Background" Value="{DynamicResource Brush.HeaderBg}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Sub}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
                             <Setter Property="BorderThickness" Value="0,0,1,1" />
                             <Setter Property="Padding" Value="8,0" />
                             <Setter Property="FontWeight" Value="SemiBold" />
@@ -120,7 +151,7 @@
                         <Style TargetType="DataGridCell">
                             <Setter Property="BorderThickness" Value="0" />
                             <Setter Property="Padding" Value="8,0" />
-                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="DataGridCell">
@@ -138,7 +169,7 @@
                         <Style TargetType="DataGridRow">
                             <Style.Triggers>
                                 <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="#FF2D4166" />
+                                    <Setter Property="Background" Value="{DynamicResource Brush.RowSelected}" />
                                 </Trigger>
                             </Style.Triggers>
                         </Style>
@@ -147,9 +178,9 @@
             </Style>
 
             <Style TargetType="ListBox">
-                <Setter Property="Background" Value="{StaticResource Brush.Input}" />
-                <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-                <Setter Property="BorderBrush" Value="{StaticResource Brush.Line}" />
+                <Setter Property="Background" Value="{DynamicResource Brush.Input}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
                 <Setter Property="BorderThickness" Value="1" />
             </Style>
 
