@@ -17,6 +17,7 @@ public sealed class ThemeService : IThemeService
     private readonly IAppSettingsService _settings;
     private Window? _window;
     private bool _initialized;
+    private bool _isWatchingSystemTheme;
 
     public ThemeService(IAppSettingsService settings)
     {
@@ -48,11 +49,11 @@ public sealed class ThemeService : IThemeService
         {
             if (mode == AppThemeMode.System)
             {
-                SystemThemeWatcher.Watch(_window, WindowBackdropType.Mica, true);
+                StartWatching();
             }
             else
             {
-                SystemThemeWatcher.UnWatch(_window);
+                StopWatching();
             }
         }
 
@@ -64,16 +65,53 @@ public sealed class ThemeService : IThemeService
         _window = window;
         if (CurrentMode == AppThemeMode.System)
         {
-            SystemThemeWatcher.Watch(window, WindowBackdropType.Mica, true);
+            StartWatching();
         }
     }
 
     public void DetachWindow()
     {
-        if (_window is not null)
+        StopWatching();
+        _window = null;
+    }
+
+    private void StartWatching()
+    {
+        if (_window is null)
+        {
+            return;
+        }
+
+        try
+        {
+            SystemThemeWatcher.Watch(_window, WindowBackdropType.Mica, true);
+            _isWatchingSystemTheme = true;
+        }
+        catch (InvalidOperationException)
+        {
+            // 窗口句柄尚未就绪或已销毁时忽略，避免影响启动 / 关闭
+            _isWatchingSystemTheme = false;
+        }
+    }
+
+    private void StopWatching()
+    {
+        if (_window is null || !_isWatchingSystemTheme)
+        {
+            return;
+        }
+
+        try
         {
             SystemThemeWatcher.UnWatch(_window);
-            _window = null;
+        }
+        catch (InvalidOperationException)
+        {
+            // 窗口已关闭、句柄已销毁时忽略
+        }
+        finally
+        {
+            _isWatchingSystemTheme = false;
         }
     }
 

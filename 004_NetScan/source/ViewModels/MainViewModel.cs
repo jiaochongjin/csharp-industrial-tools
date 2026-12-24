@@ -86,7 +86,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public event Action<AppPage>? NavigationRequested;
 
-    public string VersionText { get; } = "1.1.0.1";
+    public string VersionText { get; } = "1.1.0.3";
 
     public IReadOnlyList<PortScanPreset> PortPresets { get; } = PortCatalog.Presets;
 

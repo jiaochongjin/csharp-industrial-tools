@@ -44,7 +44,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>NetScan 局域网扫描工具</h1>
-  <div class="sub">版本 v1.1.0.1 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
+  <div class="sub">版本 v1.1.0.3 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
   <div><span class="tag">网卡选择</span><span class="tag">活跃 IP 扫描</span><span class="tag">ICMP + ARP 双阶段</span><span class="tag">TCP 端口扫描</span><span class="tag">四级日志落盘</span><span class="tag">跟随系统主题</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -99,13 +99,14 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>WPF-UI：FluentWindow + 左侧 NavigationView 侧边栏，导航顺序“设备发现 → 端口扫描 → 运行日志 → 更新记录”</li>
     <li>标题栏右侧主题下拉：跟随系统 / 深色 / 浅色，即时生效并持久化；首次启动默认跟随系统</li>
     <li>同一栏按钮、输入框、下拉框、复选框统一 26 px 高度并保留间距；按钮悬停稍浅、按下更深，禁用文字深浅模式均可读</li>
-    <li>滚轮跟随鼠标：设备列表、端口列表、运行日志、更新记录等可滚动区域先滚动自身，到边界后再滚外层</li>
+    <li>滚轮跟随鼠标：设备列表、端口列表、运行日志、更新记录等可滚动区域优先滚动鼠标下控件，到达顶部 / 底部边界后再交给外层；各页面高度贴合内容视口，内层控件独立滚动</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；用同名 <code>app.ico</code> 直接覆盖即可替换</li>
   </ul></div>
   <div class="card"><h3>版本号与更新记录</h3><ul>
-    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.1.0.1</code></li>
+    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.1.0.3</code></li>
     <li>标题栏、底部状态与“更新记录”页均显示版本；更新记录按版本倒序、强调色版本号并标注当前版本 / 初版发布</li>
-    <li>更新记录页说明最近三个版本的更新内容与原因，并在页面底部附功能边界说明</li>
+    <li>更新记录页使用页面内 <code>ScrollViewer</code> 滚动并禁用横向滚动，长文本自动换行完整显示；滚轮优先滚动更新记录，到边界后再交给外层</li>
+    <li>更新记录页说明最近几个版本的更新内容与原因，并在页面底部附功能边界说明</li>
   </ul></div>
 </div>
 
@@ -113,7 +114,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>类型</th><th>更新内容</th></tr>
-    <tr><td><code>v1.1.0.1</code></td><td>Bug 更新（当前版本）</td><td>首次启动默认主题改为跟随系统；接入 <code>Assets\app.ico</code> 应用图标（含标题栏）；全局附加行为实现滚轮跟随鼠标；底部状态栏最新日志按等级着色；设备发现、端口扫描页补齐页面标题与一行说明。</td></tr>
+    <tr><td><code>v1.1.0.3</code></td><td>Bug 更新（当前版本）</td><td>修复滚轮跟随鼠标滚动：页面高度贴合 NavigationView 内容视口，避免外层页面抢走滚轮，鼠标停在活跃设备列表、开放端口列表、运行日志或更新记录页时，滚轮直接滚动当前控件，滚到顶部 / 底部边界后再冒泡给外层；更新记录页重新使用页面内 ScrollViewer 并禁用横向滚动，长文本自动换行完整显示。</td></tr>
+    <tr><td><code>v1.1.0.2</code></td><td>Bug 更新</td><td>修复启动后进入更新记录页触发 <code>StaticResourceHolder</code> 异常（移除了对不存在的 <code>ScrollViewerStyle</code> 资源的引用）；修复关闭窗口时 <code>SystemThemeWatcher.UnWatch</code> 抛出窗口句柄无效异常，主题监听增加安全启停。</td></tr>
+    <tr><td><code>v1.1.0.1</code></td><td>Bug 更新</td><td>首次启动默认主题改为跟随系统；接入 <code>Assets\app.ico</code> 应用图标（含标题栏）；全局附加行为实现滚轮跟随鼠标；底部状态栏最新日志按等级着色；设备发现、端口扫描页补齐页面标题与一行说明。</td></tr>
     <tr><td><code>v1.1.0.0</code></td><td>性能优化 / 框架更新</td><td>活跃 IP 扫描拆分为 ICMP Ping + ARP 补充探测两阶段；默认 Ping 超时 800→300 ms、并发 64→128；Ping 无响应地址改用独立工作线程并发 SendARP，不再占用线程池；按阶段显示进度与状态。实测 /24 网段由约 29 秒降至约 8~9 秒（关闭 ARP 约 3.4 秒）。</td></tr>
     <tr><td><code>v1.0.0.0</code></td><td>初版发布</td><td>网卡枚举与网段计算、活跃 IP 扫描、TCP 端口扫描、四级文件日志与自定义日志目录、深色/浅色/跟随系统主题、更新记录页。</td></tr>
   </table>

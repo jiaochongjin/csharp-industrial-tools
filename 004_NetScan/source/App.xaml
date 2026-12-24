@@ -56,10 +56,7 @@
 
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
-            <!-- ===== 滚轮跟随鼠标：ScrollViewer / ListBox / DataGrid 全局统一挂载附加行为 ===== -->
-            <Style TargetType="ScrollViewer" BasedOn="{StaticResource ScrollViewerStyle}">
-                <Setter Property="beh:ScrollViewerHelper.IsWheelScrollEnabled" Value="True" />
-            </Style>
+            <!-- ===== 滚轮跟随鼠标：ListBox / DataGrid 在全局样式挂载；页面级 ScrollViewer 通过同一附加行为开启 ===== -->
 
             <!-- ===== 按钮全局样式：26px 高、悬停稍浅、按下更深、禁用态深浅模式都可读 ===== -->
             <ControlTemplate x:Key="FluentButtonTemplate" TargetType="Button">
