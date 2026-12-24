@@ -52,11 +52,24 @@
             <infra:BoolToTextConverter x:Key="StateText" TrueText="TRUE" FalseText="FALSE" />
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
-            <!-- ===== 按钮统一间距（WPF-UI 默认按钮无边距，这里统一拉开按钮之间的距离） ===== -->
+            <!-- ===== 按钮 / 输入框 / 下拉框 / 复选框统一高度与间距 ===== -->
             <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Height" Value="36" />
                 <Setter Property="Margin" Value="0,0,8,0" />
                 <Setter Property="MinWidth" Value="72" />
-                <Setter Property="MinHeight" Value="34" />
+            </Style>
+
+            <Style TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
+                <Setter Property="Height" Value="36" />
+            </Style>
+
+            <Style TargetType="ComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}">
+                <Setter Property="Height" Value="36" />
+            </Style>
+
+            <Style TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBoxStyle}">
+                <Setter Property="Height" Value="36" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
             </Style>
 
             <Style x:Key="CaptionStyle" TargetType="TextBlock">
@@ -69,9 +82,9 @@
                 <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}" />
                 <Setter Property="Foreground" Value="White" />
+                <Setter Property="Height" Value="36" />
                 <Setter Property="Margin" Value="0,0,8,0" />
                 <Setter Property="MinWidth" Value="72" />
-                <Setter Property="MinHeight" Value="34" />
             </Style>
 
             <!-- ===== 卡片 ===== -->
