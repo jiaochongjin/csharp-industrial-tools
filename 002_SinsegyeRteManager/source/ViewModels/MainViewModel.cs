@@ -1,11 +1,15 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Sockets;
+using System.Windows;
 using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Renci.SshNet.Common;
+using SinsegyeRteManager.Infrastructure;
+using SinsegyeRteManager.Infrastructure.Logging;
 using SinsegyeRteManager.Models;
 using SinsegyeRteManager.Services;
 
@@ -45,19 +49,31 @@ public partial class MainViewModel : ObservableObject
     private readonly ISshService _sshService;
     private readonly IDialogService _dialogService;
     private readonly IClipboardService _clipboardService;
+    private readonly IFileLogService _logService;
+    private readonly IFolderPickerService _folderPicker;
 
-    public MainViewModel(ISshService sshService, IDialogService dialogService, IClipboardService clipboardService)
+    public MainViewModel(
+        ISshService sshService,
+        IDialogService dialogService,
+        IClipboardService clipboardService,
+        IFileLogService logService,
+        IFolderPickerService folderPicker)
     {
         _sshService = sshService;
         _dialogService = dialogService;
         _clipboardService = clipboardService;
+        _logService = logService;
+        _folderPicker = folderPicker;
+        _logDirectoryText = _logService.Directory;
 
         // 断线自动重连：每 1 秒检查一次，按配置的间隔（最小 5 秒）发起一次重连尝试
         _reconnectTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _reconnectTimer.Tick += OnReconnectTimerTick;
         _reconnectTimer.Start();
 
-        AppendLog("就绪。请确认控制器地址与账号后点击“连接”。");
+        AppendLog("软件启动。", AppLogLevel.Info);
+        AppendLog($"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}），当前文件：{_logService.CurrentFilePath}", AppLogLevel.Debug);
+        AppendLog("就绪。请确认控制器地址与账号后点击“连接”。", AppLogLevel.Info);
     }
 
     // ---------------- 断线自动重连状态 ----------------
@@ -85,7 +101,7 @@ public partial class MainViewModel : ObservableObject
         {
             _reconnectSuppressed = true;
             StatusText = $"自动重连已停止（已达 {max} 次），请手动连接";
-            AppendLog($"自动重连已达最大次数 {max}，已停止自动重试，请检查网络后手动连接。", LogKind.Hint);
+            AppendLog($"自动重连已达最大次数 {max}，已停止自动重试，请检查网络后手动连接。", AppLogLevel.Warn);
             return;
         }
 
@@ -109,7 +125,7 @@ public partial class MainViewModel : ObservableObject
             _reconnectAttempts++;
             var counter = maxAttempts > 0 ? $"{_reconnectAttempts}/{maxAttempts}" : _reconnectAttempts.ToString();
             StatusText = $"连接已断开，自动重连第 {counter} 次…";
-            AppendLog($"检测到 SSH 连接已断开，自动重连 {Settings.Host}:{Settings.Port}（第 {counter} 次，间隔 {Math.Max(5, Settings.ReconnectIntervalSeconds)}s）…", LogKind.Hint);
+            AppendLog($"检测到 SSH 连接已断开，自动重连 {Settings.Host}:{Settings.Port}（第 {counter} 次，间隔 {Math.Max(5, Settings.ReconnectIntervalSeconds)}s）…", AppLogLevel.Warn);
 
             try
             {
@@ -119,7 +135,7 @@ public partial class MainViewModel : ObservableObject
                 _reconnectSuppressed = false;
                 _lastReconnectAttemptUtc = DateTime.MinValue;
                 StatusText = $"已连接 {Settings.Host}:{Settings.Port}（已自动重连）";
-                AppendLog("自动重连成功，SSH 会话已恢复。", LogKind.Success);
+                AppendLog("自动重连成功，SSH 会话已恢复。", AppLogLevel.Info);
 
                 // 重连后刷新资产信息与 CPU 配置，界面数据保持最新
                 await ReadAssetCoreAsync();
@@ -129,7 +145,7 @@ public partial class MainViewModel : ObservableObject
             {
                 IsConnected = false;
                 StatusText = "连接已断开，等待下次自动重连…";
-                AppendLog($"自动重连第 {counter} 次失败：{Describe(ex)}", LogKind.Error);
+                AppendLog($"自动重连第 {counter} 次失败：{Describe(ex)}", AppLogLevel.Error);
             }
         }
         finally
@@ -156,7 +172,7 @@ public partial class MainViewModel : ObservableObject
         try
         {
             IsConnected = false;
-            AppendLog($"{reason}，正在重连 {Settings.Host}:{Settings.Port} …", LogKind.Hint);
+            AppendLog($"{reason}，正在重连 {Settings.Host}:{Settings.Port} …", AppLogLevel.Warn);
             StatusText = "连接已断开，正在重连…";
             try
             {
@@ -166,13 +182,13 @@ public partial class MainViewModel : ObservableObject
                 _reconnectSuppressed = false;
                 _lastReconnectAttemptUtc = DateTime.MinValue;
                 StatusText = $"已连接 {Settings.Host}:{Settings.Port}（已自动重连）";
-                AppendLog("重连成功，SSH 会话已恢复。", LogKind.Success);
+                AppendLog("重连成功，SSH 会话已恢复。", AppLogLevel.Info);
                 return true;
             }
             catch (Exception ex)
             {
                 IsConnected = false;
-                AppendLog("重连失败：" + Describe(ex), LogKind.Error);
+                AppendLog("重连失败：" + Describe(ex), AppLogLevel.Error);
                 return false;
             }
         }
@@ -185,8 +201,33 @@ public partial class MainViewModel : ObservableObject
     /// <summary>连接参数（默认 192.168.1.200:2224 / sinsegye）。</summary>
     public ConnectionSettings Settings { get; } = new();
 
-    /// <summary>终端输出（带类型，界面按类型着色）。</summary>
+    /// <summary>终端输出（带等级，界面按等级着色；最新在末尾）。</summary>
     public ObservableCollection<LogEntry> Logs { get; } = new();
+
+    // ---------------- 日志目录 ----------------
+
+    [ObservableProperty]
+    private string _logDirectoryText = string.Empty;
+
+    public string LogDirectoryModeText =>
+        string.Equals(_logService.Directory, _logService.DefaultDirectory, StringComparison.OrdinalIgnoreCase)
+            ? "默认：软件目录"
+            : "自定义目录";
+
+    public string LogFilePathText
+    {
+        get
+        {
+            try
+            {
+                return _logService.CurrentFilePath;
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+    }
 
     // ---------------- 最近一次命令的退出码 ----------------
 
@@ -270,7 +311,7 @@ public partial class MainViewModel : ObservableObject
     {
         if (!Settings.IsValid(out var error))
         {
-            AppendLog(error!, LogKind.Error);
+            AppendLog(error!, AppLogLevel.Error);
             return;
         }
 
@@ -287,7 +328,7 @@ public partial class MainViewModel : ObservableObject
             _lastReconnectAttemptUtc = DateTime.MinValue;
             IsConnected = true;
             StatusText = $"已连接 {Settings.Host}:{Settings.Port}";
-            AppendLog("连接成功，SSH 会话已建立。", LogKind.Success);
+            AppendLog("连接成功，SSH 会话已建立。", AppLogLevel.Info);
 
             // 连上后自动回读一次资产信息，方便核对当前 SN / 型号（输入框为空时才回填）
             await ReadAssetCoreAsync();
@@ -315,7 +356,7 @@ public partial class MainViewModel : ObservableObject
             }
 
             StatusText = IsConnected ? $"已连接 {Settings.Host}:{Settings.Port}" : "未连接";
-            AppendLog("连接失败：" + Describe(ex), LogKind.Error);
+            AppendLog("连接失败：" + Describe(ex), AppLogLevel.Error);
         }
         finally
         {
@@ -531,11 +572,11 @@ public partial class MainViewModel : ObservableObject
 
         await RunIsolatedAsync(async () =>
         {
-            AppendLog($"提示：实时核 = {RealtimeCoresText}，非实时核 = {NonRealtimeCoresText}", LogKind.Hint);
+            AppendLog($"提示：实时核 = {RealtimeCoresText}，非实时核 = {NonRealtimeCoresText}", AppLogLevel.Warn);
             var ok = await ExecuteAsync(DmiScriptBuilder.BuildCpuProfileScript(parameters), "应用 CPU 分配（实时核 " + RealtimeCoresText + "）");
             if (ok)
             {
-                AppendLog("GRUB 已更新，请给控制器断电重启后生效；重启后再点“读取核心与当前配置”核对 /proc/cmdline。", LogKind.Hint);
+                AppendLog("GRUB 已更新，请给控制器断电重启后生效；重启后再点“读取核心与当前配置”核对 /proc/cmdline。", AppLogLevel.Warn);
             }
         });
     }
@@ -592,20 +633,20 @@ public partial class MainViewModel : ObservableObject
         var local = DebPackagePath.Trim();
         if (local.Length == 0)
         {
-            AppendLog("请先选择要安装的 .deb 包。", LogKind.Hint);
+            AppendLog("请先选择要安装的 .deb 包。", AppLogLevel.Warn);
             return;
         }
 
         if (!File.Exists(local))
         {
-            AppendLog("本地文件不存在：" + local, LogKind.Error);
+            AppendLog("本地文件不存在：" + local, AppLogLevel.Error);
             return;
         }
 
         var fileName = Path.GetFileName(local);
         if (!fileName.EndsWith(".deb", StringComparison.OrdinalIgnoreCase))
         {
-            AppendLog("请选择 .deb 格式的安装包：" + fileName, LogKind.Error);
+            AppendLog("请选择 .deb 格式的安装包：" + fileName, AppLogLevel.Error);
             return;
         }
 
@@ -629,11 +670,11 @@ public partial class MainViewModel : ObservableObject
                 var sizeKb = Math.Max(1, new FileInfo(local).Length / 1024);
                 AppendLog($"==> 上传 {fileName}（约 {sizeKb} KB）→ {Settings.Host}:{remotePath}");
                 await UploadFileWithReconnectAsync(local, remotePath);
-                AppendLog("    上传完成，远端大小校验一致。", LogKind.Success);
+                AppendLog("    上传完成，远端大小校验一致。", AppLogLevel.Info);
             }
             catch (Exception ex)
             {
-                AppendLog("    上传失败：" + Describe(ex), LogKind.Error);
+                AppendLog("    上传失败：" + Describe(ex), AppLogLevel.Error);
                 LastExitText = "上传失败";
                 LastExitOk = false;
                 return;
@@ -642,7 +683,7 @@ public partial class MainViewModel : ObservableObject
             var script = DmiScriptBuilder.BuildInstallDebScript(fileName);
             if (await ExecuteAsync(script, "安装 DEB 包"))
             {
-                AppendLog($"DEB 包安装完成：{fileName}", LogKind.Success);
+                AppendLog($"DEB 包安装完成：{fileName}", AppLogLevel.Info);
             }
         });
     }
@@ -655,7 +696,7 @@ public partial class MainViewModel : ObservableObject
         var sn = SerialNumber.Trim();
         if (sn.Length == 0)
         {
-            AppendLog("请先填写要写入的 SN。", LogKind.Hint);
+            AppendLog("请先填写要写入的 SN。", AppLogLevel.Warn);
             return;
         }
 
@@ -669,7 +710,7 @@ public partial class MainViewModel : ObservableObject
 
             if (!DmiScriptBuilder.TryResolveTool(_toolPath, Settings.UserName, out var prefix, out var exe, out var error))
             {
-                AppendLog(error!, LogKind.Error);
+                AppendLog(error!, AppLogLevel.Error);
                 return;
             }
 
@@ -687,7 +728,7 @@ public partial class MainViewModel : ObservableObject
         var model = ProductModel.Trim();
         if (model.Length == 0)
         {
-            AppendLog("请先填写要写入的产品型号。", LogKind.Hint);
+            AppendLog("请先填写要写入的产品型号。", AppLogLevel.Warn);
             return;
         }
 
@@ -700,7 +741,7 @@ public partial class MainViewModel : ObservableObject
 
             if (!DmiScriptBuilder.TryResolveTool(_toolPath, Settings.UserName, out var prefix, out var exe, out var error))
             {
-                AppendLog(error!, LogKind.Error);
+                AppendLog(error!, AppLogLevel.Error);
                 return;
             }
 
@@ -730,7 +771,7 @@ public partial class MainViewModel : ObservableObject
             return true;
         }
 
-        AppendLog($"控制器上没有 {resolved}，自动拷贝 amidelnx_64 过去…", LogKind.Hint);
+        AppendLog($"控制器上没有 {resolved}，自动拷贝 amidelnx_64 过去…", AppLogLevel.Warn);
 
         var slash = resolved.LastIndexOf('/');
         var remoteDir = slash > 0 ? resolved[..slash] : "/home/" + Settings.UserName;
@@ -748,11 +789,11 @@ public partial class MainViewModel : ObservableObject
             var sizeKb = Math.Max(1, new FileInfo(tempFile).Length / 1024);
             AppendLog($"    上传 amidelnx_64（约 {sizeKb} KB）→ {Settings.Host}:{resolved}");
             await UploadFileWithReconnectAsync(tempFile, resolved);
-            AppendLog("    上传完成，远端大小校验一致。", LogKind.Success);
+            AppendLog("    上传完成，远端大小校验一致。", AppLogLevel.Info);
         }
         catch (Exception ex)
         {
-            AppendLog("    拷贝 amidelnx_64 失败：" + Describe(ex), LogKind.Error);
+            AppendLog("    拷贝 amidelnx_64 失败：" + Describe(ex), AppLogLevel.Error);
             return false;
         }
         finally
@@ -777,11 +818,11 @@ public partial class MainViewModel : ObservableObject
 
         if (!await ToolExistsAsync(resolved))
         {
-            AppendLog("    工具仍不可执行，请检查文件权限。", LogKind.Error);
+            AppendLog("    工具仍不可执行，请检查文件权限。", AppLogLevel.Error);
             return false;
         }
 
-        AppendLog($"    工具已就位：{resolved}", LogKind.Success);
+        AppendLog($"    工具已就位：{resolved}", AppLogLevel.Info);
         return true;
     }
 
@@ -802,7 +843,7 @@ public partial class MainViewModel : ObservableObject
     private async Task<bool> ToolExistsAsync(string absolutePath)
     {
         var probe = $"test -x {DmiScriptBuilder.Quote(absolutePath)} && echo TOOL_OK";
-        AppendLog("$ " + probe, LogKind.Command);
+        AppendLog("$ " + probe, AppLogLevel.Debug);
 
         try
         {
@@ -811,7 +852,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            AppendLog("检查工具失败：" + Describe(ex), LogKind.Error);
+            AppendLog("检查工具失败：" + Describe(ex), AppLogLevel.Error);
             IsConnected = _sshService.IsConnected;
             return false;
         }
@@ -891,6 +932,85 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    [RelayCommand]
+    private void ApplyLogDirectory()
+    {
+        ApplyLogDirectoryInput(LogDirectoryText);
+    }
+
+    [RelayCommand]
+    private void SelectLogDirectory()
+    {
+        string? picked = _folderPicker.PickFolder("选择日志存储目录", _logService.Directory);
+        if (!string.IsNullOrWhiteSpace(picked))
+        {
+            ApplyLogDirectoryInput(picked);
+        }
+    }
+
+    [RelayCommand]
+    private void ResetLogDirectory()
+    {
+        ApplyLogDirectoryInput(_logService.DefaultDirectory, forceDefault: true);
+    }
+
+    [RelayCommand]
+    private void OpenLogDirectory()
+    {
+        try
+        {
+            string directory = _logService.Directory;
+            Directory.CreateDirectory(directory);
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{directory}\"") { UseShellExecute = true });
+            AppendLog($"已打开日志目录：{directory}", AppLogLevel.Info);
+        }
+        catch (Exception ex)
+        {
+            AppendLog("打开日志目录失败：" + ex.Message, AppLogLevel.Error);
+        }
+    }
+
+    private void ApplyLogDirectoryInput(string? directory, bool forceDefault = false)
+    {
+        string resolved;
+        try
+        {
+            resolved = forceDefault ? _logService.DefaultDirectory : _logService.ResolveDirectory(directory);
+        }
+        catch (Exception ex)
+        {
+            AppendLog("日志目录路径无效：" + ex.Message, AppLogLevel.Error);
+            LogDirectoryText = _logService.Directory;
+            return;
+        }
+
+        string previous = _logService.Directory;
+        try
+        {
+            _logService.SetDirectory(forceDefault || string.Equals(resolved, _logService.DefaultDirectory, StringComparison.OrdinalIgnoreCase)
+                ? null
+                : resolved);
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"日志目录不可用（{resolved}）：{ex.Message}", AppLogLevel.Error);
+            LogDirectoryText = _logService.Directory;
+            return;
+        }
+
+        LogDirectoryText = _logService.Directory;
+        OnPropertyChanged(nameof(LogDirectoryModeText));
+        OnPropertyChanged(nameof(LogFilePathText));
+        if (!string.Equals(previous, _logService.Directory, StringComparison.OrdinalIgnoreCase))
+        {
+            AppendLog($"日志存储目录已切换为：{_logService.Directory}（{LogDirectoryModeText}），当前文件：{_logService.CurrentFilePath}", AppLogLevel.Info);
+        }
+        else
+        {
+            AppendLog($"日志存储目录保持不变：{_logService.Directory}（{LogDirectoryModeText}）。", AppLogLevel.Debug);
+        }
+    }
+
     // ---------------- 终端日志 ----------------
 
     [RelayCommand]
@@ -899,7 +1019,7 @@ public partial class MainViewModel : ObservableObject
         Logs.Clear();
         LastExitText = "—";
         LastExitOk = null;
-        AppendLog("终端已清空。");
+        AppendLog("终端已清空。", AppLogLevel.Info);
     }
 
     [RelayCommand]
@@ -910,15 +1030,15 @@ public partial class MainViewModel : ObservableObject
             return;
         }
 
-        var text = string.Join(Environment.NewLine, Logs.Select(entry => entry.Text));
+        var text = string.Join(Environment.NewLine, Logs.Select(entry => entry.DisplayText));
         try
         {
             _clipboardService.SetText(text);
-            AppendLog("已复制全部终端输出到剪贴板。");
+            AppendLog("已复制全部终端输出到剪贴板。", AppLogLevel.Info);
         }
         catch (Exception ex)
         {
-            AppendLog("复制失败：" + Describe(ex), LogKind.Error);
+            AppendLog("复制失败：" + Describe(ex), AppLogLevel.Error);
         }
     }
 
@@ -936,7 +1056,7 @@ public partial class MainViewModel : ObservableObject
 
         if (!result.Success)
         {
-            AppendLog("提示：dmidecode 读取失败，请确认控制器上存在 dmidecode 且当前账号可 sudo。", LogKind.Hint);
+            AppendLog("提示：dmidecode 读取失败，请确认控制器上存在 dmidecode 且当前账号可 sudo。", AppLogLevel.Warn);
             return;
         }
 
@@ -1006,8 +1126,8 @@ public partial class MainViewModel : ObservableObject
     /// <summary>执行一条远程脚本并记录日志，返回是否成功（不改动 IsBusy）。</summary>
     private async Task<bool> ExecuteAsync(string script, string title, bool useSudo = true)
     {
-        AppendLog($"==> {title}", LogKind.Info);
-        AppendLog("$ " + script, LogKind.Command);
+        AppendLog($"==> {title}", AppLogLevel.Info);
+        AppendLog("$ " + script, AppLogLevel.Debug);
         _lastResult = null;
 
         try
@@ -1016,7 +1136,7 @@ public partial class MainViewModel : ObservableObject
             {
                 LastExitText = "未连接";
                 LastExitOk = false;
-                AppendLog($"<== {title} 失败：SSH 未连接，自动重连失败（稍后会自动重试）。", LogKind.Error);
+                AppendLog($"<== {title} 失败：SSH 未连接，自动重连失败（稍后会自动重试）。", AppLogLevel.Error);
                 return false;
             }
 
@@ -1028,7 +1148,7 @@ public partial class MainViewModel : ObservableObject
             catch (Exception ex) when (Settings.AutoReconnect && IsConnectionLoss(ex))
             {
                 // 命令执行中途断线：自动重连后重试一次
-                AppendLog("命令执行过程中连接断开：" + Describe(ex), LogKind.Hint);
+                AppendLog("命令执行过程中连接断开：" + Describe(ex), AppLogLevel.Warn);
                 if (!await TryReconnectAsync("命令执行过程中连接断开"))
                 {
                     throw;
@@ -1041,11 +1161,11 @@ public partial class MainViewModel : ObservableObject
 
             foreach (var line in result.OutputLines)
             {
-                AppendLog("  " + line, LogKind.Output);
+                AppendLog("  " + line, AppLogLevel.Info);
             }
 
             // stderr 只有在退出码非 0 时才标红；成功时 update-grub 等命令的进度/警告也走 stderr，按普通输出显示
-            var errorKind = result.Success ? LogKind.Output : LogKind.Error;
+            var errorKind = result.Success ? AppLogLevel.Info : AppLogLevel.Error;
             foreach (var line in result.ErrorLines)
             {
                 AppendLog("  " + line, errorKind);
@@ -1055,11 +1175,11 @@ public partial class MainViewModel : ObservableObject
             {
                 LastExitText = "退出码 0";
                 LastExitOk = true;
-                AppendLog($"<== {title} 完成（退出码 0，耗时 {result.Duration.TotalSeconds:F1}s）", LogKind.Success);
+                AppendLog($"<== {title} 完成（退出码 0，耗时 {result.Duration.TotalSeconds:F1}s）", AppLogLevel.Info);
                 // 命令完成但会话已掉线（网络闪断导致退出码/输出不完整）：触发一次自动重连
                 if (!_sshService.IsConnected && WantConnected && Settings.AutoReconnect)
                 {
-                    AppendLog("检测到 SSH 连接已断开，正在自动重连…", LogKind.Hint);
+                    AppendLog("检测到 SSH 连接已断开，正在自动重连…", AppLogLevel.Warn);
                     _ = TryReconnectAsync("命令完成后检测到连接断开");
                 }
                 return true;
@@ -1067,22 +1187,22 @@ public partial class MainViewModel : ObservableObject
 
             if (!_sshService.IsConnected && WantConnected && Settings.AutoReconnect)
             {
-                AppendLog("检测到 SSH 连接已断开，正在自动重连…", LogKind.Hint);
+                AppendLog("检测到 SSH 连接已断开，正在自动重连…", AppLogLevel.Warn);
                 _ = TryReconnectAsync("命令执行后检测到连接断开");
             }
 
             var codeText = result.ExitCode < 0 ? "未取到" : result.ExitCode.ToString();
             LastExitText = "退出码 " + codeText;
             LastExitOk = false;
-            AppendLog($"<== {title} 失败（退出码 {codeText}，耗时 {result.Duration.TotalSeconds:F1}s）", LogKind.Error);
-            AppendLog(BuildFailureHint(result), LogKind.Hint);
+            AppendLog($"<== {title} 失败（退出码 {codeText}，耗时 {result.Duration.TotalSeconds:F1}s）", AppLogLevel.Error);
+            AppendLog(BuildFailureHint(result), AppLogLevel.Warn);
             return false;
         }
         catch (Exception ex)
         {
             LastExitText = "异常";
             LastExitOk = false;
-            AppendLog($"<== {title} 异常：" + Describe(ex), LogKind.Error);
+            AppendLog($"<== {title} 异常：" + Describe(ex), AppLogLevel.Error);
             return false;
         }
         finally
@@ -1135,10 +1255,25 @@ public partial class MainViewModel : ObservableObject
         return "提示：请根据上面的输出排查（退出码非 0）。";
     }
 
-    private void AppendLog(string text, LogKind kind = LogKind.Info)
+    private void AppendLog(string text, AppLogLevel level = AppLogLevel.Info)
     {
-        Logs.Add(new LogEntry($"[{DateTime.Now:HH:mm:ss}] {text}", kind));
+        // 日志先落盘（文件保留完整记录），界面最多保留最近 MaxLogLines 条，避免长会话内存膨胀
+        _logService.Write(level, text);
 
+        var entry = new LogEntry(DateTime.Now, level, text);
+        if (Application.Current?.Dispatcher is { } dispatcher && !dispatcher.CheckAccess())
+        {
+            dispatcher.BeginInvoke(() => AddLogEntry(entry));
+        }
+        else
+        {
+            AddLogEntry(entry);
+        }
+    }
+
+    private void AddLogEntry(LogEntry entry)
+    {
+        Logs.Add(entry);
         while (Logs.Count > MaxLogLines)
         {
             Logs.RemoveAt(0);
@@ -1165,7 +1300,7 @@ public partial class MainViewModel : ObservableObject
         }
         catch (Exception ex) when (Settings.AutoReconnect && IsConnectionLoss(ex))
         {
-            AppendLog("上传过程中连接断开：" + Describe(ex), LogKind.Hint);
+            AppendLog("上传过程中连接断开：" + Describe(ex), AppLogLevel.Warn);
             if (!await TryReconnectAsync("上传过程中连接断开"))
             {
                 throw;

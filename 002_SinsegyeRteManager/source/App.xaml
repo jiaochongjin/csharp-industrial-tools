@@ -69,9 +69,11 @@
                 </Style.Triggers>
             </Style>
 
-            <!-- 输入框（深色底） -->
+            <!-- 输入框（深色底；统一高度 26px） -->
             <Style TargetType="TextBox">
-                <Setter Property="Padding" Value="6,4" />
+                <Setter Property="Height" Value="26" />
+                <Setter Property="MinHeight" Value="26" />
+                <Setter Property="Padding" Value="8,0" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
                 <Setter Property="BorderBrush" Value="#3A414D" />
                 <Setter Property="BorderThickness" Value="1" />
@@ -102,9 +104,11 @@
                 </Setter>
             </Style>
 
-            <!-- 密码框 -->
+            <!-- 密码框（统一高度 26px） -->
             <Style TargetType="PasswordBox">
-                <Setter Property="Padding" Value="6,4" />
+                <Setter Property="Height" Value="26" />
+                <Setter Property="MinHeight" Value="26" />
+                <Setter Property="Padding" Value="8,0" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
                 <Setter Property="BorderBrush" Value="#3A414D" />
                 <Setter Property="BorderThickness" Value="1" />
@@ -136,7 +140,9 @@
 
             <!-- 普通按钮（深灰底） -->
             <Style x:Key="BaseButton" TargetType="Button">
-                <Setter Property="Padding" Value="14,6" />
+                <Setter Property="Height" Value="26" />
+                <Setter Property="MinHeight" Value="26" />
+                <Setter Property="Padding" Value="12,0" />
                 <Setter Property="MinWidth" Value="96" />
                 <Setter Property="Background" Value="#2A3038" />
                 <Setter Property="BorderBrush" Value="#3D4552" />
@@ -157,8 +163,12 @@
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="bd" Property="Background" Value="#343C48" />
                                 </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="#1D222A" />
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="#2B323C" />
+                                </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
-                                    <Setter TargetName="bd" Property="Opacity" Value="0.4" />
+                                    <Setter TargetName="bd" Property="Opacity" Value="0.55" />
                                     <Setter Property="Cursor" Value="Arrow" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
@@ -186,8 +196,12 @@
                                 <Trigger Property="IsMouseOver" Value="True">
                                     <Setter TargetName="bd" Property="Background" Value="#3D7DF5" />
                                 </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="bd" Property="Background" Value="#2159C4" />
+                                    <Setter TargetName="bd" Property="BorderBrush" Value="#1B4DAE" />
+                                </Trigger>
                                 <Trigger Property="IsEnabled" Value="False">
-                                    <Setter TargetName="bd" Property="Opacity" Value="0.4" />
+                                    <Setter TargetName="bd" Property="Opacity" Value="0.55" />
                                     <Setter Property="Cursor" Value="Arrow" />
                                 </Trigger>
                             </ControlTemplate.Triggers>
@@ -336,8 +350,10 @@
                 </Setter>
             </Style>
 
-            <!-- 单选按钮（深色） -->
+            <!-- 单选按钮（深色；统一高度 26px） -->
             <Style TargetType="RadioButton">
+                <Setter Property="Height" Value="26" />
+                <Setter Property="MinHeight" Value="26" />
                 <Setter Property="Foreground" Value="#D5DCE8" />
                 <Setter Property="FontWeight" Value="Normal" />
                 <Setter Property="Cursor" Value="Hand" />
@@ -366,8 +382,10 @@
                 </Setter>
             </Style>
 
-            <!-- 复选框（深色） -->
+            <!-- 复选框（深色；统一高度 26px） -->
             <Style TargetType="CheckBox">
+                <Setter Property="Height" Value="26" />
+                <Setter Property="MinHeight" Value="26" />
                 <Setter Property="Foreground" Value="#D5DCE8" />
                 <Setter Property="FontWeight" Value="Normal" />
                 <Setter Property="Cursor" Value="Hand" />
@@ -401,7 +419,7 @@
 
             <Style x:Key="FieldLabel" TargetType="TextBlock">
                 <Setter Property="VerticalAlignment" Value="Center" />
-                <Setter Property="Margin" Value="0,6,8,6" />
+                <Setter Property="Margin" Value="0,0,6,0" />
                 <Setter Property="Foreground" Value="#9AA4B2" />
                 <Setter Property="FontWeight" Value="Normal" />
             </Style>

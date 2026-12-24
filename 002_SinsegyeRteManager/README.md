@@ -24,9 +24,17 @@
 
 删除操作前有二次确认；所有命令（含手动输入的）的执行过程与结果都显示在下方的“命令行终端”里。
 
+## 日志与版本
+
+- **四级日志**：界面按等级着色 —— DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；按时间从旧到新排列，最新一条在最底部，新增日志或切到“运行日志”页时自动滚动到底部。
+- **日志落盘**：使用 NuGet 库 `Serilog` 4.4.2 + `Serilog.Sinks.File` 8.0.0，按天滚动写入 `SinsegyeRte-yyyyMMdd.log`，保留最近 31 天。
+- **存储目录**：默认存软件所在目录；可在“运行日志”页输入目录后点“应用”，或用“选择目录…”设置单独目录、“恢复默认”切回软件目录、“打开目录”在资源管理器中查看。自定义目录保存到软件目录下 `config\settings.json`，目录不可用时保留原目录并报错，不中断主程序。
+- **版本号**：统一为四段 `主版本.框架更新.功能新增.Bug更新`，当前 `v1.3.1.0`；界面顶部显示版本，另有“更新记录”页展示最近几次更新内容与原因。
+
 ## 界面风格与标签页
 
-- **深色工业风**：窗口底 `#191C21`、卡片 `#22262D`、输入框 `#171A1F`、主色蓝 `#2F6FED`、成功绿 `#22C55E`、失败红 `#D93025`；顶部标题栏左侧为标题 + 副标题（`WPF · MVVM · SSH.NET · Sinsegye RTE`），右侧为连接状态圆点 + `已连接/未连接` 文本。
+- **深色工业风**：窗口底 `#191C21`、卡片 `#22262D`、输入框 `#171A1F`、主色蓝 `#2F6FED`、成功绿 `#22C55E`、失败红 `#D93025`；顶部标题栏左侧为标题 + 副标题（`WPF · MVVM · SSH.NET · Sinsegye RTE · v1.3.1.0`），右侧为连接状态圆点 + `已连接/未连接` 文本。
+- **控件规范**：同一栏按钮、文本标签、输入框、下拉框、复选框统一 26px 基准并由全局 `Style` 统一；按钮悬停变浅、按下变深，禁用态保留可读。
 - **连接设置**固定在顶部，所有标签页共用；**命令行终端**和状态栏固定在底部，切到任何页都能看到输出与退出码。
 - **功能标签页**（切换不同功能显示不同界面）：
   | 标签页 | 内容 |
@@ -35,6 +43,8 @@
   | 安装 DEB 包 | 选择本地 deb → 上传到 `/home/用户名/` → `sudo dpkg -i 包名`（卡片可折叠） |
   | 资产信息写入 | SN / 产品型号写入、回读结果条与“读取”按钮（卡片可折叠） |
   | CPU 分配（GRUB） | 按性能方案修改 GRUB 内核参数、读取当前生效参数 |
+  | 运行日志 | 四级着色日志列表、日志目录设置（应用 / 选择目录 / 恢复默认 / 打开目录）、复制全部 / 清空 |
+  | 更新记录 | 四段版本号与各版本修改内容、原因 |
 
 ## CPU 分配（GRUB 内核参数，通用勾选）
 
@@ -134,16 +144,17 @@ dpkg 的输出、stderr 和退出码都显示在下方终端里（依赖缺失�
 - **sudo 免交互**：命令以 `printf '%s\n' '<密码>' | sudo -S -p '' bash -lc '<命令>'` 的形式下发，用标准输入喂密码，无需分配 TTY；命令里自带的 `sudo ` 前缀会自动去掉，避免 sudo 套 sudo。
 - **退出码**：命令末尾追加 `echo __EXIT_CODE__:$?`，回读后剔除该行，因此能准确判断远程命令是否成功，并把真实退出码写进终端和徽标。
 - **终端自动滚动**：日志追加时不直接 `ScrollIntoView`（会与容器生成器重入冲突，连续追加时会抛“ItemsControl 与它的项源不一致”），而是 `Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle)` 延迟滚动。
+- **日志落盘**：`IFileLogService` / `FileLogService` 封装 `Serilog.Sinks.File`（按天滚动、保留 31 天、shared 写入）；`AppendLog` 先写文件再追加界面集合（界面保留最近 2000 条），后台线程追加时通过 Dispatcher 回到 UI 线程；日志目录切换前做可写性探测，失败时保留原目录。
+- **依赖注入**：`App.xaml.cs` 作为组合根创建 `SshService`、`MessageBoxDialogService`、`ClipboardService`、`FileLogService`、`FolderPickerService` 并注入 `MainViewModel`；未处理异常写入 ERROR 日志后弹出提示。
 
 ## 项目结构
 
 ```
 SinsegyeRteManager.sln
 SinsegyeRteManager/
-├─ App.xaml / App.xaml.cs          # 入口 + 资源 + 依赖组装
+├─ App.xaml / App.xaml.cs          # 入口 + 资源 + 组合根依赖注入 + 未处理异常日志
 ├─ Models/
-│  ├─ ConnectionSettings.cs        # 连接参数（默认值 + 校验）
-│  └─ LogEntry.cs                  # 终端日志条目（文本 + 类型）
+│  └─ ConnectionSettings.cs        # 连接参数（默认值 + 校验）
 ├─ Services/
 │  ├─ ISshService.cs               # SSH 会话抽象（命令 + SFTP 上传）
 │  ├─ SshService.cs                # SSH.NET 实现（连接 / 执行 / sudo / 退出码解析 / 上传校验）
@@ -151,12 +162,18 @@ SinsegyeRteManager/
 │  ├─ SshCommandResult.cs          # 命令结果
 │  ├─ DialogService.cs             # 确认对话框 / 选择本地文件抽象
 │  └─ ClipboardService.cs          # 剪贴板抽象
-├─ ViewModels/MainViewModel.cs     # 连接、RTE 三个操作、DEB 包上传安装、SN/型号写入与回读、按需拷贝工具、终端日志
+├─ Infrastructure/
+│  ├─ FolderPickerService.cs       # OpenFolderDialog 选择文件夹（IFolderPickerService）
+│  └─ Logging/
+│     ├─ FileLogService.cs         # Serilog 文件日志 + 日志目录持久化（config\settings.json）
+│     └─ LogEntry.cs               # AppLogLevel（Debug/Info/Warn/Error）与日志条目
+├─ ViewModels/MainViewModel.cs     # 连接、RTE 三个操作、DEB 包上传安装、SN/型号写入与回读、按需拷贝工具、日志与日志目录
 ├─ Views/MainWindow.xaml(.cs)      # 界面（仅自动滚动这类视图逻辑在后台代码）
 ├─ Behaviors/PasswordBoxHelper.cs  # PasswordBox 绑定
 ├─ Converters/
 │  ├─ InverseBooleanConverter.cs   # 布尔取反
-│  └─ LogKindToBrushConverter.cs   # 日志类型 → 终端配色
+│  ├─ EqualsConverter.cs           # 字符串相等比较
+│  └─ LogLevelToBrushConverter.cs  # 日志等级 → 颜色（DEBUG 灰 / INFO 浅 / WARN 黄 / ERROR 红）
 └─ Resources/amidelnx_64           # 内嵌的 AMI DMI Edit 可执行文件（393,376 字节）
 ```
 
@@ -190,3 +207,4 @@ dotnet publish SinsegyeRteManager\SinsegyeRteManager.csproj -c Release -r win-x6
 - 删除 `Application.app` 后 RTE 内没有应用程序，需要重新从 CODESYS 下载；该操作不可恢复，程序已加二次确认。
 - 若设备登录后提示 `sudo: a password is required`，说明“密码”框里的值不是该用户的 sudo 密码。
 - 首次自动拷贝约 384 KB 传输，之后的写入不再传输。
+- 日志文件（`SinsegyeRte-yyyyMMdd.log`）与 `config\settings.json` 属于运行期产物，不建议提交到 Git；上传源码时排除 `bin/`、`obj/`、日志与本地配置。

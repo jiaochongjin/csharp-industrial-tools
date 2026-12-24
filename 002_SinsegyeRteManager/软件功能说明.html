@@ -45,7 +45,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>SinsegyeRteManager RTE 控制器管理工具</h1>
-  <div class="sub">版本 v1.3.0 · C# / .NET 8 / WPF / MVVM / SSH.NET 2026.0.1 · Windows 10/11 x64</div>
+  <div class="sub">版本 v1.3.1.0 · C# / .NET 8 / WPF / MVVM / SSH.NET 2026.0.1 · Windows 10/11 x64</div>
   <div><span class="tag">SSH 连接</span><span class="tag">RTE 服务</span><span class="tag">DEB 安装</span><span class="tag">SN / 型号写入</span><span class="tag">CPU 分配</span><span class="tag">终端</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -54,7 +54,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>文件</th><th>说明</th></tr>
-    <tr><td><code>SinsegyeRteManager.exe</code></td><td>可执行程序</td></tr>
+    <tr><td><code>SinsegyeRteManager.exe</code></td><td>可执行程序；运行后在软件目录写入 <code>SinsegyeRte-yyyyMMdd.log</code> 日志</td></tr>
+    <tr><td><code>config\settings.json</code></td><td>运行时生成：保存用户单独设置的日志存储目录（未设置时不生成或为空）</td></tr>
     <tr><td><code>SinsegyeRteManager-src.zip</code></td><td>工程源码压缩包</td></tr>
     <tr><td><code>README.md</code></td><td>详细使用说明</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
@@ -86,7 +87,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   </ul></div>
   <div class="card"><h3>终端 / 日志 / 版本</h3><ul>
     <li>底部常驻终端显示 stdout/stderr、退出码、耗时；支持手动命令，退出码非 0 标红</li>
-    <li>运行日志最新在下自动滚动；标题栏版本号 + 更新记录页</li>
+    <li>运行日志四级分级着色：DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；按时间从旧到新排列，最新在底部，打开或新增时自动滚动到底部</li>
+    <li>日志落盘（Serilog + Serilog.Sinks.File）：按天滚动，保留最近 31 天；默认存软件所在目录，可在“运行日志”页输入或选择目录、恢复默认、打开目录，设置持久化到 <code>config\settings.json</code></li>
+    <li>标题栏显示四段版本号 v1.3.1.0 与“更新记录”页；同一栏按钮 / 文本标签 / 输入框 / 下拉框 / 复选框统一 26px 基准并保留间距，按钮悬停变浅、按下变深</li>
   </ul></div>
 </div>
 
@@ -95,10 +98,10 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="layer">
     <div class="lt">界面层 · Views / Behaviors / Converters</div>
     <div class="row">
-      <div class="box accent"><b>MainWindow.xaml</b><span>顶部连接设置、功能标签页、底部终端与日志、更新记录</span></div>
+      <div class="box accent"><b>MainWindow.xaml</b><span>顶部连接设置、功能标签页、底部终端与日志、日志目录设置、更新记录</span></div>
       <div class="box"><b>PasswordBoxHelper</b><span>PasswordBox 绑定辅助</span></div>
-      <div class="box"><b>Converters</b><span>EqualsConverter · InverseBooleanConverter · LogKindToBrushConverter</span></div>
-      <div class="box"><b>App.xaml</b><span>应用入口与深色工业风样式资源</span></div>
+      <div class="box"><b>Converters</b><span>EqualsConverter · InverseBooleanConverter · LogLevelToBrushConverter</span></div>
+      <div class="box"><b>App.xaml / App.xaml.cs</b><span>应用入口、组合根依赖注入、全局深色工业风样式资源、未处理异常兜底日志</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>数据绑定 · CommunityToolkit.Mvvm 命令</small></div>
@@ -118,13 +121,21 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="box"><b>ClipboardService</b><span>剪贴板复制</span></div>
     </div>
   </div>
+  <div class="arrow">⬇<small>基础设施（Infrastructure）</small></div>
+  <div class="layer">
+    <div class="lt">基础设施层 · Infrastructure</div>
+    <div class="row">
+      <div class="box accent"><b>IFileLogService / FileLogService</b><span>Serilog 4.4.2 + Serilog.Sinks.File 8.0.0：四级日志写入文件、按天滚动保留 31 天、默认软件目录、自定义目录持久化到 config\settings.json、目录可用性校验</span></div>
+      <div class="box"><b>IFolderPickerService / FolderPickerService</b><span>基于 Microsoft.Win32.OpenFolderDialog 选择日志目录</span></div>
+      <div class="box"><b>LogEntry / AppLogLevel</b><span>日志条目与 DEBUG / INFO / WARN / ERROR 四级枚举</span></div>
+    </div>
+  </div>
   <div class="arrow">⬇<small>使用模型</small></div>
   <div class="layer">
     <div class="lt">模型层 · Models</div>
     <div class="row">
       <div class="box"><b>ConnectionSettings</b><span>IP、端口、用户名、密码、自动重连设置</span></div>
       <div class="box"><b>CpuCoreOption</b><span>核心号与是否实时核</span></div>
-      <div class="box"><b>LogEntry</b><span>日志时间、类型、文本</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>SSH 协议</small></div>
@@ -136,6 +147,6 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     </div>
   </div>
 </div>
-<div class="card note"><b>数据流：</b>界面按钮 → MainViewModel 命令 → ISshService 经 SSH.NET 在控制器执行/上传/读写 → 输出追加到终端与日志集合 → 界面异步刷新；耗时操作后台执行，异常转日志提示。</div>
+<div class="card note"><b>数据流：</b>界面按钮 → MainViewModel 命令 → ISshService 经 SSH.NET 在控制器执行/上传/读写 → 输出按等级追加到界面日志集合（按等级着色、自动滚底）并同步经 IFileLogService 落盘 → 界面异步刷新；耗时操作后台执行，异常转日志提示。</div>
 <footer>AI生成软件 · 软件功能与程序框架说明</footer>
 </div></body></html>

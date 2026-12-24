@@ -9,15 +9,14 @@ namespace BatchPrinter.Views;
 
 public partial class MainWindow : Window
 {
-    public MainWindow()
+    public MainWindow(MainViewModel viewModel)
     {
         InitializeComponent();
+        DataContext = viewModel;
 
-        if (DataContext is MainViewModel vm)
-        {
-            vm.Logs.CollectionChanged += OnLogsChanged;
-            vm.PropertyChanged += OnVmPropertyChanged;
-        }
+        viewModel.Logs.CollectionChanged += OnLogsChanged;
+        viewModel.PropertyChanged += OnVmPropertyChanged;
+        Loaded += (_, _) => Dispatcher.BeginInvoke(ScrollLogsToEnd, DispatcherPriority.Background);
     }
 
     private void OnLogsChanged(object? sender, NotifyCollectionChangedEventArgs e)

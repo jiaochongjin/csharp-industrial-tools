@@ -16,7 +16,7 @@
 
     <Window.Resources>
         <converters:InverseBooleanConverter x:Key="InverseBoolean" />
-        <converters:LogKindToBrushConverter x:Key="LogKindBrush" />
+        <converters:LogLevelToBrushConverter x:Key="LogLevelBrush" />
         <converters:EqualsConverter x:Key="StrEquals" />
     </Window.Resources>
 
@@ -34,7 +34,7 @@
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                 <TextBlock Text="Sinsegye RTE 控制器管理工具" FontSize="18" FontWeight="Bold" Foreground="#F2F5FA"
                            VerticalAlignment="Center" />
-                <TextBlock Text="WPF · MVVM · SSH.NET · Sinsegye RTE · v1.3.0" FontSize="11" Foreground="#7C8798"
+                <TextBlock Text="WPF · MVVM · SSH.NET · Sinsegye RTE · v1.3.1.0" FontSize="11" Foreground="#7C8798"
                            VerticalAlignment="Bottom" Margin="12,0,0,3" />
             </StackPanel>
 
@@ -72,7 +72,7 @@
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Grid.Column="0" Text="IP 地址" Style="{StaticResource FieldLabel}" />
-                <TextBox Grid.Row="0" Grid.Column="1" Margin="0,4,20,4" Tag="Connect"
+                <TextBox Grid.Row="0" Grid.Column="1" Margin="0,4,16,4" Tag="Connect"
                          KeyDown="OnFieldKeyDown"
                          ToolTip="回车直接连接"
                          Text="{Binding Settings.Host, UpdateSourceTrigger=PropertyChanged}"
@@ -86,7 +86,7 @@
                          IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}" />
 
                 <TextBlock Grid.Row="1" Grid.Column="0" Text="用户名" Style="{StaticResource FieldLabel}" />
-                <TextBox Grid.Row="1" Grid.Column="1" Margin="0,4,20,4" Tag="Connect"
+                <TextBox Grid.Row="1" Grid.Column="1" Margin="0,4,16,4" Tag="Connect"
                          KeyDown="OnFieldKeyDown"
                          ToolTip="回车直接连接"
                          Text="{Binding Settings.UserName, UpdateSourceTrigger=PropertyChanged}"
@@ -105,11 +105,11 @@
                               Foreground="#CBD5E1" VerticalAlignment="Center"
                               ToolTip="连接断开后按设定的间隔自动重连" />
                     <TextBlock Text="重连间隔(秒，最小5)" Foreground="#7C8798" FontSize="12"
-                               VerticalAlignment="Center" Margin="18,0,6,0" />
+                               VerticalAlignment="Center" Margin="14,0,6,0" />
                     <TextBox Text="{Binding Settings.ReconnectIntervalSeconds, UpdateSourceTrigger=LostFocus}"
                              Width="52" VerticalAlignment="Center" ToolTip="最小 5 秒，输入小于 5 会按 5 处理" />
                     <TextBlock Text="重连次数(0=一直尝试)" Foreground="#7C8798" FontSize="12"
-                               VerticalAlignment="Center" Margin="18,0,6,0" />
+                               VerticalAlignment="Center" Margin="14,0,6,0" />
                     <TextBox Text="{Binding Settings.ReconnectMaxAttempts, UpdateSourceTrigger=LostFocus}"
                              Width="52" VerticalAlignment="Center" ToolTip="0 表示一直尝试；负数按 0 处理" />
                 </StackPanel>
@@ -271,7 +271,7 @@
                                         </WrapPanel>
 
                                         <Button Grid.Column="1" Content="读取" Style="{StaticResource BaseButton}"
-                                                MinWidth="72" Padding="12,3" VerticalAlignment="Center"
+                                                MinWidth="72" VerticalAlignment="Center"
                                                 ToolTip="通过 dmidecode 重新读取系统 SN、系统型号和基板型号"
                                                 Command="{Binding ReadAssetInfoCommand}" />
                                     </Grid>
@@ -360,7 +360,7 @@
                                         </StackPanel>
 
                                         <Button Grid.Column="1" Content="读取核心与当前配置" Style="{StaticResource BaseButton}"
-                                                MinWidth="140" Padding="12,3" VerticalAlignment="Center"
+                                                MinWidth="140" VerticalAlignment="Center"
                                                 ToolTip="读取 CPU 核心数量（nproc --all）、/etc/default/grub 与 /proc/cmdline，并按当前 isolcpus 预勾选"
                                                 Command="{Binding ReadCpuConfigCommand}" />
                                     </Grid>
@@ -385,15 +385,40 @@
                 <Grid Margin="0,6,0,0">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,6">
-                        <Button Content="复制全部" Style="{StaticResource BaseButton}" MinWidth="86" Padding="10,4"
+
+                    <!-- 日志目录：默认软件目录，可单独设置并持久化 -->
+                    <Border Grid.Row="0" Background="#1B1F26" BorderBrush="#2E3540" BorderThickness="1" CornerRadius="4"
+                            Padding="8,6" Margin="0,0,0,6">
+                        <StackPanel>
+                            <WrapPanel Orientation="Horizontal">
+                                <TextBlock Text="日志目录" Style="{StaticResource FieldLabel}" />
+                                <TextBox Text="{Binding LogDirectoryText, UpdateSourceTrigger=PropertyChanged}" Width="300"
+                                         ToolTip="默认存软件目录；输入其它目录后点“应用”，或点“选择目录…”" />
+                                <Button Content="应用" Style="{StaticResource BaseButton}" MinWidth="64" Margin="8,0,0,0"
+                                        Command="{Binding ApplyLogDirectoryCommand}" />
+                                <Button Content="选择目录…" Style="{StaticResource BaseButton}" MinWidth="88" Margin="8,0,0,0"
+                                        Command="{Binding SelectLogDirectoryCommand}" />
+                                <Button Content="恢复默认" Style="{StaticResource BaseButton}" MinWidth="78" Margin="8,0,0,0"
+                                        Command="{Binding ResetLogDirectoryCommand}" />
+                                <Button Content="打开目录" Style="{StaticResource BaseButton}" MinWidth="78" Margin="8,0,0,0"
+                                        Command="{Binding OpenLogDirectoryCommand}" />
+                            </WrapPanel>
+                            <TextBlock Margin="0,4,0,0" FontSize="11" Foreground="#7C8798" TextWrapping="Wrap"
+                                       TextTrimming="CharacterEllipsis" ToolTip="{Binding LogFilePathText}"
+                                       Text="{Binding LogFilePathText, StringFormat=当前日志文件：{0}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,6">
+                        <Button Content="复制全部" Style="{StaticResource BaseButton}" MinWidth="86"
                                 Command="{Binding CopyLogCommand}" />
-                        <Button Content="清空" Style="{StaticResource BaseButton}" MinWidth="70" Padding="10,4"
+                        <Button Content="清空" Style="{StaticResource BaseButton}" MinWidth="70"
                                 Margin="8,0,0,0" Command="{Binding ClearLogCommand}" />
                     </StackPanel>
-                    <Border Grid.Row="1" Background="#13161A" BorderBrush="#2A3038" BorderThickness="1" CornerRadius="4">
+                    <Border Grid.Row="2" Background="#13161A" BorderBrush="#2A3038" BorderThickness="1" CornerRadius="4">
                         <ListBox x:Name="LogTabList" ItemsSource="{Binding Logs}" BorderThickness="0" Background="Transparent" Padding="6,4"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                                  ScrollViewer.VerticalScrollBarVisibility="Auto"
@@ -415,8 +440,8 @@
                             </ListBox.ItemContainerStyle>
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
-                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap"
-                                               Foreground="{Binding Kind, Converter={StaticResource LogKindBrush}}"
+                                    <TextBlock Text="{Binding DisplayText}" TextWrapping="Wrap"
+                                               Foreground="{Binding Level, Converter={StaticResource LogLevelBrush}}"
                                                FontFamily="Consolas, Microsoft YaHei UI" FontSize="12" />
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -432,7 +457,17 @@
                         <StackPanel>
                             <TextBlock Text="Sinsegye RTE 控制器管理工具 · 更新记录" FontSize="14" FontWeight="SemiBold" Foreground="#F2F5FA" Margin="0,0,0,8" />
                             <TextBlock TextWrapping="Wrap" Foreground="#CBD5E1" LineHeight="22">
-                                <Run Text="v1.3.0" FontWeight="Bold" Foreground="#4FC1FF" />  <Run Text="（当前版本）" Foreground="#7C8798" />
+                                <Run Text="v1.3.1.0" FontWeight="Bold" Foreground="#4FC1FF" />  <Run Text="（当前版本）" Foreground="#7C8798" />
+                                <LineBreak />
+                                <Run Text="· 日志功能按项目说明重构：DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红 四级分级着色，最新日志在底部并自动滚动。" />
+                                <LineBreak />
+                                <Run Text="· 日志落盘（Serilog）：按天滚动保留 31 天；默认存软件目录，可在“运行日志”页单独设置目录、恢复默认，设置保存到 config\settings.json。" />
+                                <LineBreak />
+                                <Run Text="· 界面统一：同一栏按钮/文本/输入框统一 26px 高度，控件间保留间距；按钮悬停变浅、按下变深，禁用态清晰可读。" />
+                                <LineBreak />
+                                <Run Text="· 版本号统一为四段（主.框架.功能.Bug）。" />
+                                <LineBreak /><LineBreak />
+                                <Run Text="v1.3.0" FontWeight="Bold" Foreground="#4FC1FF" />
                                 <LineBreak />
                                 <Run Text="· 自动重连可配置：界面勾选开关，设置重连间隔（最小 5 秒）和次数（0 = 一直尝试）。" />
                                 <LineBreak />
@@ -497,9 +532,9 @@
                     </StackPanel>
 
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="复制全部" Style="{StaticResource BaseButton}" MinWidth="86" Padding="10,4"
+                        <Button Content="复制全部" Style="{StaticResource BaseButton}" MinWidth="86"
                                 Command="{Binding CopyLogCommand}" />
-                        <Button Content="清空" Style="{StaticResource BaseButton}" MinWidth="70" Padding="10,4"
+                        <Button Content="清空" Style="{StaticResource BaseButton}" MinWidth="70"
                                 Margin="8,0,0,0" Command="{Binding ClearLogCommand}" />
                     </StackPanel>
                 </Grid>
@@ -531,8 +566,8 @@
                         </ListBox.ItemContainerStyle>
                         <ListBox.ItemTemplate>
                             <DataTemplate>
-                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap"
-                                           Foreground="{Binding Kind, Converter={StaticResource LogKindBrush}}"
+                                <TextBlock Text="{Binding DisplayText}" TextWrapping="Wrap"
+                                           Foreground="{Binding Level, Converter={StaticResource LogLevelBrush}}"
                                            FontFamily="Consolas, Microsoft YaHei UI" FontSize="12" />
                             </DataTemplate>
                         </ListBox.ItemTemplate>
@@ -540,9 +575,9 @@
                 </Border>
 
                 <!-- 手动输入命令行：回车执行，↑↓ 翻历史命令；以 sudo 开头的命令自动走 sudo 密码通道 -->
-                <Border Grid.Row="2" Margin="0,4,0,0" Background="#1B1F26" BorderBrush="#2A3038" BorderThickness="1"
-                        CornerRadius="4" Padding="6,2">
-                    <Grid>
+                <Grid Grid.Row="2" Margin="0,4,0,0">
+                    <Border Background="#1B1F26" BorderBrush="#2A3038" BorderThickness="1" CornerRadius="4" />
+                    <Grid Margin="8,0,4,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -555,17 +590,17 @@
                         <TextBox x:Name="CommandBox" Grid.Column="1"
                                  Text="{Binding CommandInput, UpdateSourceTrigger=PropertyChanged}"
                                  Background="Transparent" Foreground="#E6E6E6" CaretBrush="#E6E6E6"
-                                 BorderThickness="0" Padding="0,4" FontFamily="Consolas, Microsoft YaHei UI"
+                                 BorderThickness="0" Padding="0" FontFamily="Consolas, Microsoft YaHei UI"
                                  FontSize="12" VerticalContentAlignment="Center"
                                  IsEnabled="{Binding IsConnected}"
                                  ToolTip="手动输入要执行的命令，回车执行；sudo 开头的命令会自动用上面的密码走 sudo；↑↓ 翻历史"
                                  KeyDown="OnCommandBoxKeyDown" />
 
                         <Button Grid.Column="2" Content="执行" Style="{StaticResource PrimaryButton}"
-                                MinWidth="64" Padding="10,3" Margin="8,0,0,0" VerticalAlignment="Center"
+                                MinWidth="64" Margin="8,0,0,0" VerticalAlignment="Center"
                                 Command="{Binding SubmitCommandInputCommand}" />
                     </Grid>
-                </Border>
+                </Grid>
             </Grid>
         </GroupBox>
 

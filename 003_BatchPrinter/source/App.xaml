@@ -1,10 +1,10 @@
 ﻿<Application x:Class="BatchPrinter.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mvvm="clr-namespace:BatchPrinter.Mvvm"
-             StartupUri="Views/MainWindow.xaml">
+             xmlns:mvvm="clr-namespace:BatchPrinter.Mvvm">
     <Application.Resources>
         <mvvm:InvertBooleanConverter x:Key="InvertBool" />
+        <mvvm:LogLevelToBrushConverter x:Key="LogLevelBrush" />
         <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
         <!-- ===== 颜色（与 SinsegyeRteManager / OmronFinsTest 一致的深色工业风） ===== -->
@@ -35,45 +35,102 @@
         <Style TargetType="CheckBox">
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="MinHeight" Value="26" />
         </Style>
 
         <Style TargetType="RadioButton">
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="MinHeight" Value="26" />
         </Style>
+
+        <!-- 按钮模板：统一 26px 高度；悬停稍浅、按下更深（颜色由各模板显式指定） -->
+        <ControlTemplate x:Key="NormalButtonTemplate" TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="4" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Bd" Property="Background" Value="#FF3A4353" />
+                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF4A566A" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="Bd" Property="Background" Value="#FF1F252F" />
+                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF2B323D" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter TargetName="Bd" Property="Opacity" Value="0.55" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <ControlTemplate x:Key="AccentButtonTemplate" TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="4" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Bd" Property="Background" Value="#FF5C96FF" />
+                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF78A8FF" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="Bd" Property="Background" Value="#FF2B63D9" />
+                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF2454BC" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter TargetName="Bd" Property="Opacity" Value="0.55" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+
+        <ControlTemplate x:Key="DangerButtonTemplate" TargetType="Button">
+            <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="4" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Bd" Property="Background" Value="#FF93403A" />
+                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FFB65A53" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter TargetName="Bd" Property="Background" Value="#FF5B1F1C" />
+                    <Setter TargetName="Bd" Property="BorderBrush" Value="#FF471715" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter TargetName="Bd" Property="Opacity" Value="0.55" />
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
 
         <Style TargetType="Button">
             <Setter Property="Background" Value="{StaticResource Brush.Panel2}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
             <Setter Property="BorderBrush" Value="{StaticResource Brush.Line}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Height" Value="26" />
+            <Setter Property="MinHeight" Value="26" />
+            <Setter Property="Padding" Value="12,0" />
             <Setter Property="Margin" Value="0,0,8,0" />
             <Setter Property="MinWidth" Value="72" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="4" Padding="{TemplateBinding Padding}">
-                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.82" />
-                            </Trigger>
-                            <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.62" />
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.4" />
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="Template" Value="{StaticResource NormalButtonTemplate}" />
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Cursor" Value="Arrow" />
+                    <Setter Property="Foreground" Value="#FFB8C1CE" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -81,31 +138,37 @@
             <Setter Property="BorderBrush" Value="#FF5C93FF" />
             <Setter Property="Foreground" Value="White" />
             <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Template" Value="{StaticResource AccentButtonTemplate}" />
         </Style>
 
         <Style x:Key="DangerButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Background" Value="#FF7A2E2A" />
             <Setter Property="BorderBrush" Value="#FFA5453F" />
             <Setter Property="Foreground" Value="White" />
+            <Setter Property="Template" Value="{StaticResource DangerButtonTemplate}" />
         </Style>
 
         <Style TargetType="TextBox">
+            <Setter Property="Height" Value="26" />
+            <Setter Property="MinHeight" Value="26" />
             <Setter Property="Background" Value="{StaticResource Brush.Input}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
             <Setter Property="BorderBrush" Value="{StaticResource Brush.Line}" />
             <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="Padding" Value="6,4" />
+            <Setter Property="Padding" Value="8,0" />
             <Setter Property="CaretBrush" Value="{StaticResource Brush.Text}" />
             <Setter Property="SelectionBrush" Value="{StaticResource Brush.Accent}" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="Margin" Value="0,0,12,0" />
         </Style>
 
         <Style TargetType="ComboBox">
+            <Setter Property="Height" Value="26" />
+            <Setter Property="MinHeight" Value="26" />
             <Setter Property="Background" Value="{StaticResource Brush.Input}" />
             <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
             <Setter Property="BorderBrush" Value="{StaticResource Brush.Line}" />
-            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Padding" Value="8,0" />
             <Setter Property="Margin" Value="0,0,8,0" />
             <Setter Property="Template">
                 <Setter.Value>

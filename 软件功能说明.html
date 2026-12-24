@@ -46,7 +46,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <header>
   <h1>C#项目 · 软件功能与程序框架说明</h1>
   <div class="sub">C# WPF MVVM 工业上位工具合集 · Windows 10/11 x64 · 各软件均含可执行程序、工程源码压缩包与本说明</div>
-  <div><span class="tag">001 OmronFinsTest v1.0.2.1</span><span class="tag">002 SinsegyeRteManager v1.3.0</span><span class="tag">003 BatchPrinter v1.5.0</span></div>
+  <div><span class="tag">001 OmronFinsTest v1.0.2.1</span><span class="tag">002 SinsegyeRteManager v1.3.1.0</span><span class="tag">003 BatchPrinter v1.5.1.0</span></div>
 </header>
 
 <h2>一、软件总览</h2>
@@ -68,7 +68,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <p><a href="001_OmronFinsTest/软件功能说明.html">查看 OmronFinsTest 详细说明与框架图 →</a></p>
   </div>
   <div class="card">
-    <h3 style="color:#2f6fed">002_SinsegyeRteManager · RTE 控制器管理 v1.3.0</h3>
+    <h3 style="color:#2f6fed">002_SinsegyeRteManager · RTE 控制器管理 v1.3.1.0</h3>
     <p class="note">目录：002_SinsegyeRteManager\ · 主程序：SinsegyeRteManager.exe</p>
     <ul>
       <li>SSH 连接控制器，支持异常断开自动重连</li>
@@ -76,12 +76,14 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <li>上传并安装 DEB 包</li>
       <li>写入/读取 SN 与产品型号到 BIOS（DMI）</li>
       <li>CPU 分配（GRUB 内核参数 isolcpus/nohz_full/rcu_nocbs/irqaffinity）</li>
-      <li>命令行终端、运行日志、版本号与更新记录</li>
+      <li>命令行终端、四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；最新在底部自动滚动）</li>
+      <li>Serilog 按天滚动落盘（保留 31 天），默认存软件目录，可在“运行日志”页设置单独目录并持久化到 <code>config\settings.json</code></li>
+      <li>四段版本号 v1.3.1.0、更新记录页；同一栏控件统一 26px 并保留间距</li>
     </ul>
     <p><a href="002_SinsegyeRteManager/软件功能说明.html">查看 SinsegyeRteManager 详细说明与框架图 →</a></p>
   </div>
   <div class="card">
-    <h3 style="color:#f97316">003_BatchPrinter · 批量打印 v1.5.0</h3>
+    <h3 style="color:#f97316">003_BatchPrinter · 批量打印 v1.5.1.0</h3>
     <p class="note">目录：003_BatchPrinter\ · 主程序：BatchPrinter.exe</p>
     <ul>
       <li>批量添加文档/多选文件夹并递归扫描子文件夹</li>
@@ -89,7 +91,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <li>PDF 用 PDFtoPrinter 原样直打，失败回退 PDFium 渲染</li>
       <li>文件夹之间自动插入空白分隔页</li>
       <li>报销打印：优先扫描 PDF 文本识别火车票/飞机票/专票（未命中回退文件名），命中打 2 份</li>
-      <li>版本号、更新记录、底部运行日志</li>
+      <li>四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；最新在底部自动滚动）；Serilog 按天滚动落盘（保留 31 天），默认存软件目录，可单独设置目录并持久化到 <code>config\log-settings.json</code></li>
+      <li>四段版本号 v1.5.1.0、更新记录页；同一栏控件统一 26px 并保留间距</li>
     </ul>
     <p><a href="003_BatchPrinter/软件功能说明.html">查看 BatchPrinter 详细说明与框架图 →</a></p>
   </div>
@@ -106,9 +109,11 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="arrow">⬇</div>
       <div class="layer" style="padding:9px 11px"><div class="lt">Services 服务层</div><div class="row"><div class="box"><b>PrinterService</b><span>打印机枚举/属性</span></div><div class="box accent"><b>PrintEngine</b><span>直打/渲染/分隔页</span></div><div class="box"><b>PdfTextExtractor</b><span>PdfPig 文本识别</span></div></div></div>
       <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Infrastructure 基础设施层</div><div class="row"><div class="box accent"><b>FileLogService</b><span>Serilog 四级落盘 · 目录持久化</span></div><div class="box"><b>FolderPickerService</b><span>选择日志目录/文件夹</span></div><div class="box"><b>LogEntry</b><span>AppLogLevel 四级枚举</span></div></div></div>
+      <div class="arrow">⬇</div>
       <div class="layer" style="padding:9px 11px"><div class="lt">Models 模型层</div><div class="row"><div class="box"><b>PrintJobItem</b><span>文档条目</span></div><div class="box"><b>PrintSettings</b><span>打印参数</span></div></div></div>
     </div>
-    <p class="note">第三方库：PDFtoPrinter 1.5.6 · PDFtoImage 6.1.0 · PdfPig 0.1.16</p>
+    <p class="note">第三方库：PDFtoPrinter 1.5.6 · PDFtoImage 6.1.0 · PdfPig 0.1.16 · Serilog 4.4.2 · Serilog.Sinks.File 8.0.0</p>
   </div>
 
   <div class="card">
@@ -134,7 +139,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="arrow">⬇</div>
       <div class="layer" style="padding:9px 11px"><div class="lt">Services 服务层</div><div class="row"><div class="box accent"><b>ISshService / SshService</b><span>SSH 命令 · sudo · 上传</span></div><div class="box"><b>DmiScriptBuilder</b><span>DMI 脚本</span></div><div class="box"><b>DialogService</b><span>对话框</span></div><div class="box"><b>ClipboardService</b><span>剪贴板</span></div></div></div>
       <div class="arrow">⬇</div>
-      <div class="layer" style="padding:9px 11px"><div class="lt">Models 与设备</div><div class="row"><div class="box"><b>Models</b><span>ConnectionSettings · CpuCoreOption · LogEntry</span></div><div class="box"><b>SSH.NET 2026.0.1</b><span>SSH / SFTP</span></div><div class="box accent"><b>Sinsegye RTE 控制器</b><span>Linux · systemd · GRUB · DMI</span></div></div></div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Infrastructure 基础设施层</div><div class="row"><div class="box accent"><b>FileLogService</b><span>Serilog 四级落盘 · 目录持久化</span></div><div class="box"><b>FolderPickerService</b><span>选择日志目录</span></div><div class="box"><b>LogEntry</b><span>AppLogLevel 四级枚举</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Models 与设备</div><div class="row"><div class="box"><b>Models</b><span>ConnectionSettings · CpuCoreOption</span></div><div class="box"><b>SSH.NET 2026.0.1</b><span>SSH / SFTP</span></div><div class="box"><b>Serilog 4.4.2 + Sinks.File 8.0.0</b><span>分级日志文件落盘</span></div><div class="box accent"><b>Sinsegye RTE 控制器</b><span>Linux · systemd · GRUB · DMI</span></div></div></div>
     </div>
   </div>
 </div>

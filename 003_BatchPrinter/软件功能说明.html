@@ -45,8 +45,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>BatchPrinter 批量打印软件</h1>
-  <div class="sub">版本 v1.5.0 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装</div>
-  <div><span class="tag">批量打印</span><span class="tag">PDF 原样直打</span><span class="tag">文件夹递归扫描</span><span class="tag">报销票据识别</span><span class="tag">深色工业风</span></div>
+  <div class="sub">版本 v1.5.1.0 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装</div>
+  <div><span class="tag">批量打印</span><span class="tag">PDF 原样直打</span><span class="tag">文件夹递归扫描</span><span class="tag">报销票据识别</span><span class="tag">四级日志落盘</span><span class="tag">深色工业风</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
 
@@ -54,7 +54,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
-    <tr><td><code>BatchPrinter.exe</code></td><td>主程序，可执行文件</td></tr>
+    <tr><td><code>BatchPrinter.exe</code></td><td>主程序，可执行文件；运行后在软件目录写入 <code>BatchPrinter-yyyyMMdd.log</code> 日志</td></tr>
+    <tr><td><code>config\log-settings.json</code></td><td>运行时生成：保存用户单独设置的日志存储目录（未设置时不生成或为空）</td></tr>
     <tr><td><code>PDFtoPrinter_m.exe</code>、<code>PDF-XChange Viewer Settings.dat</code></td><td>PDF 直打依赖，必须与主程序同目录</td></tr>
     <tr><td><code>BatchPrinter-src.zip</code></td><td>工程源码压缩包</td></tr>
     <tr><td><code>BatchPrinter-可执行版.zip</code></td><td>可执行版打包</td></tr>
@@ -87,8 +88,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>命中自动打印 2 份，日志记录识别结果</li>
   </ul></div>
   <div class="card"><h3>日志 / 版本</h3><ul>
-    <li>底部运行日志实时显示，最新在底部自动滚动，可显示/隐藏、清空</li>
-    <li>标题栏显示版本号，更新记录页查看各版本修改原因</li>
+    <li>底部运行日志四级分级着色：DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；按时间从旧到新排列，最新在底部，打开或新增时自动滚动到底部，可显示/隐藏、清空</li>
+    <li>日志落盘（Serilog + Serilog.Sinks.File）：按天滚动，保留最近 31 天；默认存软件所在目录，可在日志面板输入或选择目录、恢复默认、打开目录，设置持久化到 <code>config\log-settings.json</code></li>
+    <li>标题栏与更新记录页显示四段版本号 v1.5.1.0；同一栏按钮 / 输入框 / 下拉框 / 复选框统一 26px 并保留间距，按钮悬停变浅、按下变深</li>
   </ul></div>
 </div>
 
@@ -98,8 +100,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="lt">界面层 · Views</div>
     <div class="row">
       <div class="box accent"><b>MainWindow.xaml</b><span>工具栏、打印任务页、更新记录页、底部日志面板</span></div>
-      <div class="box"><b>PrintSettingsWindow.xaml</b><span>打印设置对话框</span></div>
-      <div class="box"><b>App.xaml</b><span>应用入口、全局深色工业风样式资源</span></div>
+      <div class="box"><b>PrintSettingsWindow.xaml</b><span>打印设置对话框（26px 控件与间距统一）</span></div>
+      <div class="box"><b>App.xaml / App.xaml.cs</b><span>应用入口、组合根依赖注入、全局深色工业风样式资源、未处理异常兜底日志</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>数据绑定 · 命令 ICommand</small></div>
@@ -108,7 +110,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="row">
       <div class="box accent"><b>MainViewModel</b><span>文档/文件夹添加与递归扫描、打印流程编排、报销识别、分隔页判断、日志集合、版本与更新记录</span></div>
       <div class="box"><b>PrintSettingsViewModel</b><span>打印设置窗口状态与确认</span></div>
-      <div class="box"><b>Mvvm</b><span>ObservableObject、RelayCommand / AsyncRelayCommand、InvertBooleanConverter</span></div>
+      <div class="box"><b>Mvvm</b><span>ObservableObject、RelayCommand / AsyncRelayCommand、InvertBooleanConverter、LogLevelToBrushConverter</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>调用业务服务</small></div>
@@ -118,6 +120,15 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="box"><b>PrinterService</b><span>枚举打印机、默认打印机、打开打印属性</span></div>
       <div class="box accent"><b>PrintEngine</b><span>PDFtoPrinter 直打 / PDFium 回退、WPF XPS 渲染打印图片、空白分隔页、临时修改并恢复打印票（单面/纸张/方向）、Office/txt 走系统 printto</span></div>
       <div class="box"><b>PdfTextExtractor</b><span>PdfPig 提取 PDF 前 3 页文本</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>基础设施与数据模型</small></div>
+  <div class="layer">
+    <div class="lt">基础设施层 · Infrastructure</div>
+    <div class="row">
+      <div class="box accent"><b>IFileLogService / FileLogService</b><span>Serilog 4.4.2 + Serilog.Sinks.File 8.0.0：四级日志写入文件、按天滚动保留 31 天、默认软件目录、自定义目录持久化到 config\log-settings.json、目录可用性校验</span></div>
+      <div class="box"><b>IFolderPickerService / FolderPickerService</b><span>基于 Microsoft.Win32.OpenFolderDialog 选择日志目录（支持多选文件夹供添加文档复用）</span></div>
+      <div class="box"><b>LogEntry / AppLogLevel</b><span>日志条目与 DEBUG / INFO / WARN / ERROR 四级枚举</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>使用数据模型</small></div>
@@ -132,11 +143,11 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="layer">
     <div class="lt">外部依赖与输出</div>
     <div class="row">
-      <div class="box"><b>NuGet 库</b><span>PDFtoPrinter 1.5.6 · PDFtoImage 6.1.0 · PdfPig 0.1.16</span></div>
+      <div class="box"><b>NuGet 库</b><span>PDFtoPrinter 1.5.6 · PDFtoImage 6.1.0 · PdfPig 0.1.16 · Serilog 4.4.2 · Serilog.Sinks.File 8.0.0</span></div>
       <div class="box accent"><b>Windows 打印系统 → 打印机</b><span>通过 WPF PrintQueue / PrintTicket 与 PDFtoPrinter 输出</span></div>
     </div>
   </div>
 </div>
-<div class="card note"><b>关键流程：</b>添加文档/文件夹 → MainViewModel 收集 PrintJobItem（记录来源文件夹）→ 点击开始打印 → 按列表顺序逐项打印；开启“报销打印”时先由 PdfTextExtractor 读 PDF 文本识别票据（未命中回退文件名），命中则 Copies=2 → 某个文件夹最后一项打印完且下一项属于不同文件夹时插入 1 张空白分隔页 → PrintEngine 输出到打印机 → 状态与日志通过数据绑定更新界面。</div>
+<div class="card note"><b>关键流程：</b>添加文档/文件夹 → MainViewModel 收集 PrintJobItem（记录来源文件夹）→ 点击开始打印 → 按列表顺序逐项打印；开启“报销打印”时先由 PdfTextExtractor 读 PDF 文本识别票据（未命中回退文件名），命中则 Copies=2 → 某个文件夹最后一项打印完且下一项属于不同文件夹时插入 1 张空白分隔页 → PrintEngine 输出到打印机 → 状态与分级日志通过数据绑定更新界面，同时经 IFileLogService 落盘（默认软件目录，可自定义并持久化）。</div>
 <footer>AI生成软件 · 软件功能与程序框架说明</footer>
 </div></body></html>

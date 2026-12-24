@@ -1,7 +1,11 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Threading;
+using BatchPrinter.Infrastructure;
+using BatchPrinter.Infrastructure.Logging;
 using BatchPrinter.Models;
 using BatchPrinter.Mvvm;
 using BatchPrinter.Services;
@@ -14,6 +18,8 @@ public sealed class MainViewModel : ObservableObject
 {
     private readonly PrintEngine _engine = new();
     private readonly AsyncRelayCommand _printCommand;
+    private readonly IFileLogService _logService;
+    private readonly IFolderPickerService _folderPicker;
     private CancellationTokenSource? _cts;
 
     private string? _selectedPrinter;
@@ -22,14 +28,25 @@ public sealed class MainViewModel : ObservableObject
     private bool _isPrinting;
     private bool _isLogVisible = true;
     private bool _isReimbursePrint;
+    private string _logDirectoryText = string.Empty;
 
-    public MainViewModel()
+    private const int MaxLogLines = 500;
+
+    public MainViewModel(IFileLogService logService, IFolderPickerService folderPicker)
     {
+        _logService = logService;
+        _folderPicker = folderPicker;
+        _logDirectoryText = _logService.Directory;
+
         Printers = new ObservableCollection<string>();
         Documents = new ObservableCollection<PrintJobItem>();
-        Logs = new ObservableCollection<string>();
+        Logs = new ObservableCollection<LogEntry>();
         Documents.CollectionChanged += OnDocumentsChanged;
-        ClearLogsCommand = new RelayCommand(() => Logs.Clear());
+        ClearLogsCommand = new RelayCommand(ClearLogs);
+        ApplyLogDirectoryCommand = new RelayCommand(() => ApplyLogDirectoryInput(LogDirectoryText));
+        SelectLogDirectoryCommand = new RelayCommand(SelectLogDirectory);
+        ResetLogDirectoryCommand = new RelayCommand(() => ApplyLogDirectoryInput(_logService.DefaultDirectory, forceDefault: true));
+        OpenLogDirectoryCommand = new RelayCommand(OpenLogDirectory);
 
         AddDocumentsCommand = new RelayCommand(AddDocuments);
         AddFolderCommand = new RelayCommand(AddFolder);
@@ -43,12 +60,14 @@ public sealed class MainViewModel : ObservableObject
         RemoveSelectedCommand = new RelayCommand(RemoveSelected);
         ClearAllCommand = new RelayCommand(ClearAll);
 
+        AddLog("软件启动。", AppLogLevel.Info);
+        AddLog($"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}），当前文件：{_logService.CurrentFilePath}", AppLogLevel.Debug);
         LoadPrinters();
     }
 
     public ObservableCollection<PrintJobItem> Documents { get; }
     public ObservableCollection<string> Printers { get; }
-    public ObservableCollection<string> Logs { get; }
+    public ObservableCollection<LogEntry> Logs { get; }
     public PrintSettings Settings { get; } = new();
 
     public string AppVersion =>
@@ -116,11 +135,128 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public RelayCommand ClearLogsCommand { get; }
+    public RelayCommand ApplyLogDirectoryCommand { get; }
+    public RelayCommand SelectLogDirectoryCommand { get; }
+    public RelayCommand ResetLogDirectoryCommand { get; }
+    public RelayCommand OpenLogDirectoryCommand { get; }
 
-    public void AddLog(string message)
+    public string LogDirectoryText
     {
-        Logs.Add($"[{DateTime.Now:HH:mm:ss}] {message}");
-        while (Logs.Count > 500) Logs.RemoveAt(0);
+        get => _logDirectoryText;
+        set => SetProperty(ref _logDirectoryText, value);
+    }
+
+    public string LogDirectoryModeText =>
+        string.Equals(_logService.Directory, _logService.DefaultDirectory, StringComparison.OrdinalIgnoreCase)
+            ? "默认：软件目录"
+            : "自定义目录";
+
+    public string LogFilePathText
+    {
+        get
+        {
+            try
+            {
+                return _logService.CurrentFilePath;
+            }
+            catch
+            {
+                return string.Empty;
+            }
+        }
+    }
+
+    public void AddLog(string message, AppLogLevel level = AppLogLevel.Info)
+    {
+        // 日志先落盘（文件保留完整记录），界面最多保留最近 MaxLogLines 条
+        _logService.Write(level, message);
+
+        var entry = new LogEntry(DateTime.Now, level, message);
+        if (Application.Current?.Dispatcher is { } dispatcher && !dispatcher.CheckAccess())
+        {
+            dispatcher.BeginInvoke(() => AddLogEntry(entry));
+        }
+        else
+        {
+            AddLogEntry(entry);
+        }
+    }
+
+    private void AddLogEntry(LogEntry entry)
+    {
+        Logs.Add(entry);
+        while (Logs.Count > MaxLogLines) Logs.RemoveAt(0);
+    }
+
+    private void ClearLogs()
+    {
+        Logs.Clear();
+        AddLog("日志已清空。", AppLogLevel.Info);
+    }
+
+    private void SelectLogDirectory()
+    {
+        string? picked = _folderPicker.PickFolder("选择日志存储目录", _logService.Directory);
+        if (!string.IsNullOrWhiteSpace(picked))
+        {
+            ApplyLogDirectoryInput(picked);
+        }
+    }
+
+    private void OpenLogDirectory()
+    {
+        try
+        {
+            string directory = _logService.Directory;
+            Directory.CreateDirectory(directory);
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{directory}\"") { UseShellExecute = true });
+            AddLog($"已打开日志目录：{directory}", AppLogLevel.Info);
+        }
+        catch (Exception ex)
+        {
+            AddLog("打开日志目录失败：" + ex.Message, AppLogLevel.Error);
+        }
+    }
+
+    private void ApplyLogDirectoryInput(string? directory, bool forceDefault = false)
+    {
+        string resolved;
+        try
+        {
+            resolved = forceDefault ? _logService.DefaultDirectory : _logService.ResolveDirectory(directory);
+        }
+        catch (Exception ex)
+        {
+            AddLog("日志目录路径无效：" + ex.Message, AppLogLevel.Error);
+            LogDirectoryText = _logService.Directory;
+            return;
+        }
+
+        string previous = _logService.Directory;
+        try
+        {
+            _logService.SetDirectory(forceDefault || string.Equals(resolved, _logService.DefaultDirectory, StringComparison.OrdinalIgnoreCase)
+                ? null
+                : resolved);
+        }
+        catch (Exception ex)
+        {
+            AddLog($"日志目录不可用（{resolved}）：{ex.Message}", AppLogLevel.Error);
+            LogDirectoryText = _logService.Directory;
+            return;
+        }
+
+        LogDirectoryText = _logService.Directory;
+        OnPropertyChanged(nameof(LogDirectoryModeText));
+        OnPropertyChanged(nameof(LogFilePathText));
+        if (!string.Equals(previous, _logService.Directory, StringComparison.OrdinalIgnoreCase))
+        {
+            AddLog($"日志存储目录已切换为：{_logService.Directory}（{LogDirectoryModeText}），当前文件：{_logService.CurrentFilePath}", AppLogLevel.Info);
+        }
+        else
+        {
+            AddLog($"日志存储目录保持不变：{_logService.Directory}（{LogDirectoryModeText}）。", AppLogLevel.Debug);
+        }
     }
 
     
@@ -184,7 +320,8 @@ public sealed class MainViewModel : ObservableObject
             : Printers.FirstOrDefault();
         AddLog(Printers.Count == 0
             ? "未检测到可用打印机（请确认 Print Spooler 服务已启动）"
-            : $"检测到 {Printers.Count} 台打印机，当前选择：{SelectedPrinter}");
+            : $"检测到 {Printers.Count} 台打印机，当前选择：{SelectedPrinter}",
+            Printers.Count == 0 ? AppLogLevel.Warn : AppLogLevel.Info);
     }
 
     private void AddDocuments()
@@ -205,8 +342,8 @@ public sealed class MainViewModel : ObservableObject
     private void AddFolder()
     {
         if (IsPrinting) return;
-        var dlg = new OpenFolderDialog { Title = "选择文件夹（可多选，自动包含子文件夹）", Multiselect = true };
-        if (dlg.ShowDialog() != true) return;
+        var folders = _folderPicker.PickFolders("选择文件夹（可多选，自动包含子文件夹）", null, multiselect: true);
+        if (folders.Count == 0) return;
 
         var options = new EnumerationOptions
         {
@@ -215,8 +352,8 @@ public sealed class MainViewModel : ObservableObject
             ReturnSpecialDirectories = false
         };
 
-        var all = new List<(string File, string Folder)>();
-        foreach (var folder in dlg.FolderNames)
+        var all = new List<(string File, string? Folder)>();
+        foreach (var folder in folders)
         {
             try
             {
@@ -224,12 +361,12 @@ public sealed class MainViewModel : ObservableObject
                     .Where(PrintEngine.IsSupported)
                     .OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase)
                     .ToList();
-                all.AddRange(files.Select(f => (f, folder)));
+                all.AddRange(files.Select(f => (f, (string?)folder)));
                 AddLog($"扫描文件夹“{folder}”（含子文件夹）：找到 {files.Count} 个支持文档");
             }
             catch (Exception ex)
             {
-                AddLog($"扫描文件夹“{folder}”失败：{ex.Message}");
+                AddLog($"扫描文件夹“{folder}”失败：{ex.Message}", AppLogLevel.Error);
             }
         }
 
@@ -409,7 +546,7 @@ public sealed class MainViewModel : ObservableObject
                     item.Status = PrintStatus.Failed;
                     item.Message = ex.Message;
                     fail++;
-                    AddLog($"打印失败：{item.FileName}，原因：{ex.Message}");
+                    AddLog($"打印失败：{item.FileName}，原因：{ex.Message}", AppLogLevel.Error);
                 }
 
                 // 分组插入空白分隔页：属于某个文件夹的文档打印完、且下一个待打印文档属于另一个文件夹时，插入一张空白纸
@@ -429,7 +566,7 @@ public sealed class MainViewModel : ObservableObject
                         catch (OperationCanceledException) { break; }
                         catch (Exception ex)
                         {
-                            AddLog($"插入空白分隔页失败：{ex.Message}");
+                            AddLog($"插入空白分隔页失败：{ex.Message}", AppLogLevel.Error);
                         }
                     }
                 }
@@ -443,6 +580,7 @@ public sealed class MainViewModel : ObservableObject
         CurrentProgressText = ct.IsCancellationRequested
             ? $"已停止打印：成功 {ok} 个，失败 {fail} 个"
             : $"打印完成：成功 {ok} 个，失败 {fail} 个";
-        AddLog(ct.IsCancellationRequested ? "用户停止打印" : "本次打印任务结束");
+        AddLog(ct.IsCancellationRequested ? "用户停止打印" : "本次打印任务结束",
+            ct.IsCancellationRequested ? AppLogLevel.Warn : AppLogLevel.Info);
     }
 }

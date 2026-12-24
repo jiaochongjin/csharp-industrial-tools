@@ -1,7 +1,6 @@
 <Window x:Class="BatchPrinter.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:vm="clr-namespace:BatchPrinter.ViewModels"
         Title="{Binding AppVersion, StringFormat=Print Conductor - 批量打印 {0}}"
         Width="1180" Height="900" MinWidth="1020" MinHeight="740"
         WindowStartupLocation="CenterScreen"
@@ -10,9 +9,6 @@
         FontFamily="Microsoft YaHei UI"
         FontSize="13"
         UseLayoutRounding="True">
-    <Window.DataContext>
-        <vm:MainViewModel />
-    </Window.DataContext>
 
     <Grid Margin="14">
         <Grid.RowDefinitions>
@@ -57,7 +53,7 @@
                     <Border Width="1" Background="{StaticResource Brush.Line}" Margin="4,2,12,2" />
                     <TextBlock Text="打印机" Style="{StaticResource CaptionStyle}" />
                     <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding SelectedPrinter}"
-                              Width="230" Height="28" ToolTip="选择要打印到的打印机" />
+                              Width="230" ToolTip="选择要打印到的打印机" />
                     <Button Content="打印机属性" Command="{Binding PrinterPropertiesCommand}"
                             ToolTip="打开 Windows 打印机驱动属性窗口" />
                     <Button Content="打印设置" Command="{Binding SettingsCommand}" IsEnabled="{Binding IsIdle}"
@@ -265,7 +261,16 @@
 
                             <Border Height="1" Background="{StaticResource Brush.Line}" Margin="0,0,0,14" />
 
-                            <TextBlock Text="v1.5.0（当前版本）" Foreground="{StaticResource Brush.Accent}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <TextBlock Text="v1.5.1.0（当前版本）" Foreground="{StaticResource Brush.Accent}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                                       Text="· 日志功能按项目说明重构：DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红 四级分级着色，最新日志在底部并自动滚动。" />
+                            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                                       Text="· 日志落盘（Serilog）：按天滚动保留 31 天；默认存软件目录，可在日志面板单独设置目录、恢复默认，设置保存到 config\log-settings.json。" />
+                            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                                       Text="· 界面统一：按钮/输入框/下拉框/复选框统一 26px 高度并保留间距；表格内文字完整显示；按钮悬停变浅、按下变深，禁用态可读。" />
+                            <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
+                                       Text="· 版本号统一为四段（主.框架.功能.Bug）；修复“打印设置”窗口按钮行与说明文字共用同一网格行的问题。" />
+                            <TextBlock Text="v1.5.0" Foreground="{StaticResource Brush.Sub}" FontWeight="SemiBold" Margin="0,16,0,6" />
                             <TextBlock TextWrapping="Wrap" Margin="0,0,0,4"
                                        Text="· 报销打印改为扫描 PDF 文本内容识别（PdfPig）：匹配 铁路电子客票/火车票/12306、航空运输电子客票行程单/电子客票/机票/航班、增值税专用发票/专用发票/专票；非 PDF 或文本未命中时回退文件名关键字判断。" />
                             <TextBlock Text="v1.4.0" Foreground="{StaticResource Brush.Sub}" FontWeight="SemiBold" Margin="0,16,0,6" />
@@ -318,33 +323,60 @@
             <DockPanel LastChildFill="False">
                 <CheckBox DockPanel.Dock="Left" Content="显示运行日志" IsChecked="{Binding IsLogVisible}"
                           VerticalAlignment="Center" ToolTip="显示/隐藏底部运行日志面板" />
-                <Button DockPanel.Dock="Right" Content="清空日志" Command="{Binding ClearLogsCommand}" Padding="10,3" MinWidth="72" />
+                <Button DockPanel.Dock="Right" Content="清空日志" Command="{Binding ClearLogsCommand}"
+                        Padding="12,0" MinWidth="72" />
                 <TextBlock DockPanel.Dock="Right" Text="{Binding AppVersion, StringFormat=当前版本 {0}}"
                            Foreground="{StaticResource Brush.Sub}" FontSize="12" VerticalAlignment="Center" Margin="0,0,12,0" />
             </DockPanel>
         </Border>
 
-        <!-- 运行日志：最新日志在最下面，自动滚动到底部 -->
-        <Border Grid.Row="4" Style="{StaticResource CardStyle}" Padding="2"
+        <!-- 运行日志：最新日志在最下面，自动滚动到底部；顶部可设置日志目录 -->
+        <Border Grid.Row="4" Style="{StaticResource CardStyle}" Padding="0"
                 Visibility="{Binding IsLogVisible, Converter={StaticResource BoolToVisibility}}">
-            <ListBox x:Name="LogList" ItemsSource="{Binding Logs}"
-                     Height="150" BorderThickness="0" Background="Transparent"
-                     FontFamily="Consolas, Microsoft YaHei UI" FontSize="12"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                <ListBox.ItemContainerStyle>
-                    <Style TargetType="ListBoxItem">
-                        <Setter Property="Padding" Value="8,1" />
-                        <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                        <Setter Property="Focusable" Value="False" />
-                    </Style>
-                </ListBox.ItemContainerStyle>
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding}" TextWrapping="Wrap" Foreground="{StaticResource Brush.Text}" />
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- 日志目录：默认软件目录，可单独设置并持久化 -->
+                <Border Grid.Row="0" BorderBrush="{StaticResource Brush.Line}" BorderThickness="0,0,0,1" Padding="10,6">
+                    <StackPanel>
+                        <WrapPanel Orientation="Horizontal">
+                            <TextBlock Text="日志目录" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding LogDirectoryText, UpdateSourceTrigger=PropertyChanged}" Width="280"
+                                     ToolTip="默认存软件目录；输入其它目录后点“应用”，或点“选择目录…”" />
+                            <Button Content="应用" Command="{Binding ApplyLogDirectoryCommand}" MinWidth="64" />
+                            <Button Content="选择目录…" Command="{Binding SelectLogDirectoryCommand}" MinWidth="88" />
+                            <Button Content="恢复默认" Command="{Binding ResetLogDirectoryCommand}" MinWidth="78" />
+                            <Button Content="打开目录" Command="{Binding OpenLogDirectoryCommand}" MinWidth="78" />
+                        </WrapPanel>
+                        <TextBlock Margin="0,4,0,0" FontSize="11" Foreground="{StaticResource Brush.Sub}"
+                                   TextWrapping="Wrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding LogFilePathText}"
+                                   Text="{Binding LogFilePathText, StringFormat=当前日志文件：{0}}" />
+                    </StackPanel>
+                </Border>
+
+                <ListBox x:Name="LogList" Grid.Row="1" ItemsSource="{Binding Logs}"
+                         Height="150" BorderThickness="0" Background="Transparent"
+                         FontFamily="Consolas, Microsoft YaHei UI" FontSize="12"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="8,1" />
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            <Setter Property="Focusable" Value="False" />
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding DisplayText}" TextWrapping="Wrap"
+                                       Foreground="{Binding Level, Converter={StaticResource LogLevelBrush}}" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Grid>
         </Border>
     </Grid>
 </Window>
