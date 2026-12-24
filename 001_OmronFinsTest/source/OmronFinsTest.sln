@@ -11,6 +11,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fins.TestApp", "src\Fins.Te
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Fins.BackendHost", "src\Fins.BackendHost\Fins.BackendHost.csproj", "{9FA5148C-8226-4865-842B-90873E2192C7}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tools.Wpf.Common", "..\..\000_Shared\Tools.Wpf.Common\Tools.Wpf.Common.csproj", "{FCA8894F-2A0A-4905-9D56-AC6B5D24E5A3}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -57,6 +59,18 @@ Global
 		{9FA5148C-8226-4865-842B-90873E2192C7}.Release|x64.Build.0 = Release|Any CPU
 		{9FA5148C-8226-4865-842B-90873E2192C7}.Release|x86.ActiveCfg = Release|Any CPU
 		{9FA5148C-8226-4865-842B-90873E2192C7}.Release|x86.Build.0 = Release|Any CPU
+		{FCA8894F-2A0A-4905-9D56-AC6B5D24E5A3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FCA8894F-2A0A-4905-9D56-AC6B5D24E5A3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FCA8894F-2A0A-4905-9D56-AC6B5D24E5A3}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{FCA8894F-2A0A-4905-9D56-AC6B5D24E5A3}.Debug|x64.Build.0 = Debug|Any CPU
+		{FCA8894F-2A0A-4905-9D56-AC6B5D24E5A3}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{FCA8894F-2A0A-4905-9D56-AC6B5D24E5A3}.Debug|x86.Build.0 = Debug|Any CPU
+		{FCA8894F-2A0A-4905-9D56-AC6B5D24E5A3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FCA8894F-2A0A-4905-9D56-AC6B5D24E5A3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{FCA8894F-2A0A-4905-9D56-AC6B5D24E5A3}.Release|x64.ActiveCfg = Release|Any CPU
+		{FCA8894F-2A0A-4905-9D56-AC6B5D24E5A3}.Release|x64.Build.0 = Release|Any CPU
+		{FCA8894F-2A0A-4905-9D56-AC6B5D24E5A3}.Release|x86.ActiveCfg = Release|Any CPU
+		{FCA8894F-2A0A-4905-9D56-AC6B5D24E5A3}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
