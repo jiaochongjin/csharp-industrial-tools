@@ -23,7 +23,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · v1.7.1" Margin="6,0,0,0">
+        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · v1.7.2" Margin="6,0,0,0">
             <ui:TitleBar.TrailingContent>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
                     <Button Content="{Binding ThemeToggleText}" Command="{Binding ToggleThemeCommand}"
@@ -263,7 +263,11 @@
                     <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="22">
                         <Run Text="欧姆龙 FINS 变量测试台 · 更新记录" FontSize="14" FontWeight="SemiBold" />
                         <LineBreak /><LineBreak />
-                        <Run Text="v1.7.1" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />  <Run Text="（当前版本）" Foreground="{DynamicResource Brush.Sub}" />
+                        <Run Text="v1.7.2" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />  <Run Text="（当前版本）" Foreground="{DynamicResource Brush.Sub}" />
+                        <LineBreak />
+                        <Run Text="· 控件高度由 36px 调整为 32px（按钮、输入框、下拉框、复选框仍保持统一高度与间距），界面更紧凑。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.7.1" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
                         <LineBreak />
                         <Run Text="· 统一控件高度：按钮、输入框、下拉框、复选框全部为 36px，连接配置行与轴控制输入行对齐一致。" />
                         <LineBreak /><LineBreak />

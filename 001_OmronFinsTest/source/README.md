@@ -22,7 +22,7 @@ src/Fins.BackendHost     控制台后台程序（net10.0），脚本模式 + 交
 docs/                    界面截图
 ```
 
-界面采用开源组件库 **WPF-UI 4.3.0（MIT）** 的 Fluent 主题，支持在标题栏一键切换**深色 / 浅色模式**（切换后卡片、页签、表格与 ScottPlot 曲线配色同步变化，选择记入 `connection.json` 的 `LightTheme`）；按钮/输入框/下拉框/复选框统一 36px 高度，按钮统一 8px 间距与最小宽度。第三方库包括 POmronFinsTCP.Net 3.4.1（FINS）与 ScottPlot.WPF 5.1.59（实时曲线）。
+界面采用开源组件库 **WPF-UI 4.3.0（MIT）** 的 Fluent 主题，支持在标题栏一键切换**深色 / 浅色模式**（切换后卡片、页签、表格与 ScottPlot 曲线配色同步变化，选择记入 `connection.json` 的 `LightTheme`）；按钮/输入框/下拉框/复选框统一 32px 高度，按钮统一 8px 间距与最小宽度。第三方库包括 POmronFinsTCP.Net 3.4.1（FINS）与 ScottPlot.WPF 5.1.59（实时曲线）。
 
 ## 2. 构建与运行
 
