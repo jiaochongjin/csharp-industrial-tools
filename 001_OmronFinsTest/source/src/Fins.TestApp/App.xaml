@@ -43,6 +43,23 @@
             <SolidColorBrush x:Key="Brush.Chart2" Color="#F97316" />
             <SolidColorBrush x:Key="Brush.Chart3" Color="#22C55E" />
             <SolidColorBrush x:Key="Brush.Chart4" Color="#C084FC" />
+            <SolidColorBrush x:Key="Brush.BtnBg" Color="#262C36" />
+            <SolidColorBrush x:Key="Brush.BtnBorder" Color="#394250" />
+            <SolidColorBrush x:Key="Brush.BtnText" Color="#E8ECF2" />
+            <SolidColorBrush x:Key="Brush.BtnHover" Color="#3A4555" />
+            <SolidColorBrush x:Key="Brush.BtnHoverBorder" Color="#56687F" />
+            <SolidColorBrush x:Key="Brush.BtnPressed" Color="#13171D" />
+            <SolidColorBrush x:Key="Brush.BtnPressedBorder" Color="#262D38" />
+            <SolidColorBrush x:Key="Brush.BtnDisabledBg" Color="#1E232A" />
+            <SolidColorBrush x:Key="Brush.BtnDisabledBorder" Color="#2A303A" />
+            <SolidColorBrush x:Key="Brush.BtnDisabledText" Color="#6F7A8A" />
+            <SolidColorBrush x:Key="Brush.AccentHover" Color="#4F8DF7" />
+            <SolidColorBrush x:Key="Brush.AccentHoverBorder" Color="#6EA6FF" />
+            <SolidColorBrush x:Key="Brush.AccentPressed" Color="#2B63D9" />
+            <SolidColorBrush x:Key="Brush.AccentPressedBorder" Color="#2153BD" />
+            <SolidColorBrush x:Key="Brush.AccentDisabledBg" Color="#2B3B57" />
+            <SolidColorBrush x:Key="Brush.AccentDisabledBorder" Color="#334766" />
+            <SolidColorBrush x:Key="Brush.AccentDisabledText" Color="#8FA3C4" />
 
             <!-- ===== 转换器 ===== -->
             <infra:BoolToBrushConverter x:Key="ConnLamp" TrueBrush="{StaticResource Brush.Ok}" FalseBrush="#5A6373" />
@@ -53,10 +70,78 @@
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
             <!-- ===== 按钮 / 输入框 / 下拉框 / 复选框统一高度与间距 ===== -->
-            <Style TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+            <!-- 普通按钮：悬停稍浅、按下稍深、禁用态文字在深浅模式下都清晰可见 -->
+            <ControlTemplate x:Key="FluentButtonTemplate" TargetType="Button">
+                <Border x:Name="Bd"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="4"
+                        SnapsToDevicePixels="True">
+                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Margin="{TemplateBinding Padding}"
+                                      RecognizesAccessKey="True" />
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.BtnHover}" />
+                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.BtnHoverBorder}" />
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.BtnPressed}" />
+                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.BtnPressedBorder}" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.BtnDisabledBg}" />
+                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.BtnDisabledBorder}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.BtnDisabledText}" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+
+            <!-- 主按钮（连接 / 下发目标值 / 运行测试序列）：悬停浅蓝、按下深蓝 -->
+            <ControlTemplate x:Key="FluentAccentButtonTemplate" TargetType="Button">
+                <Border x:Name="Bd"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="4"
+                        SnapsToDevicePixels="True">
+                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Margin="{TemplateBinding Padding}"
+                                      RecognizesAccessKey="True" />
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentHover}" />
+                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.AccentHoverBorder}" />
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentPressed}" />
+                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.AccentPressedBorder}" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.AccentDisabledBg}" />
+                        <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Brush.AccentDisabledBorder}" />
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.AccentDisabledText}" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+
+            <Style x:Key="{x:Type Button}" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
                 <Setter Property="Height" Value="32" />
                 <Setter Property="Margin" Value="0,0,8,0" />
                 <Setter Property="MinWidth" Value="72" />
+                <Setter Property="Padding" Value="12,0" />
+                <Setter Property="Background" Value="{DynamicResource Brush.BtnBg}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.BtnBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.BtnText}" />
+                <Setter Property="HorizontalContentAlignment" Value="Center" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="Template" Value="{StaticResource FluentButtonTemplate}" />
             </Style>
 
             <Style TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
@@ -78,13 +163,11 @@
                 <Setter Property="Margin" Value="0,0,6,0" />
             </Style>
 
-            <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+            <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
                 <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}" />
                 <Setter Property="Foreground" Value="White" />
-                <Setter Property="Height" Value="32" />
-                <Setter Property="Margin" Value="0,0,8,0" />
-                <Setter Property="MinWidth" Value="72" />
+                <Setter Property="Template" Value="{StaticResource FluentAccentButtonTemplate}" />
             </Style>
 
             <!-- ===== 卡片 ===== -->

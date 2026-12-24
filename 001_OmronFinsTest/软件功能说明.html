@@ -45,7 +45,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>OmronFinsTest 欧姆龙 FINS 变量测试台</h1>
-  <div class="sub">版本 v1.7.2 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59</div>
+  <div class="sub">版本 v1.7.3 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59</div>
   <div><span class="tag">FINS/TCP</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">变量轮询</span><span class="tag">地址诊断</span><span class="tag">测试序列</span><span class="tag">自动重连</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -98,6 +98,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>开源组件库 WPF-UI（MIT）Fluent 风格：Fluent 标题栏与连接状态、圆角卡片与页签，按钮/输入框/下拉框/复选框统一风格</li>
     <li>标题栏右侧提供“切换为浅色 / 切换为深色”按钮，点击立即切换 WPF-UI 控件主题与自定义卡片、页签、表格、实时曲线配色；选择写入 connection.json（LightTheme），下次启动自动恢复</li>
     <li>按钮、输入框、下拉框、复选框统一为 32px 高度；按钮统一 8px 右间距、最小宽度 72px，连接区与轴控制命令按钮不再紧贴且高度对齐</li>
+    <li>按钮明确区分普通 / 悬停 / 按下 / 禁用四种状态：悬停颜色稍浅、按下更深（主按钮悬停浅蓝、按下深蓝）；禁用态文字在深色与浅色模式下均清晰可读（浅色模式不再白字白底）</li>
+    <li>文本完整显示：测试序列内容自动换行不截断，变量监视“方向”“说明”等列完整展示</li>
   </ul></div>
   <div class="card"><h3>日志与版本</h3><ul>
     <li>底部日志面板最新在下自动滚动，可显示/隐藏、清空</li>

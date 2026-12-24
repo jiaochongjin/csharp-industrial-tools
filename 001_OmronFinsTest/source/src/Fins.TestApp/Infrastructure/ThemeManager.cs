@@ -44,7 +44,24 @@ public static class ThemeManager
         ["Brush.Chart1"] = "#4FC1FF",
         ["Brush.Chart2"] = "#F97316",
         ["Brush.Chart3"] = "#22C55E",
-        ["Brush.Chart4"] = "#C084FC"
+        ["Brush.Chart4"] = "#C084FC",
+        ["Brush.BtnBg"] = "#262C36",
+        ["Brush.BtnBorder"] = "#394250",
+        ["Brush.BtnText"] = "#E8ECF2",
+        ["Brush.BtnHover"] = "#3A4555",
+        ["Brush.BtnHoverBorder"] = "#56687F",
+        ["Brush.BtnPressed"] = "#13171D",
+        ["Brush.BtnPressedBorder"] = "#262D38",
+        ["Brush.BtnDisabledBg"] = "#1E232A",
+        ["Brush.BtnDisabledBorder"] = "#2A303A",
+        ["Brush.BtnDisabledText"] = "#6F7A8A",
+        ["Brush.AccentHover"] = "#5C96FF",
+        ["Brush.AccentHoverBorder"] = "#7AABFF",
+        ["Brush.AccentPressed"] = "#2B63D9",
+        ["Brush.AccentPressedBorder"] = "#2153BD",
+        ["Brush.AccentDisabledBg"] = "#2B3B57",
+        ["Brush.AccentDisabledBorder"] = "#334766",
+        ["Brush.AccentDisabledText"] = "#8FA3C4"
     };
 
     private static readonly Dictionary<string, string> LightPalette = new(StringComparer.Ordinal)
@@ -80,7 +97,24 @@ public static class ThemeManager
         ["Brush.Chart1"] = "#2563EB",
         ["Brush.Chart2"] = "#D97706",
         ["Brush.Chart3"] = "#16A34A",
-        ["Brush.Chart4"] = "#7C3AED"
+        ["Brush.Chart4"] = "#7C3AED",
+        ["Brush.BtnBg"] = "#F8FAFD",
+        ["Brush.BtnBorder"] = "#CFD6E0",
+        ["Brush.BtnText"] = "#1B2028",
+        ["Brush.BtnHover"] = "#FFFFFF",
+        ["Brush.BtnHoverBorder"] = "#9DB9E0",
+        ["Brush.BtnPressed"] = "#D3DFF0",
+        ["Brush.BtnPressedBorder"] = "#9EB3CF",
+        ["Brush.BtnDisabledBg"] = "#F3F5F8",
+        ["Brush.BtnDisabledBorder"] = "#E3E8EF",
+        ["Brush.BtnDisabledText"] = "#8A94A3",
+        ["Brush.AccentHover"] = "#4F8DF7",
+        ["Brush.AccentHoverBorder"] = "#6EA6FF",
+        ["Brush.AccentPressed"] = "#1D4ED8",
+        ["Brush.AccentPressedBorder"] = "#1A45C0",
+        ["Brush.AccentDisabledBg"] = "#DCE6F7",
+        ["Brush.AccentDisabledBorder"] = "#CBD9F0",
+        ["Brush.AccentDisabledText"] = "#7D93B5"
     };
 
     public static bool IsLight { get; private set; }
