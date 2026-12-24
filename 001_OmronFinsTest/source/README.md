@@ -2,7 +2,7 @@
 
 用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。
 
-![轴控制页](docs/screenshot-axis.png)
+![轴控制页](docs/wpfui-axis.png)
 
 ## 1. 目录结构
 
@@ -22,7 +22,7 @@ src/Fins.BackendHost     控制台后台程序（net10.0），脚本模式 + 交
 docs/                    界面截图
 ```
 
-零 NuGet 依赖：FINS 协议、MVVM 基类、JSON 全部用 BCL 实现。
+界面采用开源组件库 **WPF-UI 4.3.0（MIT）** 的深色 Fluent 主题；第三方库包括 POmronFinsTCP.Net 3.4.1（FINS）与 ScottPlot.WPF 5.1.59（实时曲线）。
 
 ## 2. 构建与运行
 

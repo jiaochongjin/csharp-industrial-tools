@@ -4,10 +4,11 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using Fins.TestApp.ViewModels;
+using Wpf.Ui.Controls;
 
 namespace Fins.TestApp.Views;
 
-public partial class MainWindow : Window
+public partial class MainWindow : FluentWindow
 {
     private bool _scrollPending;
 

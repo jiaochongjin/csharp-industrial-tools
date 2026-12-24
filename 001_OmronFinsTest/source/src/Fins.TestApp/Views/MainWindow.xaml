@@ -1,46 +1,48 @@
-<Window x:Class="Fins.TestApp.Views.MainWindow"
+<ui:FluentWindow x:Class="Fins.TestApp.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:views="clr-namespace:Fins.TestApp.Views"
         xmlns:controls="clr-namespace:Fins.TestApp.Controls"
         Title="欧姆龙 FINS 变量测试台 · WPF MVVM"
         Width="1340" Height="880"
         MinWidth="1120" MinHeight="720"
         WindowStartupLocation="CenterScreen"
+        ExtendsContentIntoTitleBar="True"
+        WindowBackdropType="Mica"
+        WindowCornerPreference="Round"
         Background="{StaticResource Brush.Bg}"
         Foreground="{StaticResource Brush.Text}"
         FontFamily="Microsoft YaHei UI"
         FontSize="13"
         UseLayoutRounding="True">
 
-    <Grid Margin="14">
+    <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · v1.6.0" Margin="6,0,0,0">
+            <ui:TitleBar.TrailingContent>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                    <Ellipse Width="10" Height="10" Margin="0,0,6,0"
+                             Fill="{Binding IsConnected, Converter={StaticResource ConnLamp}}" />
+                    <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource Brush.Sub}" VerticalAlignment="Center" />
+                </StackPanel>
+            </ui:TitleBar.TrailingContent>
+        </ui:TitleBar>
+
+        <Grid Grid.Row="1" Margin="14,4,14,12">
+        <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- 标题栏 -->
-        <Grid Grid.Row="0" Margin="0,0,0,10">
-            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                <TextBlock Text="欧姆龙 FINS 变量测试台" FontSize="19" FontWeight="SemiBold" />
-                <TextBlock Text="WPF · MVVM · FINS/TCP · GVL_Fins · v1.5.6"
-                           Foreground="{StaticResource Brush.Sub}"
-                           FontSize="12"
-                           VerticalAlignment="Bottom"
-                           Margin="12,0,0,2" />
-            </StackPanel>
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                <Ellipse Width="10" Height="10" Margin="0,0,6,0"
-                         Fill="{Binding IsConnected, Converter={StaticResource ConnLamp}}" />
-                <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource Brush.Sub}" VerticalAlignment="Center" />
-            </StackPanel>
-        </Grid>
-
         <!-- 连接设置 -->
-        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -55,7 +57,7 @@
                     <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="62" AutomationProperties.Name="端口" />
 
                     <TextBlock Text="协议" Style="{StaticResource CaptionStyle}" />
-                    <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex}" Width="104" />
+                    <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex}" Width="134" />
 
                     <TextBlock Text="目标节点" Style="{StaticResource CaptionStyle}" />
                     <TextBox Text="{Binding DestinationNodeText, UpdateSourceTrigger=PropertyChanged}" Width="48" ToolTip="PLC 的 FINS 节点号，一般等于 IP 末位" />
@@ -90,7 +92,7 @@
         </Border>
 
         <!-- 主选项卡 -->
-        <TabControl Grid.Row="2" x:Name="MainTabs" SelectionChanged="OnTabSelectionChanged" Background="Transparent" BorderThickness="0">
+        <TabControl Grid.Row="1" x:Name="MainTabs" SelectionChanged="OnTabSelectionChanged" Background="Transparent" BorderThickness="0">
 
             <!-- 轴控制 -->
             <TabItem Header="轴控制">
@@ -257,7 +259,11 @@
                     <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Brush.Text}" LineHeight="22">
                         <Run Text="欧姆龙 FINS 变量测试台 · 更新记录" FontSize="14" FontWeight="SemiBold" />
                         <LineBreak /><LineBreak />
-                        <Run Text="v1.5.6" FontWeight="Bold" Foreground="#4FC1FF" />  <Run Text="（当前版本）" Foreground="{StaticResource Brush.Sub}" />
+                        <Run Text="v1.6.0" FontWeight="Bold" Foreground="#4FC1FF" />  <Run Text="（当前版本）" Foreground="{StaticResource Brush.Sub}" />
+                        <LineBreak />
+                        <Run Text="· 界面试点改用开源组件库 WPF-UI（MIT）：深色 Fluent 主题、Fluent 标题栏与连接状态显示，按钮/输入框/下拉框/复选框统一为 Fluent 风格，卡片与页签同步调整圆角和配色；功能与绑定保持不变。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.5.6" FontWeight="Bold" Foreground="#4FC1FF" />
                         <LineBreak />
                         <Run Text="· 实时曲线时间轴改为动态计时：从 0s 开始，按实际经过时间持续增长，满 5 分钟后窗口向前滑动（显示 100s~400s 这类绝对秒数）；清空曲线后重新从 0s 计时；刻度和缩放范围均可正常使用。" />
                         <LineBreak /><LineBreak />
@@ -333,8 +339,8 @@
             </TabItem>
         </TabControl>
 
-        <!-- 底部运行日志面板（所有标签页可见，最新在上） -->
-        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Margin="0,10,0,0"
+        <!-- 底部运行日志面板（所有标签页可见，最新在下） -->
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Margin="0,10,0,0"
                 Visibility="{Binding IsLogVisible, Converter={StaticResource BoolToVisibility}}">
             <Grid>
                 <Grid.RowDefinitions>
@@ -368,10 +374,11 @@
         </Border>
 
         <!-- 状态栏 -->
-        <Grid Grid.Row="4" Margin="0,10,0,0">
+        <Grid Grid.Row="3" Margin="0,10,0,0">
             <TextBlock Text="{Binding FooterText}" Foreground="{StaticResource Brush.Sub}" FontSize="12" />
             <TextBlock Text="{Binding ConfigPathText}" Foreground="#FF6C7686" FontSize="11"
                        HorizontalAlignment="Right" />
         </Grid>
+        </Grid>
     </Grid>
-</Window>
+</ui:FluentWindow>
