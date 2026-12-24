@@ -18,11 +18,13 @@ src/Fins.TestApp         WPF MVVM 测试界面（net10.0-windows）
     ViewModels/          MainViewModel / AxisViewModel / TagRowViewModel
     Views/               MainWindow / AxisPanel
     Infrastructure/      ObservableObject / RelayCommand / AsyncRelayCommand / 转换器
+                         ThemeManager（深浅主题） / Logging（LogEntry、FileLogService · Serilog）
+                         FolderPickerService（日志目录选择）
 src/Fins.BackendHost     控制台后台程序（net10.0），脚本模式 + 交互命令行
 docs/                    界面截图
 ```
 
-界面采用开源组件库 **WPF-UI 4.3.0（MIT）** 的 Fluent 主题，支持在标题栏一键切换**深色 / 浅色模式**（切换后卡片、页签、表格与 ScottPlot 曲线配色同步变化，选择记入 `connection.json` 的 `LightTheme`）；按钮/输入框/下拉框/复选框统一 32px 高度，按钮统一 8px 间距与最小宽度。按钮自定义模板区分普通/悬停/按下/禁用状态：悬停颜色稍浅、按下更深（主按钮悬停浅蓝、按下深蓝）；禁用态文字在深浅模式下均清晰可见，浅色模式不再出现白字看不清。第三方库包括 POmronFinsTCP.Net 3.4.1（FINS）与 ScottPlot.WPF 5.1.59（实时曲线）。
+界面采用开源组件库 **WPF-UI 4.3.0（MIT）** 的 Fluent 主题，支持在标题栏一键切换**深色 / 浅色模式**（切换后卡片、页签、表格与 ScottPlot 曲线配色同步变化，选择记入 `connection.json` 的 `LightTheme`）；按钮/输入框/下拉框/复选框统一 26px 高度，输入框/下拉框右侧与控件组间统一 12px、标签与输入框 6px、按钮之间至少 8px 间隙。按钮自定义模板区分普通/悬停/按下/禁用状态：悬停颜色稍浅、按下更深（主按钮悬停浅蓝、按下深蓝）；禁用态文字在深浅模式下均清晰可见，浅色模式不再出现白字看不清。运行日志分 DEBUG / INFO / WARN / ERROR 四级并按等级着色，基于 Serilog 写入按天滚动的 `FinsTest-yyyyMMdd.log`（保留 31 天，默认软件目录，可在“运行日志”页单独设置存储目录）；版本号采用 `主.框架.功能.Bug` 四段格式并在“更新记录”页展示变更。第三方库包括 POmronFinsTCP.Net 3.4.1（FINS）、ScottPlot.WPF 5.1.59（实时曲线）、WPF-UI 4.3.0、Serilog 4.4.2 + Serilog.Sinks.File 8.0.0。
 
 ## 2. 构建与运行
 
@@ -49,11 +51,12 @@ src\Fins.BackendHost\bin\Debug\net10.0\Fins.BackendHost.exe --host 192.168.250.1
 
 | 页签 | 用途 |
 | --- | --- |
-| 轴控制 | 轴 A / 轴 B 面板：使能（只写 TRUE 并保持）、停止、复位、设定位置、移动、齿轮同步（按钮类为 200 ms 脉冲），目标位置/速度下发，三轴反馈表（位置/转矩/速度/状态字）实时刷新 |
+| 轴控制 | 轴 A / 轴 B 面板：使能、齿轮同步（切换开关：当前 0 写 1、当前 1 写 0）、停止、复位、设定位置、移动，目标位置/速度下发，三轴反馈表（位置/转矩/速度/状态字）实时刷新 |
 | 变量监视 | 30 个变量的 CODESYS 地址 → FINS 地址对照、方向、当前值、更新时间；轮询会回读所有带 FINS 地址的变量（含写方向命令变量），写入后能看到实际值；可选中写入或脉冲 |
 | 地址诊断 | 任意区域 + 字地址读/写原始字，用于核对 PLC 实际内存映射 |
 | 测试序列 | 运行 `test-sequence.json`：可设「轮数」（1=一遍，0=一直循环），状态栏显示当前轮次，支持取消 |
-| 运行日志 | 通讯与操作日志（后台线程日志统一封送到 UI 线程） |
+| 运行日志 | 通讯与操作日志（后台线程日志统一封送到 UI 线程），分 DEBUG/INFO/WARN/ERROR 分级着色、最新在底部并自动滚动；可配置日志存储目录（默认软件目录，按天滚动保留 31 天） |
+| 更新记录 | 按四段版本号展示每次功能新增、框架更新与 Bug 修复原因 |
 
 连接区的按钮状态与顶部状态灯、"轮询周期/通讯错误/变量数"状态栏由 ViewModel 驱动，视图无代码逻辑。
 

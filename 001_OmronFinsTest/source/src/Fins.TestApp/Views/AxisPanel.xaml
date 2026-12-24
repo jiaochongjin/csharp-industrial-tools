@@ -41,7 +41,7 @@
                 <TextBox Text="{Binding TargetPosition, UpdateSourceTrigger=LostFocus, StringFormat=0.###}" Width="100" AutomationProperties.Name="目标位置" />
                 <TextBlock Text="目标速度" Style="{StaticResource CaptionStyle}" />
                 <TextBox Text="{Binding TargetVelocity, UpdateSourceTrigger=LostFocus, StringFormat=0.###}" Width="80" AutomationProperties.Name="目标速度" />
-                <Button Content="下发目标值" Command="{Binding ApplyTargetCommand}" Style="{StaticResource AccentButtonStyle}" Margin="4,0,0,0" />
+                <Button Content="下发目标值" Command="{Binding ApplyTargetCommand}" Style="{StaticResource AccentButtonStyle}" />
             </StackPanel>
 
             <!-- 命令按钮 -->

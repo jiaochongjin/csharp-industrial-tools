@@ -11,6 +11,7 @@ using Fins.Core.Plc;
 using Fins.Core.Sequencing;
 using Fins.Core.Tags;
 using Fins.TestApp.Infrastructure;
+using Fins.TestApp.Infrastructure.Logging;
 
 namespace Fins.TestApp.ViewModels;
 
@@ -25,6 +26,8 @@ public sealed class MainViewModel : ObservableObject
     };
 
     private readonly OmronPlcChannel _channel;
+    private readonly IFileLogService _logService;
+    private readonly IFolderPickerService _folderPicker;
     private readonly PlcPollingService _polling;
     private readonly TestSequenceRunner _runner;
     private readonly Dispatcher _dispatcher;
@@ -88,38 +91,43 @@ public sealed class MainViewModel : ObservableObject
     private bool _isLogVisible = true;
     private bool _isLightTheme;
     private bool _loadingSettings;
+    private string _configuredLogDirectory = string.Empty;
+    private string _logDirectoryText = string.Empty;
 
-    public MainViewModel(OmronPlcChannel channel, string configDirectory)
+    public MainViewModel(OmronPlcChannel channel, string configDirectory, IFileLogService logService, IFolderPickerService folderPicker)
     {
         _channel = channel ?? throw new ArgumentNullException(nameof(channel));
+        _logService = logService ?? throw new ArgumentNullException(nameof(logService));
+        _folderPicker = folderPicker ?? throw new ArgumentNullException(nameof(folderPicker));
         _configDirectory = configDirectory;
         _tagsPath = Path.Combine(configDirectory, "tags.json");
         _sequencePath = Path.Combine(configDirectory, "test-sequence.json");
         _settingsPath = Path.Combine(configDirectory, "connection.json");
         _dispatcher = Dispatcher.CurrentDispatcher;
+        _logDirectoryText = _logService.Directory;
 
         // 断线自动重连：每秒检查一次，按设定的间隔（最小 5 秒）发起重连
         _reconnectTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _reconnectTimer.Tick += OnReconnectTimerTick;
         _reconnectTimer.Start();
 
-        _channel.Log += (_, message) => AppLog(message);
+        _channel.Log += (_, message) => AppLogAuto(message);
 
         Tags = new ObservableCollection<TagRowViewModel>(channel.Catalog.Tags.Select(t => new TagRowViewModel(t)));
         _rows = Tags.ToDictionary(r => r.Tag.Name, r => r, StringComparer.OrdinalIgnoreCase);
 
-        AxisA = new AxisViewModel("A", channel, channel.Catalog, AppLog);
-        AxisB = new AxisViewModel("B", channel, channel.Catalog, AppLog);
+        AxisA = new AxisViewModel("A", channel, channel.Catalog, message => AppLogAuto(message));
+        AxisB = new AxisViewModel("B", channel, channel.Catalog, message => AppLogAuto(message));
 
         _curveA = new CurveViewModel("A");
         _curveB = new CurveViewModel("B");
 
         _polling = new PlcPollingService(channel);
         _polling.Updated += OnPollUpdated;
-        _polling.Log += (_, message) => AppLog(message);
+        _polling.Log += (_, message) => AppLog(message, AppLogLevel.Info);
 
         _runner = new TestSequenceRunner(channel, message =>
-            _dispatcher.BeginInvoke(new Action(() => AppLog(message))));
+            _dispatcher.BeginInvoke(new Action(() => AppLogAuto(message))));
         _runner.RoundStarted += round => _dispatcher.BeginInvoke(new Action(() =>
         {
             _lastRound = round;
@@ -129,33 +137,55 @@ public sealed class MainViewModel : ObservableObject
             }
         }));
 
-        ConnectCommand = new AsyncRelayCommand(ConnectAsync, () => !IsConnected, ex => AppLog("连接异常：" + ex.Message));
-        DisconnectCommand = new AsyncRelayCommand(DisconnectAsync, () => IsConnected || _wantConnected, ex => AppLog("断开异常：" + ex.Message));
+        ConnectCommand = new AsyncRelayCommand(ConnectAsync, () => !IsConnected, ex => AppLog("连接异常：" + ex.Message, AppLogLevel.Error));
+        DisconnectCommand = new AsyncRelayCommand(DisconnectAsync, () => IsConnected || _wantConnected, ex => AppLog("断开异常：" + ex.Message, AppLogLevel.Error));
         StartPollCommand = new RelayCommand(StartPolling, () => IsConnected && !IsPolling);
-        StopPollCommand = new AsyncRelayCommand(StopPollingAsync, () => IsPolling, ex => AppLog("停止轮询异常：" + ex.Message));
-        ReadOnceCommand = new AsyncRelayCommand(ReadOnceAsync, () => IsConnected, ex => AppLog("读取异常：" + ex.Message));
-        WriteSelectedCommand = new AsyncRelayCommand(WriteSelectedAsync, () => IsConnected && SelectedTag is not null, ex => AppLog("写入异常：" + ex.Message));
-        PulseSelectedCommand = new AsyncRelayCommand(PulseSelectedAsync, () => IsConnected && SelectedTag is not null, ex => AppLog("脉冲异常：" + ex.Message));
-        SaveTagsCommand = new RelayCommand(SaveTags, onError: ex => AppLog("保存变量表异常：" + ex.Message));
-        ProbeReadCommand = new AsyncRelayCommand(ProbeReadAsync, () => IsConnected, ex => AppLog("诊断读取异常：" + ex.Message));
-        ProbeWriteCommand = new AsyncRelayCommand(ProbeWriteAsync, () => IsConnected, ex => AppLog("诊断写入异常：" + ex.Message));
-        ProbeProtocolCommand = new AsyncRelayCommand(ProbeProtocolAsync, () => true, ex => AppLog("协议自检异常：" + ex.Message));
-        RunSequenceCommand = new AsyncRelayCommand(RunSequenceAsync, () => IsConnected && !IsSequenceRunning, ex => AppLog("序列异常：" + ex.Message));
+        StopPollCommand = new AsyncRelayCommand(StopPollingAsync, () => IsPolling, ex => AppLog("停止轮询异常：" + ex.Message, AppLogLevel.Error));
+        ReadOnceCommand = new AsyncRelayCommand(ReadOnceAsync, () => IsConnected, ex => AppLog("读取异常：" + ex.Message, AppLogLevel.Error));
+        WriteSelectedCommand = new AsyncRelayCommand(WriteSelectedAsync, () => IsConnected && SelectedTag is not null, ex => AppLog("写入异常：" + ex.Message, AppLogLevel.Error));
+        PulseSelectedCommand = new AsyncRelayCommand(PulseSelectedAsync, () => IsConnected && SelectedTag is not null, ex => AppLog("脉冲异常：" + ex.Message, AppLogLevel.Error));
+        SaveTagsCommand = new RelayCommand(SaveTags, onError: ex => AppLog("保存变量表异常：" + ex.Message, AppLogLevel.Error));
+        ProbeReadCommand = new AsyncRelayCommand(ProbeReadAsync, () => IsConnected, ex => AppLog("诊断读取异常：" + ex.Message, AppLogLevel.Error));
+        ProbeWriteCommand = new AsyncRelayCommand(ProbeWriteAsync, () => IsConnected, ex => AppLog("诊断写入异常：" + ex.Message, AppLogLevel.Error));
+        ProbeProtocolCommand = new AsyncRelayCommand(ProbeProtocolAsync, () => true, ex => AppLog("协议自检异常：" + ex.Message, AppLogLevel.Error));
+        RunSequenceCommand = new AsyncRelayCommand(RunSequenceAsync, () => IsConnected && !IsSequenceRunning, ex => AppLog("序列异常：" + ex.Message, AppLogLevel.Error));
         CancelSequenceCommand = new RelayCommand(CancelSequence, () => IsSequenceRunning);
         ClearLogsCommand = new RelayCommand(() => Logs.Clear());
         ClearCurveCommand = new RelayCommand(ClearCurves);
         ToggleThemeCommand = new RelayCommand(() => IsLightTheme = !IsLightTheme);
+        ApplyLogDirectoryCommand = new RelayCommand(() => TryApplyLogDirectory(LogDirectoryText, saveSettings: true));
+        SelectLogDirectoryCommand = new RelayCommand(SelectLogDirectory);
+        ResetLogDirectoryCommand = new RelayCommand(() => TryApplyLogDirectory(_logService.DefaultDirectory, saveSettings: true, forceDefault: true));
+        OpenLogDirectoryCommand = new RelayCommand(OpenLogDirectory);
 
         LoadSettings();
-        AppLog($"变量表已加载：{Tags.Count} 个变量（远程可读写 {Tags.Count(t => !t.Tag.IsInternal)} 个）。");
-        AppLog($"测试序列：{_sequencePath}");
+        AppLog($"应用启动：欧姆龙 FINS 变量测试台 v{AppVersion}", AppLogLevel.Info);
+        AppLog($"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}）；当前文件：{_logService.CurrentFilePath}", AppLogLevel.Debug);
+        AppLog($"变量表已加载：{Tags.Count} 个变量（远程可读写 {Tags.Count(t => !t.Tag.IsInternal)} 个）。", AppLogLevel.Info);
+        AppLog($"测试序列：{_sequencePath}", AppLogLevel.Debug);
     }
 
     #region 视图模型属性
 
     public ObservableCollection<TagRowViewModel> Tags { get; }
 
-    public ObservableCollection<string> Logs { get; } = new();
+    public ObservableCollection<LogEntry> Logs { get; } = new();
+
+    /// <summary>程序版本号（四段格式，取自程序集版本）。</summary>
+    public static string AppVersion => typeof(MainViewModel).Assembly.GetName().Version?.ToString() ?? "1.0.2.1";
+
+    /// <summary>日志目录输入框内容：可手动输入路径后点“应用”，也可通过“选择目录…”设置。</summary>
+    public string LogDirectoryText
+    {
+        get => _logDirectoryText;
+        set => SetProperty(ref _logDirectoryText, value);
+    }
+
+    /// <summary>当前正在写入的日志文件（按天滚动）。</summary>
+    public string LogFilePathText => _logService.CurrentFilePath;
+
+    /// <summary>日志目录来源说明：默认（软件目录）或自定义目录。</summary>
+    public string LogDirectoryModeText => _configuredLogDirectory.Length == 0 ? "默认：软件目录" : "自定义目录";
 
     /// <summary>是否显示底部运行日志面板（勾选/取消“显示日志”）。</summary>
     public bool IsLogVisible
@@ -177,9 +207,9 @@ public sealed class MainViewModel : ObservableObject
 
             ThemeManager.Apply(value);
             OnPropertyChanged(nameof(ThemeToggleText));
-            AppLog(value ? "界面主题已切换为浅色模式。" : "界面主题已切换为深色模式。");
             if (!_loadingSettings)
             {
+                AppLog(value ? "界面主题已切换为浅色模式。" : "界面主题已切换为深色模式。");
                 SaveSettings();
             }
         }
@@ -488,6 +518,14 @@ public sealed class MainViewModel : ObservableObject
 
     public ICommand ClearCurveCommand { get; }
 
+    public ICommand ApplyLogDirectoryCommand { get; }
+
+    public ICommand SelectLogDirectoryCommand { get; }
+
+    public ICommand ResetLogDirectoryCommand { get; }
+
+    public ICommand OpenLogDirectoryCommand { get; }
+
     #endregion
 
     #region 连接与轮询
@@ -497,7 +535,7 @@ public sealed class MainViewModel : ObservableObject
         if (!TryBuildOptions(out var options, out string error))
         {
             StatusText = "参数错误";
-            AppLog("连接参数错误：" + error);
+            AppLog("连接参数错误：" + error, AppLogLevel.Warn);
             return;
         }
 
@@ -506,7 +544,7 @@ public sealed class MainViewModel : ObservableObject
 
         if (_reconnecting)
         {
-            AppLog("正在自动重连中，请稍候…");
+            AppLog("正在自动重连中，请稍候…", AppLogLevel.Warn);
             return;
         }
 
@@ -541,7 +579,7 @@ public sealed class MainViewModel : ObservableObject
             _wantConnected = false;
             IsConnected = false;
             StatusText = "连接失败";
-            AppLog("连接失败：" + ex.Message);
+            AppLog("连接失败：" + ex.Message, AppLogLevel.Error);
         }
         finally
         {
@@ -576,7 +614,7 @@ public sealed class MainViewModel : ObservableObject
         {
             _reconnectSuppressed = true;
             StatusText = $"自动重连已停止（已达 {max} 次），请检查网络后手动连接";
-            AppLog($"自动重连已达最大次数 {max}，已停止自动重试。");
+            AppLog($"自动重连已达最大次数 {max}，已停止自动重试。", AppLogLevel.Warn);
             return;
         }
 
@@ -599,7 +637,7 @@ public sealed class MainViewModel : ObservableObject
             _reconnectAttempts++;
             var counter = maxAttempts > 0 ? $"{_reconnectAttempts}/{maxAttempts}" : _reconnectAttempts.ToString();
             StatusText = $"通讯中断，自动重连第 {counter} 次…";
-            AppLog($"自动重连 {_channel.Options.EndpointText}（第 {counter} 次，间隔 {Math.Max(5, ReconnectIntervalSeconds)}s）…");
+            AppLog($"自动重连 {_channel.Options.EndpointText}（第 {counter} 次，间隔 {Math.Max(5, ReconnectIntervalSeconds)}s）…", AppLogLevel.Warn);
 
             try
             {
@@ -631,7 +669,7 @@ public sealed class MainViewModel : ObservableObject
             {
                 IsConnected = false;
                 StatusText = "通讯中断，等待下次自动重连…";
-                AppLog($"重连失败（第 {counter} 次）：{ex.Message}");
+                AppLog($"重连失败（第 {counter} 次）：{ex.Message}", AppLogLevel.Error);
             }
         }
         finally
@@ -686,7 +724,7 @@ public sealed class MainViewModel : ObservableObject
             if (!string.Equals(_lastPollError, result.Error, StringComparison.Ordinal))
             {
                 _lastPollError = result.Error ?? string.Empty;
-                AppLog("轮询失败：" + result.Error);
+                AppLog("轮询失败：" + result.Error, AppLogLevel.Error);
             }
 
             // 单次读取失败（ReadTagAsync 把异常转成失败快照）也算通讯失败
@@ -709,12 +747,12 @@ public sealed class MainViewModel : ObservableObject
                 if (AutoReconnect)
                 {
                     StatusText = "通讯中断，准备自动重连…";
-                    AppLog($"连续 {Math.Max(1, _consecutivePollFailures)} 次轮询失败，判定通讯中断，开始自动重连。");
+                    AppLog($"连续 {Math.Max(1, _consecutivePollFailures)} 次轮询失败，判定通讯中断，开始自动重连。", AppLogLevel.Warn);
                 }
                 else
                 {
                     StatusText = "通讯中断（未开启自动重连）";
-                    AppLog($"连续 {Math.Max(1, _consecutivePollFailures)} 次轮询失败，通讯中断；未勾选自动重连。");
+                    AppLog($"连续 {Math.Max(1, _consecutivePollFailures)} 次轮询失败，通讯中断；未勾选自动重连。", AppLogLevel.Error);
                 }
             }
         }));
@@ -724,7 +762,7 @@ public sealed class MainViewModel : ObservableObject
     {
         if (!IsConnected)
         {
-            AppLog("未连接 PLC，无法读取。");
+            AppLog("未连接 PLC，无法读取。", AppLogLevel.Warn);
             return;
         }
 
@@ -885,13 +923,13 @@ public sealed class MainViewModel : ObservableObject
     {
         if (SelectedTag is null)
         {
-            AppLog("请先在变量表中选择一个变量。");
+            AppLog("请先在变量表中选择一个变量。", AppLogLevel.Warn);
             return;
         }
 
         if (!SelectedTag.Tag.IsWritable)
         {
-            AppLog($"{SelectedTag.Tag.Name} 是只读变量。");
+            AppLog($"{SelectedTag.Tag.Name} 是只读变量。", AppLogLevel.Warn);
             return;
         }
 
@@ -902,7 +940,7 @@ public sealed class MainViewModel : ObservableObject
             SelectedTag.Apply(check);
             AppLog(check.Ok
                 ? $"写入 {SelectedTag.Tag.Name} = {WriteValueText} 成功，回读 = {check.Text}。"
-                : $"写入 {SelectedTag.Tag.Name} = {WriteValueText} 成功，但回读失败：{check.Error}。");
+                : $"写入 {SelectedTag.Tag.Name} = {WriteValueText} 成功，但回读失败：{check.Error}。", check.Ok ? AppLogLevel.Info : AppLogLevel.Error);
             if (!IsPolling)
             {
                 await ReadOnceAsync();
@@ -910,7 +948,7 @@ public sealed class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            AppLog($"写入 {SelectedTag.Tag.Name} 失败：{ex.Message}");
+            AppLog($"写入 {SelectedTag.Tag.Name} 失败：{ex.Message}", AppLogLevel.Error);
         }
     }
 
@@ -918,14 +956,14 @@ public sealed class MainViewModel : ObservableObject
     {
         if (SelectedTag is null)
         {
-            AppLog("请先在变量表中选择一个变量。");
+            AppLog("请先在变量表中选择一个变量。", AppLogLevel.Warn);
             return;
         }
 
         var tag = SelectedTag.Tag;
         if (tag.DataType != PlcDataType.Bool)
         {
-            AppLog($"{tag.Name} 不是 BOOL 变量，无法脉冲。");
+            AppLog($"{tag.Name} 不是 BOOL 变量，无法脉冲。", AppLogLevel.Warn);
             return;
         }
 
@@ -934,7 +972,7 @@ public sealed class MainViewModel : ObservableObject
             await _channel.PulseAsync(tag, 200);
             var check = await _channel.ReadTagAsync(tag);
             SelectedTag.Apply(check);
-            AppLog($"脉冲 {tag.Name}（TRUE 200 ms → FALSE），回读 = {check.Text}。");
+            AppLog($"脉冲 {tag.Name}（TRUE 200 ms → FALSE），回读 = {check.Text}。", check.Ok ? AppLogLevel.Info : AppLogLevel.Warn);
             if (!IsPolling)
             {
                 await ReadOnceAsync();
@@ -942,7 +980,7 @@ public sealed class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            AppLog($"脉冲 {tag.Name} 失败：{ex.Message}");
+            AppLog($"脉冲 {tag.Name} 失败：{ex.Message}", AppLogLevel.Error);
         }
     }
 
@@ -960,7 +998,7 @@ public sealed class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             ProbeResult = "读取失败：" + ex.Message;
-            AppLog("诊断读取失败：" + ex.Message);
+            AppLog("诊断读取失败：" + ex.Message, AppLogLevel.Error);
         }
     }
 
@@ -978,7 +1016,7 @@ public sealed class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             ProbeResult = "写入失败：" + ex.Message;
-            AppLog("诊断写入失败：" + ex.Message);
+            AppLog("诊断写入失败：" + ex.Message, AppLogLevel.Error);
         }
     }
 
@@ -991,7 +1029,7 @@ public sealed class MainViewModel : ObservableObject
         if (!TryBuildOptions(out var options, out string error))
         {
             ProbeResult = "参数错误：" + error;
-            AppLog("协议自检：连接参数错误 " + error);
+            AppLog("协议自检：连接参数错误 " + error, AppLogLevel.Warn);
             return;
         }
 
@@ -1001,12 +1039,12 @@ public sealed class MainViewModel : ObservableObject
         // 先断开当前连接：不少 PLC 的 FINS/TCP 允许的连接数有限，自检要独占一条链路
         await DisconnectAsync();
 
-        var (attempts, winner) = await ProtocolProbe.RunAsync(options, AppLog);
+        var (attempts, winner) = await ProtocolProbe.RunAsync(options, message => AppLogAuto(message));
         if (winner is null)
         {
             ProbeResult = "自检未找到能读通的区域：" + Environment.NewLine +
                           string.Join(Environment.NewLine, attempts.Select(a => $"{a.AreaName} → {a.Detail}"));
-            AppLog("区域自检失败：五个区都读不通，请把上面的 [自检] 行发出来。");
+            AppLog("区域自检失败：五个区都读不通，请把上面的 [自检] 行发出来。", AppLogLevel.Error);
             return;
         }
 
@@ -1039,7 +1077,7 @@ public sealed class MainViewModel : ObservableObject
     {
         if (!File.Exists(_sequencePath))
         {
-            AppLog("找不到测试序列文件：" + _sequencePath);
+            AppLog("找不到测试序列文件：" + _sequencePath, AppLogLevel.Warn);
             SequenceStatus = "缺少序列文件";
             return;
         }
@@ -1051,7 +1089,7 @@ public sealed class MainViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            AppLog("测试序列解析失败：" + ex.Message);
+            AppLog("测试序列解析失败：" + ex.Message, AppLogLevel.Error);
             SequenceStatus = "序列解析失败";
             return;
         }
@@ -1088,7 +1126,7 @@ public sealed class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             SequenceStatus = "异常：" + ex.Message;
-            AppLog("测试序列异常：" + ex.Message);
+            AppLog("测试序列异常：" + ex.Message, AppLogLevel.Error);
         }
         finally
         {
@@ -1185,11 +1223,12 @@ public sealed class MainViewModel : ObservableObject
             ReconnectIntervalSeconds = settings.ReconnectIntervalSeconds;
             ReconnectMaxAttempts = settings.ReconnectMaxAttempts;
             ApplyOptions(settings.Fins);
+            TryApplyLogDirectory(settings.LogDirectory, saveSettings: false);
             IsLightTheme = settings.LightTheme;
         }
         catch (Exception ex)
         {
-            AppLog("读取连接设置失败，使用默认值：" + ex.Message);
+            AppLog("读取连接设置失败，使用默认值：" + ex.Message, AppLogLevel.Warn);
         }
         finally
         {
@@ -1208,35 +1247,160 @@ public sealed class MainViewModel : ObservableObject
                 AutoReconnect = AutoReconnect,
                 ReconnectIntervalSeconds = ReconnectIntervalSeconds,
                 ReconnectMaxAttempts = ReconnectMaxAttempts,
-                LightTheme = IsLightTheme
+                LightTheme = IsLightTheme,
+                LogDirectory = _configuredLogDirectory
             };
             Directory.CreateDirectory(_configDirectory);
             File.WriteAllText(_settingsPath, JsonSerializer.Serialize(settings, SettingsJson));
         }
         catch (Exception ex)
         {
-            AppLog("保存连接设置失败：" + ex.Message);
+            AppLog("保存连接设置失败：" + ex.Message, AppLogLevel.Error);
         }
     }
 
     #endregion
 
-    private void AppLog(string message)
+    #region 日志与日志目录
+
+    /// <summary>选择日志存储目录（OpenFolderDialog），选择后立即生效并写入配置。</summary>
+    private void SelectLogDirectory()
     {
-        // 日志可能来自后台轮询/通讯线程，必须切回 UI 线程再改集合
-        if (!_dispatcher.CheckAccess())
+        string? picked = _folderPicker.PickFolder("选择日志存储目录", _logService.Directory);
+        if (!string.IsNullOrWhiteSpace(picked))
         {
-            _dispatcher.BeginInvoke(new Action(() => AppLog(message)));
+            TryApplyLogDirectory(picked, saveSettings: true);
+        }
+    }
+
+    private void OpenLogDirectory()
+    {
+        try
+        {
+            string directory = _logService.Directory;
+            Directory.CreateDirectory(directory);
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{directory}\"") { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            AppLog("打开日志目录失败：" + ex.Message, AppLogLevel.Error);
+        }
+    }
+
+    /// <summary>
+    /// 切换日志目录：空白或与软件目录相同即视为默认；目录不可创建/不可写时保留原目录并报错。
+    /// </summary>
+    private void TryApplyLogDirectory(string? directory, bool saveSettings, bool forceDefault = false)
+    {
+        string resolved;
+        try
+        {
+            resolved = _logService.ResolveDirectory(directory);
+        }
+        catch (Exception ex)
+        {
+            AppLog("日志目录路径无效：" + ex.Message, AppLogLevel.Error);
+            LogDirectoryText = _logService.Directory;
             return;
         }
 
-        string line = $"{DateTime.Now:HH:mm:ss.fff}  {message}";
-        Logs.Add(line);
-        while (Logs.Count > 500)
+        if (forceDefault)
+        {
+            resolved = _logService.DefaultDirectory;
+        }
+
+        bool isDefault = string.Equals(resolved, _logService.DefaultDirectory, StringComparison.OrdinalIgnoreCase);
+        string previousDirectory = _logService.Directory;
+        bool changed = !string.Equals(previousDirectory, resolved, StringComparison.OrdinalIgnoreCase);
+
+        try
+        {
+            _logService.SetDirectory(isDefault ? null : resolved);
+        }
+        catch (Exception ex)
+        {
+            AppLog($"日志目录不可用（{resolved}）：{ex.Message}", AppLogLevel.Error);
+            LogDirectoryText = _logService.Directory;
+            return;
+        }
+
+        _configuredLogDirectory = isDefault ? string.Empty : resolved;
+        LogDirectoryText = _logService.Directory;
+        OnPropertyChanged(nameof(LogDirectoryModeText));
+        OnPropertyChanged(nameof(LogFilePathText));
+
+        if (saveSettings && !_loadingSettings)
+        {
+            SaveSettings();
+        }
+
+        if (changed)
+        {
+            AppLog($"日志存储目录已切换为：{_logService.Directory}（{LogDirectoryModeText}），当前文件：{_logService.CurrentFilePath}。", AppLogLevel.Info);
+        }
+        else if (saveSettings)
+        {
+            AppLog($"日志存储目录保持不变：{_logService.Directory}（{LogDirectoryModeText}）。", AppLogLevel.Debug);
+        }
+    }
+
+    /// <summary>写日志：按等级格式化并落盘（Serilog），后台线程调用时切回 UI 线程更新日志列表。</summary>
+    private void AppLog(string message, AppLogLevel level = AppLogLevel.Info)
+    {
+        var timestamp = DateTime.Now;
+        _logService.Write(level, message);
+
+        if (!_dispatcher.CheckAccess())
+        {
+            _dispatcher.BeginInvoke(new Action(() => AppendLogEntry(new LogEntry(timestamp, level, message))));
+            return;
+        }
+
+        AppendLogEntry(new LogEntry(timestamp, level, message));
+    }
+
+    private void AppendLogEntry(LogEntry entry)
+    {
+        Logs.Add(entry);
+        while (Logs.Count > 1000)
         {
             Logs.RemoveAt(0);
         }
     }
+
+    /// <summary>按日志文本自动判定等级：核心库/轴/序列回调只有文本，按关键词区分 ERROR / WARN / INFO。</summary>
+    private void AppLogAuto(string message)
+    {
+        AppLog(message, ClassifyLogLevel(message));
+    }
+
+    private static AppLogLevel ClassifyLogLevel(string message)
+    {
+        if (message.Contains("失败", StringComparison.Ordinal) ||
+            message.Contains("异常", StringComparison.Ordinal) ||
+            message.Contains("错误", StringComparison.Ordinal) ||
+            message.Contains("读不通", StringComparison.Ordinal) ||
+            message.Contains("无法", StringComparison.Ordinal))
+        {
+            return AppLogLevel.Error;
+        }
+
+        if (message.Contains("超时", StringComparison.Ordinal) ||
+            message.Contains("取消", StringComparison.Ordinal) ||
+            message.Contains("中断", StringComparison.Ordinal) ||
+            message.Contains("未连接", StringComparison.Ordinal) ||
+            message.Contains("请先", StringComparison.Ordinal) ||
+            message.Contains("只读", StringComparison.Ordinal) ||
+            message.Contains("重连", StringComparison.Ordinal) ||
+            message.Contains("未勾选", StringComparison.Ordinal))
+        {
+            return AppLogLevel.Warn;
+        }
+
+        return AppLogLevel.Info;
+    }
+
+    #endregion
 
     private static int ParseInt(string text, int fallback) =>
         int.TryParse(text?.Trim(), out int value) ? value : fallback;
@@ -1265,6 +1429,7 @@ public sealed class MainViewModel : ObservableObject
     {
         try
         {
+            AppLog("应用关闭。", AppLogLevel.Info);
             _sequenceCts?.Cancel();
             _polling.Stop();
             _channel.Disconnect();
@@ -1290,5 +1455,8 @@ public sealed class MainViewModel : ObservableObject
 
         /// <summary>true = 浅色模式，false = 深色模式（默认）。</summary>
         public bool LightTheme { get; set; } = false;
+
+        /// <summary>日志存储目录；空字符串表示默认目录（软件所在目录）。</summary>
+        public string LogDirectory { get; set; } = string.Empty;
     }
 }

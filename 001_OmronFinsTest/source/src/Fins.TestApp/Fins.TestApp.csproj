@@ -10,10 +10,10 @@
     <RootNamespace>Fins.TestApp</RootNamespace>
     <AssemblyName>Fins.TestApp</AssemblyName>
     <ApplicationIcon />
-    <Version>1.0.1.1</Version>
-    <AssemblyVersion>1.0.1.1</AssemblyVersion>
-    <FileVersion>1.0.1.1</FileVersion>
-    <InformationalVersion>1.0.1.1</InformationalVersion>
+    <Version>1.0.2.1</Version>
+    <AssemblyVersion>1.0.2.1</AssemblyVersion>
+    <FileVersion>1.0.2.1</FileVersion>
+    <InformationalVersion>1.0.2.1</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -26,6 +26,8 @@
 
   <ItemGroup>
     <PackageReference Include="ScottPlot.WPF" Version="5.1.59" />
+    <PackageReference Include="Serilog" Version="4.4.2" />
+    <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
 

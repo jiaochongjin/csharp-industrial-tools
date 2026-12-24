@@ -45,8 +45,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>OmronFinsTest 欧姆龙 FINS 变量测试台</h1>
-  <div class="sub">版本 v1.7.3 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59</div>
-  <div><span class="tag">FINS/TCP</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">变量轮询</span><span class="tag">地址诊断</span><span class="tag">测试序列</span><span class="tag">自动重连</span></div>
+  <div class="sub">版本 v1.0.2.1 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59 / Serilog 4.4.2</div>
+  <div><span class="tag">FINS/TCP</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">变量轮询</span><span class="tag">地址诊断</span><span class="tag">测试序列</span><span class="tag">自动重连</span><span class="tag">四级日志与文件落盘</span><span class="tag">可配置日志目录</span><span class="tag">深浅主题</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
 
@@ -56,7 +56,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>界面_FinsTestApp\Fins.TestApp.exe</code></td><td>WPF 测试界面（主程序）</td></tr>
     <tr><td><code>后台_FinsBackendHost\Fins.BackendHost.exe</code></td><td>后台 / 命令行控制程序</td></tr>
-    <tr><td><code>界面_FinsTestApp\config\</code>、<code>后台_FinsBackendHost\config\</code></td><td>配置目录，互不影响：tags.json、connection.json、test-sequence*.json</td></tr>
+    <tr><td><code>界面_FinsTestApp\config\</code>、<code>后台_FinsBackendHost\config\</code></td><td>配置目录，互不影响：tags.json、connection.json、test-sequence*.json（界面配置含 LightTheme、LogDirectory）</td></tr>
+    <tr><td><code>FinsTest-yyyyMMdd.log</code></td><td>界面运行日志，按天滚动保留 31 天；默认写入软件（exe）所在目录，可在“运行日志”页单独设置存储目录</td></tr>
     <tr><td><code>OmronFinsTest-FINS测试台.zip</code></td><td>工程源码压缩包</td></tr>
     <tr><td><code>OmronFinsTest-可执行版.zip</code></td><td>可执行版打包</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
@@ -97,13 +98,17 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="card"><h3>界面风格（WPF-UI 4.3.0）</h3><ul>
     <li>开源组件库 WPF-UI（MIT）Fluent 风格：Fluent 标题栏与连接状态、圆角卡片与页签，按钮/输入框/下拉框/复选框统一风格</li>
     <li>标题栏右侧提供“切换为浅色 / 切换为深色”按钮，点击立即切换 WPF-UI 控件主题与自定义卡片、页签、表格、实时曲线配色；选择写入 connection.json（LightTheme），下次启动自动恢复</li>
-    <li>按钮、输入框、下拉框、复选框统一为 32px 高度；按钮统一 8px 右间距、最小宽度 72px，连接区与轴控制命令按钮不再紧贴且高度对齐</li>
+    <li>按钮、输入框、下拉框、复选框统一为 26px 高度，同一栏控件高度一致、标签与控件垂直居中对齐；WPF-UI 默认不一致的高度、最小宽度与边距均通过全局 Style 统一</li>
+    <li>控件之间保留间隙：标签与输入框约 6px，输入框/下拉框右侧、控件组之间 12px，按钮之间至少 8px；复选框取消库默认 120px 最小宽度，避免与相邻控件间出现大段空白</li>
     <li>按钮明确区分普通 / 悬停 / 按下 / 禁用四种状态：悬停颜色稍浅、按下更深（主按钮悬停浅蓝、按下深蓝）；禁用态文字在深色与浅色模式下均清晰可读（浅色模式不再白字白底）</li>
-    <li>文本完整显示：测试序列内容自动换行不截断，变量监视“方向”“说明”等列完整展示</li>
+    <li>文本完整显示：下拉框选中文字与列表项垂直居中且不截断，测试序列内容自动换行不截断，变量监视“方向”“说明”等列完整展示</li>
   </ul></div>
   <div class="card"><h3>日志与版本</h3><ul>
-    <li>底部日志面板最新在下自动滚动，可显示/隐藏、清空</li>
-    <li>标题栏显示版本号，更新记录页展示各版本修改原因</li>
+    <li><b>日志分级与着色：</b>DEBUG（灰）/ INFO（浅色）/ WARN（黄）/ ERROR（红），深色与浅色主题分别使用可读的前景色；协议异常、连接失败、超时、重连、输入校验等按关键字自动归类</li>
+    <li><b>日志界面：</b>底部日志面板和“运行日志”页签均按时间从旧到新排列，最新一条在最下面；打开软件、切换日志页、显示日志面板或新增日志时自动滚动到底部；界面最多保留最近 1000 条，日志文件保留完整记录</li>
+    <li><b>文件存储：</b>基于 Serilog + Serilog.Sinks.File，写入 UTF-8 文本 <code>FinsTest-yyyyMMdd.log</code>，按天滚动、保留最近 31 天，共享读取不阻塞程序运行；默认目录为软件所在目录</li>
+    <li><b>可配置日志目录：</b>“运行日志”页提供日志目录输入框与“应用 / 选择目录… / 恢复默认 / 打开目录”按钮；设置保存到 <code>config\connection.json</code> 的 <code>LogDirectory</code>，重启后自动恢复；目录为空表示使用软件目录；切换前创建目录并写测试文件验证可写，无效目录报 ERROR 日志并回退原目录</li>
+    <li><b>版本号与更新记录：</b>采用四段版本号 <code>主.框架.功能.Bug</code>（当前 v1.0.2.1，低位进位后归零）；标题栏和状态信息展示版本号，“更新记录”页按版本列出新增功能与修复原因；未处理异常写入 ERROR 日志</li>
   </ul></div>
 </div>
 
@@ -115,8 +120,10 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="row">
         <div class="box"><b>Views</b><span>MainWindow.xaml · AxisPanel.xaml</span></div>
         <div class="box accent"><b>ViewModels</b><span>MainViewModel（连接/重连/轮询/诊断/序列/日志）· CurveViewModel · AxisViewModel · TagRowViewModel</span></div>
-        <div class="box"><b>Controls / Infrastructure</b><span>TrendChart（ScottPlot 5 2×2 实时曲线）· ThemeManager（深/浅主题与配色切换）· Mvvm/转换器</span></div>
+        <div class="box"><b>Controls / Infrastructure</b><span>TrendChart（ScottPlot 5 2×2 实时曲线）· ThemeManager（深/浅主题与配色切换）· Logging（LogEntry / IFileLogService / FileLogService，Serilog 落盘）· FolderPickerService（选择日志目录）· Mvvm / 转换器</span></div>
       </div>
+      <div class="arrow">⬇<small>构造注入</small></div>
+      <div class="row"><div class="box accent"><b>App 组合根</b><span>创建并注入 FileLogService、FolderPickerService、OmronPlcChannel 等依赖，处理全局异常写 ERROR 日志与退出释放</span></div></div>
       <div class="arrow">⬇<small>调用</small></div>
     </div>
     <div class="col layer">

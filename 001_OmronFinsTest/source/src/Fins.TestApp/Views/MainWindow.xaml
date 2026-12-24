@@ -23,7 +23,7 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · v1.0.1.1" Margin="6,0,0,0">
+        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · v1.0.2.1" Margin="6,0,0,0">
             <ui:TitleBar.TrailingContent>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
                     <Button Content="{Binding ThemeToggleText}" Command="{Binding ToggleThemeCommand}"
@@ -72,10 +72,10 @@
                     <TextBlock Text="轮询(ms)" Style="{StaticResource CaptionStyle}" />
                     <TextBox Text="{Binding PeriodText, UpdateSourceTrigger=PropertyChanged}" Width="62" Margin="0" />
 
-                    <CheckBox Content="自动重连" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center" Margin="14,0,8,0"
+                    <CheckBox Content="自动重连" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center" Margin="14,0,12,0"
                               ToolTip="通讯中断后按设定间隔自动重连" />
                     <TextBlock Text="重连间隔(s)" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Text="{Binding ReconnectIntervalSeconds, UpdateSourceTrigger=LostFocus}" Width="44" Margin="0"
+                    <TextBox Text="{Binding ReconnectIntervalSeconds, UpdateSourceTrigger=LostFocus}" Width="44"
                              ToolTip="最小 5 秒，输入小于 5 会按 5 处理" />
                     <TextBlock Text="次数(0=一直尝试)" Style="{StaticResource CaptionStyle}" />
                     <TextBox Text="{Binding ReconnectMaxAttempts, UpdateSourceTrigger=LostFocus}" Width="44" Margin="0"
@@ -122,9 +122,9 @@
                         <WrapPanel Grid.Row="0" Margin="0,0,0,8">
                             <TextBlock Text="显示轴" Style="{StaticResource CaptionStyle}" />
                             <ComboBox ItemsSource="{Binding CurveAxes}" SelectedIndex="{Binding CurveAxisIndex}" Width="96" />
-                            <CheckBox Content="暂停曲线" IsChecked="{Binding IsCurvePaused}" VerticalAlignment="Center" Margin="6,0,10,0"
+                            <CheckBox Content="暂停曲线" IsChecked="{Binding IsCurvePaused}" VerticalAlignment="Center" Margin="0,0,12,0"
                                       ToolTip="暂停后波形保留；测试序列停止时会继续采集 10 秒再自动暂停" />
-                            <CheckBox Content="自动跟随" IsChecked="{Binding SelectedCurve.AutoFollow, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,0"
+                            <CheckBox Content="自动跟随" IsChecked="{Binding SelectedCurve.AutoFollow, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0"
                                       ToolTip="勾选时 5 分钟窗口随最新数据滚动并自动缩放；滚轮缩放/拖拽平移会自动取消，重新勾选恢复全览" />
                             <Button Content="清空曲线" Command="{Binding ClearCurveCommand}" />
                             <TextBlock Text="{Binding CurveStatusText}" Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center" Margin="8,0,0,0" />
@@ -165,7 +165,7 @@
                             <TextBlock Text="写入值" Style="{StaticResource CaptionStyle}" Margin="16,0,6,0" />
                             <TextBox Text="{Binding WriteValueText, UpdateSourceTrigger=PropertyChanged}" Width="150"
                                      ToolTip="BOOL 用 true/false，数组用逗号分隔" />
-                            <Button Content="写入" Command="{Binding WriteSelectedCommand}" Style="{StaticResource AccentButtonStyle}" Margin="6,0,8,0" />
+                            <Button Content="写入" Command="{Binding WriteSelectedCommand}" Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,0" />
                             <Button Content="脉冲 200ms" Command="{Binding PulseSelectedCommand}" />
                             <Button Content="刷新" Command="{Binding ReadOnceCommand}" Margin="0" />
                         </StackPanel>
@@ -212,15 +212,15 @@
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                             <Button Content="运行测试序列" Command="{Binding RunSequenceCommand}" Style="{StaticResource AccentButtonStyle}" />
                             <Button Content="取消" Command="{Binding CancelSequenceCommand}" />
-                            <TextBlock Text="轮数" Style="{StaticResource CaptionStyle}" Margin="12,0,4,0" />
+                            <TextBlock Text="轮数" Style="{StaticResource CaptionStyle}" Margin="4,0,6,0" />
                             <TextBox Text="{Binding RepeatCountText, UpdateSourceTrigger=PropertyChanged}" Width="70"
                                      AutomationProperties.Name="循环轮数"
                                      ToolTip="1 = 只跑一遍；0 = 无限循环（轴 0↔100 一直往返，点取消停止）；N = 跑 N 轮" />
-                            <TextBlock Text="状态：" Style="{StaticResource CaptionStyle}" Margin="12,0,4,0" />
+                            <TextBlock Text="状态：" Style="{StaticResource CaptionStyle}" Margin="0,0,6,0" />
                             <TextBlock Text="{Binding SequenceStatus}" VerticalAlignment="Center" />
                         </StackPanel>
                         <TextBlock Text="序列内容（config/test-sequence.json，可直接编辑后重启生效）" Foreground="{DynamicResource Brush.Sub}" Margin="0,0,0,6" />
-                        <TextBox IsReadOnly="True" Height="230" AcceptsReturn="True" FontFamily="Consolas" FontSize="12"
+                        <TextBox IsReadOnly="True" Height="230" AcceptsReturn="True" FontFamily="Consolas" FontSize="12" Margin="0"
                                  TextWrapping="Wrap" Padding="8,6" VerticalScrollBarVisibility="Auto"
                                  Text="{Binding SequenceSampleText, Mode=OneTime}" />
                     </StackPanel>
@@ -230,30 +230,30 @@
             <!-- 运行日志 -->
             <TabItem Header="运行日志">
                 <Grid Margin="0,10,0,0">
-                    <ListBox x:Name="LogListTab" ItemsSource="{Binding Logs}" Background="{DynamicResource Brush.Input}"
-                             BorderBrush="{DynamicResource Brush.Line}" FontFamily="Consolas" FontSize="12"
-                             ScrollViewer.HorizontalScrollBarVisibility="Auto">
-                        <ListBox.ItemContainerStyle>
-                            <Style TargetType="ListBoxItem">
-                                <Setter Property="Padding" Value="6,2" />
-                                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
-                                <Setter Property="Template">
-                                    <Setter.Value>
-                                        <ControlTemplate TargetType="ListBoxItem">
-                                            <Border x:Name="LogBd" Background="Transparent" Padding="{TemplateBinding Padding}">
-                                                <ContentPresenter />
-                                            </Border>
-                                            <ControlTemplate.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="LogBd" Property="Background" Value="{DynamicResource Brush.LogHover}" />
-                                                </Trigger>
-                                            </ControlTemplate.Triggers>
-                                        </ControlTemplate>
-                                    </Setter.Value>
-                                </Setter>
-                            </Style>
-                        </ListBox.ItemContainerStyle>
-                    </ListBox>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <WrapPanel Grid.Row="0" Margin="0,0,0,8">
+                        <TextBlock Text="日志目录" Style="{StaticResource CaptionStyle}" />
+                        <TextBox Text="{Binding LogDirectoryText, UpdateSourceTrigger=PropertyChanged}" Width="560" Margin="0,0,8,0"
+                                 AutomationProperties.Name="日志目录" ToolTip="{Binding LogDirectoryText}"
+                                 ToolTipService.ShowOnDisabled="True" />
+                        <Button Content="应用" Command="{Binding ApplyLogDirectoryCommand}" MinWidth="56"
+                                ToolTip="应用输入框中的日志目录（目录不存在会自动创建）" />
+                        <Button Content="选择目录…" Command="{Binding SelectLogDirectoryCommand}" MinWidth="86" />
+                        <Button Content="恢复默认" Command="{Binding ResetLogDirectoryCommand}" MinWidth="76"
+                                ToolTip="恢复为软件所在目录" />
+                        <Button Content="打开目录" Command="{Binding OpenLogDirectoryCommand}" MinWidth="76" Margin="0" />
+                    </WrapPanel>
+
+                    <TextBlock Grid.Row="1" Foreground="{DynamicResource Brush.Sub}" FontSize="12" Margin="0,0,0,6"
+                               TextTrimming="CharacterEllipsis"
+                               Text="{Binding LogFilePathText, StringFormat='当前日志文件（按天滚动、保留 31 天）：{0}'}" />
+
+                    <ListBox Grid.Row="2" x:Name="LogListTab" ItemsSource="{Binding Logs}" Style="{StaticResource LogListBoxStyle}" />
                 </Grid>
             </TabItem>
 
@@ -263,7 +263,21 @@
                     <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="22">
                         <Run Text="欧姆龙 FINS 变量测试台 · 更新记录" FontSize="14" FontWeight="SemiBold" />
                         <LineBreak /><LineBreak />
-                        <Run Text="v1.0.1.1" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />  <Run Text="（当前版本 · 版本号格式：主版本.框架更新.功能新增.Bug更新）" Foreground="{DynamicResource Brush.Sub}" />
+                        <Run Text="v1.0.2.1" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />  <Run Text="（当前版本 · 版本号格式：主版本.框架更新.功能新增.Bug更新）" Foreground="{DynamicResource Brush.Sub}" />
+                        <LineBreak />
+                        <Run Text="· 按项目说明统一控件间距：输入框与下拉框右侧统一留 12px 间隙，修复连接区、轴控制目标值行、实时曲线及测试序列栏控件贴靠问题；所有按钮、输入框、下拉框、复选框仍保持 26px 统一高度。" />
+                        <LineBreak />
+                        <Run Text="· 更新软件功能说明文档（版本号、26px 控件、日志分级着色与文件落盘、可配置日志目录、当前程序框架图）。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.0.2.0" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
+                        <LineBreak />
+                        <Run Text="· 日志功能按项目说明完善：日志分 DEBUG / INFO / WARN / ERROR 四个等级，界面按等级着色（灰 / 浅 / 黄 / 红），深色与浅色模式各自适配可读颜色。" />
+                        <LineBreak />
+                        <Run Text="· 日志自动写入文件（采用 Serilog + Serilog.Sinks.File）：按天滚动生成 FinsTest-yyyyMMdd.log，保留最近 31 天；默认存软件所在目录，可在“运行日志”页选择/应用/恢复默认日志目录，并记住设置。" />
+                        <LineBreak />
+                        <Run Text="· 日志仍保持最新一条在底部、新增或切换到日志页自动滚动到底部；界面最多保留最近 1000 条，文件完整记录。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.0.1.1" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
                         <LineBreak />
                         <Run Text="· 版本号改用四段格式：主版本.框架更新.功能新增.Bug更新（本版为 Bug 更新）。" />
                         <LineBreak />
@@ -378,28 +392,11 @@
                     <RowDefinition Height="140" />
                 </Grid.RowDefinitions>
                 <Grid Grid.Row="0">
-                    <TextBlock Text="运行日志（最新在下，含连接/重连/读写/报错）" Foreground="{DynamicResource Brush.Sub}" Margin="0,0,0,6" />
+                    <TextBlock Text="运行日志（最新在下，按等级着色：灰=DEBUG / 浅=INFO / 黄=WARN / 红=ERROR；自动写入日志文件）"
+                               Foreground="{DynamicResource Brush.Sub}" Margin="0,0,0,6" />
                     <Button Content="清空日志" Command="{Binding ClearLogsCommand}" HorizontalAlignment="Right" Margin="0" />
                 </Grid>
-                <ListBox x:Name="LogListPanel" Grid.Row="1" ItemsSource="{Binding Logs}" Background="{DynamicResource Brush.Input}"
-                         BorderBrush="{DynamicResource Brush.Line}" FontFamily="Consolas" FontSize="12"
-                         ScrollViewer.HorizontalScrollBarVisibility="Auto">
-                    <ListBox.ItemContainerStyle>
-                        <Style TargetType="ListBoxItem">
-                            <Setter Property="Padding" Value="6,2" />
-                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="ListBoxItem">
-                                        <Border Background="Transparent" Padding="{TemplateBinding Padding}">
-                                            <ContentPresenter />
-                                        </Border>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
-                        </Style>
-                    </ListBox.ItemContainerStyle>
-                </ListBox>
+                <ListBox x:Name="LogListPanel" Grid.Row="1" ItemsSource="{Binding Logs}" Style="{StaticResource LogListBoxStyle}" />
             </Grid>
         </Border>
 
