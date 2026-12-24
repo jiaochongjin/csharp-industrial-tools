@@ -1,7 +1,7 @@
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using NetScan.Infrastructure;
-using NetScan.Infrastructure.Logging;
+using Tools.Wpf.Common.Logging;
 using NetScan.Infrastructure.Network;
 using NetScan.Infrastructure.Settings;
 using NetScan.Infrastructure.Theme;
@@ -23,7 +23,7 @@ public partial class App : Application
         base.OnStartup(e);
 
         var settings = new AppSettingsService();
-        var logService = new FileLogService(settings.Current.LogDirectory);
+        var logService = new FileLogService("NetScan", settings.Current.LogDirectory);
         _logService = logService;
 
         DispatcherUnhandledException += (_, args) =>

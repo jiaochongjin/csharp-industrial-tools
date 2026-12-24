@@ -4,7 +4,7 @@ using Serilog;
 using Serilog.Core;
 using Serilog.Events;
 
-namespace NetScan.Infrastructure.Logging;
+namespace Tools.Wpf.Common.Logging;
 
 /// <summary>文件日志服务接口：默认写入软件目录，可切换到用户指定目录。</summary>
 public interface IFileLogService : IDisposable
@@ -29,19 +29,30 @@ public interface IFileLogService : IDisposable
 }
 
 /// <summary>
-/// 基于 Serilog + Serilog.Sinks.File 的日志落盘实现：
-/// 按天滚动（NetScan-yyyyMMdd.log），保留最近 31 天。
+/// 基于 Serilog + Serilog.Sinks.File 的公共日志落盘实现（四款工具共用）：
+/// 按天滚动（{filePrefix}-yyyyMMdd.log），保留最近 31 天，文件被多个实例共享；
+/// 默认写入软件所在目录，也支持通过配置文件指定初始目录，不可用时自动回退到软件目录。
 /// </summary>
 public sealed class FileLogService : IFileLogService
 {
-    private const string FilePrefix = "NetScan-";
     private const int RetainedFileCount = 31;
+    private readonly string _filePrefix;
+    private readonly string _probePrefix;
     private readonly object _sync = new();
     private Logger _logger;
     private string _directory;
 
-    public FileLogService(string? initialDirectory)
+    /// <param name="filePrefix">日志文件名前缀，如 FinsTest / SinsegyeRte / BatchPrinter / NetScan。</param>
+    /// <param name="initialDirectory">配置文件中保存的日志目录；为空或不可用时使用软件目录。</param>
+    public FileLogService(string filePrefix, string? initialDirectory = null)
     {
+        if (string.IsNullOrWhiteSpace(filePrefix))
+        {
+            throw new ArgumentException("日志文件名前缀不能为空。", nameof(filePrefix));
+        }
+
+        _filePrefix = filePrefix;
+        _probePrefix = "." + filePrefix.ToLowerInvariant() + "_log_write_test_";
         DefaultDirectory = Normalize(AppContext.BaseDirectory);
         string resolved = DefaultDirectory;
 
@@ -87,7 +98,7 @@ public sealed class FileLogService : IFileLogService
         }
     }
 
-    public string CurrentFilePath => Path.Combine(Directory, $"{FilePrefix}{DateTime.Now:yyyyMMdd}.log");
+    public string CurrentFilePath => Path.Combine(Directory, $"{_filePrefix}-{DateTime.Now:yyyyMMdd}.log");
 
     public string ResolveDirectory(string? directory)
     {
@@ -136,19 +147,19 @@ public sealed class FileLogService : IFileLogService
         }
     }
 
-    private static Logger CreateLogger(string directory)
+    private Logger CreateLogger(string directory)
     {
         System.IO.Directory.CreateDirectory(directory);
 
         // 提前验证目录可写，失败时让调用方回退而不是静默丢日志
-        string probePath = Path.Combine(directory, $".netscan_log_write_test_{Guid.NewGuid():N}.tmp");
+        string probePath = Path.Combine(directory, $"{_probePrefix}{Guid.NewGuid():N}.tmp");
         File.WriteAllText(probePath, string.Empty, Encoding.UTF8);
         File.Delete(probePath);
 
         return new LoggerConfiguration()
             .MinimumLevel.Debug()
             .WriteTo.File(
-                Path.Combine(directory, FilePrefix + ".log"),
+                Path.Combine(directory, $"{_filePrefix}-.log"),
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: RetainedFileCount,
                 shared: true,

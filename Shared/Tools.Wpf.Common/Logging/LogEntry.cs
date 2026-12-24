@@ -1,4 +1,4 @@
-namespace Fins.TestApp.Infrastructure.Logging;
+namespace Tools.Wpf.Common.Logging;
 
 /// <summary>日志等级：界面按等级着色，同时以对应级别写入文件。</summary>
 public enum AppLogLevel

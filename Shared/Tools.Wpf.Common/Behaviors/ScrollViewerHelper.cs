@@ -3,7 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 
-namespace NetScan.Infrastructure.Behaviors;
+namespace Tools.Wpf.Common.Behaviors;
 
 /// <summary>
 /// 滚轮跟随鼠标下的可滚动控件：

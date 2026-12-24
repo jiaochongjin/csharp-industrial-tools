@@ -13,7 +13,7 @@ using Fins.Core.Plc;
 using Fins.Core.Sequencing;
 using Fins.Core.Tags;
 using Fins.TestApp.Infrastructure;
-using Fins.TestApp.Infrastructure.Logging;
+using Tools.Wpf.Common.Logging;
 using Fins.TestApp.Infrastructure.Theme;
 using Fins.TestApp.Services;
 
@@ -1459,7 +1459,10 @@ public sealed class MainViewModel : ObservableObject
             return false;
         }
 
-        return LogKeyword.Length == 0 || entry.Message.Contains(LogKeyword, StringComparison.OrdinalIgnoreCase);
+        string keyword = (LogKeyword ?? string.Empty).Trim();
+
+
+        return keyword.Length == 0 || entry.Message.Contains(keyword, StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>根据当前勾选的等级反推快捷组合：全部 / 仅警告及以上 / 仅错误 / 自定义。</summary>

@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:pages="clr-namespace:Fins.TestApp.Views.Pages"
-        xmlns:logging="clr-namespace:Fins.TestApp.Infrastructure.Logging"
-        Title="欧姆龙 FINS 变量测试台 · OmronFinsTest · v1.2.0.0"
+        xmlns:logging="clr-namespace:Tools.Wpf.Common.Logging;assembly=Tools.Wpf.Common"
+        Title="欧姆龙 FINS 变量测试台 · OmronFinsTest · v1.2.1.0"
         Icon="pack://application:,,,/Assets/app.ico"
         Width="1340" Height="880"
         MinWidth="1120" MinHeight="720"
@@ -27,7 +27,7 @@
         </Grid.RowDefinitions>
 
         <!-- ===== 标题栏：标题 + 主题选择 ===== -->
-        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · OmronFinsTest · v1.2.0.0" Margin="6,0,0,0">
+        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · OmronFinsTest · v1.2.1.0" Margin="6,0,0,0">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
             </ui:TitleBar.Icon>

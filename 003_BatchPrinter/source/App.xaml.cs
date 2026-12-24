@@ -1,6 +1,6 @@
-﻿using System.Windows;
+using System.Windows;
 using BatchPrinter.Infrastructure;
-using BatchPrinter.Infrastructure.Logging;
+using Tools.Wpf.Common.Logging;
 using BatchPrinter.Infrastructure.Settings;
 using BatchPrinter.Services;
 using BatchPrinter.ViewModels;

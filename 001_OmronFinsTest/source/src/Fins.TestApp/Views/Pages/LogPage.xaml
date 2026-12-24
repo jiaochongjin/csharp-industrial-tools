@@ -49,7 +49,7 @@
                     <TextBox Width="180"
                              Text="{Binding LogKeyword, UpdateSourceTrigger=PropertyChanged}"
                              AutomationProperties.Name="日志关键字"
-                             ToolTip="按关键字即时过滤日志内容（不区分大小写）" />
+                             ToolTip="按关键字即时过滤日志内容（不区分大小写），命中片段高亮显示" />
                     <Button Content="清空关键字" MinWidth="84" Margin="0" Command="{Binding ClearLogKeywordCommand}" />
                 </WrapPanel>
 

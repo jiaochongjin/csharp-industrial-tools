@@ -1,7 +1,7 @@
 <Page x:Class="Fins.TestApp.Views.Pages.SequencePage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:beh="clr-namespace:Fins.TestApp.Infrastructure.Behaviors"
+      xmlns:beh="clr-namespace:Tools.Wpf.Common.Behaviors;assembly=Tools.Wpf.Common"
       Background="Transparent"
       Foreground="{DynamicResource Brush.Text}"
       FontFamily="Microsoft YaHei UI"

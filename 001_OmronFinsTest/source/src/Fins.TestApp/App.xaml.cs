@@ -4,7 +4,7 @@ using Fins.Core.Fins;
 using Fins.Core.Plc;
 using Fins.Core.Tags;
 using Fins.TestApp.Infrastructure;
-using Fins.TestApp.Infrastructure.Logging;
+using Tools.Wpf.Common.Logging;
 using Fins.TestApp.Infrastructure.Theme;
 using Fins.TestApp.Services;
 using Fins.TestApp.ViewModels;
@@ -23,7 +23,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        _logService = new FileLogService();
+        _logService = new FileLogService("FinsTest");
 
         DispatcherUnhandledException += (_, args) =>
         {

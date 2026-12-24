@@ -3,8 +3,9 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:infra="clr-namespace:Fins.TestApp.Infrastructure"
-             xmlns:beh="clr-namespace:Fins.TestApp.Infrastructure.Behaviors"
-             xmlns:logging="clr-namespace:Fins.TestApp.Infrastructure.Logging">
+             xmlns:beh="clr-namespace:Tools.Wpf.Common.Behaviors;assembly=Tools.Wpf.Common"
+             xmlns:logging="clr-namespace:Tools.Wpf.Common.Logging;assembly=Tools.Wpf.Common"
+             xmlns:ctrl="clr-namespace:Tools.Wpf.Common.Controls;assembly=Tools.Wpf.Common">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
@@ -38,6 +39,8 @@
             <SolidColorBrush x:Key="Brush.LogInfo" Color="#DCE3EE" />
             <SolidColorBrush x:Key="Brush.LogWarn" Color="#F2C14E" />
             <SolidColorBrush x:Key="Brush.LogError" Color="#FF6B63" />
+            <SolidColorBrush x:Key="Brush.LogHighlightBg" Color="#5C4A0A" />
+            <SolidColorBrush x:Key="Brush.LogHighlightFg" Color="#FFE45C" />
             <SolidColorBrush x:Key="Brush.BadgeBg" Color="#2A313C" />
             <SolidColorBrush x:Key="Brush.FooterPath" Color="#6C7686" />
             <SolidColorBrush x:Key="Brush.ChartBg" Color="#141920" />
@@ -333,9 +336,11 @@
 
             <!-- ===== 运行日志：按等级着色（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红，深浅模式随主题切换） ===== -->
             <DataTemplate x:Key="LogEntryTemplate">
-                <TextBlock Text="{Binding DisplayText}" TextWrapping="NoWrap">
-                    <TextBlock.Style>
-                        <Style TargetType="TextBlock">
+                <ctrl:HighlightTextBlock DisplayText="{Binding DisplayText}"
+                                          Keyword="{Binding DataContext.LogKeyword, RelativeSource={RelativeSource AncestorType={x:Type ListBox}}}"
+                                          TextWrapping="NoWrap">
+                    <ctrl:HighlightTextBlock.Style>
+                        <Style TargetType="{x:Type ctrl:HighlightTextBlock}">
                             <Setter Property="Foreground" Value="{DynamicResource Brush.LogInfo}" />
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Level}" Value="{x:Static logging:AppLogLevel.Debug}">
@@ -349,8 +354,8 @@
                                 </DataTrigger>
                             </Style.Triggers>
                         </Style>
-                    </TextBlock.Style>
-                </TextBlock>
+                    </ctrl:HighlightTextBlock.Style>
+                </ctrl:HighlightTextBlock>
             </DataTemplate>
 
             <Style x:Key="LogListBoxStyle" TargetType="ListBox" BasedOn="{StaticResource {x:Type ListBox}}">

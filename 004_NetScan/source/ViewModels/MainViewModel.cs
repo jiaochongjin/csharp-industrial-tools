@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using NetScan.Core.Collections;
 using NetScan.Core.Models;
 using NetScan.Core.Network;
-using NetScan.Infrastructure.Logging;
+using Tools.Wpf.Common.Logging;
 using NetScan.Infrastructure.Settings;
 using NetScan.Services;
 

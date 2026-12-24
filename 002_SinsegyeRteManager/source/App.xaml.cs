@@ -1,7 +1,7 @@
-﻿using System.Windows;
+using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using SinsegyeRteManager.Infrastructure;
-using SinsegyeRteManager.Infrastructure.Logging;
+using Tools.Wpf.Common.Logging;
 using SinsegyeRteManager.Infrastructure.Settings;
 using SinsegyeRteManager.Services;
 using SinsegyeRteManager.ViewModels;

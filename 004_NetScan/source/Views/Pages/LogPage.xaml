@@ -97,8 +97,8 @@
                             <TextBox Text="{Binding LogKeyword, UpdateSourceTrigger=PropertyChanged}"
                                      Width="300"
                                      AutomationProperties.Name="日志筛选关键字"
-                                     ToolTip="匹配时间 / 等级 / 内容，不区分大小写" />
-                            <TextBlock Text="按时间 / 等级 / 内容包含匹配（不区分大小写），筛选条件自动保存"
+                                     ToolTip="匹配时间 / 等级 / 内容，不区分大小写；命中片段高亮显示" />
+                            <TextBlock Text="按时间 / 等级 / 内容包含匹配（不区分大小写），命中片段高亮显示，筛选条件自动保存"
                                        Foreground="{DynamicResource Brush.Sub}"
                                        FontSize="12"
                                        VerticalAlignment="Center" />
