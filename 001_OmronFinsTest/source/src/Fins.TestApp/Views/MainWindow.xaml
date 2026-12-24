@@ -23,11 +23,11 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · v1.7.3" Margin="6,0,0,0">
+        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · v1.0.1.1" Margin="6,0,0,0">
             <ui:TitleBar.TrailingContent>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
                     <Button Content="{Binding ThemeToggleText}" Command="{Binding ToggleThemeCommand}"
-                            Height="28" MinWidth="96" Padding="10,3" Margin="0,0,16,0"
+                            Height="26" MinWidth="96" Padding="10,0" Margin="0,0,16,0"
                             FontSize="12" VerticalAlignment="Center"
                             ToolTip="点击切换深色 / 浅色界面模式" />
                     <Ellipse Width="10" Height="10" Margin="0,0,6,0"
@@ -61,7 +61,7 @@
                     <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="62" AutomationProperties.Name="端口" />
 
                     <TextBlock Text="协议" Style="{StaticResource CaptionStyle}" />
-                    <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex}" Width="134" />
+                    <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex}" Width="148" />
 
                     <TextBlock Text="目标节点" Style="{StaticResource CaptionStyle}" />
                     <TextBox Text="{Binding DestinationNodeText, UpdateSourceTrigger=PropertyChanged}" Width="48" ToolTip="PLC 的 FINS 节点号，一般等于 IP 末位" />
@@ -121,7 +121,7 @@
 
                         <WrapPanel Grid.Row="0" Margin="0,0,0,8">
                             <TextBlock Text="显示轴" Style="{StaticResource CaptionStyle}" />
-                            <ComboBox ItemsSource="{Binding CurveAxes}" SelectedIndex="{Binding CurveAxisIndex}" Width="90" />
+                            <ComboBox ItemsSource="{Binding CurveAxes}" SelectedIndex="{Binding CurveAxisIndex}" Width="96" />
                             <CheckBox Content="暂停曲线" IsChecked="{Binding IsCurvePaused}" VerticalAlignment="Center" Margin="6,0,10,0"
                                       ToolTip="暂停后波形保留；测试序列停止时会继续采集 10 秒再自动暂停" />
                             <CheckBox Content="自动跟随" IsChecked="{Binding SelectedCurve.AutoFollow, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,0"
@@ -181,7 +181,7 @@
                                    Text="用于核对 CODESYS %M 地址到 FINS 区域/字地址的映射：例如变量表里 fAAxisTargetPosition(%ML1001) 换算为 D 区 4004 字，可在下方直接读 D4004 校验是否同值。若整段数据错位，优先检查 PLC 侧 %M 内存映射到哪个区域（D/W/CIO）。" />
                         <WrapPanel>
                             <TextBlock Text="区域" Style="{StaticResource CaptionStyle}" />
-                            <ComboBox ItemsSource="{Binding Areas}" SelectedItem="{Binding ProbeArea}" Width="120" />
+                            <ComboBox ItemsSource="{Binding Areas}" SelectedItem="{Binding ProbeArea}" Width="128" />
                             <TextBlock Text="字地址" Style="{StaticResource CaptionStyle}" />
                             <TextBox Text="{Binding ProbeWord, UpdateSourceTrigger=PropertyChanged}" Width="90" />
                             <TextBlock Text="字数" Style="{StaticResource CaptionStyle}" />
@@ -196,7 +196,7 @@
                                     AutomationProperties.Name="协议自检" />
                         </WrapPanel>
                         <TextBox Text="{Binding ProbeResult, Mode=OneWay}" IsReadOnly="True" Margin="0,12,0,0" Height="260"
-                                 AcceptsReturn="True" TextWrapping="Wrap"
+                                 AcceptsReturn="True" TextWrapping="Wrap" Padding="8,6"
                                  VerticalScrollBarVisibility="Auto"
                                  FontFamily="Consolas" FontSize="12" />
                     </StackPanel>
@@ -221,7 +221,7 @@
                         </StackPanel>
                         <TextBlock Text="序列内容（config/test-sequence.json，可直接编辑后重启生效）" Foreground="{DynamicResource Brush.Sub}" Margin="0,0,0,6" />
                         <TextBox IsReadOnly="True" Height="230" AcceptsReturn="True" FontFamily="Consolas" FontSize="12"
-                                 TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                 TextWrapping="Wrap" Padding="8,6" VerticalScrollBarVisibility="Auto"
                                  Text="{Binding SequenceSampleText, Mode=OneTime}" />
                     </StackPanel>
                 </Border>
@@ -263,7 +263,15 @@
                     <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="22">
                         <Run Text="欧姆龙 FINS 变量测试台 · 更新记录" FontSize="14" FontWeight="SemiBold" />
                         <LineBreak /><LineBreak />
-                        <Run Text="v1.7.3" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />  <Run Text="（当前版本）" Foreground="{DynamicResource Brush.Sub}" />
+                        <Run Text="v1.0.1.1" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />  <Run Text="（当前版本 · 版本号格式：主版本.框架更新.功能新增.Bug更新）" Foreground="{DynamicResource Brush.Sub}" />
+                        <LineBreak />
+                        <Run Text="· 版本号改用四段格式：主版本.框架更新.功能新增.Bug更新（本版为 Bug 更新）。" />
+                        <LineBreak />
+                        <Run Text="· 输入框、下拉框、按钮、复选框高度由 32px 降为 26px，更贴近文字高度。" />
+                        <LineBreak />
+                        <Run Text="· 修复下拉框文字显示不全：文字垂直居中、内边距重设，协议与轴选择下拉框适当加宽；下拉列表项同步紧凑居中。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.7.3" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" />
                         <LineBreak />
                         <Run Text="· 按钮状态配色：悬停（鼠标进入）颜色稍浅、按下颜色更深，两者明显区分；主按钮悬停浅蓝、按下深蓝。" />
                         <LineBreak />

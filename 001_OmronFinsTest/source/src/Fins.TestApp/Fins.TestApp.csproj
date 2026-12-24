@@ -10,10 +10,10 @@
     <RootNamespace>Fins.TestApp</RootNamespace>
     <AssemblyName>Fins.TestApp</AssemblyName>
     <ApplicationIcon />
-    <Version>1.7.3</Version>
-    <AssemblyVersion>1.7.3.0</AssemblyVersion>
-    <FileVersion>1.7.3.0</FileVersion>
-    <InformationalVersion>1.7.3</InformationalVersion>
+    <Version>1.0.1.1</Version>
+    <AssemblyVersion>1.0.1.1</AssemblyVersion>
+    <FileVersion>1.0.1.1</FileVersion>
+    <InformationalVersion>1.0.1.1</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
