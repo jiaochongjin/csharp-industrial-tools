@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NetScan 局域网扫描工具 · 功能与程序框架</title>
+<style>
+:root{--accent:#3d7df6;}
+*{box-sizing:border-box}
+body{margin:0;background:#12151a;color:#d8dee9;font-family:"Microsoft YaHei","Segoe UI",sans-serif;line-height:1.75}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+header{background:linear-gradient(135deg,#1b212a,#161a20);border:1px solid #2a313c;border-left:5px solid var(--accent);border-radius:12px;padding:22px 26px;margin-bottom:22px}
+h1{margin:0 0 8px;font-size:26px;color:#fff;letter-spacing:.5px}
+.sub{color:#8b97a8;font-size:13px}
+.tag{display:inline-block;background:#202733;border:1px solid #333d4d;color:#a9bad2;border-radius:20px;padding:2px 12px;font-size:12px;margin:6px 8px 0 0}
+h2{font-size:19px;margin:30px 0 12px;padding-left:12px;border-left:4px solid var(--accent);color:#fff}
+h3{font-size:15px;margin:18px 0 8px;color:#cfe0f5}
+.card{background:#1a1f27;border:1px solid #2a313c;border-radius:10px;padding:18px 20px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+ul{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+code{background:#11151b;border:1px solid #2a313c;border-radius:4px;padding:1px 6px;color:#ffb86c;font-family:Consolas,monospace;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid #2c3440;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#202733;color:#9fd0ff}
+tr:nth-child(even) td{background:#181d24}
+.diagram{background:#141920;border:1px dashed #344052;border-radius:12px;padding:22px;margin:14px 0;overflow-x:auto}
+.layer{background:#1d242e;border:1px solid #344052;border-radius:9px;padding:12px 14px;margin:0 auto;max-width:1000px}
+.layer .lt{font-size:12px;color:var(--accent);font-weight:bold;letter-spacing:1px;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.box{flex:1 1 170px;background:#161b22;border:1px solid #334154;border-radius:8px;padding:10px 12px;min-width:160px}
+.box b{display:block;color:#eaf2ff;font-size:13.5px;margin-bottom:3px}
+.box span{color:#8fa0b5;font-size:12px;display:block}
+.box.accent{border-color:var(--accent);box-shadow:0 0 0 1px rgba(255,255,255,.02) inset}
+.arrow{text-align:center;color:var(--accent);font-size:20px;line-height:26px;margin:2px 0}
+.arrow small{font-size:11px;color:#8090a5;margin-left:6px}
+.cols{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
+.cols>.col{flex:1 1 280px}
+.note{color:#93a3b8;font-size:12.5px}
+a{color:#6db6ff;text-decoration:none}
+footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>NetScan 局域网扫描工具</h1>
+  <div class="sub">版本 v1.1.0.1 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
+  <div><span class="tag">网卡选择</span><span class="tag">活跃 IP 扫描</span><span class="tag">ICMP + ARP 双阶段</span><span class="tag">TCP 端口扫描</span><span class="tag">四级日志落盘</span><span class="tag">跟随系统主题</span></div>
+</header>
+<p><a href="../软件功能说明.html">← 返回软件总览</a></p>
+
+<h2>一、目录内容</h2>
+<div class="card">
+  <table>
+    <tr><th>文件 / 目录</th><th>说明</th></tr>
+    <tr><td><code>NetScan.exe</code></td><td>主程序（单文件、框架依赖 .NET 10 Desktop Runtime）；运行时在软件目录写入 <code>NetScan-yyyyMMdd.log</code> 日志</td></tr>
+    <tr><td><code>NetScan-src.zip</code></td><td>工程源码压缩包（不含 bin / obj / 日志 / 可执行产物）</td></tr>
+    <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
+    <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择（深色 / 浅色 / 跟随系统）与自定义日志目录</td></tr>
+    <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标与项目文件 <code>NetScan.csproj</code></td></tr>
+  </table>
+</div>
+
+<h2>二、主要功能</h2>
+<div class="grid">
+  <div class="card"><h3>网卡识别与网段计算</h3><ul>
+    <li>枚举本机已启用、非回环的 IPv4 网卡，过滤 169.254 自动专用地址</li>
+    <li>自动计算网络地址、广播地址、子网掩码、可用主机范围与主机数量</li>
+    <li>默认优先选择带网关的物理网卡；支持“刷新网卡”，切换网卡自动清空旧结果</li>
+    <li>信息条展示 IPv4、掩码、网关、MAC、可用主机范围与主机数量</li>
+  </ul></div>
+  <div class="card"><h3>活跃 IP 扫描（两阶段并发）</h3><ul>
+    <li>阶段一：高并发异步 ICMP Ping（默认超时 300 ms、并发 128）快速发现在线设备</li>
+    <li>阶段二：仅对 Ping 无响应地址，用独立工作线程并发执行 Windows <code>SendARP</code>（最多 256 个线程），可发现禁 ping 设备且不阻塞线程池</li>
+    <li>对活跃设备反向解析主机名（超时 500 ms）并获取 MAC、延迟、探测方式（ICMP / ARP）、是否本机</li>
+    <li>实时进度条与阶段状态：Ping 探测 → 解析主机名/MAC → ARP 补充探测 → 解析新设备；支持随时停止</li>
+    <li>扫描范围为所选网卡 IPv4 子网可用主机，最大支持 /16（65,534 个地址）；大网段开启 ARP 时日志给出耗时提示</li>
+  </ul></div>
+  <div class="card"><h3>活跃设备列表</h3><ul>
+    <li>扫描过程中边发现边显示，完成后按 IP 排序</li>
+    <li>列：IP 地址、主机名、MAC 地址、延迟、探测方式、备注（本机）</li>
+    <li>自动选中第一台非本机设备，选中后可直接“端口扫描选中设备”进入端口扫描页</li>
+  </ul></div>
+  <div class="card"><h3>TCP 端口扫描</h3><ul>
+    <li>目标为设备发现页选中的活跃设备，支持“去设备发现页选择”返回</li>
+    <li>端口预设：常用端口（含 S7 102、Modbus TCP 502、EtherNet/IP 44818、OPC UA 4840 等工业端口）、1-1024、1-65535、自定义</li>
+    <li>自定义端口支持 <code>80,443,8000-8100</code> 形式的列表与范围组合，实时预览端口数量</li>
+    <li>TCP connect 探测（只建立连接，不发送任何应用层数据），可设置连接超时与并发数，支持停止与清空结果</li>
+    <li>结果列：端口、服务、协议、状态、连接耗时、说明；实时进度与已发现数量</li>
+  </ul></div>
+  <div class="card"><h3>日志功能</h3><ul>
+    <li>DEBUG（灰）/ INFO（浅色）/ WARN（黄）/ ERROR（红）四级分级着色</li>
+    <li>按时间从旧到新排列，最新在底部；打开日志页、切换日志页或新增日志时自动滚动到底部</li>
+    <li>底部状态栏左侧显示最新一条日志（<code>HH:mm:ss.fff [级别] 内容</code>）并按级别着色</li>
+    <li>Serilog 写入文件，按天滚动，保留最近 31 天；默认存软件所在目录</li>
+    <li>可在“运行日志”页输入或选择目录、应用、恢复默认、打开目录；自定义目录持久化到 <code>config\settings.json</code></li>
+  </ul></div>
+  <div class="card"><h3>界面 / 主题 / 图标</h3><ul>
+    <li>WPF-UI：FluentWindow + 左侧 NavigationView 侧边栏，导航顺序“设备发现 → 端口扫描 → 运行日志 → 更新记录”</li>
+    <li>标题栏右侧主题下拉：跟随系统 / 深色 / 浅色，即时生效并持久化；首次启动默认跟随系统</li>
+    <li>同一栏按钮、输入框、下拉框、复选框统一 26 px 高度并保留间距；按钮悬停稍浅、按下更深，禁用文字深浅模式均可读</li>
+    <li>滚轮跟随鼠标：设备列表、端口列表、运行日志、更新记录等可滚动区域先滚动自身，到边界后再滚外层</li>
+    <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；用同名 <code>app.ico</code> 直接覆盖即可替换</li>
+  </ul></div>
+  <div class="card"><h3>版本号与更新记录</h3><ul>
+    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.1.0.1</code></li>
+    <li>标题栏、底部状态与“更新记录”页均显示版本；更新记录按版本倒序、强调色版本号并标注当前版本 / 初版发布</li>
+    <li>更新记录页说明最近三个版本的更新内容与原因，并在页面底部附功能边界说明</li>
+  </ul></div>
+</div>
+
+<h2>三、版本记录</h2>
+<div class="card">
+  <table>
+    <tr><th>版本</th><th>类型</th><th>更新内容</th></tr>
+    <tr><td><code>v1.1.0.1</code></td><td>Bug 更新（当前版本）</td><td>首次启动默认主题改为跟随系统；接入 <code>Assets\app.ico</code> 应用图标（含标题栏）；全局附加行为实现滚轮跟随鼠标；底部状态栏最新日志按等级着色；设备发现、端口扫描页补齐页面标题与一行说明。</td></tr>
+    <tr><td><code>v1.1.0.0</code></td><td>性能优化 / 框架更新</td><td>活跃 IP 扫描拆分为 ICMP Ping + ARP 补充探测两阶段；默认 Ping 超时 800→300 ms、并发 64→128；Ping 无响应地址改用独立工作线程并发 SendARP，不再占用线程池；按阶段显示进度与状态。实测 /24 网段由约 29 秒降至约 8~9 秒（关闭 ARP 约 3.4 秒）。</td></tr>
+    <tr><td><code>v1.0.0.0</code></td><td>初版发布</td><td>网卡枚举与网段计算、活跃 IP 扫描、TCP 端口扫描、四级文件日志与自定义日志目录、深色/浅色/跟随系统主题、更新记录页。</td></tr>
+  </table>
+</div>
+
+<h2>四、程序框架图</h2>
+<div class="diagram">
+  <div class="layer">
+    <div class="lt">界面层 · Views</div>
+    <div class="row">
+      <div class="box accent"><b>MainWindow.xaml(.cs)</b><span>FluentWindow 标题栏（主题下拉、版本、图标）、NavigationView 侧边栏、底部状态栏（最新日志着色 + 状态汇总）</span></div>
+      <div class="box"><b>Pages / DiscoveryPage</b><span>设备发现：网卡选择、扫描参数、进度、活跃设备 DataGrid</span></div>
+      <div class="box"><b>Pages / PortScanPage</b><span>端口扫描：目标设备、端口预设、进度、开放端口 DataGrid</span></div>
+      <div class="box"><b>Pages / LogPage</b><span>运行日志：分级着色列表、自动滚底、日志目录设置</span></div>
+      <div class="box"><b>Pages / AboutPage</b><span>更新记录（版本倒序）与功能边界说明</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>数据绑定 · CommunityToolkit.Mvvm 命令 / 属性</small></div>
+  <div class="layer">
+    <div class="lt">视图模型层 · ViewModels</div>
+    <div class="row">
+      <div class="box accent"><b>MainViewModel</b><span>网卡刷新与选择、活跃 IP 扫描编排（参数校验 / 进度 / 取消）、端口扫描编排、设备选择与页间导航、主题切换、日志集合与日志目录、状态栏汇总、版本号</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>通过 Service 接口调用（构造函数依赖注入）</small></div>
+  <div class="layer">
+    <div class="lt">服务与核心层 · Services / Core</div>
+    <div class="row">
+      <div class="box"><b>Services 接口</b><span>INetworkAdapterService · IHostScanService · IPortScanService · IThemeService · IFolderPickerService · IFileLogService</span></div>
+      <div class="box accent"><b>Core / Network</b><span>SubnetCalculator 网段与地址换算 · PortCatalog 端口预设（工业端口）· PortSpecParser 自定义端口解析</span></div>
+      <div class="box"><b>Core / Models</b><span>NetworkAdapterInfo · ActiveDevice · HostScanOptions / HostScanProgress · PortScanPreset / PortScanResult / PortScanOptions / PortScanProgress</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>基础设施实现</small></div>
+  <div class="layer">
+    <div class="lt">基础设施层 · Infrastructure</div>
+    <div class="row">
+      <div class="box accent"><b>Network / HostScanService</b><span>阶段一 Parallel.ForEachAsync 异步 Ping（受控并发 + 取消）；阶段二 LongRunning 独立工作线程队列执行 SendARP（最多 256 线程）；IProgress 上报总体与阶段进度</span></div>
+      <div class="box"><b>Network / PortScanService</b><span>TcpClient TCP connect 探测，受控并发、超时、取消与进度上报</span></div>
+      <div class="box"><b>Network / ArpHelper</b><span>Windows iphlpapi!SendARP 获取 MAC，修正字节序并过滤组播 / 广播 MAC</span></div>
+      <div class="box"><b>Network / HostNameResolver</b><span>反向 DNS 解析主机名，超时跳过</span></div>
+      <div class="box"><b>Network / NetworkAdapterService</b><span>NetworkInterface 枚举 IPv4 网卡、过滤与排序</span></div>
+      <div class="box"><b>Logging / FileLogService</b><span>Serilog 4.4.2 + Serilog.Sinks.File：四级日志、按天滚动保留 31 天、默认软件目录、切换自定义目录</span></div>
+      <div class="box"><b>Settings / AppSettingsService</b><span>config\settings.json 持久化主题与日志目录，原子写入</span></div>
+      <div class="box"><b>Theme / ThemeService · ThemePalette</b><span>WPF-UI ApplicationThemeManager / SystemThemeWatcher，深 / 浅 / 跟随系统与自定义画刷同步替换</span></div>
+      <div class="box"><b>Behaviors / ScrollViewerHelper</b><span>附加行为：滚轮先滚鼠标下控件，到边界后冒泡外层</span></div>
+      <div class="box"><b>FolderPickerService</b><span>Microsoft.Win32.OpenFolderDialog 选择日志目录</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>外部依赖与网络设备</small></div>
+  <div class="layer">
+    <div class="lt">外部依赖与输出</div>
+    <div class="row">
+      <div class="box"><b>NuGet 库</b><span>WPF-UI 4.3.0 · CommunityToolkit.Mvvm 8.4.2 · Microsoft.Extensions.DependencyInjection 10.0.8 · Serilog 4.4.2 · Serilog.Sinks.File 8.0.0</span></div>
+      <div class="box"><b>系统能力</b><span>.NET 10 内置 Ping / TcpClient / NetworkInterface · Windows iphlpapi!SendARP</span></div>
+      <div class="box accent"><b>局域网设备</b><span>ICMP / ARP 活跃探测 · TCP 端口探测 · 反向 DNS</span></div>
+    </div>
+  </div>
+</div>
+<div class="card note"><b>关键流程：</b>选择网卡（NetworkAdapterService + SubnetCalculator）→ 点击“开始扫描活跃 IP”→ MainViewModel 校验 Ping 超时 / 并发数并生成 CancellationToken → HostScanService 阶段一并发 Ping 活跃地址并解析 MAC / 主机名，阶段二用独立工作线程对 Ping 无响应地址并发 SendARP → IProgress&lt;HostScanProgress&gt; 切回 UI 更新进度、状态与活跃设备列表 → 选中设备进入“端口扫描”→ PortScanService 对预设 / 自定义端口并发 TCP connect → 结果更新开放端口列表；全过程写入 Logger 与界面日志，并同步落盘。</div>
+
+<h2>五、使用与注意事项</h2>
+<div class="card">
+  <ul>
+    <li>请仅对已获授权的本地网络进行巡检：端口扫描为 TCP connect 探测，不发送应用层数据，不进行漏洞利用或弱口令尝试。</li>
+    <li>ICMP 被防火墙拦截的设备可能漏报，可保持勾选“ARP 补充探测”（仅对所选网卡所在本网段有效）；ARP 对无响应地址单次约 3~4 秒，已并发处理，网段越大耗时越长，只需快速发现常规在线设备时可关闭该选项。</li>
+    <li>扫描范围最大支持 /16（65,534 个地址），网段过大时请选择掩码更大的网卡或关闭 ARP 补充探测。</li>
+    <li>日志文件与 <code>config\settings.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可。</li>
+    <li>替换软件图标：准备 256×256 的 PNG，执行项目根目录的 <code>tools\png2ico.ps1</code> 生成多尺寸 ico，将生成的 <code>app.ico</code> 覆盖到 <code>source\Assets\app.ico</code> 后重新编译发布；已发布的 exe 可用同名 <code>app.ico</code> 覆盖后重新生成。</li>
+  </ul>
+</div>
+<footer>AI生成软件 · 软件功能与程序框架说明</footer>
+</div></body></html>

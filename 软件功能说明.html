@@ -46,7 +46,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <header>
   <h1>C#项目 · 软件功能与程序框架说明</h1>
   <div class="sub">C# WPF MVVM 工业上位工具合集 · Windows 10/11 x64 · 各软件均含可执行程序、工程源码压缩包与本说明</div>
-  <div><span class="tag">001 OmronFinsTest v1.0.2.1</span><span class="tag">002 SinsegyeRteManager v1.3.1.0</span><span class="tag">003 BatchPrinter v1.5.1.0</span></div>
+  <div><span class="tag">001 OmronFinsTest v1.0.2.1</span><span class="tag">002 SinsegyeRteManager v1.3.1.0</span><span class="tag">003 BatchPrinter v1.5.1.0</span><span class="tag">004 NetScan v1.1.0.1</span></div>
 </header>
 
 <h2>一、软件总览</h2>
@@ -96,6 +96,20 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     </ul>
     <p><a href="003_BatchPrinter/软件功能说明.html">查看 BatchPrinter 详细说明与框架图 →</a></p>
   </div>
+  <div class="card">
+    <h3 style="color:#3d7df6">004_NetScan · 局域网扫描工具 v1.1.0.1</h3>
+    <p class="note">目录：004_NetScan\ · 主程序：NetScan.exe</p>
+    <ul>
+      <li>枚举本机已启用 IPv4 网卡，自动计算网段、可用主机范围与数量，默认优先选择带网关的物理网卡</li>
+      <li>活跃 IP 扫描两阶段并发：高并发异步 ICMP Ping（默认 300 ms / 128 并发）+ 对 Ping 无响应地址用独立工作线程并发 SendARP（最多 256 线程，可发现禁 ping 设备），实时显示阶段进度，支持随时停止</li>
+      <li>端口扫描：对选中活跃设备以 TCP connect 探测开放端口；内置常用工业端口（S7 102 / Modbus TCP 502 / EtherNet/IP 44818 / OPC UA 4840 等）、1-1024、1-65535 与自定义端口列表（如 <code>80,443,8000-8100</code>）</li>
+      <li>WPF-UI FluentWindow + NavigationView 侧边栏：设备发现 → 端口扫描 → 运行日志 → 更新记录；首次启动默认跟随系统主题，支持深色 / 浅色 / 跟随系统切换并持久化</li>
+      <li>四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；最新在底部自动滚动，底部状态栏最新日志同步着色）；Serilog 按天滚动落盘（保留 31 天），默认存软件目录，可单独设置目录并持久化到 <code>config\settings.json</code></li>
+      <li>同一栏控件统一 26px 并保留间距；滚轮跟随鼠标先滚内层控件、到边界再滚外层；接入 <code>Assets\app.ico</code> 占位应用图标（可用同名文件替换）</li>
+      <li>四段版本号 v1.1.0.1、更新记录页；.NET 10 / WPF / CommunityToolkit.Mvvm / Microsoft.Extensions.DependencyInjection / Serilog / WPF-UI</li>
+    </ul>
+    <p><a href="004_NetScan/软件功能说明.html">查看 NetScan 详细说明与框架图 →</a></p>
+  </div>
 </div>
 
 <h2>二、程序框架汇总图</h2>
@@ -144,6 +158,20 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="layer" style="padding:9px 11px"><div class="lt">Models 与设备</div><div class="row"><div class="box"><b>Models</b><span>ConnectionSettings · CpuCoreOption</span></div><div class="box"><b>SSH.NET 2026.0.1</b><span>SSH / SFTP</span></div><div class="box"><b>Serilog 4.4.2 + Sinks.File 8.0.0</b><span>分级日志文件落盘</span></div><div class="box accent"><b>Sinsegye RTE 控制器</b><span>Linux · systemd · GRUB · DMI</span></div></div></div>
     </div>
   </div>
+
+  <div class="card">
+    <h3>NetScan 框架</h3>
+    <div class="diagram" style="padding:14px">
+      <div class="layer" style="padding:9px 11px"><div class="lt">Views 界面层</div><div class="row"><div class="box accent"><b>MainWindow</b><span>标题栏 / 侧边栏 / 日志状态栏</span></div><div class="box"><b>Pages</b><span>Discovery · PortScan · Log · About</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">ViewModels 视图模型层</div><div class="row"><div class="box accent"><b>MainViewModel</b><span>扫描编排 · 进度取消 · 主题 / 日志 / 导航</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Services / Core 服务与核心层</div><div class="row"><div class="box"><b>Services 接口</b><span>INetworkAdapterService · IHostScanService · IPortScanService · IThemeService · IFolderPickerService</span></div><div class="box accent"><b>Core</b><span>SubnetCalculator · PortCatalog · PortSpecParser · Models</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Infrastructure 基础设施层</div><div class="row"><div class="box accent"><b>Network</b><span>HostScanService（Ping + ARP 两阶段）· PortScanService · ArpHelper · HostNameResolver · NetworkAdapterService</span></div><div class="box"><b>基础能力</b><span>FileLogService（Serilog）· AppSettingsService · ThemeService / ThemePalette · ScrollViewerHelper · FolderPickerService</span></div></div></div>
+    </div>
+    <p class="note">第三方库：WPF-UI 4.3.0 · CommunityToolkit.Mvvm 8.4.2 · Microsoft.Extensions.DependencyInjection 10.0.8 · Serilog 4.4.2 · Serilog.Sinks.File 8.0.0；网络探测使用 .NET Ping / TcpClient 与 Windows iphlpapi!SendARP</p>
+  </div>
 </div>
 
 <h2>三、目录结构</h2>
@@ -152,7 +180,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 ├─ 软件功能说明.html
 ├─ 001_OmronFinsTest\         界面_FinsTestApp\、后台_FinsBackendHost\、源码/可执行版 zip、软件功能说明.html
 ├─ 002_SinsegyeRteManager\    SinsegyeRteManager.exe、源码 zip、README.md、软件功能说明.html
-└─ 003_BatchPrinter\          BatchPrinter.exe、依赖文件、源码/可执行版 zip、软件功能说明.html</pre>
+├─ 003_BatchPrinter\          BatchPrinter.exe、依赖文件、源码/可执行版 zip、软件功能说明.html
+└─ 004_NetScan\               NetScan.exe、NetScan-src.zip、source\、软件功能说明.html</pre>
 </div>
 <footer>AI生成软件 · 软件功能与程序框架说明</footer>
 </div></body></html>
