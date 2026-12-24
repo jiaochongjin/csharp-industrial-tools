@@ -1,0 +1,377 @@
+<Window x:Class="Fins.TestApp.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:Fins.TestApp.Views"
+        xmlns:controls="clr-namespace:Fins.TestApp.Controls"
+        Title="欧姆龙 FINS 变量测试台 · WPF MVVM"
+        Width="1340" Height="880"
+        MinWidth="1120" MinHeight="720"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Brush.Bg}"
+        Foreground="{StaticResource Brush.Text}"
+        FontFamily="Microsoft YaHei UI"
+        FontSize="13"
+        UseLayoutRounding="True">
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- 标题栏 -->
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="欧姆龙 FINS 变量测试台" FontSize="19" FontWeight="SemiBold" />
+                <TextBlock Text="WPF · MVVM · FINS/TCP · GVL_Fins · v1.5.6"
+                           Foreground="{StaticResource Brush.Sub}"
+                           FontSize="12"
+                           VerticalAlignment="Bottom"
+                           Margin="12,0,0,2" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Ellipse Width="10" Height="10" Margin="0,0,6,0"
+                         Fill="{Binding IsConnected, Converter={StaticResource ConnLamp}}" />
+                <TextBlock Text="{Binding StatusText}" Foreground="{StaticResource Brush.Sub}" VerticalAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <!-- 连接设置 -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <WrapPanel Grid.Row="0">
+                    <TextBlock Text="服务器 IP" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="120" AutomationProperties.Name="服务器IP" />
+
+                    <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="62" AutomationProperties.Name="端口" />
+
+                    <TextBlock Text="协议" Style="{StaticResource CaptionStyle}" />
+                    <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex}" Width="104" />
+
+                    <TextBlock Text="目标节点" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Text="{Binding DestinationNodeText, UpdateSourceTrigger=PropertyChanged}" Width="48" ToolTip="PLC 的 FINS 节点号，一般等于 IP 末位" />
+
+                    <TextBlock Text="本机节点" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Text="{Binding SourceNodeText, UpdateSourceTrigger=PropertyChanged}" Width="48" ToolTip="0 表示由 PLC 自动分配" />
+
+                    <TextBlock Text="轮询(ms)" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Text="{Binding PeriodText, UpdateSourceTrigger=PropertyChanged}" Width="62" Margin="0" />
+
+                    <CheckBox Content="自动重连" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center" Margin="14,0,8,0"
+                              ToolTip="通讯中断后按设定间隔自动重连" />
+                    <TextBlock Text="重连间隔(s)" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Text="{Binding ReconnectIntervalSeconds, UpdateSourceTrigger=LostFocus}" Width="44" Margin="0"
+                             ToolTip="最小 5 秒，输入小于 5 会按 5 处理" />
+                    <TextBlock Text="次数(0=一直尝试)" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Text="{Binding ReconnectMaxAttempts, UpdateSourceTrigger=LostFocus}" Width="44" Margin="0"
+                             ToolTip="0 表示一直尝试；负数按 0 处理" />
+                </WrapPanel>
+
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+                    <Button Content="连接" Command="{Binding ConnectCommand}" Style="{StaticResource AccentButtonStyle}" />
+                    <Button Content="断开" Command="{Binding DisconnectCommand}" />
+                    <Button Content="开始轮询" Command="{Binding StartPollCommand}" />
+                    <Button Content="停止轮询" Command="{Binding StopPollCommand}" />
+                    <Button Content="读一次" Command="{Binding ReadOnceCommand}" />
+                    <Button Content="保存变量表" Command="{Binding SaveTagsCommand}" Margin="0" />
+                    <CheckBox Content="显示日志" IsChecked="{Binding IsLogVisible}" VerticalAlignment="Center" Margin="14,0,0,0"
+                              ToolTip="显示/隐藏底部运行日志面板" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 主选项卡 -->
+        <TabControl Grid.Row="2" x:Name="MainTabs" SelectionChanged="OnTabSelectionChanged" Background="Transparent" BorderThickness="0">
+
+            <!-- 轴控制 -->
+            <TabItem Header="轴控制">
+                <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <views:AxisPanel DataContext="{Binding AxisA}" Margin="0,0,7,0" />
+                    <views:AxisPanel Grid.Column="1" DataContext="{Binding AxisB}" Margin="7,0,0,0" />
+                </Grid>
+            </TabItem>
+
+            <!-- 实时曲线 -->
+            <TabItem Header="实时曲线">
+                <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <WrapPanel Grid.Row="0" Margin="0,0,0,8">
+                            <TextBlock Text="显示轴" Style="{StaticResource CaptionStyle}" />
+                            <ComboBox ItemsSource="{Binding CurveAxes}" SelectedIndex="{Binding CurveAxisIndex}" Width="90" />
+                            <CheckBox Content="暂停曲线" IsChecked="{Binding IsCurvePaused}" VerticalAlignment="Center" Margin="6,0,10,0"
+                                      ToolTip="暂停后波形保留；测试序列停止时会继续采集 10 秒再自动暂停" />
+                            <CheckBox Content="自动跟随" IsChecked="{Binding SelectedCurve.AutoFollow, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,10,0"
+                                      ToolTip="勾选时 5 分钟窗口随最新数据滚动并自动缩放；滚轮缩放/拖拽平移会自动取消，重新勾选恢复全览" />
+                            <Button Content="清空曲线" Command="{Binding ClearCurveCommand}" />
+                            <TextBlock Text="{Binding CurveStatusText}" Foreground="#4FC1FF" VerticalAlignment="Center" Margin="8,0,0,0" />
+                            <TextBlock Text="（ScottPlot · 时间轴从 0s 开始动态计时，满 5 分钟后滑动 · 单图最多 1万点自动降采样，放大回原始精度 · 滚轮缩放/拖拽后自动进入手动查看 · 勾选“自动跟随”恢复动态时间轴）"
+                                       Foreground="{StaticResource Brush.Sub}" VerticalAlignment="Center" Margin="14,0,0,0" />
+                        </WrapPanel>
+
+                        <controls:TrendChart Grid.Row="1" DataContext="{Binding SelectedCurve}" MinHeight="0" />
+                    </Grid>
+                </Border>
+            </TabItem>
+
+            <!-- 变量监视 -->
+            <TabItem Header="变量监视">
+                <Grid Margin="0,10,0,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <DataGrid ItemsSource="{Binding Tags}" SelectedItem="{Binding SelectedTag}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="变量名" Binding="{Binding Name}" Width="215" />
+                            <DataGridTextColumn Header="类型" Binding="{Binding TypeText}" Width="105" />
+                            <DataGridTextColumn Header="CODESYS 地址 → FINS" Binding="{Binding AddressText}" Width="275" />
+                            <DataGridTextColumn Header="方向" Binding="{Binding DirectionText}" Width="60" />
+                            <DataGridTextColumn Header="当前值" Binding="{Binding ValueText}" Width="240" />
+                            <DataGridTextColumn Header="更新时间" Binding="{Binding UpdatedText}" Width="100" />
+                            <DataGridTextColumn Header="说明" Binding="{Binding Tag.Description}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,10,0,0">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="选中变量" Style="{StaticResource CaptionStyle}" />
+                            <TextBlock Text="{Binding SelectedTag.Name, FallbackValue=—, TargetNullValue=—}"
+                                       Width="200" VerticalAlignment="Center" />
+                            <TextBlock Text="写入值" Style="{StaticResource CaptionStyle}" Margin="16,0,6,0" />
+                            <TextBox Text="{Binding WriteValueText, UpdateSourceTrigger=PropertyChanged}" Width="150"
+                                     ToolTip="BOOL 用 true/false，数组用逗号分隔" />
+                            <Button Content="写入" Command="{Binding WriteSelectedCommand}" Style="{StaticResource AccentButtonStyle}" Margin="6,0,8,0" />
+                            <Button Content="脉冲 200ms" Command="{Binding PulseSelectedCommand}" />
+                            <Button Content="刷新" Command="{Binding ReadOnceCommand}" Margin="0" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <!-- 地址诊断 -->
+            <TabItem Header="地址诊断">
+                <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Brush.Sub}" Margin="0,0,0,12"
+                                   Text="用于核对 CODESYS %M 地址到 FINS 区域/字地址的映射：例如变量表里 fAAxisTargetPosition(%ML1001) 换算为 D 区 4004 字，可在下方直接读 D4004 校验是否同值。若整段数据错位，优先检查 PLC 侧 %M 内存映射到哪个区域（D/W/CIO）。" />
+                        <WrapPanel>
+                            <TextBlock Text="区域" Style="{StaticResource CaptionStyle}" />
+                            <ComboBox ItemsSource="{Binding Areas}" SelectedItem="{Binding ProbeArea}" Width="120" />
+                            <TextBlock Text="字地址" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding ProbeWord, UpdateSourceTrigger=PropertyChanged}" Width="90" />
+                            <TextBlock Text="字数" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding ProbeCount, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+                            <Button Content="读取" Command="{Binding ProbeReadCommand}" Style="{StaticResource AccentButtonStyle}" />
+                            <TextBlock Text="写一个字(HEX)" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
+                            <TextBox Text="{Binding ProbeWriteValue, UpdateSourceTrigger=PropertyChanged}" Width="90" />
+                            <Button Content="写入" Command="{Binding ProbeWriteCommand}" Margin="0" />
+                            <Button Content="协议自检（自动试节点/区域）" Command="{Binding ProbeProtocolCommand}"
+                                    Margin="12,0,0,0"
+                                    ToolTip="逐个尝试 目标节点 × 源节点 × 区域代码 组合，找到能通的就回填参数并重连"
+                                    AutomationProperties.Name="协议自检" />
+                        </WrapPanel>
+                        <TextBox Text="{Binding ProbeResult, Mode=OneWay}" IsReadOnly="True" Margin="0,12,0,0" Height="260"
+                                 AcceptsReturn="True" TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 FontFamily="Consolas" FontSize="12" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <!-- 测试序列 -->
+            <TabItem Header="测试序列">
+                <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Brush.Sub}" Margin="0,0,0,12"
+                                   Text="后台程序（Fins.Core.Sequencing）按 config/test-sequence.json 逐步执行：写目标值 → 按钮脉冲 → 等待反馈到位 → 判定公差，并按「轮数」整条循环（0 = 一直往返，点取消停止）。序列与界面解耦，命令行 Fins.BackendHost 可直接跑同一条脚本。" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <Button Content="运行测试序列" Command="{Binding RunSequenceCommand}" Style="{StaticResource AccentButtonStyle}" />
+                            <Button Content="取消" Command="{Binding CancelSequenceCommand}" />
+                            <TextBlock Text="轮数" Style="{StaticResource CaptionStyle}" Margin="12,0,4,0" />
+                            <TextBox Text="{Binding RepeatCountText, UpdateSourceTrigger=PropertyChanged}" Width="70"
+                                     AutomationProperties.Name="循环轮数"
+                                     ToolTip="1 = 只跑一遍；0 = 无限循环（轴 0↔100 一直往返，点取消停止）；N = 跑 N 轮" />
+                            <TextBlock Text="状态：" Style="{StaticResource CaptionStyle}" Margin="12,0,4,0" />
+                            <TextBlock Text="{Binding SequenceStatus}" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock Text="序列内容（config/test-sequence.json，可直接编辑后重启生效）" Foreground="{StaticResource Brush.Sub}" Margin="0,0,0,6" />
+                        <TextBox IsReadOnly="True" Height="230" AcceptsReturn="True" FontFamily="Consolas" FontSize="12"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Text="{Binding SequenceSampleText, Mode=OneTime}" />
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <!-- 运行日志 -->
+            <TabItem Header="运行日志">
+                <Grid Margin="0,10,0,0">
+                    <ListBox x:Name="LogListTab" ItemsSource="{Binding Logs}" Background="{StaticResource Brush.Input}"
+                             BorderBrush="{StaticResource Brush.Line}" FontFamily="Consolas" FontSize="12"
+                             ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Padding" Value="6,2" />
+                                <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="LogBd" Background="Transparent" Padding="{TemplateBinding Padding}">
+                                                <ContentPresenter />
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="LogBd" Property="Background" Value="#FF242B35" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+                </Grid>
+            </TabItem>
+
+            <!-- 更新记录 -->
+            <TabItem Header="更新记录">
+                <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
+                    <TextBlock TextWrapping="Wrap" Foreground="{StaticResource Brush.Text}" LineHeight="22">
+                        <Run Text="欧姆龙 FINS 变量测试台 · 更新记录" FontSize="14" FontWeight="SemiBold" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.5.6" FontWeight="Bold" Foreground="#4FC1FF" />  <Run Text="（当前版本）" Foreground="{StaticResource Brush.Sub}" />
+                        <LineBreak />
+                        <Run Text="· 实时曲线时间轴改为动态计时：从 0s 开始，按实际经过时间持续增长，满 5 分钟后窗口向前滑动（显示 100s~400s 这类绝对秒数）；清空曲线后重新从 0s 计时；刻度和缩放范围均可正常使用。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.5.5" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 实时曲线增加自适应降采样：每张子图最多绘制 10000 个点，超出时按时间分桶保留每桶最小/最大值（尖峰不丢）；放大后只取可视范围并恢复原始采样点，时间刻度随缩放自动细化。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.5.4" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 修复实时曲线无法缩放的问题：原因是不停刷新时每 100ms 重新 SetLimits 覆盖了用户缩放；现增加“自动跟随”开关，滚轮缩放/拖拽平移自动转入手动查看并保留缩放，重新勾选恢复 5 分钟全览与 Y 轴自适应。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.5.3" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 实时曲线改用开源绘图库 ScottPlot 5（MIT）：四张独立子图 2×2 排布，带坐标刻度、网格、当前值显示，支持滚轮缩放、拖拽平移、右键菜单自适应/导出图片。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.5.2" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 测试序列 waitUntil / assert 未显式配置 timeoutMs 时的默认超时由 10 秒改为 100 秒（100000 ms）。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.5.1" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 实时曲线时间窗口由 30 秒改为 5 分钟（最近 300 秒），保留更长的往返运动过程方便排查问题。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.5.0" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 新增“实时曲线”页签：按 A/B 轴分条带显示定位按钮回读（1/0）、写入的命令位置、命令速度、轴状态，30 秒滑动窗口，自动缩放，支持暂停/清空。" />
+                        <LineBreak />
+                        <Run Text="· 测试序列停止后曲线继续采集 10 秒再自动暂停，保留停止前后的波形方便排查问题；再次运行序列自动恢复采集。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.4.4" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 写入后增加回读校验：测试序列 write 步骤写后立即回读并输出实际值（不一致直接报错停止）；变量监视写入/脉冲立即回读刷新；使能/齿轮同步切换后回读校验。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.4.3" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 修复重连不上的问题：连接失败/超时时真正关闭底层 socket，避免后台残留连接占满 PLC 连接数；读写与连接串行化，防止同时收发打乱 FINS 报文；重连后先验证读数据成功才判定重连成功。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.4.2" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 修复重连问题：重连前先完全停止轮询并等待轮询循环退出，重连期间不再循环读取数据，忽略残留的轮询结果。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.4.1" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 使能按钮、齿轮同步按钮改为切换开关：读当前值后取反写入（当前 1 写 0，当前 0 写 1）。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.4.0" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 自动重连可配置：勾选开关，设置重连间隔（最小 5 秒）和次数（0 = 一直尝试）。" />
+                        <LineBreak />
+                        <Run Text="· 仅首次连接成功后异常断开才自动重连；首次连接失败不重连，手动断开不重连。" />
+                        <LineBreak />
+                        <Run Text="· 新增底部常驻“运行日志”面板（可勾选“显示日志”开关），日志最新在下自动滚动。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.3.0" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 使能按钮改为只写 1 并保持，不再写 1 后写 0。" />
+                        <LineBreak />
+                        <Run Text="· 变量监视轮询回读全部带 FINS 地址的变量（含写方向命令变量），方向列显示“写 / 回读”。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.2.0" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 增加通讯中断自动重连初版（轮询连续失败判定断线，重连后恢复轮询）。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.1.0" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 增加轴控制、变量监视、地址诊断、测试序列、运行日志页签，支持 GUI 与后台命令行共用协议栈。" />
+                        <LineBreak /><LineBreak />
+                        <Run Text="v1.0.0" FontWeight="Bold" Foreground="#4FC1FF" />
+                        <LineBreak />
+                        <Run Text="· 初版 FINS/TCP 测试台（引入开源库 POmronFinsTCP.Net）。" />
+                    </TextBlock>
+                </Border>
+            </TabItem>
+        </TabControl>
+
+        <!-- 底部运行日志面板（所有标签页可见，最新在上） -->
+        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Margin="0,10,0,0"
+                Visibility="{Binding IsLogVisible, Converter={StaticResource BoolToVisibility}}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="140" />
+                </Grid.RowDefinitions>
+                <Grid Grid.Row="0">
+                    <TextBlock Text="运行日志（最新在下，含连接/重连/读写/报错）" Foreground="{StaticResource Brush.Sub}" Margin="0,0,0,6" />
+                    <Button Content="清空日志" Command="{Binding ClearLogsCommand}" HorizontalAlignment="Right" />
+                </Grid>
+                <ListBox x:Name="LogListPanel" Grid.Row="1" ItemsSource="{Binding Logs}" Background="{StaticResource Brush.Input}"
+                         BorderBrush="{StaticResource Brush.Line}" FontFamily="Consolas" FontSize="12"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="6,2" />
+                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <Border Background="Transparent" Padding="{TemplateBinding Padding}">
+                                            <ContentPresenter />
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                </ListBox>
+            </Grid>
+        </Border>
+
+        <!-- 状态栏 -->
+        <Grid Grid.Row="4" Margin="0,10,0,0">
+            <TextBlock Text="{Binding FooterText}" Foreground="{StaticResource Brush.Sub}" FontSize="12" />
+            <TextBlock Text="{Binding ConfigPathText}" Foreground="#FF6C7686" FontSize="11"
+                       HorizontalAlignment="Right" />
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BatchPrinter 批量打印软件 · 功能与程序框架</title>
+<style>
+:root{--accent:#f97316;}
+*{box-sizing:border-box}
+body{margin:0;background:#12151a;color:#d8dee9;font-family:"Microsoft YaHei","Segoe UI",sans-serif;line-height:1.75}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+header{background:linear-gradient(135deg,#1b212a,#161a20);border:1px solid #2a313c;border-left:5px solid var(--accent);border-radius:12px;padding:22px 26px;margin-bottom:22px}
+h1{margin:0 0 8px;font-size:26px;color:#fff;letter-spacing:.5px}
+.sub{color:#8b97a8;font-size:13px}
+.tag{display:inline-block;background:#202733;border:1px solid #333d4d;color:#a9bad2;border-radius:20px;padding:2px 12px;font-size:12px;margin:6px 8px 0 0}
+h2{font-size:19px;margin:30px 0 12px;padding-left:12px;border-left:4px solid var(--accent);color:#fff}
+h3{font-size:15px;margin:18px 0 8px;color:#cfe0f5}
+.card{background:#1a1f27;border:1px solid #2a313c;border-radius:10px;padding:18px 20px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+ul{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+code{background:#11151b;border:1px solid #2a313c;border-radius:4px;padding:1px 6px;color:#ffb86c;font-family:Consolas,monospace;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid #2c3440;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#202733;color:#9fd0ff}
+tr:nth-child(even) td{background:#181d24}
+.diagram{background:#141920;border:1px dashed #344052;border-radius:12px;padding:22px;margin:14px 0;overflow-x:auto}
+.layer{background:#1d242e;border:1px solid #344052;border-radius:9px;padding:12px 14px;margin:0 auto;max-width:1000px}
+.layer .lt{font-size:12px;color:var(--accent);font-weight:bold;letter-spacing:1px;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.box{flex:1 1 170px;background:#161b22;border:1px solid #334154;border-radius:8px;padding:10px 12px;min-width:160px}
+.box b{display:block;color:#eaf2ff;font-size:13.5px;margin-bottom:3px}
+.box span{color:#8fa0b5;font-size:12px;display:block}
+.box.accent{border-color:var(--accent);box-shadow:0 0 0 1px rgba(255,255,255,.02) inset}
+.arrow{text-align:center;color:var(--accent);font-size:20px;line-height:26px;margin:2px 0}
+.arrow small{font-size:11px;color:#8090a5;margin-left:6px}
+.cols{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
+.cols>.col{flex:1 1 280px}
+.note{color:#93a3b8;font-size:12.5px}
+.pill{display:inline-block;background:#243043;color:#9fd0ff;border-radius:6px;padding:2px 9px;font-size:12px;margin-right:6px}
+a{color:#6db6ff;text-decoration:none}
+footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>BatchPrinter 批量打印软件</h1>
+  <div class="sub">版本 v1.5.0 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装</div>
+  <div><span class="tag">批量打印</span><span class="tag">PDF 原样直打</span><span class="tag">文件夹递归扫描</span><span class="tag">报销票据识别</span><span class="tag">深色工业风</span></div>
+</header>
+<p><a href="../软件功能说明.html">← 返回软件总览</a></p>
+
+<h2>一、目录内容</h2>
+<div class="card">
+  <table>
+    <tr><th>文件 / 目录</th><th>说明</th></tr>
+    <tr><td><code>BatchPrinter.exe</code></td><td>主程序，可执行文件</td></tr>
+    <tr><td><code>PDFtoPrinter_m.exe</code>、<code>PDF-XChange Viewer Settings.dat</code></td><td>PDF 直打依赖，必须与主程序同目录</td></tr>
+    <tr><td><code>BatchPrinter-src.zip</code></td><td>工程源码压缩包</td></tr>
+    <tr><td><code>BatchPrinter-可执行版.zip</code></td><td>可执行版打包</td></tr>
+    <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
+  </table>
+</div>
+
+<h2>二、主要功能</h2>
+<div class="grid">
+  <div class="card"><h3>文档与文件夹</h3><ul>
+    <li>添加 PDF、图片（png/jpg/jpeg/bmp/tif/tiff）、Office（doc/docx/xls/xlsx/ppt/pptx）、txt</li>
+    <li>文件夹支持多选，自动递归扫描所有子文件夹</li>
+    <li>全选、取消全选、移除勾选、清空列表</li>
+  </ul></div>
+  <div class="card"><h3>打印设置与打印机</h3><ul>
+    <li>自动列出打印机，默认选中系统默认打印机，可打开驱动属性窗口</li>
+    <li>份数、纸张、方向、单双面（默认单面）、PDF 直接打印开关</li>
+  </ul></div>
+  <div class="card"><h3>PDF 打印</h3><ul>
+    <li>默认用 NuGet 库 PDFtoPrinter 直接打印原始 PDF，不转图片</li>
+    <li>直打失败自动回退 PDFium 渲染打印（300 DPI）</li>
+  </ul></div>
+  <div class="card"><h3>文件夹分隔页</h3><ul>
+    <li>一个文件夹的文档打印完且后面还有另一个文件夹的文档时，自动插入 1 张空白纸分隔（单面、1 份）</li>
+    <li>最后一个文件夹后不插页，单独添加的文档不插页</li>
+  </ul></div>
+  <div class="card"><h3>报销打印</h3><ul>
+    <li>优先扫描 PDF 前 3 页文本内容识别：专票（增值税专用发票/专用发票/专票）、火车票（铁路电子客票/火车票/12306/中国铁路/铁路客票）、飞机票（航空运输电子客票行程单/电子客票/民航/机票/飞机票/航班）</li>
+    <li>非 PDF 或文本未命中时回退文件名关键字</li>
+    <li>命中自动打印 2 份，日志记录识别结果</li>
+  </ul></div>
+  <div class="card"><h3>日志 / 版本</h3><ul>
+    <li>底部运行日志实时显示，最新在底部自动滚动，可显示/隐藏、清空</li>
+    <li>标题栏显示版本号，更新记录页查看各版本修改原因</li>
+  </ul></div>
+</div>
+
+<h2>三、程序框架图</h2>
+<div class="diagram">
+  <div class="layer">
+    <div class="lt">界面层 · Views</div>
+    <div class="row">
+      <div class="box accent"><b>MainWindow.xaml</b><span>工具栏、打印任务页、更新记录页、底部日志面板</span></div>
+      <div class="box"><b>PrintSettingsWindow.xaml</b><span>打印设置对话框</span></div>
+      <div class="box"><b>App.xaml</b><span>应用入口、全局深色工业风样式资源</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>数据绑定 · 命令 ICommand</small></div>
+  <div class="layer">
+    <div class="lt">视图模型层 · ViewModels / Mvvm</div>
+    <div class="row">
+      <div class="box accent"><b>MainViewModel</b><span>文档/文件夹添加与递归扫描、打印流程编排、报销识别、分隔页判断、日志集合、版本与更新记录</span></div>
+      <div class="box"><b>PrintSettingsViewModel</b><span>打印设置窗口状态与确认</span></div>
+      <div class="box"><b>Mvvm</b><span>ObservableObject、RelayCommand / AsyncRelayCommand、InvertBooleanConverter</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>调用业务服务</small></div>
+  <div class="layer">
+    <div class="lt">服务层 · Services</div>
+    <div class="row">
+      <div class="box"><b>PrinterService</b><span>枚举打印机、默认打印机、打开打印属性</span></div>
+      <div class="box accent"><b>PrintEngine</b><span>PDFtoPrinter 直打 / PDFium 回退、WPF XPS 渲染打印图片、空白分隔页、临时修改并恢复打印票（单面/纸张/方向）、Office/txt 走系统 printto</span></div>
+      <div class="box"><b>PdfTextExtractor</b><span>PdfPig 提取 PDF 前 3 页文本</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>使用数据模型</small></div>
+  <div class="layer">
+    <div class="lt">模型层 · Models</div>
+    <div class="row">
+      <div class="box"><b>PrintJobItem</b><span>路径、文件名、来源文件夹、是否 PDF/图片、状态、消息</span></div>
+      <div class="box"><b>PrintSettings</b><span>份数、纸张、方向、单双面、PDF 直打、Clone/CopyFrom</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇</div>
+  <div class="layer">
+    <div class="lt">外部依赖与输出</div>
+    <div class="row">
+      <div class="box"><b>NuGet 库</b><span>PDFtoPrinter 1.5.6 · PDFtoImage 6.1.0 · PdfPig 0.1.16</span></div>
+      <div class="box accent"><b>Windows 打印系统 → 打印机</b><span>通过 WPF PrintQueue / PrintTicket 与 PDFtoPrinter 输出</span></div>
+    </div>
+  </div>
+</div>
+<div class="card note"><b>关键流程：</b>添加文档/文件夹 → MainViewModel 收集 PrintJobItem（记录来源文件夹）→ 点击开始打印 → 按列表顺序逐项打印；开启“报销打印”时先由 PdfTextExtractor 读 PDF 文本识别票据（未命中回退文件名），命中则 Copies=2 → 某个文件夹最后一项打印完且下一项属于不同文件夹时插入 1 张空白分隔页 → PrintEngine 输出到打印机 → 状态与日志通过数据绑定更新界面。</div>
+<footer>AI生成软件 · 软件功能与程序框架说明</footer>
+</div></body></html>

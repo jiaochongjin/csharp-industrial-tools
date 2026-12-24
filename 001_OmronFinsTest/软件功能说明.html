@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OmronFinsTest 功能与程序框架</title>
+<style>
+:root{--accent:#4fc1ff;}
+*{box-sizing:border-box}
+body{margin:0;background:#12151a;color:#d8dee9;font-family:"Microsoft YaHei","Segoe UI",sans-serif;line-height:1.75}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+header{background:linear-gradient(135deg,#1b212a,#161a20);border:1px solid #2a313c;border-left:5px solid var(--accent);border-radius:12px;padding:22px 26px;margin-bottom:22px}
+h1{margin:0 0 8px;font-size:26px;color:#fff;letter-spacing:.5px}
+.sub{color:#8b97a8;font-size:13px}
+.tag{display:inline-block;background:#202733;border:1px solid #333d4d;color:#a9bad2;border-radius:20px;padding:2px 12px;font-size:12px;margin:6px 8px 0 0}
+h2{font-size:19px;margin:30px 0 12px;padding-left:12px;border-left:4px solid var(--accent);color:#fff}
+h3{font-size:15px;margin:18px 0 8px;color:#cfe0f5}
+.card{background:#1a1f27;border:1px solid #2a313c;border-radius:10px;padding:18px 20px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+ul{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+code{background:#11151b;border:1px solid #2a313c;border-radius:4px;padding:1px 6px;color:#ffb86c;font-family:Consolas,monospace;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid #2c3440;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#202733;color:#9fd0ff}
+tr:nth-child(even) td{background:#181d24}
+.diagram{background:#141920;border:1px dashed #344052;border-radius:12px;padding:22px;margin:14px 0;overflow-x:auto}
+.layer{background:#1d242e;border:1px solid #344052;border-radius:9px;padding:12px 14px;margin:0 auto;max-width:1000px}
+.layer .lt{font-size:12px;color:var(--accent);font-weight:bold;letter-spacing:1px;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.box{flex:1 1 170px;background:#161b22;border:1px solid #334154;border-radius:8px;padding:10px 12px;min-width:160px}
+.box b{display:block;color:#eaf2ff;font-size:13.5px;margin-bottom:3px}
+.box span{color:#8fa0b5;font-size:12px;display:block}
+.box.accent{border-color:var(--accent);box-shadow:0 0 0 1px rgba(255,255,255,.02) inset}
+.arrow{text-align:center;color:var(--accent);font-size:20px;line-height:26px;margin:2px 0}
+.arrow small{font-size:11px;color:#8090a5;margin-left:6px}
+.cols{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
+.cols>.col{flex:1 1 280px}
+.note{color:#93a3b8;font-size:12.5px}
+.pill{display:inline-block;background:#243043;color:#9fd0ff;border-radius:6px;padding:2px 9px;font-size:12px;margin-right:6px}
+a{color:#6db6ff;text-decoration:none}
+footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>OmronFinsTest 欧姆龙 FINS 变量测试台</h1>
+  <div class="sub">版本 v1.5.6 · C# / .NET 10 / WPF / MVVM / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59</div>
+  <div><span class="tag">FINS/TCP</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">变量轮询</span><span class="tag">地址诊断</span><span class="tag">测试序列</span><span class="tag">自动重连</span></div>
+</header>
+<p><a href="../软件功能说明.html">← 返回软件总览</a></p>
+
+<h2>一、目录内容</h2>
+<div class="card">
+  <table>
+    <tr><th>文件 / 目录</th><th>说明</th></tr>
+    <tr><td><code>界面_FinsTestApp\Fins.TestApp.exe</code></td><td>WPF 测试界面（主程序）</td></tr>
+    <tr><td><code>后台_FinsBackendHost\Fins.BackendHost.exe</code></td><td>后台 / 命令行控制程序</td></tr>
+    <tr><td><code>界面_FinsTestApp\config\</code>、<code>后台_FinsBackendHost\config\</code></td><td>配置目录，互不影响：tags.json、connection.json、test-sequence*.json</td></tr>
+    <tr><td><code>OmronFinsTest-FINS测试台.zip</code></td><td>工程源码压缩包</td></tr>
+    <tr><td><code>OmronFinsTest-可执行版.zip</code></td><td>可执行版打包</td></tr>
+    <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
+  </table>
+</div>
+
+<h2>二、主要功能</h2>
+<div class="grid">
+  <div class="card"><h3>连接与自动重连</h3><ul>
+    <li>FINS/TCP 连接欧姆龙 PLC，可设置 IP、端口（默认 9600）、目标节点/源节点</li>
+    <li>可勾选自动重连，设置重连间隔（最小 5 秒）与最大次数（0 = 一直尝试）</li>
+    <li>仅首次连接成功后异常断开才自动重连；首次连接失败、手动断开不重连</li>
+    <li>重连前先完全停止轮询并等待轮询退出，重连期间不循环读数据；重连后先验证读数据成功才算成功；读写与连接串行化，失败关闭底层 socket</li>
+  </ul></div>
+  <div class="card"><h3>轮询与变量监视</h3><ul>
+    <li>后台周期读取全部带 FINS 地址的变量，显示实时值、状态与通讯周期</li>
+    <li>变量表选中写入、脉冲输出、保存 tags.json</li>
+  </ul></div>
+  <div class="card"><h3>A/B 双轴控制</h3><ul>
+    <li>使能、停止、复位、设定位置、定位移动、齿轮同步</li>
+    <li>使能、齿轮同步为切换开关：读当前值后取反写入（1 写 0，0 写 1）</li>
+    <li>目标位置/速度下发，双轴实时反馈</li>
+  </ul></div>
+  <div class="card"><h3>地址诊断</h3><ul>
+    <li>按区域（D / W / CIO / H / A）+ 字地址读原始字 HEX</li>
+    <li>区域自检：自动探测五个区，找出 %M 实际所在区并修正变量表后重连</li>
+  </ul></div>
+  <div class="card"><h3>测试序列</h3><ul>
+    <li>JSON 序列步骤：write / pulse / delay / waitUntil / assert / log</li>
+    <li>界面可设运行轮数：0 无限循环（可取消）、N 运行 N 轮</li>
+    <li>典型示例：A/B 双轴同步 0↔50 往返，到位后定位按钮写 0，等待 1 秒再发下一个位置，速度 15，未显式配置 timeoutMs 时默认等待超时 100 秒</li>
+  </ul></div>
+  <div class="card"><h3>实时曲线（ScottPlot 5 开源库）</h3><ul>
+    <li>2×2 子图显示：定位按钮回读、命令位置、命令速度、轴状态，各图独立自动缩放 Y 轴</li>
+    <li>时间轴从 0s 开始按实际经过时间动态增长，未满 5 分钟显示 0 ~ 当前秒数，满 5 分钟后窗口向前滑动（例如 100s ~ 400s），清空曲线后重新从 0s 计时；每张子图最多绘制 10000 个点，超出时按时间分桶保留每桶最小/最大值（尖峰不丢），放大后只取可视范围并恢复原始采样点、时间刻度自动细化；支持滚轮缩放、拖拽平移、右键自适应/保存图片；缩放或拖拽后自动取消“自动跟随”并保留缩放范围，重新勾选恢复动态时间轴</li>
+    <li>测试序列停止后曲线继续采集 10 秒再自动暂停，保留停止前后波形方便排查；再次运行序列自动恢复</li>
+  </ul></div>
+  <div class="card"><h3>日志与版本</h3><ul>
+    <li>底部日志面板最新在下自动滚动，可显示/隐藏、清空</li>
+    <li>标题栏显示版本号，更新记录页展示各版本修改原因</li>
+  </ul></div>
+</div>
+
+<h2>三、程序框架图</h2>
+<div class="diagram">
+  <div class="cols">
+    <div class="col layer">
+      <div class="lt">界面进程 · Fins.TestApp（WPF MVVM）</div>
+      <div class="row">
+        <div class="box"><b>Views</b><span>MainWindow.xaml · AxisPanel.xaml</span></div>
+        <div class="box accent"><b>ViewModels</b><span>MainViewModel（连接/重连/轮询/诊断/序列/日志）· CurveViewModel · AxisViewModel · TagRowViewModel</span></div>
+        <div class="box"><b>Controls / Infrastructure</b><span>TrendChart（基于 ScottPlot 5 的 2×2 实时曲线）</span></div>
+      </div>
+      <div class="arrow">⬇<small>调用</small></div>
+    </div>
+    <div class="col layer">
+      <div class="lt">命令行宿主 · Fins.BackendHost</div>
+      <div class="row">
+        <div class="box accent"><b>Program / CliOptions</b><span>交互命令与 --script 序列、watch、read/write/axis/probe</span></div>
+      </div>
+      <div class="arrow">⬇<small>复用</small></div>
+    </div>
+  </div>
+  <div class="arrow">⬇</div>
+  <div class="layer">
+    <div class="lt">核心类库 · Fins.Core（与界面无关）</div>
+    <div class="row">
+      <div class="box"><b>Plc</b><span>OmronPlcChannel 变量级读写、PlcPollingService 后台轮询（PeriodicTimer）</span></div>
+      <div class="box accent"><b>Fins</b><span>FinsClient（封装库、超时、串行化、socket 清理）、FinsOptions、FinsProtocol、OmronValueCodec、ProtocolProbe</span></div>
+      <div class="box"><b>Tags</b><span>PlcTag、TagCatalog、TagSnapshot</span></div>
+      <div class="box"><b>Control</b><span>AxisControlService 轴命令</span></div>
+      <div class="box"><b>Sequencing</b><span>TestSequence 模型、TestSequenceRunner 步骤执行器</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>协议收发</small></div>
+  <div class="layer">
+    <div class="lt">协议层与设备</div>
+    <div class="row">
+      <div class="box"><b>POmronFinsTCP.Net 3.4.1（MIT）</b><span>EtherNetPLC.Link / ReadWords / WriteWords / Close</span></div>
+      <div class="box accent"><b>欧姆龙 PLC</b><span>FINS/TCP 端口 9600 · CIO / W / H / A / D 区</span></div>
+    </div>
+  </div>
+</div>
+<div class="card note"><b>线程与并发：</b>WPF Dispatcher 负责 UI 更新；轮询运行在后台 Task + PeriodicTimer；所有 FINS 连接/读写经 FinsClient 内部 SemaphoreSlim 串行；重连与轮询通过取消令牌和状态标志协同。</div>
+<footer>AI生成软件 · 软件功能与程序框架说明</footer>
+</div></body></html>

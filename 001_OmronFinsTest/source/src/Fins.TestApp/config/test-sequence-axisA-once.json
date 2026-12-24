@@ -1,0 +1,25 @@
+{
+  "name": "轴A 点位往返测试",
+  "description": "先使能，再走 50 mm 到位判定，最后回 0 位。坐标单位与 PLC 侧一致。单次执行（repeat=1）。",
+  "repeat": 1,
+  "steps": [
+    { "kind": "log", "note": "=== 轴A 测试开始 ===" },
+    { "kind": "assert", "tag": "xAAxisError", "condition": "falsy", "tolerance": 0.5, "note": "开始前不允许有故障" },
+
+    { "kind": "write", "tag": "fAAxisTargetVelocity", "value": "10" },
+    { "kind": "write", "tag": "fAAxisTargetPosition", "value": "50" },
+    { "kind": "pulse", "tag": "xAAxisPowerBtn", "holdMs": 200 },
+    { "kind": "waitUntil", "tag": "xAAxisPowerON", "condition": "truthy", "timeoutMs": 5000, "pollMs": 100 },
+
+    { "kind": "pulse", "tag": "xAAxisMovePosition", "holdMs": 200 },
+    { "kind": "waitUntil", "tag": "fAAxisFeedbackPosition", "index": 0, "condition": "reached", "value": "50", "tolerance": 0.05, "timeoutMs": 15000, "pollMs": 100 },
+    { "kind": "assert", "tag": "fAAxisFeedbackPosition", "index": 0, "condition": "==", "value": "50", "tolerance": 0.1 },
+    { "kind": "log", "note": "已到位 50" },
+
+    { "kind": "write", "tag": "fAAxisTargetPosition", "value": "0" },
+    { "kind": "pulse", "tag": "xAAxisMovePosition", "holdMs": 200 },
+    { "kind": "waitUntil", "tag": "fAAxisFeedbackPosition", "index": 0, "condition": "reached", "value": "0", "tolerance": 0.05, "timeoutMs": 15000, "pollMs": 100 },
+    { "kind": "assert", "tag": "xAAxisError", "condition": "falsy", "tolerance": 0.5 },
+    { "kind": "log", "note": "=== 轴A 测试通过 ===" }
+  ]
+}

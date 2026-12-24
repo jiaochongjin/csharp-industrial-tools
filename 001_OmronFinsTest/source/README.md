@@ -1,0 +1,236 @@
+# 欧姆龙 FINS 变量测试台（C# / WPF / MVVM）
+
+用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。
+
+![轴控制页](docs/screenshot-axis.png)
+
+## 1. 目录结构
+
+```
+OmronFinsTest.sln
+src/Fins.Core            协议与业务核心库（无 UI 依赖，net10.0）
+    Fins/                FINS 帧编解码、TCP/UDP 传输、错误码
+    Tags/                变量模型、默认变量表、值格式化
+    Plc/                 OmronPlcChannel（读写/脉冲/批量）、PlcPollingService（后台轮询）
+    Control/             AxisControlService（按 A/B 轴语义封装命令）
+    Sequencing/          测试序列模型与执行器（可扩展步骤）
+src/Fins.TestApp         WPF MVVM 测试界面（net10.0-windows）
+    ViewModels/          MainViewModel / AxisViewModel / TagRowViewModel
+    Views/               MainWindow / AxisPanel
+    Infrastructure/      ObservableObject / RelayCommand / AsyncRelayCommand / 转换器
+src/Fins.BackendHost     控制台后台程序（net10.0），脚本模式 + 交互命令行
+docs/                    界面截图
+```
+
+零 NuGet 依赖：FINS 协议、MVVM 基类、JSON 全部用 BCL 实现。
+
+## 2. 构建与运行
+
+```powershell
+cd OmronFinsTest
+dotnet build OmronFinsTest.sln
+```
+
+界面：
+
+```powershell
+src\Fins.TestApp\bin\Debug\net10.0-windows\Fins.TestApp.exe
+```
+
+后台程序：
+
+```powershell
+src\Fins.BackendHost\bin\Debug\net10.0\Fins.BackendHost.exe --host 192.168.250.1 --node 1
+```
+
+首次运行会在 exe 同级 `config\` 下生成 `tags.json`（变量表）与 `connection.json`（界面连接参数记忆）。
+
+## 3. 界面
+
+| 页签 | 用途 |
+| --- | --- |
+| 轴控制 | 轴 A / 轴 B 面板：使能（只写 TRUE 并保持）、停止、复位、设定位置、移动、齿轮同步（按钮类为 200 ms 脉冲），目标位置/速度下发，三轴反馈表（位置/转矩/速度/状态字）实时刷新 |
+| 变量监视 | 30 个变量的 CODESYS 地址 → FINS 地址对照、方向、当前值、更新时间；轮询会回读所有带 FINS 地址的变量（含写方向命令变量），写入后能看到实际值；可选中写入或脉冲 |
+| 地址诊断 | 任意区域 + 字地址读/写原始字，用于核对 PLC 实际内存映射 |
+| 测试序列 | 运行 `test-sequence.json`：可设「轮数」（1=一遍，0=一直循环），状态栏显示当前轮次，支持取消 |
+| 运行日志 | 通讯与操作日志（后台线程日志统一封送到 UI 线程） |
+
+连接区的按钮状态与顶部状态灯、"轮询周期/通讯错误/变量数"状态栏由 ViewModel 驱动，视图无代码逻辑。
+
+## 4. GVL_Fins → FINS 地址映射
+
+规则：CODESYS 直接地址按**字节偏移**编址，字地址 = 字节偏移 ÷ 2；落在奇数字节则该变量的位号 + 8。默认访问 **D 数据区（0x05）**。
+
+| 变量 | CODESYS | FINS（D 区） | 类型 | 字数 |
+| --- | --- | --- | --- | --- |
+| xAAxisPowerBtn | %MX100.0 | D50.00 | BOOL | - |
+| xAAxisStop | %MX100.1 | D50.01 | BOOL | - |
+| xAAxisReset | %MX10.2 | D5.02 | BOOL | - |
+| xAAxisSetPosition | %MX100.3 | D50.03 | BOOL | - |
+| xAAxisMovePosition | %MX100.4 | D50.04 | BOOL | - |
+| fAAxisTargetPosition | %ML1001 | D4004 | LREAL | 4 |
+| fAAxisTargetVelocity | %ML1002 | D4008 | LREAL | 4 |
+| xAAxisPowerON | %MX150.0 | D75.00 | BOOL | - |
+| xAAxisError | %MX150.1 | D75.01 | BOOL | - |
+| fAAxisFeedbackPosition[0..2] | %ML1500 | D6000 | LREAL×3 | 12 |
+| fAAxisFeedbackTorque[0..2] | %ML1510 | D6040 | LREAL×3 | 12 |
+| fAAxisFeedbackVelocity[0..2] | %ML1520 | D6080 | LREAL×3 | 12 |
+| iAAxisFeedbackState[0..2] | %ML1530 | D6120 | INT×3 | 3 |
+| iAAxisRunStep | 无 AT 地址 | 内部变量，不可读写 | INT | - |
+| xBAxisPowerBtn … xBAxisInGearBtn | %MX200.0…%MX200.5 | D100.00…D100.05 | BOOL | - |
+| fBAxisTargetPosition / Velocity | %ML2001 / %ML2002 | D8004 / D8008 | LREAL | 4 |
+| xBAxisPowerON / Error / InGear | %MX250.0/.1/.2 | D125.00/.01/.02 | BOOL | - |
+| fBAxisFeedbackPosition[0..3] | %ML2500 | D10000 | LREAL×4 | 16 |
+| fBAxisFeedbackTorque[0..3] | %ML2510 | D10040 | LREAL×4 | 16 |
+| fBAxisFeedbackVelocity[0..3] | %ML2520 | D10080 | LREAL×4 | 16 |
+| iBAxisFeedbackState[0..3] | %ML2530 | D10120 | INT×4 | 4 |
+
+两点必须按现场核对：
+
+1. **`xAAxisReset` 写的是 `%MX10.2`**，和相邻按钮的 `%MX100.x` 差了两个数量级，很可能是 GVL 里的笔误。程序按原图原样处理，若确认为 `%MX100.2`，改 `config\tags.json` 里的 `CodesysAddress` 即可。
+2. **`%M` 区在控制器里的落点**。CODESYS 的 `%M` 通常映射到 `%MW`（FINS W 工作区）；这里的默认表按 D 区换算，若你的控制器把 `%M` 映射到 W 区，把 `Area` 改成 `Work`（或用"地址诊断"页分别读 D/W 同一字地址，看哪个和 PLC 在线值一致）。区域可选 `Cio / Work / Holding / Auxiliary / Dm / Em0…EmF`。
+
+## 5. tags.json
+
+```json
+{
+  "Note": "说明文字，仅提示用",
+  "Tags": [
+    {
+      "Name": "fAAxisTargetPosition",
+      "DataType": "LReal",          // Bool / Int16 / Int32 / Real / LReal / String
+      "CodesysAddress": "%ML1001",
+      "Direction": "Write",         // Read / Write / ReadWrite
+      "ArrayLength": 1,
+      "Area": "Dm"
+    }
+  ]
+}
+```
+
+- 地址自动解析 `%[IQM][XBWDL]偏移.位`，并算出字地址与字数；`fAAxisFeedbackPosition` 这类数组按 `ArrayLength` 连续读取。
+- 地址与现场不一致时，可用 `WordAddressOverride` / `BitPositionOverride` 直接写死 FINS 字地址与位号，不必改 CODESYS 地址文本。
+- 界面上"保存变量表"会把当前表写回 `config\tags.json`；改完重启界面或点"刷新"生效。
+
+## 6. test-sequence.json
+
+序列由步骤数组描述，内置 6 种步骤：
+
+| Kind | 作用 | 主要字段 |
+| --- | --- | --- |
+| write | 写变量 | Tag, Value |
+| pulse | 写 TRUE→保持→写 FALSE（按钮脉冲） | Tag, HoldMs |
+| delay | 等待 | DelayMs |
+| waitUntil | 轮询直到条件成立或超时 | Tag, Condition, Value, Tolerance, TimeoutMs, PollMs |
+| assert | 判定，失败即终止 | Tag, Condition, Value, Tolerance |
+| log | 打印一行 | Note |
+
+条件（Condition）：`truthy / falsy / reached / == / != / >= / <= / > / <`，`reached` 等价于带容差的 `==`（数值）。
+
+**循环由序列级的两个字段控制**，一轮里写完整动作，循环交给它们：
+
+| 字段 | 含义 |
+| --- | --- |
+| `repeat` | 1 = 只跑一遍（默认）；0 = 无限循环，点「取消」/Ctrl+C 停止；N = 跑 N 轮 |
+| `repeatDelayMs` | 每轮之间的间隔，默认 0 |
+
+自带两个脚本：
+
+- `config/test-sequence.json`——**A/B 双轴 0 ↔ 100 往返循环**（`repeat: 0`，26 步/轮）：两轴同时使能 → 同时下发 100 并触发移动 → 等两轴都到位（公差 0.5、超时 30 s）→ 同时回 0 → 等到位 → 判定无故障。耐久/跑合测试直接跑它就一直在 0-100 之间来回，点「取消」停止。
+- `config/test-sequence-axisA-once.json`——原来的轴 A 单次点位往返（50 → 0），`repeat: 1`，留作单轴点检参考。
+
+界面上的「轮数」输入框会覆盖脚本里的 `repeat`：填 0 就是一直往返，填 20 就跑 20 轮后自动结束，状态栏实时显示第几轮。
+
+步骤写成数组，`value` 一律用字符串、数组变量用 `index` 指定元素：
+
+```json
+{ "kind": "write", "tag": "fAAxisTargetPosition", "value": "100" },
+{ "kind": "pulse", "tag": "xAAxisMovePosition", "holdMs": 200 },
+{ "kind": "waitUntil", "tag": "fAAxisFeedbackPosition", "index": 0, "condition": "reached",
+  "value": "100", "tolerance": 0.5, "timeoutMs": 30000, "pollMs": 50 }
+```
+
+想让两轴错开跑（不用同时），把 B 轴那一组步骤整体往后挪几步即可，序列是顺序执行的。
+
+## 7. 后台程序
+
+脚本模式（可用于产线自检、开机点检）：
+
+```powershell
+# 跑脚本自身的 repeat 设置（test-sequence.json 默认 0 = 一直往返，Ctrl+C 停止）
+Fins.BackendHost --host 192.168.250.1 --node 1 --script config/test-sequence.json
+
+# 只跑 20 轮往返
+Fins.BackendHost --host 192.168.250.1 --node 1 --script config/test-sequence.json --repeat 20
+
+# 强制无限循环，每轮之间停 5 s
+Fins.BackendHost --host 192.168.250.1 --node 1 --script config/test-sequence.json --loop --interval 5000
+
+# 单轴点检
+Fins.BackendHost --host 192.168.250.1 --node 1 --script config/test-sequence-axisA-once.json
+```
+
+交互模式（直接敲命令，`--help` 看全部）：
+
+```
+tags                        列出变量与 FINS 地址
+read fAAxisFeedbackPosition 读单个变量（数组按索引全部返回）
+readall                     读全部可读变量
+write fAAxisTargetPosition 120.5
+pulse xAAxisPowerBtn 200
+axis A power | stop | reset | setpos | move | gear
+axis A target 120.5 30      一次性下发目标位置与速度
+raw Dm 6000 12              按区域读原始字
+raww Dm 6000 0000000000000000   按 16 进制写原始字
+watch 500                   周期打印可读变量（watch off 停止）
+run [脚本路径]              执行序列
+exit
+```
+
+常用参数：`--host --port(9600) --protocol tcp|udp --node --source-node --timeout --tags --script --repeat --loop --interval`。
+
+## 8. 扩展
+
+新增步骤类型（例如"比对整段数组"）：
+
+```csharp
+sealed class CompareArrayStep : ISequenceStepHandler
+{
+    public string Kind => "compareArray";
+
+    public async Task ExecuteAsync(SequenceContext context, TestSequenceStep step, CancellationToken ct)
+    {
+        var tag = context.Channel.Catalog.Find(step.Tag!) ?? throw new ArgumentException(step.Tag);
+        var snapshot = await context.Channel.ReadTagAsync(tag, ct);
+        context.Log($"{step.Tag} = {snapshot.Text}");
+        if (!snapshot.Ok) throw new InvalidOperationException(snapshot.Error);
+    }
+}
+
+runner.Register(new CompareArrayStep());   // 之后 JSON 里 Kind 写 compareArray 即可
+```
+
+`SequenceContext` 还提供 `ReadAsync(变量名, ct)`、`CreateAxis("A")` 与 `Scalar(快照, 索引)`，自定义步骤里可直接复用轴命令层，不必重新拼地址。
+
+- 新变量：改 `tags.json`，或改 `TagCatalog.CreateDefault()` 让默认表跟上 GVL 变更。
+- 新协议变体（FINS/UDP 已支持，选 `--protocol udp` 或界面"协议"下拉）。
+- 新增轴：`AxisTags.Resolve` 按 `xA/xB` 前缀查找，命名沿用该前缀即可复用 `AxisControlService` 与轴面板。
+
+## 9. 已验证内容
+
+- 三个工程编译通过（0 错误 0 警告），.NET 10 / Windows 桌面运行时。
+- 协议层改为开源库 **POmronFinsTCP.Net 3.4.1**（MIT，github.com/ping9719/OmronFinsTCP.Net），自建模拟 FINS/TCP 服务器验证 16 项：握手与节点分配、D/W 区字读写、位读写（读字取位）、LREAL 与 INT 数组字序、EM 区拒绝提示、轴命令时序（使能锁存、移动写反馈、齿轮联动）、测试序列全流程通过。
+- 界面端到端联调：连接 → 轮询（周期 2 ms）→ 使能 → 下发目标位置 50/速度 25 → 移动到位置 → 反馈表刷新（见上方截图），后台程序同脚本 15 步全部通过、用时 0.62 s。
+- 循环能力：`--repeat 3` 跑 A/B 0-100 往返 3 轮（每轮 1.22 s，26 步）全部通过；`--loop` 无限循环连续跑到第 3 轮仍在继续；界面内「轮数=0」运行 9 轮后点「取消」，状态显示 `已取消（完成 9 轮）`，轮次计数与停止均正常。
+- **帧格式（以开源库实现为准）**：命令帧是 **12 字节 FINS 头**（ICF…SID 10 字节 + MRC/SRC 2 字节），参数紧随其后、**没有 MRES/SRES**；响应帧才是 14 字节头（多出 MRES/SRES），数据从第 15 字节开始，TCP 侧还要再加 8 字节 `FINS`+长度 前缀（即响应数据从第 30 字节开始）。
+- 真机排错史（三轮「0x1005 帧头错误」后改为开源实现）：
+  1. 自己按 16 字节响应头解析 → 真机回 `响应帧长度不足（14 字节）`，改为 14 字节头。
+  2. 误以为命令帧也要补 MRES/SRES，导致请求变成 14 字节头 + 参数，PLC 判定帧头错误，稳定返回 **0x1005**。
+  3. 区域码/节点也逐个试过（0x05 是错的，D 区是 0x82），仍未收敛；最终**放弃自写协议层，改为调用开源库**，上述帧格式与区域码全部以库内实现为准。
+- 开源库的两点已知限制（已在代码里兜住，需知悉）：
+  - `Link()` 会先做 ICMP ping，ping 不通直接返回 -1。若现场 PLC 禁 ping 但 9600 通，本程序会连不上——这是库的硬限制。
+  - 内部收发是同步阻塞、Read 无超时；本程序把每次调用放到线程池并加超时，超时即关连接，避免界面卡死。
+  - 位读写未走库的位区指令（0x02/0x31 各家解释不一致），改为「读整字 → 改位 → 写回」，因此**位写不是原子操作**，只适合点按钮这类同一个字由上位机独占的场合。
+  - 不支持 EM 扩展区（库只实现 CIO/W/H/A/D），需要时请改用 D 区。
+
+真实 PLC 上线前请按第 4 节核对区域映射，并确认 PLC 侧已启用 FINS/TCP（默认端口 9600）、目标节点号（一般取 IP 末位）。

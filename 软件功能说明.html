@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C#项目 · 软件功能与程序框架说明</title>
+<style>
+:root{--accent:#f97316;}
+*{box-sizing:border-box}
+body{margin:0;background:#12151a;color:#d8dee9;font-family:"Microsoft YaHei","Segoe UI",sans-serif;line-height:1.75}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+header{background:linear-gradient(135deg,#1b212a,#161a20);border:1px solid #2a313c;border-left:5px solid var(--accent);border-radius:12px;padding:22px 26px;margin-bottom:22px}
+h1{margin:0 0 8px;font-size:26px;color:#fff;letter-spacing:.5px}
+.sub{color:#8b97a8;font-size:13px}
+.tag{display:inline-block;background:#202733;border:1px solid #333d4d;color:#a9bad2;border-radius:20px;padding:2px 12px;font-size:12px;margin:6px 8px 0 0}
+h2{font-size:19px;margin:30px 0 12px;padding-left:12px;border-left:4px solid var(--accent);color:#fff}
+h3{font-size:15px;margin:18px 0 8px;color:#cfe0f5}
+.card{background:#1a1f27;border:1px solid #2a313c;border-radius:10px;padding:18px 20px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+ul{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+code{background:#11151b;border:1px solid #2a313c;border-radius:4px;padding:1px 6px;color:#ffb86c;font-family:Consolas,monospace;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid #2c3440;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#202733;color:#9fd0ff}
+tr:nth-child(even) td{background:#181d24}
+.diagram{background:#141920;border:1px dashed #344052;border-radius:12px;padding:22px;margin:14px 0;overflow-x:auto}
+.layer{background:#1d242e;border:1px solid #344052;border-radius:9px;padding:12px 14px;margin:0 auto;max-width:1000px}
+.layer .lt{font-size:12px;color:var(--accent);font-weight:bold;letter-spacing:1px;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.box{flex:1 1 170px;background:#161b22;border:1px solid #334154;border-radius:8px;padding:10px 12px;min-width:160px}
+.box b{display:block;color:#eaf2ff;font-size:13.5px;margin-bottom:3px}
+.box span{color:#8fa0b5;font-size:12px;display:block}
+.box.accent{border-color:var(--accent);box-shadow:0 0 0 1px rgba(255,255,255,.02) inset}
+.arrow{text-align:center;color:var(--accent);font-size:20px;line-height:26px;margin:2px 0}
+.arrow small{font-size:11px;color:#8090a5;margin-left:6px}
+.cols{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
+.cols>.col{flex:1 1 280px}
+.note{color:#93a3b8;font-size:12.5px}
+.pill{display:inline-block;background:#243043;color:#9fd0ff;border-radius:6px;padding:2px 9px;font-size:12px;margin-right:6px}
+a{color:#6db6ff;text-decoration:none}
+footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>C#项目 · 软件功能与程序框架说明</h1>
+  <div class="sub">C# WPF MVVM 工业上位工具合集 · Windows 10/11 x64 · 各软件均含可执行程序、工程源码压缩包与本说明</div>
+  <div><span class="tag">001 OmronFinsTest v1.5.6</span><span class="tag">002 SinsegyeRteManager v1.3.0</span><span class="tag">003 BatchPrinter v1.5.0</span></div>
+</header>
+
+<h2>一、软件总览</h2>
+<div class="grid">
+  <div class="card">
+    <h3 style="color:#4fc1ff">001_OmronFinsTest · 欧姆龙 FINS 测试台 v1.5.6</h3>
+    <p class="note">目录：001_OmronFinsTest\ · 主程序：界面_FinsTestApp\Fins.TestApp.exe；后台：后台_FinsBackendHost\Fins.BackendHost.exe</p>
+    <ul>
+      <li>FINS/TCP 连接与自动重连（间隔最小 5s，次数 0 = 一直尝试，仅异常断开重连）</li>
+      <li>后台周期轮询、变量监视/写入/脉冲</li>
+      <li>A/B 双轴控制（使能、齿轮同步为切换开关）</li>
+      <li>地址诊断与区域自检</li>
+      <li>JSON 测试序列（write/pulse/delay/waitUntil/assert/log）</li>
+      <li>ScottPlot 实时曲线（时间轴从 0s 开始动态计时，满 5 分钟后滑动；单图最多 1 万点自适应降采样，放大恢复原始精度，滚轮缩放/拖拽，自动跟随）</li>
+      <li>版本号、更新记录、运行日志</li>
+    </ul>
+    <p><a href="001_OmronFinsTest/软件功能说明.html">查看 OmronFinsTest 详细说明与框架图 →</a></p>
+  </div>
+  <div class="card">
+    <h3 style="color:#2f6fed">002_SinsegyeRteManager · RTE 控制器管理 v1.3.0</h3>
+    <p class="note">目录：002_SinsegyeRteManager\ · 主程序：SinsegyeRteManager.exe</p>
+    <ul>
+      <li>SSH 连接控制器，支持异常断开自动重连</li>
+      <li>重启/停止 RTE、删除 Application.app</li>
+      <li>上传并安装 DEB 包</li>
+      <li>写入/读取 SN 与产品型号到 BIOS（DMI）</li>
+      <li>CPU 分配（GRUB 内核参数 isolcpus/nohz_full/rcu_nocbs/irqaffinity）</li>
+      <li>命令行终端、运行日志、版本号与更新记录</li>
+    </ul>
+    <p><a href="002_SinsegyeRteManager/软件功能说明.html">查看 SinsegyeRteManager 详细说明与框架图 →</a></p>
+  </div>
+  <div class="card">
+    <h3 style="color:#f97316">003_BatchPrinter · 批量打印 v1.5.0</h3>
+    <p class="note">目录：003_BatchPrinter\ · 主程序：BatchPrinter.exe</p>
+    <ul>
+      <li>批量添加文档/多选文件夹并递归扫描子文件夹</li>
+      <li>打印机选择与属性；份数/纸张/方向/单双面（默认单面）</li>
+      <li>PDF 用 PDFtoPrinter 原样直打，失败回退 PDFium 渲染</li>
+      <li>文件夹之间自动插入空白分隔页</li>
+      <li>报销打印：优先扫描 PDF 文本识别火车票/飞机票/专票（未命中回退文件名），命中打 2 份</li>
+      <li>版本号、更新记录、底部运行日志</li>
+    </ul>
+    <p><a href="003_BatchPrinter/软件功能说明.html">查看 BatchPrinter 详细说明与框架图 →</a></p>
+  </div>
+</div>
+
+<h2>二、程序框架汇总图</h2>
+<div class="grid">
+  <div class="card">
+    <h3>BatchPrinter 框架</h3>
+    <div class="diagram" style="padding:14px">
+      <div class="layer" style="padding:9px 11px"><div class="lt">Views 界面层</div><div class="row"><div class="box"><b>MainWindow</b><span>主窗口 / 日志 / 更新记录</span></div><div class="box"><b>PrintSettingsWindow</b><span>打印设置</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">ViewModels 视图模型层</div><div class="row"><div class="box accent"><b>MainViewModel</b><span>文档管理 · 打印编排 · 报销识别</span></div><div class="box"><b>PrintSettingsViewModel</b><span>设置</span></div><div class="box"><b>Mvvm</b><span>ObservableObject / RelayCommand</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Services 服务层</div><div class="row"><div class="box"><b>PrinterService</b><span>打印机枚举/属性</span></div><div class="box accent"><b>PrintEngine</b><span>直打/渲染/分隔页</span></div><div class="box"><b>PdfTextExtractor</b><span>PdfPig 文本识别</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Models 模型层</div><div class="row"><div class="box"><b>PrintJobItem</b><span>文档条目</span></div><div class="box"><b>PrintSettings</b><span>打印参数</span></div></div></div>
+    </div>
+    <p class="note">第三方库：PDFtoPrinter 1.5.6 · PDFtoImage 6.1.0 · PdfPig 0.1.16</p>
+  </div>
+
+  <div class="card">
+    <h3>OmronFinsTest 框架</h3>
+    <div class="diagram" style="padding:14px">
+      <div class="cols">
+        <div class="col layer" style="padding:9px 11px"><div class="lt">Fins.TestApp（WPF MVVM）</div><div class="row"><div class="box"><b>Views</b><span>MainWindow / AxisPanel</span></div><div class="box accent"><b>ViewModels</b><span>Main / Axis / TagRow</span></div><div class="box"><b>Infrastructure</b><span>Mvvm · Converters</span></div></div></div>
+        <div class="col layer" style="padding:9px 11px"><div class="lt">Fins.BackendHost（CLI）</div><div class="row"><div class="box"><b>Program / CliOptions</b><span>交互命令 · --script</span></div></div></div>
+      </div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Fins.Core 核心库</div><div class="row"><div class="box"><b>Plc</b><span>OmronPlcChannel · PlcPollingService</span></div><div class="box accent"><b>Fins</b><span>FinsClient · Options · Protocol · Codec · Probe</span></div><div class="box"><b>Tags</b><span>PlcTag · TagCatalog · TagSnapshot</span></div><div class="box"><b>Control</b><span>AxisControlService</span></div><div class="box"><b>Sequencing</b><span>TestSequence · Runner</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">协议与设备</div><div class="row"><div class="box"><b>POmronFinsTCP.Net 3.4.1</b><span>FINS/TCP 收发</span></div><div class="box accent"><b>欧姆龙 PLC</b><span>FINS/TCP :9600</span></div></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>SinsegyeRteManager 框架</h3>
+    <div class="diagram" style="padding:14px">
+      <div class="layer" style="padding:9px 11px"><div class="lt">Views 界面层</div><div class="row"><div class="box accent"><b>MainWindow</b><span>连接设置 · 标签页 · 终端/日志</span></div><div class="box"><b>Behaviors / Converters</b><span>PasswordBoxHelper · 转换器</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">ViewModels</div><div class="row"><div class="box accent"><b>MainViewModel</b><span>连接重连 · RTE · DEB · SN/型号 · CPU/GRUB · 终端/日志</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Services 服务层</div><div class="row"><div class="box accent"><b>ISshService / SshService</b><span>SSH 命令 · sudo · 上传</span></div><div class="box"><b>DmiScriptBuilder</b><span>DMI 脚本</span></div><div class="box"><b>DialogService</b><span>对话框</span></div><div class="box"><b>ClipboardService</b><span>剪贴板</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Models 与设备</div><div class="row"><div class="box"><b>Models</b><span>ConnectionSettings · CpuCoreOption · LogEntry</span></div><div class="box"><b>SSH.NET 2026.0.1</b><span>SSH / SFTP</span></div><div class="box accent"><b>Sinsegye RTE 控制器</b><span>Linux · systemd · GRUB · DMI</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<h2>三、目录结构</h2>
+<div class="card">
+<pre style="margin:0;color:#a9bad2;font-family:Consolas,monospace;font-size:13px;line-height:1.8">C#项目\
+├─ 软件功能说明.html
+├─ 001_OmronFinsTest\         界面_FinsTestApp\、后台_FinsBackendHost\、源码/可执行版 zip、软件功能说明.html
+├─ 002_SinsegyeRteManager\    SinsegyeRteManager.exe、源码 zip、README.md、软件功能说明.html
+└─ 003_BatchPrinter\          BatchPrinter.exe、依赖文件、源码/可执行版 zip、软件功能说明.html</pre>
+</div>
+<footer>AI生成软件 · 软件功能与程序框架说明</footer>
+</div></body></html>

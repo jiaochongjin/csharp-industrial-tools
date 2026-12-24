@@ -1,0 +1,30 @@
+# 构建产物
+**/bin/
+**/obj/
+**/dist/
+**/publish/
+.vs/
+*.user
+*.suo
+
+# 可执行文件、压缩包等二进制产物
+*.exe
+*.dll
+*.pdb
+*.zip
+*.7z
+*.msi
+*.nupkg
+
+# 日志与运行期配置
+*.log
+logs/
+
+# 成品部署目录（只保留源码与说明）
+001_OmronFinsTest/界面_FinsTestApp/
+001_OmronFinsTest/后台_FinsBackendHost/
+003_BatchPrinter/PDF-XChange Viewer Settings.dat
+
+# 系统文件
+Thumbs.db
+.DS_Store

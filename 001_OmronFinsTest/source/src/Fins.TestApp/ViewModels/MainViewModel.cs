@@ -1,0 +1,1253 @@
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Windows.Input;
+using System.Windows.Threading;
+using Fins.Core.Fins;
+using Fins.Core.Plc;
+using Fins.Core.Sequencing;
+using Fins.Core.Tags;
+using Fins.TestApp.Infrastructure;
+
+namespace Fins.TestApp.ViewModels;
+
+/// <summary>主窗口 ViewModel：连接管理、后台轮询、变量表、地址诊断、测试序列。</summary>
+public sealed class MainViewModel : ObservableObject
+{
+    private static readonly JsonSerializerOptions SettingsJson = new()
+    {
+        WriteIndented = true,
+        PropertyNameCaseInsensitive = true,
+        Converters = { new JsonStringEnumConverter() }
+    };
+
+    private readonly OmronPlcChannel _channel;
+    private readonly PlcPollingService _polling;
+    private readonly TestSequenceRunner _runner;
+    private readonly Dispatcher _dispatcher;
+    private readonly string _configDirectory;
+    private readonly string _tagsPath;
+    private readonly string _sequencePath;
+    private readonly string _settingsPath;
+    private readonly Dictionary<string, TagRowViewModel> _rows;
+    private readonly CurveViewModel _curveA;
+    private readonly CurveViewModel _curveB;
+
+    private CancellationTokenSource? _sequenceCts;
+    private string _lastPollError = string.Empty;
+
+    // 实时曲线状态：测试序列停止后继续采集 10 秒再自动暂停，便于保留停止前后的曲线排查问题
+    private int _curveAxisIndex;
+    private bool _isCurvePaused;
+    private bool _curveAutoPaused;
+    private DateTime? _curveAutoStopAt;
+    private string _curveStatusText = "曲线运行中";
+
+    // 断线自动重连状态（间隔最小 5 秒；次数 0 表示一直尝试）
+    private const int ReconnectFailThreshold = 3;   // 连续失败多少次判定为通讯中断
+    private bool _wantConnected;                    // 连接成功后为 true；手动断开或首次连接失败为 false
+    private bool _connecting;
+    private bool _reconnecting;
+    private bool _reconnectSuppressed;
+    private int _reconnectAttempts;
+    private DateTime _lastReconnectAttemptUtc = DateTime.MinValue;
+    private readonly DispatcherTimer _reconnectTimer;
+    private int _consecutivePollFailures;
+
+    private string _host = "192.168.2.203";
+    private string _portText = "9600";
+    private int _protocolIndex;
+    private string _destinationNodeText = "1";
+    private string _sourceNodeText = "0";
+    private string _periodText = "200";
+
+    // 自动重连设置（界面可勾选/填写）
+    private bool _autoReconnect = true;
+    private int _reconnectIntervalSeconds = 5;
+    private int _reconnectMaxAttempts = 0;
+    private bool _isConnected;
+    private bool _isPolling;
+    private bool _isSequenceRunning;
+    private string _statusText = "未连接";
+    private string _sequenceStatus = "未运行";
+    private string _repeatCountText = "0";
+    private string _runningSequenceName = string.Empty;
+    private int _lastRound;
+    private double _lastCycleMs;
+    private int _errorCount;
+    private TagRowViewModel? _selectedTag;
+    private string _writeValueText = "0";
+    private string _probeArea = "D 数据区";
+    private string _probeWord = "6000";
+    private string _probeCount = "12";
+    private string _probeWriteValue = "0001";
+    private string _probeResult = "读取结果将显示在这里。";
+    private bool _isLogVisible = true;
+
+    public MainViewModel(OmronPlcChannel channel, string configDirectory)
+    {
+        _channel = channel ?? throw new ArgumentNullException(nameof(channel));
+        _configDirectory = configDirectory;
+        _tagsPath = Path.Combine(configDirectory, "tags.json");
+        _sequencePath = Path.Combine(configDirectory, "test-sequence.json");
+        _settingsPath = Path.Combine(configDirectory, "connection.json");
+        _dispatcher = Dispatcher.CurrentDispatcher;
+
+        // 断线自动重连：每秒检查一次，按设定的间隔（最小 5 秒）发起重连
+        _reconnectTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _reconnectTimer.Tick += OnReconnectTimerTick;
+        _reconnectTimer.Start();
+
+        _channel.Log += (_, message) => AppLog(message);
+
+        Tags = new ObservableCollection<TagRowViewModel>(channel.Catalog.Tags.Select(t => new TagRowViewModel(t)));
+        _rows = Tags.ToDictionary(r => r.Tag.Name, r => r, StringComparer.OrdinalIgnoreCase);
+
+        AxisA = new AxisViewModel("A", channel, channel.Catalog, AppLog);
+        AxisB = new AxisViewModel("B", channel, channel.Catalog, AppLog);
+
+        _curveA = new CurveViewModel("A");
+        _curveB = new CurveViewModel("B");
+
+        _polling = new PlcPollingService(channel);
+        _polling.Updated += OnPollUpdated;
+        _polling.Log += (_, message) => AppLog(message);
+
+        _runner = new TestSequenceRunner(channel, message =>
+            _dispatcher.BeginInvoke(new Action(() => AppLog(message))));
+        _runner.RoundStarted += round => _dispatcher.BeginInvoke(new Action(() =>
+        {
+            _lastRound = round;
+            if (_runningSequenceName.Length > 0)
+            {
+                SequenceStatus = $"运行中：{_runningSequenceName}（第 {round} 轮）";
+            }
+        }));
+
+        ConnectCommand = new AsyncRelayCommand(ConnectAsync, () => !IsConnected, ex => AppLog("连接异常：" + ex.Message));
+        DisconnectCommand = new AsyncRelayCommand(DisconnectAsync, () => IsConnected || _wantConnected, ex => AppLog("断开异常：" + ex.Message));
+        StartPollCommand = new RelayCommand(StartPolling, () => IsConnected && !IsPolling);
+        StopPollCommand = new AsyncRelayCommand(StopPollingAsync, () => IsPolling, ex => AppLog("停止轮询异常：" + ex.Message));
+        ReadOnceCommand = new AsyncRelayCommand(ReadOnceAsync, () => IsConnected, ex => AppLog("读取异常：" + ex.Message));
+        WriteSelectedCommand = new AsyncRelayCommand(WriteSelectedAsync, () => IsConnected && SelectedTag is not null, ex => AppLog("写入异常：" + ex.Message));
+        PulseSelectedCommand = new AsyncRelayCommand(PulseSelectedAsync, () => IsConnected && SelectedTag is not null, ex => AppLog("脉冲异常：" + ex.Message));
+        SaveTagsCommand = new RelayCommand(SaveTags, onError: ex => AppLog("保存变量表异常：" + ex.Message));
+        ProbeReadCommand = new AsyncRelayCommand(ProbeReadAsync, () => IsConnected, ex => AppLog("诊断读取异常：" + ex.Message));
+        ProbeWriteCommand = new AsyncRelayCommand(ProbeWriteAsync, () => IsConnected, ex => AppLog("诊断写入异常：" + ex.Message));
+        ProbeProtocolCommand = new AsyncRelayCommand(ProbeProtocolAsync, () => true, ex => AppLog("协议自检异常：" + ex.Message));
+        RunSequenceCommand = new AsyncRelayCommand(RunSequenceAsync, () => IsConnected && !IsSequenceRunning, ex => AppLog("序列异常：" + ex.Message));
+        CancelSequenceCommand = new RelayCommand(CancelSequence, () => IsSequenceRunning);
+        ClearLogsCommand = new RelayCommand(() => Logs.Clear());
+        ClearCurveCommand = new RelayCommand(ClearCurves);
+
+        LoadSettings();
+        AppLog($"变量表已加载：{Tags.Count} 个变量（远程可读写 {Tags.Count(t => !t.Tag.IsInternal)} 个）。");
+        AppLog($"测试序列：{_sequencePath}");
+    }
+
+    #region 视图模型属性
+
+    public ObservableCollection<TagRowViewModel> Tags { get; }
+
+    public ObservableCollection<string> Logs { get; } = new();
+
+    /// <summary>是否显示底部运行日志面板（勾选/取消“显示日志”）。</summary>
+    public bool IsLogVisible
+    {
+        get => _isLogVisible;
+        set => SetProperty(ref _isLogVisible, value);
+    }
+
+    public AxisViewModel AxisA { get; }
+
+    public AxisViewModel AxisB { get; }
+
+    public CurveViewModel CurveA => _curveA;
+
+    public CurveViewModel CurveB => _curveB;
+
+    public IReadOnlyList<string> CurveAxes { get; } = new[] { "轴 A", "轴 B" };
+
+    /// <summary>曲线页当前显示的轴：0 = A 轴，1 = B 轴。</summary>
+    public int CurveAxisIndex
+    {
+        get => _curveAxisIndex;
+        set
+        {
+            if (SetProperty(ref _curveAxisIndex, value))
+            {
+                OnPropertyChanged(nameof(SelectedCurve));
+            }
+        }
+    }
+
+    public CurveViewModel SelectedCurve => CurveAxisIndex == 1 ? _curveB : _curveA;
+
+    /// <summary>曲线是否暂停采集（暂停后波形保留，可随时继续或清空）。</summary>
+    public bool IsCurvePaused
+    {
+        get => _isCurvePaused;
+        set
+        {
+            if (!SetProperty(ref _isCurvePaused, value))
+            {
+                return;
+            }
+
+            if (value)
+            {
+                _curveAutoStopAt = null;
+                _curveAutoPaused = false;
+            }
+
+            _curveA.IsPaused = value;
+            _curveB.IsPaused = value;
+            UpdateCurveStatus();
+        }
+    }
+
+    /// <summary>曲线状态说明（运行中 / 序列停止后倒计时 / 已暂停）。</summary>
+    public string CurveStatusText
+    {
+        get => _curveStatusText;
+        private set => SetProperty(ref _curveStatusText, value);
+    }
+
+    public IReadOnlyList<string> Areas { get; } = new[] { "D 数据区", "W 工作区", "CIO 区", "H 保持区", "A 辅助区" };
+
+    public IReadOnlyList<string> Protocols { get; } = new[] { "TCP（推荐）", "UDP" };
+
+    public string Host
+    {
+        get => _host;
+        set => SetProperty(ref _host, value);
+    }
+
+    public string PortText
+    {
+        get => _portText;
+        set => SetProperty(ref _portText, value);
+    }
+
+    /// <summary>通讯中断后是否自动重连。</summary>
+    public bool AutoReconnect
+    {
+        get => _autoReconnect;
+        set => SetProperty(ref _autoReconnect, value);
+    }
+
+    /// <summary>自动重连间隔（秒），最小 5 秒。</summary>
+    public int ReconnectIntervalSeconds
+    {
+        get => _reconnectIntervalSeconds;
+        set
+        {
+            var clamped = value < 5 ? 5 : value;
+            SetProperty(ref _reconnectIntervalSeconds, clamped);
+        }
+    }
+
+    /// <summary>自动重连最大次数，0 表示一直尝试。</summary>
+    public int ReconnectMaxAttempts
+    {
+        get => _reconnectMaxAttempts;
+        set
+        {
+            var clamped = value < 0 ? 0 : value;
+            SetProperty(ref _reconnectMaxAttempts, clamped);
+        }
+    }
+
+    public int ProtocolIndex
+    {
+        get => _protocolIndex;
+        set => SetProperty(ref _protocolIndex, value);
+    }
+
+    public string DestinationNodeText
+    {
+        get => _destinationNodeText;
+        set => SetProperty(ref _destinationNodeText, value);
+    }
+
+    public string SourceNodeText
+    {
+        get => _sourceNodeText;
+        set => SetProperty(ref _sourceNodeText, value);
+    }
+
+    public string PeriodText
+    {
+        get => _periodText;
+        set => SetProperty(ref _periodText, value);
+    }
+
+    public bool IsConnected
+    {
+        get => _isConnected;
+        private set
+        {
+            if (SetProperty(ref _isConnected, value))
+            {
+                OnPropertyChanged(nameof(FooterText));
+            }
+        }
+    }
+
+    public bool IsPolling
+    {
+        get => _isPolling;
+        private set
+        {
+            if (SetProperty(ref _isPolling, value))
+            {
+                OnPropertyChanged(nameof(FooterText));
+            }
+        }
+    }
+
+    public bool IsSequenceRunning
+    {
+        get => _isSequenceRunning;
+        private set => SetProperty(ref _isSequenceRunning, value);
+    }
+
+    public string StatusText
+    {
+        get => _statusText;
+        private set => SetProperty(ref _statusText, value);
+    }
+
+    public string SequenceStatus
+    {
+        get => _sequenceStatus;
+        private set => SetProperty(ref _sequenceStatus, value);
+    }
+
+    /// <summary>序列轮数：1 = 只跑一遍，0 = 无限循环（点取消停止），N = 跑 N 轮。</summary>
+    public string RepeatCountText
+    {
+        get => _repeatCountText;
+        set => SetProperty(ref _repeatCountText, value);
+    }
+
+    public double LastCycleMs
+    {
+        get => _lastCycleMs;
+        private set
+        {
+            if (SetProperty(ref _lastCycleMs, value))
+            {
+                OnPropertyChanged(nameof(FooterText));
+            }
+        }
+    }
+
+    public int ErrorCount
+    {
+        get => _errorCount;
+        private set
+        {
+            if (SetProperty(ref _errorCount, value))
+            {
+                OnPropertyChanged(nameof(FooterText));
+            }
+        }
+    }
+
+    public string FooterText =>
+        $"{(IsConnected ? "在线" : "离线")} · {(IsPolling ? "轮询中" : "未轮询")} · 周期 {LastCycleMs:F0} ms · " +
+        $"通讯错误 {ErrorCount} 次 · 变量 {Tags.Count} 个 · {_channel.Options.EndpointText}";
+
+    public string ConfigPathText => _settingsPath;
+
+    /// <summary>测试序列示例内容（只读展示）。</summary>
+    public string SequenceSampleText
+    {
+        get
+        {
+            try
+            {
+                return File.Exists(_sequencePath)
+                    ? File.ReadAllText(_sequencePath)
+                    : $"未找到 {_sequencePath}，可参考 README 中的步骤格式自行创建。";
+            }
+            catch (Exception ex)
+            {
+                return "读取序列文件失败：" + ex.Message;
+            }
+        }
+    }
+
+    public TagRowViewModel? SelectedTag
+    {
+        get => _selectedTag;
+        set => SetProperty(ref _selectedTag, value);
+    }
+
+    public string WriteValueText
+    {
+        get => _writeValueText;
+        set => SetProperty(ref _writeValueText, value);
+    }
+
+    public string ProbeArea
+    {
+        get => _probeArea;
+        set => SetProperty(ref _probeArea, value);
+    }
+
+    public string ProbeWord
+    {
+        get => _probeWord;
+        set => SetProperty(ref _probeWord, value);
+    }
+
+    public string ProbeCount
+    {
+        get => _probeCount;
+        set => SetProperty(ref _probeCount, value);
+    }
+
+    public string ProbeWriteValue
+    {
+        get => _probeWriteValue;
+        set => SetProperty(ref _probeWriteValue, value);
+    }
+
+    public string ProbeResult
+    {
+        get => _probeResult;
+        private set => SetProperty(ref _probeResult, value);
+    }
+
+    #endregion
+
+    #region 命令
+
+    public ICommand ConnectCommand { get; }
+
+    public ICommand DisconnectCommand { get; }
+
+    public ICommand StartPollCommand { get; }
+
+    public ICommand StopPollCommand { get; }
+
+    public ICommand ReadOnceCommand { get; }
+
+    public ICommand WriteSelectedCommand { get; }
+
+    public ICommand PulseSelectedCommand { get; }
+
+    public ICommand SaveTagsCommand { get; }
+
+    public ICommand ProbeReadCommand { get; }
+
+    public ICommand ProbeWriteCommand { get; }
+
+    /// <summary>区域自检：逐个试 D / W / CIO / H / A，找出 %M 实际落在哪个区。</summary>
+    public ICommand ProbeProtocolCommand { get; }
+
+    public ICommand RunSequenceCommand { get; }
+
+    public ICommand CancelSequenceCommand { get; }
+
+    public ICommand ClearLogsCommand { get; }
+
+    public ICommand ClearCurveCommand { get; }
+
+    #endregion
+
+    #region 连接与轮询
+
+    private async Task ConnectAsync()
+    {
+        if (!TryBuildOptions(out var options, out string error))
+        {
+            StatusText = "参数错误";
+            AppLog("连接参数错误：" + error);
+            return;
+        }
+
+        ApplyOptions(options);
+        SaveSettings();
+
+        if (_reconnecting)
+        {
+            AppLog("正在自动重连中，请稍候…");
+            return;
+        }
+
+        if (ReconnectIntervalSeconds < 5)
+        {
+            ReconnectIntervalSeconds = 5;
+        }
+
+        if (ReconnectMaxAttempts < 0)
+        {
+            ReconnectMaxAttempts = 0;
+        }
+
+        _wantConnected = false;   // 首次连接成功后才允许断线自动重连
+        _reconnectSuppressed = false;
+        _reconnectAttempts = 0;
+        _lastReconnectAttemptUtc = DateTime.MinValue;
+        _consecutivePollFailures = 0;
+        _connecting = true;
+
+        try
+        {
+            await _channel.ConnectAsync();
+            _wantConnected = true;   // 连接成功后才进入“保持连接/异常断开可重连”状态
+            IsConnected = true;
+            StatusText = $"已连接 {options.EndpointText}（源节点 {_channel.Client.SourceNodeInUse}）";
+            StartPolling();
+            await ReadOnceAsync();
+        }
+        catch (Exception ex)
+        {
+            _wantConnected = false;
+            IsConnected = false;
+            StatusText = "连接失败";
+            AppLog("连接失败：" + ex.Message);
+        }
+        finally
+        {
+            _connecting = false;
+        }
+    }
+
+    private async Task DisconnectAsync()
+    {
+        _wantConnected = false;
+        _reconnectSuppressed = false;
+        _reconnectAttempts = 0;
+        _lastReconnectAttemptUtc = DateTime.MinValue;
+        await StopPollingAsync();
+        await _channel.DisconnectAsync();
+        IsConnected = false;
+        StatusText = "已断开";
+    }
+
+    /// <summary>自动重连定时检查：按设定间隔（最小 5 秒）和次数（0=一直尝试）发起重连。</summary>
+    private async void OnReconnectTimerTick(object? sender, EventArgs e)
+    {
+        UpdateCurveAutoStop();
+
+        if (!_wantConnected || !AutoReconnect || _reconnecting || _connecting || IsConnected || _reconnectSuppressed)
+        {
+            return;
+        }
+
+        var max = Math.Max(0, ReconnectMaxAttempts);
+        if (max > 0 && _reconnectAttempts >= max)
+        {
+            _reconnectSuppressed = true;
+            StatusText = $"自动重连已停止（已达 {max} 次），请检查网络后手动连接";
+            AppLog($"自动重连已达最大次数 {max}，已停止自动重试。");
+            return;
+        }
+
+        var interval = Math.Max(5, ReconnectIntervalSeconds);
+        if ((DateTime.UtcNow - _lastReconnectAttemptUtc).TotalSeconds < interval)
+        {
+            return;
+        }
+
+        _lastReconnectAttemptUtc = DateTime.UtcNow;
+        await AttemptReconnectOnceAsync(max);
+    }
+
+    /// <summary>执行一次自动重连尝试。</summary>
+    private async Task AttemptReconnectOnceAsync(int maxAttempts)
+    {
+        _reconnecting = true;
+        try
+        {
+            _reconnectAttempts++;
+            var counter = maxAttempts > 0 ? $"{_reconnectAttempts}/{maxAttempts}" : _reconnectAttempts.ToString();
+            StatusText = $"通讯中断，自动重连第 {counter} 次…";
+            AppLog($"自动重连 {_channel.Options.EndpointText}（第 {counter} 次，间隔 {Math.Max(5, ReconnectIntervalSeconds)}s）…");
+
+            try
+            {
+                // 重连前确保轮询完全停止，避免重连过程中还在循环读取数据干扰连接
+                await StopPollingAsync();
+                await _channel.DisconnectAsync();
+                await _channel.ConnectAsync();
+
+                // 握手成功后再试读一轮，读不通不算重连成功，继续下一次重试
+                var verify = await _channel.ReadAllAsync();
+                if (verify.Count > 0 && verify.All(s => !s.Ok))
+                {
+                    await _channel.DisconnectAsync();
+                    throw new FinsException("重连握手成功但读取变量全部失败");
+                }
+
+                _consecutivePollFailures = 0;
+                _lastPollError = string.Empty;
+                _reconnectAttempts = 0;
+                _reconnectSuppressed = false;
+                _lastReconnectAttemptUtc = DateTime.MinValue;
+                IsConnected = true;
+                StatusText = $"已重连 {_channel.Options.EndpointText}（源节点 {_channel.Client.SourceNodeInUse}）";
+                AppLog("重连成功，已恢复通讯与轮询。");
+                StartPolling();
+                ApplySnapshots(verify, 0);
+            }
+            catch (Exception ex)
+            {
+                IsConnected = false;
+                StatusText = "通讯中断，等待下次自动重连…";
+                AppLog($"重连失败（第 {counter} 次）：{ex.Message}");
+            }
+        }
+        finally
+        {
+            _reconnecting = false;
+        }
+    }
+
+    private void StartPolling()
+    {
+        if (!IsConnected || IsPolling)
+        {
+            return;
+        }
+
+        _polling.PeriodMs = ParseInt(PeriodText, 200);
+        _polling.Start();
+        IsPolling = true;
+        AppLog($"开始后台轮询，周期 {_polling.PeriodMs} ms。");
+    }
+
+    private async Task StopPollingAsync()
+    {
+        if (!IsPolling)
+        {
+            return;
+        }
+
+        await _polling.StopAsync();
+        IsPolling = false;
+        AppLog("后台轮询已停止。");
+    }
+
+    private void OnPollUpdated(object? sender, PollResult result)
+    {
+        _dispatcher.BeginInvoke(new Action(() =>
+        {
+            // 已断开或正在重连时忽略残留的轮询结果
+            if (_reconnecting || !_wantConnected)
+            {
+                return;
+            }
+
+            if (result.Success)
+            {
+                _consecutivePollFailures = 0;
+                ApplySnapshots(result.Snapshots, result.CycleMs);
+                return;
+            }
+
+            ErrorCount++;
+            if (!string.Equals(_lastPollError, result.Error, StringComparison.Ordinal))
+            {
+                _lastPollError = result.Error ?? string.Empty;
+                AppLog("轮询失败：" + result.Error);
+            }
+
+            // 单次读取失败（ReadTagAsync 把异常转成失败快照）也算通讯失败
+            var allFailed = result.Snapshots.Count == 0 || result.FailCount >= result.Snapshots.Count;
+            if (allFailed)
+            {
+                _consecutivePollFailures++;
+            }
+
+            if (_wantConnected && !_reconnecting &&
+                (!_channel.IsConnected || _consecutivePollFailures >= ReconnectFailThreshold))
+            {
+                IsConnected = false;
+                if (IsPolling)
+                {
+                    _ = StopPollingAsync();
+                }
+
+                _lastReconnectAttemptUtc = DateTime.MinValue;
+                if (AutoReconnect)
+                {
+                    StatusText = "通讯中断，准备自动重连…";
+                    AppLog($"连续 {Math.Max(1, _consecutivePollFailures)} 次轮询失败，判定通讯中断，开始自动重连。");
+                }
+                else
+                {
+                    StatusText = "通讯中断（未开启自动重连）";
+                    AppLog($"连续 {Math.Max(1, _consecutivePollFailures)} 次轮询失败，通讯中断；未勾选自动重连。");
+                }
+            }
+        }));
+    }
+
+    private async Task ReadOnceAsync()
+    {
+        if (!IsConnected)
+        {
+            AppLog("未连接 PLC，无法读取。");
+            return;
+        }
+
+        var stopwatch = Stopwatch.StartNew();
+        var snapshots = await _channel.ReadAllAsync();
+        stopwatch.Stop();
+        ApplySnapshots(snapshots, stopwatch.Elapsed.TotalMilliseconds);
+    }
+
+    /// <summary>把一轮快照分发到变量表与两个轴面板。</summary>
+    private void ApplySnapshots(IReadOnlyList<TagSnapshot> snapshots, double cycleMs)
+    {
+        LastCycleMs = cycleMs;
+        var map = new Dictionary<string, TagSnapshot>(StringComparer.OrdinalIgnoreCase);
+        foreach (var snapshot in snapshots)
+        {
+            map[snapshot.Tag.Name] = snapshot;
+            if (_rows.TryGetValue(snapshot.Tag.Name, out var row))
+            {
+                row.Apply(snapshot);
+            }
+        }
+
+        AxisA.Apply(map);
+        AxisB.Apply(map);
+        RecordCurveSamples(map);
+    }
+
+    #endregion
+
+    #region 实时曲线
+
+    private void RecordCurveSamples(Dictionary<string, TagSnapshot> map)
+    {
+        if (IsCurvePaused)
+        {
+            return;
+        }
+
+        var now = DateTime.Now;
+        AppendCurveSample(_curveA, "A", map, now);
+        AppendCurveSample(_curveB, "B", map, now);
+    }
+
+    private static void AppendCurveSample(CurveViewModel curve, string prefix, Dictionary<string, TagSnapshot> map, DateTime now)
+    {
+        // 定位按钮取回读值（写方向变量也在轮询表内），其余为写入的命令值与轴状态反馈
+        double moveButton = ReadCurveScalar(map, $"x{prefix}AxisMovePosition", 0);
+        double commandPos = ReadCurveScalar(map, $"f{prefix}AxisTargetPosition", 0);
+        double commandVel = ReadCurveScalar(map, $"f{prefix}AxisTargetVelocity", 0);
+        double axisState = ReadCurveScalar(map, $"i{prefix}AxisFeedbackState", 0);
+
+        if (double.IsNaN(moveButton) && double.IsNaN(commandPos) && double.IsNaN(commandVel) && double.IsNaN(axisState))
+        {
+            return;
+        }
+
+        curve.Append(new CurveSample
+        {
+            Time = now,
+            MoveButton = moveButton,
+            CommandPosition = commandPos,
+            CommandVelocity = commandVel,
+            AxisState = axisState
+        });
+    }
+
+    private static double ReadCurveScalar(Dictionary<string, TagSnapshot> map, string tagName, int index)
+    {
+        return map.TryGetValue(tagName, out var snapshot) && snapshot.Ok
+            ? SequenceContext.Scalar(snapshot, index)
+            : double.NaN;
+    }
+
+    private void ClearCurves()
+    {
+        _curveA.Clear();
+        _curveB.Clear();
+        AppLog("实时曲线已清空。");
+    }
+
+    /// <summary>测试序列开始时恢复曲线采集（仅恢复因序列停止而自动暂停的曲线，手动暂停保持暂停）。</summary>
+    private void ResumeCurveForSequence()
+    {
+        _curveAutoStopAt = null;
+        if (_curveAutoPaused && IsCurvePaused)
+        {
+            _curveAutoPaused = false;
+            _isCurvePaused = false;
+            _curveA.IsPaused = false;
+            _curveB.IsPaused = false;
+            OnPropertyChanged(nameof(IsCurvePaused));
+        }
+
+        UpdateCurveStatus();
+    }
+
+    /// <summary>测试序列停止后，曲线继续采集 10 秒再自动暂停。</summary>
+    private void BeginCurveAutoStopCountdown()
+    {
+        if (IsCurvePaused)
+        {
+            UpdateCurveStatus();
+            return;
+        }
+
+        _curveAutoPaused = false;
+        _curveAutoStopAt = DateTime.Now.AddSeconds(10);
+        UpdateCurveStatus();
+        AppLog("测试序列已停止，曲线继续采集 10 秒后自动暂停（保留波形便于排查）。");
+    }
+
+    private void UpdateCurveAutoStop()
+    {
+        if (_curveAutoStopAt is not DateTime stopAt)
+        {
+            return;
+        }
+
+        if (DateTime.Now < stopAt)
+        {
+            UpdateCurveStatus();
+            return;
+        }
+
+        _curveAutoStopAt = null;
+        _curveAutoPaused = true;
+        _isCurvePaused = true;
+        _curveA.IsPaused = true;
+        _curveB.IsPaused = true;
+        OnPropertyChanged(nameof(IsCurvePaused));
+        UpdateCurveStatus();
+        AppLog("曲线已自动暂停（测试序列停止满 10 秒）。");
+    }
+
+    private void UpdateCurveStatus()
+    {
+        if (IsCurvePaused)
+        {
+            CurveStatusText = _curveAutoPaused ? "已自动暂停（测试序列停止 10 秒）" : "已暂停（手动）";
+        }
+        else if (_curveAutoStopAt is DateTime stopAt)
+        {
+            int remain = Math.Max(0, (int)Math.Ceiling((stopAt - DateTime.Now).TotalSeconds));
+            CurveStatusText = $"序列已停止，曲线 {remain} 秒后自动暂停";
+        }
+        else
+        {
+            CurveStatusText = "曲线运行中";
+        }
+    }
+
+    #endregion
+
+    #region 变量写入与诊断
+
+    private async Task WriteSelectedAsync()
+    {
+        if (SelectedTag is null)
+        {
+            AppLog("请先在变量表中选择一个变量。");
+            return;
+        }
+
+        if (!SelectedTag.Tag.IsWritable)
+        {
+            AppLog($"{SelectedTag.Tag.Name} 是只读变量。");
+            return;
+        }
+
+        try
+        {
+            await _channel.WriteByNameAsync(SelectedTag.Tag.Name, WriteValueText);
+            var check = await _channel.ReadTagAsync(SelectedTag.Tag);
+            SelectedTag.Apply(check);
+            AppLog(check.Ok
+                ? $"写入 {SelectedTag.Tag.Name} = {WriteValueText} 成功，回读 = {check.Text}。"
+                : $"写入 {SelectedTag.Tag.Name} = {WriteValueText} 成功，但回读失败：{check.Error}。");
+            if (!IsPolling)
+            {
+                await ReadOnceAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLog($"写入 {SelectedTag.Tag.Name} 失败：{ex.Message}");
+        }
+    }
+
+    private async Task PulseSelectedAsync()
+    {
+        if (SelectedTag is null)
+        {
+            AppLog("请先在变量表中选择一个变量。");
+            return;
+        }
+
+        var tag = SelectedTag.Tag;
+        if (tag.DataType != PlcDataType.Bool)
+        {
+            AppLog($"{tag.Name} 不是 BOOL 变量，无法脉冲。");
+            return;
+        }
+
+        try
+        {
+            await _channel.PulseAsync(tag, 200);
+            var check = await _channel.ReadTagAsync(tag);
+            SelectedTag.Apply(check);
+            AppLog($"脉冲 {tag.Name}（TRUE 200 ms → FALSE），回读 = {check.Text}。");
+            if (!IsPolling)
+            {
+                await ReadOnceAsync();
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLog($"脉冲 {tag.Name} 失败：{ex.Message}");
+        }
+    }
+
+    private async Task ProbeReadAsync()
+    {
+        try
+        {
+            var area = ParseArea(ProbeArea);
+            int word = ParseInt(ProbeWord, 0);
+            int count = ParseInt(ProbeCount, 8);
+            var (words, hex) = await _channel.ReadRawAsync(area, word, count);
+            ProbeResult = $"{area.ToDisplayName()} 字地址 {word} 起 {count} 字读取成功：{Environment.NewLine}{hex}";
+            AppLog($"诊断读取 {area}/{word} × {count}：{hex}");
+        }
+        catch (Exception ex)
+        {
+            ProbeResult = "读取失败：" + ex.Message;
+            AppLog("诊断读取失败：" + ex.Message);
+        }
+    }
+
+    private async Task ProbeWriteAsync()
+    {
+        try
+        {
+            var area = ParseArea(ProbeArea);
+            int word = ParseInt(ProbeWord, 0);
+            ushort value = Convert.ToUInt16(ProbeWriteValue.Trim(), 16);
+            await _channel.WriteRawWordAsync(area, word, value);
+            ProbeResult = $"{area.ToDisplayName()} 字地址 {word} 写入 0x{value:X4} 成功。";
+            AppLog($"诊断写入 {area}/{word} = 0x{value:X4}");
+        }
+        catch (Exception ex)
+        {
+            ProbeResult = "写入失败：" + ex.Message;
+            AppLog("诊断写入失败：" + ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// 区域自检：用开源库分别读 D / W / CIO / H / A 五个区的字 0，
+    /// 哪个区读得通，就把变量表的区域改成它并重连（解决 %M 到底落在哪个区的问题）。
+    /// </summary>
+    private async Task ProbeProtocolAsync()
+    {
+        if (!TryBuildOptions(out var options, out string error))
+        {
+            ProbeResult = "参数错误：" + error;
+            AppLog("协议自检：连接参数错误 " + error);
+            return;
+        }
+
+        ProbeResult = "自检中，请稍候…";
+        AppLog("开始区域自检：D / W / CIO / H / A 五个区各读字 0。");
+
+        // 先断开当前连接：不少 PLC 的 FINS/TCP 允许的连接数有限，自检要独占一条链路
+        await DisconnectAsync();
+
+        var (attempts, winner) = await ProtocolProbe.RunAsync(options, AppLog);
+        if (winner is null)
+        {
+            ProbeResult = "自检未找到能读通的区域：" + Environment.NewLine +
+                          string.Join(Environment.NewLine, attempts.Select(a => $"{a.AreaName} → {a.Detail}"));
+            AppLog("区域自检失败：五个区都读不通，请把上面的 [自检] 行发出来。");
+            return;
+        }
+
+        ProbeResult = $"自检通过：{winner.AreaName} 可读写（首字 0x{winner.Value:X4}）。已把变量表区域改为该区并重连。";
+        AppLog($"区域自检通过：{winner.AreaName} → {winner.Detail}");
+
+        var area = ParseAreaName(winner.AreaName);
+        foreach (var tag in _channel.Catalog.Tags)
+        {
+            tag.Area = area;
+        }
+
+        _channel.Catalog.Save(_tagsPath);
+        SaveSettings();
+
+        await ConnectAsync();
+    }
+
+    private void SaveTags()
+    {
+        _channel.Catalog.Save(_tagsPath);
+        AppLog($"变量表已保存：{_tagsPath}");
+    }
+
+    #endregion
+
+    #region 测试序列
+
+    private async Task RunSequenceAsync()
+    {
+        if (!File.Exists(_sequencePath))
+        {
+            AppLog("找不到测试序列文件：" + _sequencePath);
+            SequenceStatus = "缺少序列文件";
+            return;
+        }
+
+        TestSequence sequence;
+        try
+        {
+            sequence = TestSequence.Load(_sequencePath);
+        }
+        catch (Exception ex)
+        {
+            AppLog("测试序列解析失败：" + ex.Message);
+            SequenceStatus = "序列解析失败";
+            return;
+        }
+
+        // 界面上的"轮数"优先于脚本里的 repeat：1=单次，0=无限循环，N=N 轮
+        if (int.TryParse(RepeatCountText, out int repeat))
+        {
+            sequence.Repeat = repeat;
+        }
+
+        _sequenceCts = new CancellationTokenSource();
+        IsSequenceRunning = true;
+        ResumeCurveForSequence();
+        _runningSequenceName = sequence.Name;
+        _lastRound = 0;
+        SequenceStatus = sequence.Repeat <= 0
+            ? $"运行中：{sequence.Name}（循环，点取消停止）"
+            : $"运行中：{sequence.Name}（{sequence.Repeat} 轮）";
+        var token = _sequenceCts.Token;
+
+        try
+        {
+            TestResult result = await Task.Run(() => _runner.RunAsync(sequence, token), token);
+            SequenceStatus = result.Success
+                ? $"通过：{result.SequenceName}（{result.Rounds} 轮，{result.Elapsed.TotalSeconds:F2} s）"
+                : $"第 {result.Rounds} 轮第 {result.FailedStep} 步失败：{result.Error}";
+            AppLog("序列结果 → " + SequenceStatus);
+        }
+        catch (OperationCanceledException)
+        {
+            SequenceStatus = $"已取消（完成 {_lastRound} 轮）";
+            AppLog($"测试序列已取消，完成 {_lastRound} 轮。");
+        }
+        catch (Exception ex)
+        {
+            SequenceStatus = "异常：" + ex.Message;
+            AppLog("测试序列异常：" + ex.Message);
+        }
+        finally
+        {
+            _runningSequenceName = string.Empty;
+            IsSequenceRunning = false;
+            _sequenceCts?.Dispose();
+            _sequenceCts = null;
+            BeginCurveAutoStopCountdown();
+
+            try
+            {
+                await ReadOnceAsync();
+            }
+            catch
+            {
+                // 序列结束后刷新失败不影响结果
+            }
+        }
+    }
+
+    private void CancelSequence()
+    {
+        _sequenceCts?.Cancel();
+    }
+
+    #endregion
+
+    #region 设置持久化
+
+    private bool TryBuildOptions(out FinsOptions options, out string error)
+    {
+        options = new FinsOptions();
+        error = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(Host))
+        {
+            error = "IP 地址不能为空。";
+            return false;
+        }
+
+        options.Host = Host.Trim();
+        options.Port = ParseInt(PortText, 9600);
+        options.Transport = ProtocolIndex == 1 ? FinsTransport.Udp : FinsTransport.Tcp;
+        options.DestinationNode = (byte)Math.Clamp(ParseInt(DestinationNodeText, 1), 0, 255);
+        options.SourceNode = (byte)Math.Clamp(ParseInt(SourceNodeText, 0), 0, 255);
+        options.TimeoutMs = 2000;
+
+        if (options.Port <= 0 || options.Port > 65535)
+        {
+            error = "端口号应在 1..65535 之间。";
+            return false;
+        }
+
+        return true;
+    }
+
+    private void ApplyOptions(FinsOptions source)
+    {
+        var target = _channel.Options;
+        target.Host = source.Host;
+        target.Port = source.Port;
+        target.Transport = source.Transport;
+        target.DestinationNode = source.DestinationNode;
+        target.SourceNode = source.SourceNode;
+        target.TimeoutMs = source.TimeoutMs;
+        OnPropertyChanged(nameof(FooterText));
+    }
+
+    private void LoadSettings()
+    {
+        try
+        {
+            if (!File.Exists(_settingsPath))
+            {
+                return;
+            }
+
+            var settings = JsonSerializer.Deserialize<ConnectionSettings>(File.ReadAllText(_settingsPath), SettingsJson);
+            if (settings is null)
+            {
+                return;
+            }
+
+            Host = settings.Fins.Host;
+            PortText = settings.Fins.Port.ToString();
+            ProtocolIndex = settings.Fins.Transport == FinsTransport.Udp ? 1 : 0;
+            DestinationNodeText = settings.Fins.DestinationNode.ToString();
+            SourceNodeText = settings.Fins.SourceNode.ToString();
+            PeriodText = settings.PeriodMs.ToString();
+            AutoReconnect = settings.AutoReconnect;
+            ReconnectIntervalSeconds = settings.ReconnectIntervalSeconds;
+            ReconnectMaxAttempts = settings.ReconnectMaxAttempts;
+            ApplyOptions(settings.Fins);
+        }
+        catch (Exception ex)
+        {
+            AppLog("读取连接设置失败，使用默认值：" + ex.Message);
+        }
+    }
+
+    private void SaveSettings()
+    {
+        try
+        {
+            var settings = new ConnectionSettings
+            {
+                Fins = _channel.Options.Clone(),
+                PeriodMs = ParseInt(PeriodText, 200),
+                AutoReconnect = AutoReconnect,
+                ReconnectIntervalSeconds = ReconnectIntervalSeconds,
+                ReconnectMaxAttempts = ReconnectMaxAttempts
+            };
+            Directory.CreateDirectory(_configDirectory);
+            File.WriteAllText(_settingsPath, JsonSerializer.Serialize(settings, SettingsJson));
+        }
+        catch (Exception ex)
+        {
+            AppLog("保存连接设置失败：" + ex.Message);
+        }
+    }
+
+    #endregion
+
+    private void AppLog(string message)
+    {
+        // 日志可能来自后台轮询/通讯线程，必须切回 UI 线程再改集合
+        if (!_dispatcher.CheckAccess())
+        {
+            _dispatcher.BeginInvoke(new Action(() => AppLog(message)));
+            return;
+        }
+
+        string line = $"{DateTime.Now:HH:mm:ss.fff}  {message}";
+        Logs.Add(line);
+        while (Logs.Count > 500)
+        {
+            Logs.RemoveAt(0);
+        }
+    }
+
+    private static int ParseInt(string text, int fallback) =>
+        int.TryParse(text?.Trim(), out int value) ? value : fallback;
+
+    private static FinsMemoryArea ParseArea(string text) => text switch
+    {
+        "W 工作区" => FinsMemoryArea.Work,
+        "CIO 区" => FinsMemoryArea.Cio,
+        "H 保持区" => FinsMemoryArea.Holding,
+        "A 辅助区" => FinsMemoryArea.Auxiliary,
+        _ => FinsMemoryArea.Dm
+    };
+
+    /// <summary>把自检结果里的显示名（“D 数据区”等）转回区域枚举。</summary>
+    private static FinsMemoryArea ParseAreaName(string displayName) => displayName switch
+    {
+        var s when s.StartsWith('W') => FinsMemoryArea.Work,
+        var s when s.StartsWith("CIO") => FinsMemoryArea.Cio,
+        var s when s.StartsWith('H') => FinsMemoryArea.Holding,
+        var s when s.StartsWith('A') => FinsMemoryArea.Auxiliary,
+        _ => FinsMemoryArea.Dm
+    };
+
+    /// <summary>窗口关闭时释放后台任务与连接。</summary>
+    public void Shutdown()
+    {
+        try
+        {
+            _sequenceCts?.Cancel();
+            _polling.Stop();
+            _channel.Disconnect();
+            _channel.Dispose();
+        }
+        catch
+        {
+            // 关闭阶段的异常不弹出
+        }
+    }
+
+    private sealed class ConnectionSettings
+    {
+        public FinsOptions Fins { get; set; } = new();
+
+        public int PeriodMs { get; set; } = 200;
+
+        public bool AutoReconnect { get; set; } = true;
+
+        public int ReconnectIntervalSeconds { get; set; } = 5;
+
+        public int ReconnectMaxAttempts { get; set; } = 0;
+    }
+}

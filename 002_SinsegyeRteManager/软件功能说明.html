@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SinsegyeRteManager 功能与程序框架</title>
+<style>
+:root{--accent:#2f6fed;}
+*{box-sizing:border-box}
+body{margin:0;background:#12151a;color:#d8dee9;font-family:"Microsoft YaHei","Segoe UI",sans-serif;line-height:1.75}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+header{background:linear-gradient(135deg,#1b212a,#161a20);border:1px solid #2a313c;border-left:5px solid var(--accent);border-radius:12px;padding:22px 26px;margin-bottom:22px}
+h1{margin:0 0 8px;font-size:26px;color:#fff;letter-spacing:.5px}
+.sub{color:#8b97a8;font-size:13px}
+.tag{display:inline-block;background:#202733;border:1px solid #333d4d;color:#a9bad2;border-radius:20px;padding:2px 12px;font-size:12px;margin:6px 8px 0 0}
+h2{font-size:19px;margin:30px 0 12px;padding-left:12px;border-left:4px solid var(--accent);color:#fff}
+h3{font-size:15px;margin:18px 0 8px;color:#cfe0f5}
+.card{background:#1a1f27;border:1px solid #2a313c;border-radius:10px;padding:18px 20px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+ul{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+code{background:#11151b;border:1px solid #2a313c;border-radius:4px;padding:1px 6px;color:#ffb86c;font-family:Consolas,monospace;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid #2c3440;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#202733;color:#9fd0ff}
+tr:nth-child(even) td{background:#181d24}
+.diagram{background:#141920;border:1px dashed #344052;border-radius:12px;padding:22px;margin:14px 0;overflow-x:auto}
+.layer{background:#1d242e;border:1px solid #344052;border-radius:9px;padding:12px 14px;margin:0 auto;max-width:1000px}
+.layer .lt{font-size:12px;color:var(--accent);font-weight:bold;letter-spacing:1px;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.box{flex:1 1 170px;background:#161b22;border:1px solid #334154;border-radius:8px;padding:10px 12px;min-width:160px}
+.box b{display:block;color:#eaf2ff;font-size:13.5px;margin-bottom:3px}
+.box span{color:#8fa0b5;font-size:12px;display:block}
+.box.accent{border-color:var(--accent);box-shadow:0 0 0 1px rgba(255,255,255,.02) inset}
+.arrow{text-align:center;color:var(--accent);font-size:20px;line-height:26px;margin:2px 0}
+.arrow small{font-size:11px;color:#8090a5;margin-left:6px}
+.cols{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
+.cols>.col{flex:1 1 280px}
+.note{color:#93a3b8;font-size:12.5px}
+.pill{display:inline-block;background:#243043;color:#9fd0ff;border-radius:6px;padding:2px 9px;font-size:12px;margin-right:6px}
+a{color:#6db6ff;text-decoration:none}
+footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>SinsegyeRteManager RTE 控制器管理工具</h1>
+  <div class="sub">版本 v1.3.0 · C# / .NET 8 / WPF / MVVM / SSH.NET 2026.0.1 · Windows 10/11 x64</div>
+  <div><span class="tag">SSH 连接</span><span class="tag">RTE 服务</span><span class="tag">DEB 安装</span><span class="tag">SN / 型号写入</span><span class="tag">CPU 分配</span><span class="tag">终端</span></div>
+</header>
+<p><a href="../软件功能说明.html">← 返回软件总览</a></p>
+
+<h2>一、目录内容</h2>
+<div class="card">
+  <table>
+    <tr><th>文件</th><th>说明</th></tr>
+    <tr><td><code>SinsegyeRteManager.exe</code></td><td>可执行程序</td></tr>
+    <tr><td><code>SinsegyeRteManager-src.zip</code></td><td>工程源码压缩包</td></tr>
+    <tr><td><code>README.md</code></td><td>详细使用说明</td></tr>
+    <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
+  </table>
+</div>
+
+<h2>二、主要功能</h2>
+<div class="grid">
+  <div class="card"><h3>连接管理</h3><ul>
+    <li>默认参数：IP 192.168.1.200、SSH 端口 2224、用户名 sinsegye、密码 1</li>
+    <li>支持连接/断开与状态显示；首次手动连接成功后异常断开可自动重连，可设间隔（最小 5s）与次数（0 = 一直尝试）</li>
+  </ul></div>
+  <div class="card"><h3>RTE 服务操作</h3><ul>
+    <li>重启 RTE：<code>sudo systemctl restart sinsegyerte.service</code></li>
+    <li>停止 RTE：<code>sudo systemctl stop sinsegyerte.service</code></li>
+    <li>删除 Application.app：<code>sudo rm -rf /opt/SinsegyeRTE/PlcLogic/Application/Application.app</code>（二次确认）</li>
+  </ul></div>
+  <div class="card"><h3>安装 DEB 包</h3><ul>
+    <li>选择本地 deb → 上传到 <code>/home/用户名/</code> → <code>sudo dpkg -i</code></li>
+  </ul></div>
+  <div class="card"><h3>资产信息写入</h3><ul>
+    <li>写入/读取 SN 与产品型号到 BIOS（DMI）</li>
+    <li>写入 SN 前自动检查 amidelnx_64，不存在则只拷贝该文件到 /home/用户名/ 并授权</li>
+    <li>不自动添加 SN: 前缀，按输入原样写入</li>
+  </ul></div>
+  <div class="card"><h3>CPU 分配（GRUB）</h3><ul>
+    <li>读取核心列表与当前参数，勾选实时核后生成 isolcpus / nohz_full / rcu_nocbs 与 irqaffinity</li>
+    <li>备份 /etc/default/grub 后写入并执行 sudo update-grub，需断电重启生效</li>
+  </ul></div>
+  <div class="card"><h3>终端 / 日志 / 版本</h3><ul>
+    <li>底部常驻终端显示 stdout/stderr、退出码、耗时；支持手动命令，退出码非 0 标红</li>
+    <li>运行日志最新在下自动滚动；标题栏版本号 + 更新记录页</li>
+  </ul></div>
+</div>
+
+<h2>三、程序框架图</h2>
+<div class="diagram">
+  <div class="layer">
+    <div class="lt">界面层 · Views / Behaviors / Converters</div>
+    <div class="row">
+      <div class="box accent"><b>MainWindow.xaml</b><span>顶部连接设置、功能标签页、底部终端与日志、更新记录</span></div>
+      <div class="box"><b>PasswordBoxHelper</b><span>PasswordBox 绑定辅助</span></div>
+      <div class="box"><b>Converters</b><span>EqualsConverter · InverseBooleanConverter · LogKindToBrushConverter</span></div>
+      <div class="box"><b>App.xaml</b><span>应用入口与深色工业风样式资源</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>数据绑定 · CommunityToolkit.Mvvm 命令</small></div>
+  <div class="layer">
+    <div class="lt">视图模型层 · ViewModels</div>
+    <div class="row">
+      <div class="box accent"><b>MainViewModel</b><span>连接与自动重连、RTE 操作、DEB 安装、SN/型号写入、CPU 分配（GRUB）、命令行终端、日志、版本与更新记录</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>调用服务</small></div>
+  <div class="layer">
+    <div class="lt">服务层 · Services</div>
+    <div class="row">
+      <div class="box accent"><b>ISshService / SshService</b><span>SSH.NET 封装：连接/断开、普通与 sudo 命令执行、文件上传、读取配置、实时输出</span></div>
+      <div class="box"><b>DmiScriptBuilder</b><span>生成读写 SN / 产品型号的 DMI 脚本</span></div>
+      <div class="box"><b>DialogService</b><span>确认/提示对话框</span></div>
+      <div class="box"><b>ClipboardService</b><span>剪贴板复制</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>使用模型</small></div>
+  <div class="layer">
+    <div class="lt">模型层 · Models</div>
+    <div class="row">
+      <div class="box"><b>ConnectionSettings</b><span>IP、端口、用户名、密码、自动重连设置</span></div>
+      <div class="box"><b>CpuCoreOption</b><span>核心号与是否实时核</span></div>
+      <div class="box"><b>LogEntry</b><span>日志时间、类型、文本</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>SSH 协议</small></div>
+  <div class="layer">
+    <div class="lt">协议层与设备</div>
+    <div class="row">
+      <div class="box"><b>SSH.NET 2026.0.1</b><span>SSH 命令执行、SFTP 上传</span></div>
+      <div class="box accent"><b>Sinsegye RTE 控制器（Linux）</b><span>systemd 服务 · GRUB 配置 · DMI · DEB 包管理</span></div>
+    </div>
+  </div>
+</div>
+<div class="card note"><b>数据流：</b>界面按钮 → MainViewModel 命令 → ISshService 经 SSH.NET 在控制器执行/上传/读写 → 输出追加到终端与日志集合 → 界面异步刷新；耗时操作后台执行，异常转日志提示。</div>
+<footer>AI生成软件 · 软件功能与程序框架说明</footer>
+</div></body></html>

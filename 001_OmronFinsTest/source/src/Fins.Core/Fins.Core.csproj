@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>Fins.Core</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 欧姆龙 FINS/TCP 客户端：开源 MIT（github.com/ping9719/OmronFinsTCP.Net，iHomeSoft 分支） -->
+    <PackageReference Include="POmronFinsTCP.Net" Version="3.4.1" />
+  </ItemGroup>
+
+</Project>
