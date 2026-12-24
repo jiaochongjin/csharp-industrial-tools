@@ -25,18 +25,29 @@
                                FontSize="12"
                                Margin="0,4,0,14" />
 
+                    <TextBlock Text="v1.5.1.1"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="发布日期：2026-12-24 · 当前版本 · Bug 更新"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 更换为对应应用图标：exe 文件、主窗口标题栏与任务栏图标同步更新。" />
+                    </TextBlock>
                     <TextBlock Text="v1.5.1.0"
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
-                    <TextBlock Text="发布日期：2026-12-24 · 当前版本 · 功能新增"
+                    <TextBlock Text="发布日期：2026-12-24 · 功能新增"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 
                     <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
                         <Run Text="· 运行日志关键字筛选命中高亮：命中的文字使用浅色模式黄底深字、深色模式暗黄底亮黄字，一条日志内多处命中全部高亮，按关键字切段渲染（TextBlock + Run），不破坏日志等级配色；关键字变化时重新着色，新进日志按当前关键字高亮。" />
                         <LineBreak />
-                        <Run Text="· 四款上位工具抽出公共 WPF 类库 Shared\Tools.Wpf.Common：日志条目、Serilog 文件日志服务、日志关键字高亮控件、滚轮优先滚动行为、深/浅主题色板统一由公共库提供，同类功能只维护一处。" /><LineBreak />
+                        <Run Text="· 四款上位工具抽出公共 WPF 类库 000_Shared\Tools.Wpf.Common：日志条目、Serilog 文件日志服务、日志关键字高亮控件、滚轮优先滚动行为、深/浅主题色板统一由公共库提供，同类功能只维护一处。" /><LineBreak />
                         <Run Text="· 关键字过滤统一去除首尾空格后再匹配，与高亮逻辑保持一致。" />
                     </TextBlock>
                     <TextBlock Text="v1.5.0.0"
