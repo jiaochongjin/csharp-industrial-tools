@@ -42,8 +42,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>OmronFinsTest 欧姆龙 FINS 变量测试台</h1>
-  <div class="sub">版本 v1.1.0.0 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59 / Serilog 4.4.2</div>
-  <div><span class="tag">FINS/TCP</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">变量轮询</span><span class="tag">地址诊断</span><span class="tag">测试序列</span><span class="tag">自动重连</span><span class="tag">四级日志落盘</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
+  <div class="sub">版本 v1.2.0.0 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59 / Serilog 4.4.2</div>
+  <div><span class="tag">FINS/TCP</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">变量轮询</span><span class="tag">地址诊断</span><span class="tag">测试序列</span><span class="tag">自动重连</span><span class="tag">四级日志落盘</span><span class="tag">日志筛选</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
 
@@ -52,7 +52,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>OmronFinsTest.exe</code></td><td>主程序（win-x64 自包含单文件发布，WPF 测试界面），运行后写入软件目录日志并生成 <code>config\</code> 运行期配置</td></tr>
-    <tr><td><code>config\connection.json</code></td><td>连接参数、主题选择（Theme）、日志目录等；界面配置与命令行配置互不影响</td></tr>
+    <tr><td><code>config\connection.json</code></td><td>连接参数、主题选择（Theme）、日志目录、日志筛选状态（等级勾选 / 快捷组合 / 关键字）等；界面配置与命令行配置互不影响</td></tr>
     <tr><td><code>config\tags.json</code>、<code>test-sequence*.json</code></td><td>变量表与测试序列定义（首次运行自动生成默认变量表；序列文件随包提供，可直接编辑后重启生效）</td></tr>
     <tr><td><code>FinsTest-yyyyMMdd.log</code></td><td>界面运行日志，按天滚动保留 31 天；默认写入软件（exe）所在目录，可在“运行日志”页单独设置存储目录</td></tr>
     <tr><td><code>OmronFinsTest-src.zip</code></td><td>完整工程源码压缩包（平铺 <code>source\</code> 内容，不含 bin/obj）</td></tr>
@@ -106,17 +106,17 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li><b>日志界面：</b>“运行日志”独立成页，按时间从旧到新排列，最新一条在最下面；打开软件、切换日志页或新增日志时自动滚动到底部；界面最多保留最近 1000 条，文件保留完整记录；底部状态栏显示最新一条日志（<code>HH:mm:ss.fff [级别] 内容</code>）</li>
     <li><b>文件存储：</b>基于 Serilog + Serilog.Sinks.File，写入 UTF-8 文本日志，按天滚动、保留最近 31 天；默认目录为软件所在目录</li>
     <li><b>可配置日志目录：</b>“运行日志”页提供目录输入框与“应用 / 选择目录… / 恢复默认 / 打开目录”；设置保存到 <code>connection.json</code> 的 <code>LogDirectory</code>，重启后恢复；无效目录报 ERROR 日志并回退原目录</li>
-    <li><b>版本号：</b>四段 <code>主版本.框架更新.功能新增.Bug更新</code>（当前 v1.1.0.0）；标题栏、状态栏与“更新记录”页均显示版本</li>
+    <li><b>日志筛选：</b>快捷筛选“全部 / 仅警告及以上 / 仅错误”一键切换（默认全部）；DEBUG / INFO / WARN / ERROR 四个复选框可多选组合，勾选即生效；关键字输入框即时过滤（不区分大小写）可一键清空。筛选基于 <code>ICollectionView.Filter</code> 配合日志列表虚拟化（回收模式），只影响界面显示，不删除、不影响日志落盘与自动滚底；筛选状态随 <code>connection.json</code> 持久化，重启后保持</li>
   </ul></div>
 </div>
 
 <h2>三、版本记录</h2>
 <div class="card">
   <table>
-    <tr><th>版本</th><th>类型</th><th>更新内容</th></tr>
-    <tr><td><code>v1.1.0.0</code></td><td>框架更新（当前版本）</td><td>界面框架对齐项目说明与 NetScan 样板：FluentWindow 标题栏仅保留主题下拉，连接状态移入顶部共享连接卡片；左侧 NavigationView 侧边栏内置 Frame 导航到独立 Page（轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 更新记录）；每个功能页顶部为“页面标题 + 一行说明”，正文统一圆角卡片分区；母版 App.xaml 统一全局样式（26px 控件、表格、日志模板）；底部固定状态栏显示最新日志（按等级着色）与状态汇总；主题扩展为深色 / 浅色 / 跟随系统并持久化；页面改为 DI 瞬态注册；修复关闭窗口时主题监听注销异常；发布改为 win-x64 自包含单文件 OmronFinsTest.exe。FINS 连接、双轴控制、曲线、序列、诊断等业务逻辑保持不变。</td></tr>
-    <tr><td><code>v1.0.2.1</code></td><td>Bug 更新</td><td>日志分级着色、日志目录可配置、界面控件高度与间距统一、禁用态深浅模式可读；修复按钮状态与列表刷新问题。</td></tr>
-    <tr><td><code>v1.0.0.0</code></td><td>初版发布</td><td>FINS/TCP 连接与自动重连、变量轮询监视、A/B 双轴控制、地址诊断、JSON 测试序列、ScottPlot 实时曲线、四级文件日志与更新记录页。</td></tr>
+    <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
+    <tr><td><code>v1.2.0.0</code></td><td>2026-12-24</td><td>功能新增（当前版本）</td><td>运行日志新增筛选：DEBUG / INFO / WARN / ERROR 多选复选框、快捷筛选“全部 / 仅警告及以上 / 仅错误”、关键字即时过滤（不区分大小写）与一键清空；基于 ICollectionView.Filter + 日志列表虚拟化，只影响显示，不影响落盘与自动滚底；筛选状态持久化到 config\connection.json。更新记录每个版本补充发布日期（YYYY-MM-DD），当前版本标注“当前版本”。</td></tr><td>界面框架对齐项目说明与 NetScan 样板：FluentWindow 标题栏仅保留主题下拉，连接状态移入顶部共享连接卡片；左侧 NavigationView 侧边栏内置 Frame 导航到独立 Page（轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 更新记录）；每个功能页顶部为“页面标题 + 一行说明”，正文统一圆角卡片分区；母版 App.xaml 统一全局样式（26px 控件、表格、日志模板）；底部固定状态栏显示最新日志（按等级着色）与状态汇总；主题扩展为深色 / 浅色 / 跟随系统并持久化；页面改为 DI 瞬态注册；修复关闭窗口时主题监听注销异常；发布改为 win-x64 自包含单文件 OmronFinsTest.exe。FINS 连接、双轴控制、曲线、序列、诊断等业务逻辑保持不变。</td></tr>
+    <tr><td><code>v1.0.2.1</code></td><td>2026-12-24</td><td>Bug 更新</td><td>日志分级着色、日志目录可配置、界面控件高度与间距统一、禁用态深浅模式可读；修复按钮状态与列表刷新问题。</td></tr>
+    <tr><td><code>v1.0.0.0</code></td><td>2026-12-21</td><td>初版发布</td><td>FINS/TCP 连接与自动重连、变量轮询监视、A/B 双轴控制、地址诊断、JSON 测试序列、ScottPlot 实时曲线、四级文件日志与更新记录页。</td></tr>
   </table>
 </div>
 
@@ -131,7 +131,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="box"><b>Pages / TagsPage</b><span>页面标题+说明与写入工具栏卡片；变量监视表卡片：选中写入、脉冲输出、读一次</span></div>
       <div class="box"><b>Pages / ProbePage</b><span>页面标题+说明与参数卡片；诊断结果卡片：分区读字、区域自检与修正</span></div>
       <div class="box"><b>Pages / SequencePage</b><span>页面标题+说明与运行控制卡片；序列内容卡片：轮数、步骤预览、运行/取消</span></div>
-      <div class="box"><b>Pages / LogPage</b><span>运行日志页（整页卡片）：分级着色列表、自动滚底、日志目录设置与清空</span></div>
+      <div class="box"><b>Pages / LogPage</b><span>运行日志页（整页卡片）：筛选栏（快捷筛选 / 等级多选 / 关键字 / 清空关键字）、分级着色列表、自动滚底、日志目录设置与清空</span></div>
       <div class="box"><b>Pages / AboutPage</b><span>更新记录页（页面内 ScrollViewer、禁用横向滚动、自动换行）</span></div>
       <div class="box"><b>Controls / TrendChart</b><span>ScottPlot 5 2×2 实时曲线控件（降采样、峰值保留）</span></div>
     </div>
@@ -140,7 +140,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="layer">
     <div class="lt">视图模型层 · ViewModels</div>
     <div class="row">
-      <div class="box accent"><b>MainViewModel</b><span>连接/重连/轮询编排、轴命令、诊断、序列、主题切换、日志集合与目录、状态栏汇总、版本号</span></div>
+      <div class="box accent"><b>MainViewModel</b><span>连接/重连/轮询编排、轴命令、诊断、序列、主题切换、日志集合与目录、日志筛选视图（ICollectionView）与筛选状态持久化、状态栏汇总、版本号</span></div>
       <div class="box"><b>AxisViewModel</b><span>单轴使能/定位/反馈状态</span></div>
       <div class="box"><b>CurveViewModel</b><span>曲线采样、暂停/跟随、清图</span></div>
       <div class="box"><b>TagRowViewModel</b><span>单行变量的选中、值与显示</span></div>

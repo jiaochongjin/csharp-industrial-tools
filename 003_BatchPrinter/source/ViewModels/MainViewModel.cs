@@ -1,12 +1,15 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Threading;
 using BatchPrinter.Infrastructure;
 using BatchPrinter.Infrastructure.Logging;
+using BatchPrinter.Infrastructure.Settings;
 using BatchPrinter.Infrastructure.Theme;
 using BatchPrinter.Models;
 using BatchPrinter.Mvvm;
@@ -23,7 +26,17 @@ public sealed class MainViewModel : ObservableObject
     private readonly IFileLogService _logService;
     private readonly IFolderPickerService _folderPicker;
     private readonly IThemeService _themeService;
+    private readonly IAppSettingsService _appSettings;
     private CancellationTokenSource? _cts;
+
+    // 日志筛选状态：默认全部显示，持久化到 config/settings.json
+    private bool _logFilterDebug = true;
+    private bool _logFilterInfo = true;
+    private bool _logFilterWarn = true;
+    private bool _logFilterError = true;
+    private int _selectedLogPresetIndex;
+    private string _logKeyword = string.Empty;
+    private bool _updatingLogFilter;
 
     private string? _selectedPrinter;
     private string _currentProgressText = "就绪";
@@ -37,18 +50,32 @@ public sealed class MainViewModel : ObservableObject
 
     private const int MaxLogLines = 500;
 
-    public MainViewModel(IFileLogService logService, IFolderPickerService folderPicker, IThemeService themeService)
+    public MainViewModel(IFileLogService logService, IFolderPickerService folderPicker, IThemeService themeService, IAppSettingsService appSettings)
     {
         _logService = logService;
         _folderPicker = folderPicker;
         _themeService = themeService;
+        _appSettings = appSettings;
         _logDirectoryText = _logService.Directory;
 
         Printers = new ObservableCollection<string>();
         Documents = new ObservableCollection<PrintJobItem>();
         Logs = new ObservableCollection<LogEntry>();
         Documents.CollectionChanged += OnDocumentsChanged;
+
+        // 日志筛选：ICollectionView 过滤，只影响界面显示，不删除 Logs、不影响文件落盘与自动滚底
+        AppSettings saved = _appSettings.Current;
+        _logFilterDebug = saved.LogFilterDebug;
+        _logFilterInfo = saved.LogFilterInfo;
+        _logFilterWarn = saved.LogFilterWarn;
+        _logFilterError = saved.LogFilterError;
+        _logKeyword = saved.LogKeyword ?? string.Empty;
+        _selectedLogPresetIndex = saved.LogFilterPreset is >= 0 and <= 3 ? saved.LogFilterPreset : 0;
+        LogsView = CollectionViewSource.GetDefaultView(Logs);
+        LogsView.Filter = FilterLogEntry;
+
         ClearLogsCommand = new RelayCommand(ClearLogs);
+        ClearLogKeywordCommand = new RelayCommand(() => LogKeyword = string.Empty);
         ApplyLogDirectoryCommand = new RelayCommand(() => ApplyLogDirectoryInput(LogDirectoryText));
         SelectLogDirectoryCommand = new RelayCommand(SelectLogDirectory);
         ResetLogDirectoryCommand = new RelayCommand(() => ApplyLogDirectoryInput(_logService.DefaultDirectory, forceDefault: true));
@@ -79,6 +106,192 @@ public sealed class MainViewModel : ObservableObject
     public ObservableCollection<string> Printers { get; }
     public ObservableCollection<LogEntry> Logs { get; }
     public PrintSettings Settings { get; } = new();
+
+    /// <summary>日志列表的筛选视图（等级多选 + 关键字），界面绑定该视图，Logs 集合本身保持完整。</summary>
+    public ICollectionView LogsView { get; }
+
+    /// <summary>日志快捷筛选组合：0 全部 / 1 仅警告及以上 / 2 仅错误 / 3 自定义。</summary>
+    public IReadOnlyList<string> LogPresetOptions { get; } = new[] { "全部", "仅警告及以上", "仅错误", "自定义" };
+
+    public bool LogFilterDebug
+    {
+        get => _logFilterDebug;
+        set
+        {
+            if (!SetProperty(ref _logFilterDebug, value) || _updatingLogFilter)
+            {
+                return;
+            }
+
+            SyncLogPresetFromFilters();
+            RefreshLogsView();
+            SaveLogFilterSettings();
+        }
+    }
+
+    public bool LogFilterInfo
+    {
+        get => _logFilterInfo;
+        set
+        {
+            if (!SetProperty(ref _logFilterInfo, value) || _updatingLogFilter)
+            {
+                return;
+            }
+
+            SyncLogPresetFromFilters();
+            RefreshLogsView();
+            SaveLogFilterSettings();
+        }
+    }
+
+    public bool LogFilterWarn
+    {
+        get => _logFilterWarn;
+        set
+        {
+            if (!SetProperty(ref _logFilterWarn, value) || _updatingLogFilter)
+            {
+                return;
+            }
+
+            SyncLogPresetFromFilters();
+            RefreshLogsView();
+            SaveLogFilterSettings();
+        }
+    }
+
+    public bool LogFilterError
+    {
+        get => _logFilterError;
+        set
+        {
+            if (!SetProperty(ref _logFilterError, value) || _updatingLogFilter)
+            {
+                return;
+            }
+
+            SyncLogPresetFromFilters();
+            RefreshLogsView();
+            SaveLogFilterSettings();
+        }
+    }
+
+    /// <summary>快捷筛选下拉选中项；选择“全部 / 仅警告及以上 / 仅错误”时同步勾选等级复选框。</summary>
+    public int SelectedLogPresetIndex
+    {
+        get => _selectedLogPresetIndex;
+        set
+        {
+            if (!SetProperty(ref _selectedLogPresetIndex, value) || _updatingLogFilter)
+            {
+                return;
+            }
+
+            if (value is >= 0 and <= 2)
+            {
+                ApplyLogPreset(value);
+                return;
+            }
+
+            SaveLogFilterSettings();
+        }
+    }
+
+    /// <summary>日志关键字过滤内容（不区分大小写，即时生效）。</summary>
+    public string LogKeyword
+    {
+        get => _logKeyword;
+        set
+        {
+            value ??= string.Empty;
+            if (!SetProperty(ref _logKeyword, value))
+            {
+                return;
+            }
+
+            RefreshLogsView();
+            SaveLogFilterSettings();
+        }
+    }
+
+    private void RefreshLogsView() => LogsView.Refresh();
+
+    /// <summary>ICollectionView 过滤谓词：等级多选 + 关键字（只匹配日志正文，不区分大小写）。</summary>
+    private bool FilterLogEntry(object item)
+    {
+        if (item is not LogEntry entry)
+        {
+            return false;
+        }
+
+        bool levelVisible = entry.Level switch
+        {
+            AppLogLevel.Debug => LogFilterDebug,
+            AppLogLevel.Info => LogFilterInfo,
+            AppLogLevel.Warn => LogFilterWarn,
+            AppLogLevel.Error => LogFilterError,
+            _ => true
+        };
+        if (!levelVisible)
+        {
+            return false;
+        }
+
+        return LogKeyword.Length == 0 || entry.Message.Contains(LogKeyword, StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>根据当前勾选的等级反推快捷组合：全部 / 仅警告及以上 / 仅错误 / 自定义。</summary>
+    private void SyncLogPresetFromFilters()
+    {
+        int preset = LogFilterDebug && LogFilterInfo && LogFilterWarn && LogFilterError ? 0
+            : !LogFilterDebug && !LogFilterInfo && LogFilterWarn && LogFilterError ? 1
+            : !LogFilterDebug && !LogFilterInfo && !LogFilterWarn && LogFilterError ? 2
+            : 3;
+
+        _updatingLogFilter = true;
+        try
+        {
+            SelectedLogPresetIndex = preset;
+        }
+        finally
+        {
+            _updatingLogFilter = false;
+        }
+    }
+
+    /// <summary>应用快捷组合：0 全部、1 仅警告及以上（WARN + ERROR）、2 仅错误（ERROR）。</summary>
+    private void ApplyLogPreset(int preset)
+    {
+        _updatingLogFilter = true;
+        try
+        {
+            LogFilterDebug = preset == 0;
+            LogFilterInfo = preset == 0;
+            LogFilterWarn = preset is 0 or 1;
+            LogFilterError = true;
+        }
+        finally
+        {
+            _updatingLogFilter = false;
+        }
+
+        RefreshLogsView();
+        SaveLogFilterSettings();
+    }
+
+    /// <summary>把当前筛选状态写入 config/settings.json（保留主题等其它设置不变）。</summary>
+    private void SaveLogFilterSettings()
+    {
+        AppSettings settings = _appSettings.Current;
+        settings.LogFilterDebug = LogFilterDebug;
+        settings.LogFilterInfo = LogFilterInfo;
+        settings.LogFilterWarn = LogFilterWarn;
+        settings.LogFilterError = LogFilterError;
+        settings.LogKeyword = LogKeyword;
+        settings.LogFilterPreset = SelectedLogPresetIndex;
+        _appSettings.Save();
+    }
 
     // ---------------- 主题 ----------------
 
@@ -198,6 +411,7 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public RelayCommand ClearLogsCommand { get; }
+    public RelayCommand ClearLogKeywordCommand { get; }
     public RelayCommand ApplyLogDirectoryCommand { get; }
     public RelayCommand SelectLogDirectoryCommand { get; }
     public RelayCommand ResetLogDirectoryCommand { get; }

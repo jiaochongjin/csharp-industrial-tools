@@ -46,13 +46,13 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <header>
   <h1>C#项目 · 软件功能与程序框架说明</h1>
   <div class="sub">C# WPF MVVM 工业上位工具合集 · Windows 10/11 x64 · 各软件均含可执行程序、工程源码压缩包与本说明</div>
-  <div><span class="tag">001 OmronFinsTest v1.1.0.0</span><span class="tag">002 SinsegyeRteManager v1.4.0.0</span><span class="tag">003 BatchPrinter v1.6.0.0</span><span class="tag">004 NetScan v1.1.2.1</span></div>
+  <div><span class="tag">001 OmronFinsTest v1.2.0.0</span><span class="tag">002 SinsegyeRteManager v1.5.0.0</span><span class="tag">003 BatchPrinter v1.7.0.0</span><span class="tag">004 NetScan v1.1.2.1</span></div>
 </header>
 
 <h2>一、软件总览</h2>
 <div class="grid">
   <div class="card">
-    <h3 style="color:#4fc1ff">001_OmronFinsTest · 欧姆龙 FINS 测试台 v1.1.0.0</h3>
+    <h3 style="color:#4fc1ff">001_OmronFinsTest · 欧姆龙 FINS 测试台 v1.2.0.0</h3>
     <p class="note">目录：001_OmronFinsTest\ · 主程序：OmronFinsTest.exe（win-x64 自包含单文件）；source\ 内含界面（Fins.TestApp）、命令行（Fins.BackendHost）与核心库（Fins.Core）工程源码</p>
     <ul>
       <li>FINS/TCP 连接与自动重连（间隔最小 5s，次数 0 = 一直尝试，仅异常断开重连）</li>
@@ -62,13 +62,13 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <li>JSON 测试序列（write/pulse/delay/waitUntil/assert/log）</li>
       <li>ScottPlot 实时曲线（时间轴从 0s 开始动态计时，满 5 分钟后滑动；单图最多 1 万点自适应降采样，放大恢复原始精度，滚轮缩放/拖拽，自动跟随）</li>
       <li>WPF-UI 4.3.0 FluentWindow 标题栏（仅标题 + 主题下拉）+ 左侧 NavigationView 侧边栏（内置 Frame 导航到独立 Page：轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 更新记录）；每页顶部“页面标题 + 一行说明”，正文统一圆角卡片分区；顶部共享连接设置卡片含连接状态灯与状态文字；底部固定状态栏显示最新日志（<code>HH:mm:ss.fff [级别] 内容</code> 按等级着色）与连接/轮询/周期/变量数汇总；深色 / 浅色 / 跟随系统三主题切换并持久化（<code>config\connection.json</code>）；依赖注入组装服务、视图模型与页面；全局母版样式统一 26px 控件与间距，按钮悬停稍浅、按下更深，禁用文字深浅模式均清晰可见</li>
-      <li>四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红），最新在底部并自动滚动；Serilog 按天滚动写入 <code>FinsTest-yyyyMMdd.log</code>（保留 31 天），默认存软件目录并可在“运行日志”页单独设置存储目录</li>
+      <li>四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红），最新在底部并自动滚动；支持日志筛选（等级多选 / 快捷组合“全部 / 仅警告及以上 / 仅错误”/ 关键字包含匹配，条件持久化到 <code>config\connection.json</code>，不影响落盘与滚底）；Serilog 按天滚动写入 <code>FinsTest-yyyyMMdd.log</code>（保留 31 天），默认存软件目录并可在“运行日志”页单独设置存储目录；更新记录每个版本标注发布日期（<code>YYYY-MM-DD</code>）</li>
       <li>四段版本号（主.框架.功能.Bug）、更新记录页</li>
     </ul>
     <p><a href="001_OmronFinsTest/软件功能说明.html">查看 OmronFinsTest 详细说明与框架图 →</a></p>
   </div>
   <div class="card">
-    <h3 style="color:#2f6fed">002_SinsegyeRteManager · RTE 控制器管理 v1.4.0.0</h3>
+    <h3 style="color:#2f6fed">002_SinsegyeRteManager · RTE 控制器管理 v1.5.0.0</h3>
     <p class="note">目录：002_SinsegyeRteManager\ · 主程序：SinsegyeRteManager.exe</p>
     <ul>
       <li>SSH 连接控制器，支持异常断开自动重连</li>
@@ -77,13 +77,13 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <li>写入/读取 SN 与产品型号到 BIOS（DMI）</li>
       <li>CPU 分配（GRUB 内核参数 isolcpus/nohz_full/rcu_nocbs/irqaffinity）</li>
       <li>命令行终端、四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；最新在底部自动滚动）</li>
-      <li>Serilog 按天滚动落盘（保留 31 天），默认存软件目录，可在“运行日志”页设置单独目录并持久化到 <code>config\settings.json</code></li>
-      <li>FluentWindow 标题栏（仅标题 + 主题下拉）+ 顶部共享连接设置卡片（含状态灯）+ NavigationView 侧边栏（内置 Frame 导航到独立 Page：RTE 服务操作 / 安装 DEB 包 / 资产信息写入 / CPU 分配（GRUB）/ 运行日志 / 更新记录）+ 底部固定命令终端卡片与状态栏；每页顶部“页面标题 + 一行说明”，正文圆角卡片分区；深/浅/跟随系统三主题持久化到 <code>config\settings.json</code>；依赖注入、滚轮跟随鼠标；四段版本号 v1.4.0.0、更新记录页；全局母版样式统一 26px 控件并保留间距</li>
+      <li>支持日志筛选（等级多选 / 快捷组合“全部 / 仅警告及以上 / 仅错误”/ 关键字包含匹配，条件持久化到 <code>config\settings.json</code>，不影响落盘与滚底）；Serilog 按天滚动落盘（保留 31 天），默认存软件目录，可在“运行日志”页设置单独目录并持久化到 <code>config\settings.json</code>；更新记录每个版本标注发布日期（<code>YYYY-MM-DD</code>）</li>
+      <li>FluentWindow 标题栏（仅标题 + 主题下拉）+ 顶部共享连接设置卡片（含状态灯）+ NavigationView 侧边栏（内置 Frame 导航到独立 Page：RTE 服务操作 / 安装 DEB 包 / 资产信息写入 / CPU 分配（GRUB）/ 运行日志 / 更新记录）+ 底部固定命令终端卡片与状态栏；每页顶部“页面标题 + 一行说明”，正文圆角卡片分区；深/浅/跟随系统三主题持久化到 <code>config\settings.json</code>；依赖注入、滚轮跟随鼠标；四段版本号 v1.5.0.0、更新记录页；全局母版样式统一 26px 控件并保留间距</li>
     </ul>
     <p><a href="002_SinsegyeRteManager/软件功能说明.html">查看 SinsegyeRteManager 详细说明与框架图 →</a></p>
   </div>
   <div class="card">
-    <h3 style="color:#f97316">003_BatchPrinter · 批量打印 v1.6.0.0</h3>
+    <h3 style="color:#f97316">003_BatchPrinter · 批量打印 v1.7.0.0</h3>
     <p class="note">目录：003_BatchPrinter\ · 主程序：BatchPrinter.exe</p>
     <ul>
       <li>批量添加文档/多选文件夹并递归扫描子文件夹</li>
@@ -91,8 +91,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <li>PDF 用 PDFtoPrinter 原样直打，失败回退 PDFium 渲染</li>
       <li>文件夹之间自动插入空白分隔页</li>
       <li>报销打印：优先扫描 PDF 文本识别火车票/飞机票/专票（未命中回退文件名），命中打 2 份</li>
-      <li>四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；最新在底部自动滚动）独立成“运行日志”页；Serilog 按天滚动落盘（保留 31 天），默认存软件目录，可单独设置目录并持久化到 <code>config\log-settings.json</code></li>
-      <li>FluentWindow 标题栏（仅标题 + 主题下拉）+ NavigationView 侧边栏（内置 Frame 导航到独立 Page：打印任务 / 运行日志 / 更新记录）+ 底部固定状态栏（最新日志着色 + 打印机/文档数/状态/版本汇总）；每页顶部“页面标题 + 一行说明”，正文圆角卡片分区（任务工具栏卡片 + 进度摘要 InfoStrip + 文档列表卡片）；深/浅/跟随系统三主题持久化到 <code>config\settings.json</code>；依赖注入、滚轮跟随鼠标；四段版本号 v1.6.0.0、更新记录页；全局母版样式统一 26px 控件并保留间距</li>
+      <li>四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；最新在底部自动滚动）独立成“运行日志”页；支持日志筛选（等级多选 / 快捷组合“全部 / 仅警告及以上 / 仅错误”/ 关键字包含匹配，条件持久化到 <code>config\settings.json</code>，不影响落盘与滚底）；Serilog 按天滚动落盘（保留 31 天），默认存软件目录，可单独设置目录并持久化到 <code>config\log-settings.json</code>；更新记录每个版本标注发布日期（<code>YYYY-MM-DD</code>）</li>
+      <li>FluentWindow 标题栏（仅标题 + 主题下拉）+ NavigationView 侧边栏（内置 Frame 导航到独立 Page：打印任务 / 运行日志 / 更新记录）+ 底部固定状态栏（最新日志着色 + 打印机/文档数/状态/版本汇总）；每页顶部“页面标题 + 一行说明”，正文圆角卡片分区（任务工具栏卡片 + 进度摘要 InfoStrip + 文档列表卡片）；深/浅/跟随系统三主题持久化到 <code>config\settings.json</code>；依赖注入、滚轮跟随鼠标；四段版本号 v1.7.0.0、更新记录页；全局母版样式统一 26px 控件并保留间距</li>
     </ul>
     <p><a href="003_BatchPrinter/软件功能说明.html">查看 BatchPrinter 详细说明与框架图 →</a></p>
   </div>

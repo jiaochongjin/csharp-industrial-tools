@@ -25,11 +25,29 @@
                                FontSize="12"
                                Margin="0,4,0,14" />
 
+                    <TextBlock Text="v1.7.0.0"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="发布日期：2026-12-24 · 当前版本 · 功能新增"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 运行日志新增筛选：DEBUG / INFO / WARN / ERROR 四个等级复选框可多选组合，勾选即生效；快捷筛选提供“全部 / 仅警告及以上 / 仅错误”一键切换（默认全部），另支持关键字即时过滤（不区分大小写）与一键清空。" />
+                        <LineBreak />
+                        <Run Text="· 筛选基于 ICollectionView.Filter 配合日志列表虚拟化（回收模式），只影响界面显示，不删除日志、不影响文件落盘与自动滚动（筛选状态下新增日志仍自动滚到底部）。" />
+                        <LineBreak />
+                        <Run Text="· 筛选状态（等级勾选、快捷组合、关键字）持久化到 config\settings.json，重启后保持上次选择。" />
+                        <LineBreak />
+                        <Run Text="· 更新记录每个版本补充实际发布日期（YYYY-MM-DD），当前版本标注“当前版本”并显示发布日期。" />
+                    </TextBlock>
+
                     <TextBlock Text="v1.6.0.0"
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
-                    <TextBlock Text="（当前版本 · 框架更新：按项目说明统一界面框架）"
+                    <TextBlock Text="发布日期：2026-12-24 · 框架更新：按项目说明统一界面框架）"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 
@@ -55,7 +73,7 @@
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
-                    <TextBlock Text="（Bug 更新）"
+                    <TextBlock Text="发布日期：2026-12-24 · Bug 更新）"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 
@@ -73,7 +91,7 @@
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
-                    <TextBlock Text="（功能新增）"
+                    <TextBlock Text="发布日期：2026-12-23 · 功能新增）"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 
@@ -85,7 +103,7 @@
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
-                    <TextBlock Text="（功能新增）"
+                    <TextBlock Text="发布日期：2026-12-23 · 功能新增）"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 
@@ -97,7 +115,7 @@
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
-                    <TextBlock Text="（功能新增）"
+                    <TextBlock Text="发布日期：2026-12-23 · 功能新增）"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 
@@ -111,7 +129,7 @@
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
-                    <TextBlock Text="（功能新增）"
+                    <TextBlock Text="发布日期：2026-12-23 · 功能新增）"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 
@@ -125,7 +143,7 @@
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
-                    <TextBlock Text="（Bug 更新）"
+                    <TextBlock Text="发布日期：2026-12-23 · Bug 更新）"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 
@@ -137,7 +155,7 @@
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
-                    <TextBlock Text="（Bug 更新）"
+                    <TextBlock Text="发布日期：2026-12-23 · Bug 更新）"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 
@@ -151,7 +169,7 @@
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
-                    <TextBlock Text="（功能新增）"
+                    <TextBlock Text="发布日期：2026-12-23 · 功能新增）"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 
@@ -165,7 +183,7 @@
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
-                    <TextBlock Text="（初版发布）"
+                    <TextBlock Text="发布日期：2026-12-23 · 初版发布）"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 

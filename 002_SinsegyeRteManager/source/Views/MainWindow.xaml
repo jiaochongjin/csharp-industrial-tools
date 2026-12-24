@@ -5,7 +5,7 @@
         xmlns:pages="clr-namespace:SinsegyeRteManager.Views.Pages"
         xmlns:behaviors="clr-namespace:SinsegyeRteManager.Behaviors"
         xmlns:logging="clr-namespace:SinsegyeRteManager.Infrastructure.Logging"
-        Title="Sinsegye RTE 控制器管理工具 · v1.4.0.0"
+        Title="Sinsegye RTE 控制器管理工具 · v1.5.0.0"
         Icon="pack://application:,,,/Assets/app.ico"
         Width="1180" Height="900"
         MinWidth="1000" MinHeight="720"
@@ -29,7 +29,7 @@
         </Grid.RowDefinitions>
 
         <!-- ===== 标题栏：标题 + 主题选择 ===== -->
-        <ui:TitleBar Grid.Row="0" Title="Sinsegye RTE 控制器管理工具 · v1.4.0.0" Margin="6,0,0,0">
+        <ui:TitleBar Grid.Row="0" Title="Sinsegye RTE 控制器管理工具 · v1.5.0.0" Margin="6,0,0,0">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
             </ui:TitleBar.Icon>

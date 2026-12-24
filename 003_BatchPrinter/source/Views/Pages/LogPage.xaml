@@ -14,6 +14,7 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
@@ -31,7 +32,28 @@
                             Margin="0" />
                 </Grid>
 
+                <!-- 日志筛选：只影响界面显示，不影响日志落盘与自动滚底；筛选状态持久化 -->
                 <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+                    <TextBlock Text="快捷筛选" Style="{StaticResource CaptionStyle}" />
+                    <ComboBox Width="146"
+                              ItemsSource="{Binding LogPresetOptions}"
+                              SelectedIndex="{Binding SelectedLogPresetIndex}"
+                              AutomationProperties.Name="日志快捷筛选"
+                              ToolTip="一键切换常用等级组合：全部 / 仅警告及以上 / 仅错误" />
+                    <TextBlock Text="等级" Style="{StaticResource CaptionStyle}" />
+                    <CheckBox Content="DEBUG" IsChecked="{Binding LogFilterDebug}" ToolTip="显示 DEBUG 等级日志" />
+                    <CheckBox Content="INFO" IsChecked="{Binding LogFilterInfo}" ToolTip="显示 INFO 等级日志" />
+                    <CheckBox Content="WARN" IsChecked="{Binding LogFilterWarn}" ToolTip="显示 WARN 等级日志" />
+                    <CheckBox Content="ERROR" IsChecked="{Binding LogFilterError}" ToolTip="显示 ERROR 等级日志" />
+                    <TextBlock Text="关键字" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Width="180"
+                             Text="{Binding LogKeyword, UpdateSourceTrigger=PropertyChanged}"
+                             AutomationProperties.Name="日志关键字"
+                             ToolTip="按关键字即时过滤日志内容（不区分大小写）" />
+                    <Button Content="清空关键字" MinWidth="84" Margin="0" Command="{Binding ClearLogKeywordCommand}" />
+                </WrapPanel>
+
+                <WrapPanel Grid.Row="2" Margin="0,0,0,8">
                     <TextBlock Text="日志目录" Style="{StaticResource CaptionStyle}" />
                     <TextBox Text="{Binding LogDirectoryText, UpdateSourceTrigger=PropertyChanged}"
                              Width="360"
@@ -46,7 +68,7 @@
                     <Button Content="打开目录" Command="{Binding OpenLogDirectoryCommand}" MinWidth="76" Margin="0" />
                 </WrapPanel>
 
-                <Grid Grid.Row="2" Margin="0,0,0,8">
+                <Grid Grid.Row="3" Margin="0,0,0,8">
                     <TextBlock Text="{Binding LogFilePathText, StringFormat='当前日志文件（按天滚动、保留 31 天）：{0}'}"
                                Foreground="{DynamicResource Brush.Sub}"
                                FontSize="12"
@@ -60,9 +82,9 @@
                                Margin="400,0,0,0" />
                 </Grid>
 
-                <ListBox Grid.Row="3"
+                <ListBox Grid.Row="4"
                          x:Name="LogList"
-                         ItemsSource="{Binding Logs}"
+                         ItemsSource="{Binding LogsView}"
                          Style="{StaticResource LogListBoxStyle}" />
             </Grid>
         </Border>
