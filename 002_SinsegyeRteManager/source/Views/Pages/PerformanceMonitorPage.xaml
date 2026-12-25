@@ -7,6 +7,8 @@
       Foreground="{DynamicResource Brush.Text}"
       FontFamily="Microsoft YaHei UI"
       FontSize="13"
+      VerticalAlignment="Stretch"
+      Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
       UseLayoutRounding="True">
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
@@ -17,7 +19,7 @@
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10">
                     <StackPanel>
                         <TextBlock Text="性能监控" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,2" />
-                        <TextBlock Text="通过 SSH 读取控制器 /proc/stat 与 /proc/meminfo：先读取 CPU 核心数量，再按核心数量动态创建各核心占用率图表，实时显示 CPU 与内存占用曲线。"
+                        <TextBlock Text="通过 SSH 读取 /proc/stat、/proc/meminfo 显示 CPU 与内存总览，读取 /proc/xenomai/sched/stat 显示各核心实时占用率（100% − [ROOT/n] %CPU）；先读取 CPU 核心数量，再按核心数量动态创建各核心图表。"
                                    Foreground="{DynamicResource Brush.Sub}"
                                    FontSize="12"
                                    TextWrapping="Wrap"
@@ -78,6 +80,14 @@
                                        Margin="6,0,18,0" />
                             <TextBlock Text="核心数：" Style="{StaticResource CaptionStyle}" />
                             <TextBlock Text="{Binding CoreCountText}" Style="{StaticResource ValueTextStyle}" />
+                            <TextBlock Text="各核心占用：" Style="{StaticResource CaptionStyle}" Margin="14,0,0,0" />
+                            <TextBlock Text="{Binding CoreUsageSummaryText}"
+                                       Foreground="{DynamicResource Brush.Text}"
+                                       FontWeight="SemiBold"
+                                       FontSize="13"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,14,0" />
                             <TextBlock Text="{Binding LastSampleInfoText}"
                                        Foreground="{DynamicResource Brush.Sub}"
                                        FontSize="12"
@@ -87,30 +97,14 @@
                     </Border>
                 </Border>
 
-                <!-- 总体曲线 -->
+                <!-- 各核心曲线：核心数量读取后由 ItemsControl 按数量动态创建（放在总览上方，首屏可见） -->
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10">
-                    <StackPanel>
-                        <DockPanel Margin="0,0,0,8">
-                            <TextBlock Text="CPU / 内存占用率曲线" Style="{StaticResource SectionTitleStyle}" Margin="0" />
-                            <TextBlock DockPanel.Dock="Right"
-                                       HorizontalAlignment="Right"
-                                       Text="最近 60 秒 · 纵轴 0–100%"
-                                       Foreground="{DynamicResource Brush.Sub}"
-                                       FontSize="12"
-                                       VerticalAlignment="Center" />
-                        </DockPanel>
-                        <controls:PerformanceOverviewChart Height="210" />
-                    </StackPanel>
-                </Border>
-
-                <!-- 各核心曲线：核心数量读取后由 ItemsControl 按数量动态创建 -->
-                <Border Style="{StaticResource CardStyle}">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,4">
                             <TextBlock Text="{Binding CoreSectionTitle}" Style="{StaticResource SectionTitleStyle}" Margin="0" />
                             <TextBlock DockPanel.Dock="Right"
                                        HorizontalAlignment="Right"
-                                       Text="每核一张实时曲线 · 最近 60 秒 · 纵轴 0–100%"
+                                       Text="Xenomai 实时域 · 每核一张实时曲线 · 最近 60 秒 · 纵轴 0–100%"
                                        Foreground="{DynamicResource Brush.Sub}"
                                        FontSize="12"
                                        VerticalAlignment="Center" />
@@ -145,6 +139,22 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- 总体曲线 -->
+                <Border Style="{StaticResource CardStyle}">
+                    <StackPanel>
+                        <DockPanel Margin="0,0,0,8">
+                            <TextBlock Text="CPU / 内存占用率曲线" Style="{StaticResource SectionTitleStyle}" Margin="0" />
+                            <TextBlock DockPanel.Dock="Right"
+                                       HorizontalAlignment="Right"
+                                       Text="最近 60 秒 · 纵轴 0–100%"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="12"
+                                       VerticalAlignment="Center" />
+                        </DockPanel>
+                        <controls:PerformanceOverviewChart Height="210" />
                     </StackPanel>
                 </Border>
             </StackPanel>

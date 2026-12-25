@@ -1,6 +1,6 @@
 # SinsegyeRteManager 控制器管理工具 · 源码分发包
 
-- 版本：v1.5.2.0
+- 版本：v1.5.2.2
 - 发布日期：2026-12-25
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
 - 第三方库：SSH.NET 2026.0.1（SSH 通道）、WPF-UI 4.3.0、CommunityToolkit.Mvvm 8.4.2、Serilog 4.4.2 + Serilog.Sinks.File 8.0.0、ScottPlot.WPF 5.1.59（性能曲线，MIT）
@@ -24,7 +24,7 @@ SinsegyeRteManager-源码分发包/
       ├─ ViewModels/                  MainViewModel（连接、终端、各页命令）、PerformanceMonitorViewModel、CoreUsageChartViewModel
       ├─ Services/                    SSH、命令执行、脚本组装、主题、对话框、剪贴板、ICpuMonitorService
       ├─ Models/                      连接参数、CPU 核心选项、性能采样数据
-      ├─ Infrastructure/              设置持久化、主题、文件夹选择、Monitoring（CpuMonitorService 采样与 /proc 解析）
+      ├─ Infrastructure/              设置持久化、主题、文件夹选择、Monitoring（CpuMonitorService 采样、/proc 与 Xenomai 解析）
       ├─ Behaviors/                   PasswordBox 绑定辅助
       └─ Converters/                  值转换器
 ```
@@ -59,10 +59,10 @@ dotnet publish .\SinsegyeRteManager\source\SinsegyeRteManager.csproj -c Release 
 - 目标控制器需开放 **SSH（默认 22 端口）** 且账号具备 `sudo` 权限（重启 / 停止服务、写入 SN 需要）。
 - 写入 SN 前会检查 `/home/<用户>/amidelnx_64` 是否存在，不存在则用包内 `Resources\amidelnx_64` 自动上传并授权，无需手工准备。
 - DEB 安装、服务重启等操作会实际改动控制器状态，操作前请确认处于允许的调试窗口。
-- 性能监控通过 SSH 只读执行命令，依赖 Linux 控制器提供 `/proc/stat`、`/proc/meminfo` 以及 `nproc`（缺失时回退 `/proc/cpuinfo`）。
+- 性能监控通过 SSH 只读执行命令，依赖 Linux 控制器提供 `/proc/stat`、`/proc/meminfo`、`/proc/xenomai/sched/stat` 以及 `nproc`（缺失时回退 `/proc/cpuinfo`）；`/proc/xenomai/sched/stat` 不可读时各核心占用率自动回退 `/proc/stat` 并在日志中提示。
 
 ## 六、功能说明
 
-v1.5.2.0 新增“性能监控”页：先通过 SSH 读取 CPU 核心数量，再按核心数量动态创建各核心占用率曲线；同时显示 CPU 总占用率与内存占用率曲线（固定 0–100%、最近 60 秒窗口），刷新间隔 200–60000 ms 可设并持久化，监控中修改即时生效。
+v1.5.2.2 性能监控页：先通过 SSH 读取 CPU 核心数量，再按核心数量动态创建各核心占用率曲线；CPU 总占用率与内存占用率来自 `/proc/stat`、`/proc/meminfo`，各核心占用率按 Xenomai 实时域 `/proc/xenomai/sched/stat` 统计（核心占用率 = 100% − `[ROOT/n]` 的 %CPU，读取不到时回退 `/proc/stat`）。当前值汇总栏直接列出每个核心的实时占用率，各核心曲线卡片位于总览曲线之前，页面高度约束到导航视口、滚轮可正常滚动；各核心曲线纵轴底部留 2 个百分点，0.0% 曲线也能清楚显示。刷新间隔 200–60000 ms 可设并持久化，监控中修改即时生效。
 
 完整功能与框架说明见 `SinsegyeRteManager\软件功能说明.html`。

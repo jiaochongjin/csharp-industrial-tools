@@ -25,11 +25,41 @@
                                FontSize="12"
                                Margin="0,4,0,14" />
 
+                    <TextBlock Text="v1.5.2.2"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="发布日期：2026-12-25 · 当前版本 · Bug 更新"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 修复“性能监控”页各核心占用率看不到、滚轮无法向下滚动的问题：页面高度约束到导航视口，滚轮恢复滚动；各核心曲线卡片移到总体曲线之前，首屏即可看到。" />
+                        <LineBreak />
+                        <Run Text="· 当前值汇总栏直接列出每个核心的实时占用率（核心 0 / 核心 1 …）；各核心曲线纵轴底部留 2 个百分点，0.0% 的曲线也能清楚显示，不再压在底框线上。" />
+                        <LineBreak />
+                        <Run Text="· 其余页面同步补上页面高度约束，避免内容超长时内层滚动区域吞掉滚轮事件。" />
+                    </TextBlock>
+
+                    <TextBlock Text="v1.5.2.1"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="发布日期：2026-12-25 · Bug 更新"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 各核心占用率改按 Xenomai 实时域统计获取：通过 SSH（按需 sudo）读取 /proc/xenomai/sched/stat，核心占用率 = 100% − [ROOT/n] 的 %CPU（如 ROOT 97.1% → 占用 2.9%），与实时核实际负载一致。" />
+                        <LineBreak />
+                        <Run Text="· 核心占用率来源写入运行日志（Xenomai 实时域 / 回退 /proc/stat）；无法读取 /proc/xenomai/sched/stat 时自动回退 /proc/stat，不影响监控启动。" />
+                    </TextBlock>
+
                     <TextBlock Text="v1.5.2.0"
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
-                    <TextBlock Text="发布日期：2026-12-25 · 当前版本 · 功能新增"
+                    <TextBlock Text="发布日期：2026-12-25 · 功能新增"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 

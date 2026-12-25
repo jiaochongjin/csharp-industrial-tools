@@ -44,10 +44,10 @@ internal static class PerformanceChartHelper
         UpdateAxes(plt, 0, windowSeconds, 6);
     }
 
-    /// <summary>固定纵轴 0~100%，横轴为最近窗口的相对秒数。</summary>
-    public static void UpdateAxes(Plot plt, double left, double right, int tickCount)
+    /// <summary>固定纵轴 0~100%，横轴为最近窗口的相对秒数；bottomPadding 为底部留白（百分点），让 0% 曲线不贴框线。</summary>
+    public static void UpdateAxes(Plot plt, double left, double right, int tickCount, double bottomPadding = 0)
     {
-        plt.Axes.SetLimits(left, right, 0, 100);
+        plt.Axes.SetLimits(left, right, -Math.Max(0, bottomPadding), 100);
         plt.Axes.Left.SetTicks(
             new[] { 0d, 20d, 40d, 60d, 80d, 100d },
             new[] { "0", "20", "40", "60", "80", "100" });

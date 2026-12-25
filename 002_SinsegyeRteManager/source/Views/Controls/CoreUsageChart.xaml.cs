@@ -147,11 +147,12 @@ public partial class CoreUsageChart : UserControl
 
             _scatter = plt.Add.Scatter(xs, ys, PerformanceChartHelper.GetColor("Brush.Chart1"));
             _scatter.MarkerSize = 0;
-            _scatter.LineWidth = 1.6f;
+            _scatter.LineWidth = 2.0f;
             _scatter.LegendText = string.Empty;
         }
 
-        PerformanceChartHelper.UpdateAxes(plt, snapshot.Left, snapshot.Right, TickCount);
+        // 底部留 2 个百分点，让 0.0% 的曲线也能看清（否则正好压在底框线上）
+        PerformanceChartHelper.UpdateAxes(plt, snapshot.Left, snapshot.Right, TickCount, bottomPadding: 2);
         Plot.Refresh();
     }
 }

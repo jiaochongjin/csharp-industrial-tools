@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
+using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SinsegyeRteManager.Infrastructure.Settings;
@@ -13,7 +14,8 @@ namespace SinsegyeRteManager.ViewModels;
 
 /// <summary>
 /// 性能监控页 ViewModel：先通过 SSH 读取 CPU 核心数量，再按核心数量动态创建各核心曲线数据；
-/// 使用 PeriodicTimer 周期采样 /proc/stat 与 /proc/meminfo，显示 CPU / 内存 / 各核心占用率。
+/// 使用 PeriodicTimer 周期采样：CPU 总占用与内存来自 /proc/stat、/proc/meminfo，
+/// 各核心实时占用率来自 Xenomai 实时域 /proc/xenomai/sched/stat（不可用时回退 /proc/stat）。
 /// </summary>
 public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
 {
@@ -43,6 +45,7 @@ public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
     private int _consecutiveErrors;
     private double _latestTime;
     private int _attachedPages;
+    private CoreUsageSource _loggedCoreSource = CoreUsageSource.None;
 
     public PerformanceMonitorViewModel(
         MainViewModel main,
@@ -82,11 +85,15 @@ public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
     private int _coreCount;
 
     public string CoreSectionTitle => CoreCount > 0
-        ? $"各核心占用率（共 {CoreCount} 个核心）"
-        : "各核心占用率";
+        ? $"各核心占用率（Xenomai 实时域，共 {CoreCount} 个核心）"
+        : "各核心占用率（Xenomai 实时域）";
 
     [ObservableProperty]
-    private string _coreCountText;
+private string _coreCountText;
+
+    /// <summary>汇总栏中各核心当前占用率文本（如“核心 0 2.2% · 核心 1 0.0%”），首屏即可看到每个核心的当前值。</summary>
+    [ObservableProperty]
+    private string _coreUsageSummaryText = "—";
 
     [ObservableProperty]
     private string _monitorStatusText;
@@ -180,12 +187,14 @@ public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
         CoreCharts.Clear();
         CoreCount = 0;
         CoreCountText = "尚未读取";
+        CoreUsageSummaryText = "—";
 
         _cpuPoints.Clear();
         _memoryPoints.Clear();
         _sampleCount = 0;
         _latestTime = 0;
         _consecutiveErrors = 0;
+        _loggedCoreSource = CoreUsageSource.None;
         _clock.Reset();
 
         CurrentCpuText = "—";
@@ -310,6 +319,7 @@ public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
 
         _activeIntervalMs = intervalMs;
         _consecutiveErrors = 0;
+        _loggedCoreSource = CoreUsageSource.None;
         _cpuMonitor.ResetBaseline();
         ClearDataInternal(restartClock: true);
 
@@ -481,7 +491,7 @@ public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
     {
         try
         {
-            PerformanceSample sample = await _cpuMonitor.ReadSampleAsync(ct);
+            PerformanceSample sample = await _cpuMonitor.ReadSampleAsync(_main.Settings.Password, ct);
             if (ct.IsCancellationRequested || _shutdown)
             {
                 return;
@@ -524,6 +534,19 @@ public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
         double now = _clock.Elapsed.TotalSeconds;
         _latestTime = now;
 
+        if (sample.CoreUsageSource != CoreUsageSource.None && sample.CoreUsageSource != _loggedCoreSource)
+        {
+            _loggedCoreSource = sample.CoreUsageSource;
+            if (sample.CoreUsageSource == CoreUsageSource.Xenomai)
+            {
+                _main.ReportLog("核心占用率来源：/proc/xenomai/sched/stat（Xenomai 实时域，核心占用率 = 100% − [ROOT/n] %CPU）。", AppLogLevel.Info);
+            }
+            else
+            {
+                _main.ReportLog("未读取到 /proc/xenomai/sched/stat，核心占用率回退为 /proc/stat 统计。", AppLogLevel.Warn);
+            }
+        }
+
         if (sample.CpuUsagePercent is double cpu && !double.IsNaN(cpu))
         {
             _cpuPoints.Add(new TimeValuePoint(now, Math.Clamp(cpu, 0d, 100d)));
@@ -548,6 +571,7 @@ public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
             }
         }
 
+        RefreshCoreSummary();
         TrimHistory(now);
         Updated?.Invoke();
     }
@@ -596,6 +620,7 @@ public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
             core.Clear();
         }
 
+        RefreshCoreSummary();
         CurrentCpuText = "—";
         CurrentMemoryText = "—";
         MemoryDetailText = "—";
@@ -610,6 +635,13 @@ public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
         }
 
         Updated?.Invoke();
+    }
+
+    private void RefreshCoreSummary()
+    {
+        CoreUsageSummaryText = CoreCharts.Count == 0
+            ? "—"
+            : string.Join(" · ", CoreCharts.Select(core => $"{core.Title} {core.CurrentUsageText}"));
     }
 
     private void TrimHistory(double latestTime)
