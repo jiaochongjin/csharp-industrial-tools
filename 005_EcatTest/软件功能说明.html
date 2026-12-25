@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcatTest EtherCAT 测试工具 · 功能与程序框架</title>
+<style>
+:root{--accent:#3d7df6;}
+*{box-sizing:border-box}
+body{margin:0;background:#12151a;color:#d8dee9;font-family:"Microsoft YaHei","Segoe UI",sans-serif;line-height:1.75}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+header{background:linear-gradient(135deg,#1b212a,#161a20);border:1px solid #2a313c;border-left:5px solid var(--accent);border-radius:12px;padding:22px 26px;margin-bottom:22px}
+h1{margin:0 0 8px;font-size:26px;color:#fff;letter-spacing:.5px}
+.sub{color:#8b97a8;font-size:13px}
+.tag{display:inline-block;background:#202733;border:1px solid #333d4d;color:#a9bad2;border-radius:20px;padding:2px 12px;font-size:12px;margin:6px 8px 0 0}
+h2{font-size:19px;margin:30px 0 12px;padding-left:12px;border-left:4px solid var(--accent);color:#fff}
+h3{font-size:15px;margin:18px 0 8px;color:#cfe0f5}
+.card{background:#1a1f27;border:1px solid #2a313c;border-radius:10px;padding:18px 20px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+ul{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+code{background:#11151b;border:1px solid #2a313c;border-radius:4px;padding:1px 6px;color:#ffb86c;font-family:Consolas,monospace;font-size:13px}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+th,td{border:1px solid #2c3440;padding:8px 10px;text-align:left;vertical-align:top}
+th{background:#202733;color:#9fd0ff}
+tr:nth-child(even) td{background:#181d24}
+.diagram{background:#141920;border:1px dashed #344052;border-radius:12px;padding:22px;margin:14px 0;overflow-x:auto}
+.layer{background:#1d242e;border:1px solid #344052;border-radius:9px;padding:12px 14px;margin:0 auto;max-width:1000px}
+.layer .lt{font-size:12px;color:var(--accent);font-weight:bold;letter-spacing:1px;margin-bottom:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.box{flex:1 1 170px;background:#161b22;border:1px solid #334154;border-radius:8px;padding:10px 12px;min-width:160px}
+.box b{display:block;color:#eaf2ff;font-size:13.5px;margin-bottom:3px}
+.box span{color:#8fa0b5;font-size:12px;display:block}
+.box.accent{border-color:var(--accent);box-shadow:0 0 0 1px rgba(255,255,255,.02) inset}
+.arrow{text-align:center;color:var(--accent);font-size:20px;line-height:26px;margin:2px 0}
+.arrow small{font-size:11px;color:#8090a5;margin-left:6px}
+.cols{display:flex;gap:14px;align-items:stretch;flex-wrap:wrap}
+.cols>.col{flex:1 1 280px}
+.note{color:#93a3b8;font-size:12.5px}
+a{color:#6db6ff;text-decoration:none}
+footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+  <h1>EcatTest EtherCAT 测试工具</h1>
+  <div class="sub">版本 v1.0.0.1 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
+  <div><span class="tag">SOEM 1.4.0 主站</span><span class="tag">网口可选</span><span class="tag">从站扫描</span><span class="tag">状态切换</span><span class="tag">SDO 读写</span><span class="tag">ESI XML 导入</span><span class="tag">PDO 周期收发</span><span class="tag">TX / RX 报文监控</span><span class="tag">PCAP 导出</span><span class="tag">日志筛选与高亮</span></div>
+</header>
+<p><a href="../软件功能说明.html">← 返回软件总览</a></p>
+
+<h2>一、目录内容</h2>
+<div class="card">
+  <table>
+    <tr><th>文件 / 目录</th><th>说明</th></tr>
+    <tr><td><code>EcatTest.exe</code></td><td>主程序（自包含单文件、约 148 MB，内置 <code>soem_bridge.dll</code>，无需安装 .NET 运行时；运行时在软件目录写入日志、<code>config\</code> 与 <code>esi\</code>）</td></tr>
+    <tr><td><code>EcatTest-src-v1.0.0.1.zip</code></td><td>源码分发包：经典 <code>.sln</code>、<code>000_Shared\Tools.Wpf.Common</code>、<code>EcatTest</code> 主程序与 <code>EcatNative</code> 原生桥接源码（不含 bin / obj / 日志 / 可执行产物）</td></tr>
+    <tr><td><code>README.md</code></td><td>分发说明：版本、第三方库、包结构、编译 / 发布命令、运行前提与使用限制</td></tr>
+    <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
+    <tr><td><code>soem_bridge.dll</code></td><td>SOEM 1.4.0 原生桥接（x64，预编译），供源码编译输出引用；可由 <code>source\EcatNative</code> 重新编译</td></tr>
+    <tr><td><code>config\settings.json</code></td><td>运行时生成：主题、上次网口、周期、ESI 匹配、报文过滤 / 保留条数、日志目录与日志筛选条件</td></tr>
+    <tr><td><code>esi\</code></td><td>运行时生成的 ESI 设备描述目录，自动加载其中的 <code>*.xml</code> / <code>*.esi</code> 文件</td></tr>
+    <tr><td><code>source\</code></td><td>完整工程源码：<code>EcatTest.sln</code>、WPF 主工程 <code>EcatTest\</code>、原生桥接 <code>EcatNative\</code>（C 源码 + SOEM 1.4.0 + 构建脚本）</td></tr>
+  </table>
+</div>
+
+<h2>二、主要功能</h2>
+<div class="grid">
+  <div class="card"><h3>网口适配器与从站扫描</h3><ul>
+    <li>基于 SOEM 1.4.0 + Npcap 枚举本机 NPF 网口：友好名、描述、类型（以太网卡 / 无线 / 蓝牙 / 虚拟网卡）、链路状态、MAC 与 NPF 路径</li>
+    <li>网口可自由选择并记住上次选择；物理以太网卡默认优先；扫描期间禁用网口下拉，可随时“释放网卡”</li>
+    <li>点击“扫描从站”打开所选网口并调用 <code>ecx_config_init</code> 扫描总线，显示耗时与从站数量；无从站时给出检查提示</li>
+    <li>从站列表：序号、从站名称、EtherCAT 状态（INIT / PRE-OP / SAFE-OP / OP）、AL 状态码、Vendor ID、Product Code、Revision、DC、I/O 位宽；选中行展开详情并同步到“从站与 SDO”页</li>
+    <li>扫描后自动完成 PDO 映射（输出 / 输入字节数、偏移、期望 WKC 等）；支持“刷新状态”重新读取从站状态</li>
+  </ul></div>
+  <div class="card"><h3>从站状态切换与 SDO 读写</h3><ul>
+    <li>左侧在线从站列表，选中后右侧显示从站详情、ESI 匹配状态与目标状态切换</li>
+    <li>状态切换支持 INIT / PRE-OP / SAFE-OP / OP：可“切换所选从站”或“全部切换到该状态”，显示实际状态与 AL 状态码</li>
+    <li>SDO 读写：Index（十六进制）、SubIndex（0~255）、数据类型下拉、超时可设；支持 <code>UINT8 / INT8 / UINT16 / INT16 / UINT32 / INT32 / REAL / BOOLEAN / VISIBLE_STRING / OCTET_STRING</code></li>
+    <li>SDO 读取结果显示十六进制原始字节并解释 Abort Code；SDO 写入支持字符串 / 原始字节（十六进制）</li>
+    <li>快捷读取：<code>0x1000</code> 设备类型、<code>0x1008</code> 设备名称、<code>0x1018</code> 身份对象、<code>0x1C12</code> / <code>0x1C13</code> PDO 分配</li>
+  </ul></div>
+  <div class="card"><h3>ESI 导入与对象字典</h3><ul>
+    <li>支持导入单个 ESI XML 文件、导入文件夹、拖拽 XML 到页面、删除已导入文件；文件存放在软件目录 <code>esi\</code> 下并自动加载</li>
+    <li>基于 Dahlke.EtherCAT.Esi 解析设备描述；按 Vendor ID / Product Code / Revision 自动匹配在线从站，显示匹配结果、DC 模式与 PDO 摘要</li>
+    <li>对象字典树展示 Index / Name / 类型 / 位宽 / 访问权限，双击条目或点击“填入 SDO 表单”自动填写 Index、SubIndex 与数据类型</li>
+    <li>对旧格式或精简 ESI 的 <code>&lt;Dictionary&gt;&lt;Objects&gt;</code> 解析为空时回退到原始 XML 读取对象字典；未选择在线从站时预览已导入 ESI 设备的对象字典</li>
+  </ul></div>
+  <div class="card"><h3>过程数据周期收发</h3><ul>
+    <li>周期（µs）可自由输入正整数、不设上下限；预设 125 / 250 / 500 / 1000 / 2000 / 5000 / 10000 µs</li>
+    <li>底层周期线程独立按设定周期调用 SOEM 收发过程数据，不阻塞界面；界面每 100 ms 刷新统计与输入数据</li>
+    <li>输出数据（主站 → 从站）按十六进制字节编辑，“下发输出”写入输出区，“清零”归零；显示实际发出的十六进制数据</li>
+    <li>输入数据（从站 → 主站）实时刷新十六进制内容，可勾选“暂停刷新输入”冻结显示便于查看</li>
+    <li>统计：最后 WKC / 期望 WKC、周期计数、周期耗时平均 / 最大 / 最小 / 抖动、错误周期数与最后错误；未扫描或未完成 PDO 映射时禁用启动并提示原因</li>
+  </ul></div>
+  <div class="card"><h3>TX / RX 报文监控与 PCAP 导出</h3><ul>
+    <li>在 SOEM Win32 网卡驱动的发送 / 接收路径挂接抓帧钩子，旁路采集 TX / RX 原始以太网帧（不修改报文），默认启动即开始监控</li>
+    <li>支持开始 / 暂停监控、清空报文、导出 PCAP；暂停时保留缓存报文，可继续筛选与导出</li>
+    <li>过滤：仅 EtherCAT 帧、方向（全部 / 仅发送 TX / 仅接收 RX）、命令（APRD / APWR / APRW / FPRD / FPWR / FPRW / BRD / BWR / BRW / LRD / LWR / LRW / ARMW / FRMW）、自动滚动到最新报文</li>
+    <li>报文列表：序号、时间（含 µs）、方向、长度、命令、数据报摘要、WKC；选中报文右侧显示帧摘要、EtherCAT 数据报解析与十六进制字节</li>
+    <li>保留条数可设 100 ~ 100000（默认 5000），环形缓存溢出计数；PCAP 使用 SharpPcap 导出标准以太网抓包文件</li>
+  </ul></div>
+  <div class="card"><h3>运行日志与筛选</h3><ul>
+    <li>DEBUG（灰）/ INFO（浅色）/ WARN（黄）/ ERROR（红）四级分级着色；按时间从旧到新排列，最新在底部并自动滚动</li>
+    <li>日志筛选：DEBUG / INFO / WARN / ERROR 等级多选；快捷组合“全部等级 / INFO 及以上 / 警告与错误（WARN+ERROR）/ 仅错误（ERROR）/ 自定义”；关键字按时间 / 等级 / 内容包含匹配（不区分大小写）</li>
+    <li>关键字命中片段换色加底色高亮，多处命中全部高亮，不整行反色、不影响等级着色；筛选只影响界面显示，不影响落盘与自动滚动；筛选条件持久化到 <code>config\settings.json</code></li>
+    <li>Serilog 写入文件，按天滚动、保留最近 31 天；默认存软件所在目录，可在“运行日志”页输入或“选择目录…”另设存储目录、应用、恢复默认、打开目录</li>
+    <li>日志目录输入框始终回显当前实际生效目录；“当前日志文件”显示完整路径；底部状态栏左侧显示最新一条日志并按等级着色</li>
+  </ul></div>
+  <div class="card"><h3>界面 / 主题 / 图标</h3><ul>
+    <li>WPF-UI：FluentWindow + 左侧 NavigationView 侧边栏，导航顺序固定为“适配器与扫描 → 从站与 SDO → 过程数据 → 报文监控 → 运行日志 → 更新记录”</li>
+    <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，即时生效并持久化；首次启动默认深色，仅选择“跟随系统”时才监听系统主题</li>
+    <li>同一栏按钮、输入框、下拉框、复选框统一 26 px 高度并保留间距（按钮间距 ≥ 8 px、标签与控件约 6 px、控件组间 12~16 px）；按钮悬停稍浅、按下更深；禁用态文字深浅模式均可读</li>
+    <li>滚轮跟随鼠标：报文列表、从站列表、对象字典树、日志列表、更新记录等可滚动区域优先滚动鼠标下控件，到边界后再交给外层；更新记录页使用页面内滚动并禁用横向滚动、长文本自动换行</li>
+    <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；用同名 <code>app.ico</code> 覆盖后重新编译即可替换</li>
+  </ul></div>
+  <div class="card"><h3>版本号与更新记录</h3><ul>
+    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.0.0.1</code>；标题栏、底部状态栏与“更新记录”页均显示版本</li>
+    <li>更新记录按版本倒序、版本号用强调色，每个版本标注发布日期（<code>YYYY-MM-DD</code>），按“框架更新 / 功能新增 / Bug修复”分类列出更新内容</li>
+    <li>更新记录页为页面内 <code>ScrollViewer</code> 滚动并禁用横向滚动，长文本自动换行完整显示</li>
+  </ul></div>
+</div>
+
+<h2>三、版本记录</h2>
+<div class="card">
+  <table>
+    <tr><th>版本</th><th>类型</th><th>发布日期</th><th>更新内容</th></tr>
+    <tr><td><code>v1.0.0.1</code></td><td>Bug 更新（当前版本）</td><td>2026-12-25</td><td>修复标题栏“主题”下拉框选中项与下拉列表文字不显示的问题：主题选项绑定的字段由不存在的 <code>DisplayName</code> 改为 <code>Name</code>，并统一 <code>ComboBox</code> / <code>ComboBoxItem</code> 在浅色、深色主题下的文字颜色。</td></tr>
+    <tr><td><code>v1.0.0.0</code></td><td>初版发布</td><td>2026-12-25</td><td>基于 SOEM 1.4.0 将本机网口作为 EtherCAT 主站：网口枚举与选择、从站扫描、状态切换（INIT / PRE-OP / SAFE-OP / OP）、SDO 读写与快捷读取、ESI XML / 文件夹导入与自动匹配、对象字典树、过程数据周期收发（周期 µs 自由输入）、TX / RX 报文监控与解析、PCAP 导出；WPF-UI FluentWindow + NavigationView 六页布局、深色 / 浅色 / 跟随系统主题（默认深色）、日志四级着色与筛选高亮 / 日志目录设置、四段版本号与更新记录页。</td></tr>
+  </table>
+</div>
+
+<h2>四、程序框架图</h2>
+<div class="diagram">
+  <div class="layer">
+    <div class="lt">界面层 · Views</div>
+    <div class="row">
+      <div class="box accent"><b>MainWindow.xaml(.cs)</b><span>FluentWindow 标题栏（主题下拉、图标、版本）、NavigationView 侧边栏、底部状态栏（最新日志着色 + 状态汇总）</span></div>
+      <div class="box"><b>Pages / AdapterScanPage</b><span>网口选择、扫描从站、释放网卡、从站列表与状态</span></div>
+      <div class="box"><b>Pages / SlaveSdoPage</b><span>在线从站、状态切换、SDO 读写、ESI 导入与对象字典树</span></div>
+      <div class="box"><b>Pages / ProcessDataPage</b><span>周期设置、周期统计、输出 / 输入十六进制</span></div>
+      <div class="box"><b>Pages / FrameMonitorPage</b><span>报文过滤、报文列表、帧详情 / 数据报解析 / 十六进制、PCAP 导出</span></div>
+      <div class="box"><b>Pages / LogPage</b><span>日志列表（分级着色 / 关键字高亮 / 自动滚底）、等级筛选、日志目录设置</span></div>
+      <div class="box"><b>Pages / AboutPage</b><span>版本信息、技术栈、更新记录（页面内滚动）</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>数据绑定 · CommunityToolkit.Mvvm 命令 / 属性 · 依赖注入</small></div>
+  <div class="layer">
+    <div class="lt">视图模型层 · ViewModels</div>
+    <div class="row">
+      <div class="box accent"><b>MainViewModel</b><span>主题选项同步、状态栏摘要（网口 / 从站数 / 周期 / 主站状态 / 版本）</span></div>
+      <div class="box"><b>AdapterScanViewModel</b><span>网口枚举与选择、扫描 / 释放网卡、从站选择、自动 PDO 映射、ESI 自动匹配、刷新状态</span></div>
+      <div class="box"><b>SlaveSdoViewModel</b><span>在线从站与状态切换、SDO 读写与快捷读取、ESI 导入 / 删除、对象字典树与预览</span></div>
+      <div class="box"><b>ProcessDataViewModel</b><span>周期校验与预设、周期启停、输出下发 / 清零、输入暂停刷新、统计定时刷新</span></div>
+      <div class="box"><b>FrameMonitorViewModel</b><span>监控启停 / 清空、增量拉取前端帧、过滤与自动滚动、选中帧详情、保留条数、PCAP 导出</span></div>
+      <div class="box"><b>LogViewModel · AboutViewModel</b><span>日志筛选 / 高亮 / 持久化、日志目录切换、清空 / 打开目录；版本、技术栈与更新记录</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>通过 Service 接口调用（构造函数依赖注入）</small></div>
+  <div class="layer">
+    <div class="lt">服务与核心层 · Services / Core</div>
+    <div class="row">
+      <div class="box accent"><b>Services 接口</b><span>IEcatMasterService · IEcatSessionService · IEsiCatalogService · IFrameCaptureService · IThemeService · IFolderPickerService · IFileLogService · ILogFeedService · IAppSettingsService</span></div>
+      <div class="box"><b>Core / Parsing</b><span>EthercatFrameParser：以太网帧 / EtherCAT 帧头 / 数据报（命令、地址、长度、WKC、数据）解析</span></div>
+      <div class="box"><b>Core / Models</b><span>EcatAdapterInfo · EcatSlaveInfo · EcatStateHelper · EsiDevice / EsiObject · EcatFrameRecord · EcatRuntimeModels · SdoValueCodec · AppSettings · UpdateRecord</span></div>
+      <div class="box"><b>Core / Collections</b><span>RangeObservableCollection：批量刷新报文 / 日志集合</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>基础设施实现</small></div>
+  <div class="layer">
+    <div class="lt">基础设施层 · Infrastructure</div>
+    <div class="row">
+      <div class="box accent"><b>Ecat / SoemNative · EcatMasterService</b><span>P/Invoke 调用 soem_bridge.dll：枚举网口、打开 / 关闭主站、扫描从站、读取状态、PDO 映射、状态切换、SDO 读写、后台周期线程（ecat_cycle）、抓帧开关</span></div>
+      <div class="box"><b>Ecat / EsiCatalogService</b><span>Dahlke.EtherCAT.Esi 解析 XML、按 Vendor / Product / Revision 匹配、PDO 摘要、对象字典（含原始 XML 回退解析）、文件导入 / 删除与自动加载</span></div>
+      <div class="box"><b>Ecat / FrameCaptureService</b><span>25 ms 定时从原生抓帧环批量 drain、解析帧摘要、保留队列与溢出计数、增量 Pull、SharpPcap 导出 PCAP</span></div>
+      <div class="box"><b>Ecat / EcatSessionService</b><span>扫描结果、选中从站、PDO 映射与 ESI 匹配结果在页面间共享</span></div>
+      <div class="box"><b>基础能力</b><span>ThemeService（WPF-UI ApplicationThemeManager + CommonThemePalette）· AppSettingsService（config\settings.json）· FileLogService（Serilog 落盘）· LogFeedService（最新日志）· FolderPickerService · ScrollViewerHelper</span></div>
+    </div>
+  </div>
+  <div class="arrow">⬇<small>原生桥接 · 外部依赖与硬件</small></div>
+  <div class="layer">
+    <div class="lt">原生层与外部依赖</div>
+    <div class="row">
+      <div class="box accent"><b>soem_bridge.dll（C + SOEM 1.4.0）</b><span>封装 EtherCAT 主站生命周期、从站配置、状态、SDO、周期收发；在 nicdrv.c 收发路径挂钩采集 TX / RX 原始帧到环形缓冲；x64 构建</span></div>
+      <div class="box"><b>NuGet 库</b><span>WPF-UI 4.3.0 · CommunityToolkit.Mvvm 8.4.2 · Dahlke.EtherCAT.Esi 0.12.1 · SharpPcap 6.3.1（含 PacketDotNet）· Microsoft.Extensions.Configuration 10.0.0 · DependencyInjection 10.0.8 · Logging 10.0.0 · Serilog 4.4.2 · Serilog.Sinks.File 8.0.0</span></div>
+      <div class="box"><b>系统能力</b><span>64 位 Npcap 驱动 · Win32 原始以太网帧收发（SOEM oshw win32）· .NET 10 WPF</span></div>
+      <div class="box"><b>硬件</b><span>本机物理以太网口作为 EtherCAT 主站 · 网线下挂 EtherCAT 从站（ESI / PDO / SDO）</span></div>
+    </div>
+  </div>
+</div>
+<div class="card note"><b>关键流程：</b>选择物理以太网口（Npcap NPF 路径）→“扫描从站”→ <code>ecat_open</code> 打开网口 → <code>ecx_config_init</code> 扫描总线上从站并读取 Vendor / Product / Revision / 状态 → <code>ecx_config_map_group</code> 自动映射 PDO → EcatSessionService 共享从站与 PDO 信息，按 Vendor / Product / Revision 匹配已导入 ESI → 在“从站与 SDO”页切换状态或读写 SDO（<code>ecx_sdo_read</code> / <code>ecx_sdo_write</code>）→ 在“过程数据”页以后台线程按可设周期调用 <code>ecx_send_processdata</code> / <code>ecx_receive_processdata</code> 并统计 WKC / 耗时 / 抖动 → 抓帧钩子把 TX / RX 原始帧写入原生环形缓冲，FrameCaptureService 每 25 ms 批量拉取并解析，在“报文监控”页过滤、查看详情并通过 SharpPcap 导出 PCAP → 全过程写入运行日志与文件；主题与各项设置持久化到 <code>config\settings.json</code>。</div>
+
+<h2>五、使用与注意事项</h2>
+<div class="card">
+  <ul>
+    <li>运行前提：64 位 Windows 10/11，已安装 <b>64 位 Npcap</b>；选择一个物理以太网口（有线网卡），无线网卡、蓝牙、虚拟网卡无法用于 EtherCAT 主站；一个网口同一时间只能被一个主站 / 抓包程序占用，权限不足时请以管理员身份运行。</li>
+    <li>本工具仅用于<b>已获授权</b>的 EtherCAT 总线测试与诊断；SDO 写入与状态切换会改变从站配置，请先确认从站手册后谨慎操作。</li>
+    <li>周期收发精度受操作系统调度、网卡驱动与硬件性能影响，界面显示的是实测周期耗时与抖动；周期可自由输入正整数，不做上下限限制。</li>
+    <li>“周期收发 / 状态切换 / SDO 读写 / RX 抓帧 / ESI 匹配”依赖真实 EtherCAT 从站与接线；无从站环境下扫描仅验证主站打开与总线探测，显示“未发现从站”属于正常结果。</li>
+    <li>ESI 文件自动加载自软件目录 <code>esi\</code>（支持 <code>*.xml</code> / <code>*.esi</code>）；导入操作会复制文件到该目录，“删除选中文件”会移除该目录下的描述文件。</li>
+    <li>单文件发布已把 <code>soem_bridge.dll</code> 一并打包，启动时自动把配置 / 日志 / ESI 目录定位到 exe 所在目录；如需重新编译原生桥接，使用 <code>source\EcatNative\build_native.ps1</code> 生成 x64 DLL 并覆盖软件目录的 <code>soem_bridge.dll</code>。</li>
+    <li>日志文件与 <code>config\settings.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可；替换应用图标时用同名 <code>app.ico</code> 覆盖 <code>source\Assets\app.ico</code> 后重新编译。</li>
+  </ul>
+</div>
+<footer>AI生成软件 · 软件功能与程序框架说明</footer>
+</div></body></html>

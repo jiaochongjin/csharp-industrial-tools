@@ -27,6 +27,12 @@ logs/
 001_OmronFinsTest/config/
 002_SinsegyeRteManager/config/
 003_BatchPrinter/config/
+005_EcatTest/config/
+005_EcatTest/esi/
+
+# 005_EcatTest：源码编译依赖的预编译 SOEM 桥接需随仓库保存；忽略原生构建中间产物
+!005_EcatTest/soem_bridge.dll
+005_EcatTest/source/EcatNative/soem_bridge.lib
 
 # 图标历史草稿（仅供参考，不参与构建）
 tools/icon-draft/

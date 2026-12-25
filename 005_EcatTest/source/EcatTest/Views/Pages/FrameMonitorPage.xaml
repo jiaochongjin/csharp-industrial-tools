@@ -1,0 +1,162 @@
+<Page x:Class="EcatTest.Views.Pages.FrameMonitorPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:beh="clr-namespace:Tools.Wpf.Common.Behaviors;assembly=Tools.Wpf.Common"
+      Background="Transparent"
+      Foreground="{DynamicResource Brush.Text}"
+      FontFamily="Microsoft YaHei UI"
+      FontSize="13"
+      UseLayoutRounding="True"
+      Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
+    <Grid Margin="16,10,16,12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- 监控控制与过滤 -->
+        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+            <StackPanel>
+                <TextBlock Text="TX / RX 报文监控" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,2" />
+                <TextBlock Text="通过 SOEM 底层抓帧钩子旁路采集主站发送（TX）与接收（RX）的原始以太网帧，不修改任何报文；点击任意报文可查看十六进制字节与 EtherCAT 数据报解析。"
+                           Foreground="{DynamicResource Brush.Sub}"
+                           FontSize="12"
+                           TextWrapping="Wrap"
+                           Margin="0,0,0,8" />
+
+                <WrapPanel Margin="0,0,0,6">
+                    <Button Content="开始监控"
+                            Command="{Binding StartMonitoringCommand}"
+                            Style="{StaticResource AccentButtonStyle}"
+                            MinWidth="88" />
+                    <Button Content="暂停监控" Command="{Binding PauseMonitoringCommand}" MinWidth="88" />
+                    <Button Content="清空报文" Command="{Binding ClearFramesCommand}" MinWidth="88" />
+                    <Button Content="导出 PCAP…" Command="{Binding ExportPcapCommand}" MinWidth="100" Margin="0" />
+                </WrapPanel>
+
+                <WrapPanel Margin="0,0,0,6">
+                    <CheckBox Content="仅 EtherCAT 帧" IsChecked="{Binding ShowEthercatOnly, Mode=TwoWay}" AutomationProperties.Name="仅显示 EtherCAT 帧" />
+                    <TextBlock Text="方向" Style="{StaticResource CaptionStyle}" />
+                    <ComboBox ItemsSource="{Binding DirectionOptions}"
+                              SelectedItem="{Binding SelectedDirectionOption, Mode=TwoWay}"
+                              DisplayMemberPath="Label"
+                              Width="120"
+                              AutomationProperties.Name="报文方向过滤" />
+                    <TextBlock Text="命令" Style="{StaticResource CaptionStyle}" />
+                    <ComboBox ItemsSource="{Binding CommandOptions}"
+                              SelectedItem="{Binding SelectedCommandOption, Mode=TwoWay}"
+                              Width="104"
+                              AutomationProperties.Name="EtherCAT 命令过滤" />
+                    <CheckBox Content="自动滚动到最新" IsChecked="{Binding AutoScroll, Mode=TwoWay}" AutomationProperties.Name="自动滚动到最新报文" />
+                    <TextBlock Text="{Binding ExportStatusText}" Foreground="{DynamicResource Brush.Sub}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </WrapPanel>
+
+                <WrapPanel Margin="0,0,0,6">
+                    <TextBlock Text="保留条数" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Text="{Binding MaxRetainedText, UpdateSourceTrigger=PropertyChanged}"
+                             Width="88"
+                             ToolTip="最多保留的报文条数，范围 100 ~ 100000"
+                             AutomationProperties.Name="报文保留条数" />
+                    <Button Content="应用" Command="{Binding ApplyMaxRetainedCommand}" MinWidth="56" />
+                    <TextBlock Text="{Binding RetainedLimitHintText}" Foreground="{DynamicResource Brush.Sub}" FontSize="12" VerticalAlignment="Center" />
+                </WrapPanel>
+
+                <Border Style="{StaticResource InfoStripStyle}">
+                    <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" />
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- 报文列表与详情 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.35*" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="0">
+                <DataGrid x:Name="FrameList"
+                          ItemsSource="{Binding DisplayFrames}"
+                          SelectionChanged="FrameList_SelectionChanged"
+                          BorderThickness="0"
+                          RowHeight="26"
+                          EnableRowVirtualization="True"
+                          VirtualizingPanel.IsVirtualizing="True"
+                          VirtualizingPanel.VirtualizationMode="Recycling"
+                          ScrollViewer.CanContentScroll="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Auto">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="#" Binding="{Binding Sequence}" Width="52" />
+                        <DataGridTextColumn Header="时间" Binding="{Binding TimeText}" Width="98" />
+                        <DataGridTemplateColumn Header="方向" Width="46">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DirectionText}" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource Brush.Ok}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsTx}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="长度" Binding="{Binding Length}" Width="48" />
+                        <DataGridTextColumn Header="命令" Binding="{Binding CommandSummary}" Width="128" />
+                        <DataGridTemplateColumn Header="数据报摘要" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding DatagramSummary}"
+                                               TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding DatagramSummary}" />
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                        <DataGridTextColumn Header="WKC" Binding="{Binding WkcSummary}" Width="72" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
+                    <StackPanel>
+                        <TextBlock Text="报文详情" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,6" />
+                        <TextBlock Text="{Binding SelectedFrameSummary}"
+                                   TextWrapping="Wrap"
+                                   LineHeight="21"
+                                   Foreground="{DynamicResource Brush.Text}"
+                                   Margin="0,0,0,10" />
+
+                        <TextBlock Text="EtherCAT 数据报解析" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+                        <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,0,10">
+                            <TextBlock Text="{Binding SelectedFrameDatagramsText}"
+                                       TextWrapping="Wrap"
+                                       FontFamily="Consolas"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource Brush.Text}"
+                                       LineHeight="19" />
+                        </Border>
+
+                        <TextBlock Text="十六进制字节" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+                        <Border Style="{StaticResource InfoStripStyle}">
+                            <TextBlock Text="{Binding SelectedFrameHexText}"
+                                       TextWrapping="Wrap"
+                                       FontFamily="Consolas"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource Brush.Text}"
+                                       LineHeight="19" />
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

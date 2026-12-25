@@ -46,7 +46,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <header>
   <h1>C#项目 · 软件功能与程序框架说明</h1>
   <div class="sub">C# WPF MVVM 工业上位工具合集 · Windows 10/11 x64 · 各软件均含可执行程序、工程源码压缩包与本说明</div>
-  <div><span class="tag">001 OmronFinsTest v1.2.0.0</span><span class="tag">002 SinsegyeRteManager v1.5.0.0</span><span class="tag">003 BatchPrinter v1.7.0.0</span><span class="tag">004 NetScan v1.1.2.1</span></div>
+  <div><span class="tag">001 OmronFinsTest v1.2.0.0</span><span class="tag">002 SinsegyeRteManager v1.5.0.0</span><span class="tag">003 BatchPrinter v1.7.0.0</span><span class="tag">004 NetScan v1.1.2.1</span><span class="tag">005 EcatTest v1.0.0.1</span></div>
 </header>
 
 <h2>一、软件总览</h2>
@@ -110,6 +110,22 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     </ul>
     <p><a href="004_NetScan/软件功能说明.html">查看 NetScan 详细说明与框架图 →</a></p>
   </div>
+  <div class="card">
+    <h3 style="color:#22b8cf">005_EcatTest · EtherCAT 测试工具 v1.0.0.1</h3>
+    <p class="note">目录：005_EcatTest\ · 主程序：EcatTest.exe（win-x64 自包含单文件，内置 soem_bridge.dll）；EtherCAT 主站基于 SOEM 1.4.0，依赖 64 位 Npcap</p>
+    <ul>
+      <li>枚举本机 NPF 网口（友好名 / 类型 / 链路 / MAC / 描述），物理以太网卡优先，网口可自由选择并记住上次选择；支持扫描 EtherCAT 从站与释放网卡</li>
+      <li>从站列表显示状态（INIT / PRE-OP / SAFE-OP / OP）、AL 状态码、Vendor ID / Product Code / Revision / DC / I/O 位宽，自动完成 PDO 映射；支持单站或全部切换状态</li>
+      <li>SDO 读写（UINT8 / INT8 / UINT16 / INT16 / UINT32 / INT32 / REAL / BOOLEAN / VISIBLE_STRING / OCTET_STRING，Abort Code 解释，快捷读取 0x1000 / 0x1008 / 0x1018 / 0x1C12 / 0x1C13）</li>
+      <li>ESI 导入：支持 XML 文件 / 文件夹 / 拖拽导入与删除，按 Vendor / Product / Revision 自动匹配从站，对象字典树双击或按钮填入 SDO 表单，无在线从站时可预览已导入 ESI</li>
+      <li>过程数据周期收发：周期（µs）自由输入正整数、不设上下限，预设 125 / 250 / 500 / 1000 / 2000 / 5000 / 10000 µs；输出十六进制下发 / 清零，输入十六进制实时刷新（可暂停），统计 WKC、周期计数、耗时平均 / 最大 / 最小 / 抖动、错误周期</li>
+      <li>报文监控：SOEM 抓帧钩子旁路采集 TX / RX 原始以太网帧，支持仅 EtherCAT、方向、命令过滤、保留条数（100~100000）、选中帧查看 EtherCAT 数据报解析与十六进制、导出 PCAP（SharpPcap）</li>
+      <li>WPF-UI FluentWindow + NavigationView 六页：适配器与扫描 / 从站与 SDO / 过程数据 / 报文监控 / 运行日志 / 更新记录；默认深色，深色 / 浅色 / 跟随系统切换并持久化；统一 26 px 控件并保留间距、滚轮跟随鼠标、更新记录页内滚动禁横向</li>
+      <li>四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；最新在底部自动滚动）；日志筛选（等级多选 / 快捷组合 / 关键字命中换色加底色高亮，条件持久化）；Serilog 按天滚动落盘保留 31 天，默认软件目录并可单独设置目录；更新记录每个版本标注发布日期（<code>YYYY-MM-DD</code>）</li>
+      <li>四段版本号 v1.0.0.1、更新记录页；.NET 10 / WPF / CommunityToolkit.Mvvm / Microsoft.Extensions.DependencyInjection / WPF-UI / Dahlke.EtherCAT.Esi / SharpPcap / Serilog；原生层 soem_bridge.dll（C + SOEM 1.4.0）</li>
+    </ul>
+    <p><a href="005_EcatTest/软件功能说明.html">查看 EcatTest 详细说明与框架图 →</a></p>
+  </div>
 </div>
 
 <h2>二、程序框架汇总图</h2>
@@ -172,6 +188,20 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     </div>
     <p class="note">第三方库：WPF-UI 4.3.0 · CommunityToolkit.Mvvm 8.4.2 · Microsoft.Extensions.DependencyInjection 10.0.8 · Serilog 4.4.2 · Serilog.Sinks.File 8.0.0；网络探测使用 .NET Ping / TcpClient 与 Windows iphlpapi!SendARP</p>
   </div>
+
+  <div class="card">
+    <h3>EcatTest 框架</h3>
+    <div class="diagram" style="padding:14px">
+      <div class="layer" style="padding:9px 11px"><div class="lt">Views 界面层</div><div class="row"><div class="box accent"><b>MainWindow</b><span>标题栏（主题 / 版本）· 侧边导航 + Frame · 最新日志状态栏</span></div><div class="box"><b>Pages</b><span>AdapterScan · SlaveSdo · ProcessData · FrameMonitor · Log · About</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">ViewModels 视图模型层</div><div class="row"><div class="box accent"><b>Main / AdapterScan / SlaveSdo</b><span>主题与状态栏 · 网口扫描 / PDO 映射 / ESI 匹配 · 状态切换 / SDO / 对象字典</span></div><div class="box"><b>ProcessData / FrameMonitor / Log</b><span>周期收发与统计 · 抓帧过滤 / 详情 / PCAP · 日志筛选高亮与目录</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Services / Core 服务与核心层</div><div class="row"><div class="box"><b>Services 接口</b><span>IEcatMasterService · IEcatSessionService · IEsiCatalogService · IFrameCaptureService · IThemeService · IFileLogService · ILogFeedService · IAppSettingsService</span></div><div class="box accent"><b>Core</b><span>EthercatFrameParser · EcatSlaveInfo / EsiDevice / EcatFrameRecord / EcatRuntimeModels · SdoValueCodec · RangeObservableCollection</span></div></div></div>
+      <div class="arrow">⬇</div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Infrastructure 基础设施层与原生桥接</div><div class="row"><div class="box accent"><b>Ecat / SOEM 主站</b><span>SoemNative（P/Invoke）· EcatMasterService（扫描 / 状态 / SDO / 周期线程）· EsiCatalogService（Dahlke.EtherCAT.Esi + XML 回退）· FrameCaptureService（SharpPcap PCAP）· EcatSessionService</span></div><div class="box"><b>soem_bridge.dll</b><span>C + SOEM 1.4.0；收发路径抓帧钩子采集 TX / RX 原始帧到环形缓冲</span></div><div class="box"><b>基础能力</b><span>ThemeService · AppSettingsService（config\settings.json）· FileLogService（Serilog）· LogFeedService · FolderPickerService · ScrollViewerHelper</span></div></div></div>
+    </div>
+    <p class="note">第三方库：WPF-UI 4.3.0 · CommunityToolkit.Mvvm 8.4.2 · Dahlke.EtherCAT.Esi 0.12.1 · SharpPcap 6.3.1 · Microsoft.Extensions.* 10.x · Serilog 4.4.2 · Serilog.Sinks.File 8.0.0；原生 SOEM 1.4.0 + 64 位 Npcap</p>
+  </div>
 </div>
 
 <h2>三、目录结构</h2>
@@ -181,7 +211,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 ├─ 001_OmronFinsTest\        OmronFinsTest.exe、OmronFinsTest-src.zip、config\（测试序列等运行配置）、source\、软件功能说明.html、运行日志
 ├─ 002_SinsegyeRteManager\   SinsegyeRteManager.exe、SinsegyeRteManager-src.zip、source\、软件功能说明.html、运行日志
 ├─ 003_BatchPrinter\         BatchPrinter.exe、PDFtoPrinter_m.exe、PDF-XChange Viewer Settings.dat、BatchPrinter-src.zip、source\、软件功能说明.html、运行日志
-└─ 004_NetScan\              NetScan.exe、NetScan-src.zip、source\、config\、软件功能说明.html、运行日志</pre>
+├─ 004_NetScan\              NetScan.exe、NetScan-src.zip、source\、config\、软件功能说明.html、运行日志
+└─ 005_EcatTest\             EcatTest.exe、EcatTest-src-v1.0.0.1.zip、README.md、软件功能说明.html、soem_bridge.dll、source\、config\、esi\、运行日志</pre>
 </div>
 <footer>AI生成软件 · 软件功能与程序框架说明</footer>
 </div></body></html>
