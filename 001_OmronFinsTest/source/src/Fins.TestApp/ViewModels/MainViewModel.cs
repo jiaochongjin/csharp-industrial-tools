@@ -53,6 +53,7 @@ public sealed class MainViewModel : ObservableObject
     private bool _curveAutoPaused;
     private DateTime? _curveAutoStopAt;
     private string _curveStatusText = "曲线运行中";
+    private string _curveRecordTimeText = "记录时间 00:00:00";
 
     // 断线自动重连状态（间隔最小 5 秒；次数 0 表示一直尝试）
     private const int ReconnectFailThreshold = 3;   // 连续失败多少次判定为通讯中断
@@ -136,8 +137,8 @@ public sealed class MainViewModel : ObservableObject
         AxisA = new AxisViewModel("A", channel, channel.Catalog, message => AppLogAuto(message));
         AxisB = new AxisViewModel("B", channel, channel.Catalog, message => AppLogAuto(message));
 
-        _curveA = new CurveViewModel("A");
-        _curveB = new CurveViewModel("B");
+        _curveA = new CurveViewModel("A", ResolveCurveChannelCount(channel.Catalog, "A"));
+        _curveB = new CurveViewModel("B", ResolveCurveChannelCount(channel.Catalog, "B"));
 
         _polling = new PlcPollingService(channel);
         _polling.Updated += OnPollUpdated;
@@ -170,6 +171,7 @@ public sealed class MainViewModel : ObservableObject
         ClearLogsCommand = new RelayCommand(() => Logs.Clear());
         ClearLogKeywordCommand = new RelayCommand(() => LogKeyword = string.Empty);
         ClearCurveCommand = new RelayCommand(ClearCurves);
+        StartCurveCommand = new RelayCommand(StartCurves);
         ApplyLogDirectoryCommand = new RelayCommand(() => TryApplyLogDirectory(LogDirectoryText, saveSettings: true));
         SelectLogDirectoryCommand = new RelayCommand(SelectLogDirectory);
         ResetLogDirectoryCommand = new RelayCommand(() => TryApplyLogDirectory(_logService.DefaultDirectory, saveSettings: true, forceDefault: true));
@@ -375,6 +377,7 @@ public sealed class MainViewModel : ObservableObject
             if (SetProperty(ref _curveAxisIndex, value))
             {
                 OnPropertyChanged(nameof(SelectedCurve));
+                UpdateCurveRecordTime();
             }
         }
     }
@@ -401,7 +404,15 @@ public sealed class MainViewModel : ObservableObject
             _curveA.IsPaused = value;
             _curveB.IsPaused = value;
             UpdateCurveStatus();
+            UpdateCurveRecordTime();
         }
+    }
+
+    /// <summary>当前曲线已记录时长（HH:mm:ss）。</summary>
+    public string CurveRecordTimeText
+    {
+        get => _curveRecordTimeText;
+        private set => SetProperty(ref _curveRecordTimeText, value);
     }
 
     /// <summary>曲线状态说明（运行中 / 序列停止后倒计时 / 已暂停）。</summary>
@@ -672,6 +683,8 @@ public sealed class MainViewModel : ObservableObject
 
     public ICommand ClearCurveCommand { get; }
 
+    public ICommand StartCurveCommand { get; }
+
     public ICommand ApplyLogDirectoryCommand { get; }
 
     public ICommand SelectLogDirectoryCommand { get; }
@@ -757,6 +770,7 @@ public sealed class MainViewModel : ObservableObject
     private async void OnReconnectTimerTick(object? sender, EventArgs e)
     {
         UpdateCurveAutoStop();
+        UpdateCurveRecordTime();
 
         if (!_wantConnected || !AutoReconnect || _reconnecting || _connecting || IsConnected || _reconnectSuppressed)
         {
@@ -961,15 +975,23 @@ public sealed class MainViewModel : ObservableObject
         AppendCurveSample(_curveB, "B", map, now);
     }
 
+    private static int ResolveCurveChannelCount(TagCatalog catalog, string prefix)
+    {
+        var tag = catalog.Find($"f{prefix}AxisFeedbackPosition");
+        return Math.Max(1, tag?.ArrayLength ?? 1);
+    }
+
     private static void AppendCurveSample(CurveViewModel curve, string prefix, Dictionary<string, TagSnapshot> map, DateTime now)
     {
-        // 定位按钮取回读值（写方向变量也在轮询表内），其余为写入的命令值与轴状态反馈
+        // 定位按钮取回读值（写方向变量也在轮询表内）；位置含命令位置 + 多路反馈位置，速度只采反馈速度，状态字采全部元素
         double moveButton = ReadCurveScalar(map, $"x{prefix}AxisMovePosition", 0);
         double commandPos = ReadCurveScalar(map, $"f{prefix}AxisTargetPosition", 0);
-        double commandVel = ReadCurveScalar(map, $"f{prefix}AxisTargetVelocity", 0);
-        double axisState = ReadCurveScalar(map, $"i{prefix}AxisFeedbackState", 0);
+        double[] feedbackPos = ReadCurveArray(map, $"f{prefix}AxisFeedbackPosition", curve.ChannelCount);
+        double[] feedbackVel = ReadCurveArray(map, $"f{prefix}AxisFeedbackVelocity", curve.ChannelCount);
+        double[] axisState = ReadCurveArray(map, $"i{prefix}AxisFeedbackState", curve.ChannelCount);
 
-        if (double.IsNaN(moveButton) && double.IsNaN(commandPos) && double.IsNaN(commandVel) && double.IsNaN(axisState))
+        if (double.IsNaN(moveButton) && double.IsNaN(commandPos) &&
+            feedbackPos.All(double.IsNaN) && feedbackVel.All(double.IsNaN) && axisState.All(double.IsNaN))
         {
             return;
         }
@@ -979,7 +1001,8 @@ public sealed class MainViewModel : ObservableObject
             Time = now,
             MoveButton = moveButton,
             CommandPosition = commandPos,
-            CommandVelocity = commandVel,
+            FeedbackPosition = feedbackPos,
+            FeedbackVelocity = feedbackVel,
             AxisState = axisState
         });
     }
@@ -991,10 +1014,45 @@ public sealed class MainViewModel : ObservableObject
             : double.NaN;
     }
 
+    private static double[] ReadCurveArray(Dictionary<string, TagSnapshot> map, string tagName, int count)
+    {
+        var values = new double[count];
+        Array.Fill(values, double.NaN);
+        if (!map.TryGetValue(tagName, out var snapshot) || !snapshot.Ok)
+        {
+            return values;
+        }
+
+        for (int i = 0; i < count; i++)
+        {
+            values[i] = SequenceContext.Scalar(snapshot, i);
+        }
+
+        return values;
+    }
+
+    private void StartCurves()
+    {
+        _curveA.Clear();
+        _curveB.Clear();
+        _curveAutoStopAt = null;
+        _curveAutoPaused = false;
+        _isCurvePaused = false;
+        _curveA.IsPaused = false;
+        _curveB.IsPaused = false;
+        _curveA.AutoFollow = true;
+        _curveB.AutoFollow = true;
+        OnPropertyChanged(nameof(IsCurvePaused));
+        UpdateCurveStatus();
+        UpdateCurveRecordTime();
+        AppLog("实时曲线已开始记录（旧曲线已清空，记录时间从 00:00:00 重新计时）。");
+    }
+
     private void ClearCurves()
     {
         _curveA.Clear();
         _curveB.Clear();
+        UpdateCurveRecordTime();
         AppLog("实时曲线已清空。");
     }
 
@@ -1012,6 +1070,7 @@ public sealed class MainViewModel : ObservableObject
         }
 
         UpdateCurveStatus();
+        UpdateCurveRecordTime();
     }
 
     /// <summary>测试序列停止后，曲线继续采集 10 秒再自动暂停。</summary>
@@ -1049,7 +1108,18 @@ public sealed class MainViewModel : ObservableObject
         _curveB.IsPaused = true;
         OnPropertyChanged(nameof(IsCurvePaused));
         UpdateCurveStatus();
+        UpdateCurveRecordTime();
         AppLog("曲线已自动暂停（测试序列停止满 10 秒）。");
+    }
+
+    private void UpdateCurveRecordTime()
+    {
+        int totalSeconds = (int)Math.Floor(Math.Max(0, SelectedCurve.ElapsedSeconds));
+        string text = $"记录时间 {totalSeconds / 3600:00}:{totalSeconds % 3600 / 60:00}:{totalSeconds % 60:00}";
+        if (!string.Equals(_curveRecordTimeText, text, StringComparison.Ordinal))
+        {
+            CurveRecordTimeText = text;
+        }
     }
 
     private void UpdateCurveStatus()

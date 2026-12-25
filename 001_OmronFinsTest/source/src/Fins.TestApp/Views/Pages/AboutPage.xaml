@@ -25,8 +25,15 @@
                                FontSize="12"
                                Margin="0,4,0,14" />
 
+                    <TextBlock Text="v1.2.2.0" Foreground="{DynamicResource Brush.Accent}" FontSize="14" FontWeight="Bold" />
+                    <TextBlock Text="发布日期：2026-12-25 · 当前版本 · 功能新增" Foreground="{DynamicResource Brush.Sub}" Margin="0,2,0,8" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 实时曲线页新增“开始曲线”按钮与记录时间显示：点击开始后清空旧曲线、记录时间从 00:00:00 重新计时，并恢复自动跟随。" /><LineBreak />
+                        <Run Text="· 位置子图改为同图显示命令位置 + 全部反馈位置，反馈速度子图同图显示全部反馈速度（移除命令速度），轴状态子图同图显示全部状态字；每张子图可多变量曲线同图显示，图例按变量显示颜色与当前值。" /><LineBreak />
+                        <Run Text="· 按轴变量数组长度绘制（轴 A 3 路、轴 B 4 路），单图总点数仍控制在约 1 万点自动降采样。" />
+                    </TextBlock>
                     <TextBlock Text="v1.2.1.1" Foreground="{DynamicResource Brush.Accent}" FontSize="14" FontWeight="Bold" />
-                    <TextBlock Text="发布日期：2026-12-24 · 当前版本 · Bug 更新" Foreground="{DynamicResource Brush.Sub}" Margin="0,2,0,8" />
+                    <TextBlock Text="发布日期：2026-12-24 · Bug 更新" Foreground="{DynamicResource Brush.Sub}" Margin="0,2,0,8" />
                     <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
                         <Run Text="· 更换为对应应用图标：exe 文件、主窗口标题栏与任务栏图标同步更新。" />
                     </TextBlock>

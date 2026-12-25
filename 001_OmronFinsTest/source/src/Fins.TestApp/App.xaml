@@ -53,6 +53,7 @@
             <SolidColorBrush x:Key="Brush.Chart2" Color="#F97316" />
             <SolidColorBrush x:Key="Brush.Chart3" Color="#22C55E" />
             <SolidColorBrush x:Key="Brush.Chart4" Color="#C084FC" />
+            <SolidColorBrush x:Key="Brush.Chart5" Color="#F472B6" />
             <SolidColorBrush x:Key="Brush.BtnBg" Color="#262C36" />
             <SolidColorBrush x:Key="Brush.BtnBorder" Color="#394250" />
             <SolidColorBrush x:Key="Brush.BtnText" Color="#E8ECF2" />

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -11,24 +12,65 @@ using ScottPlot.WPF;
 namespace Fins.TestApp.Controls;
 
 /// <summary>
-/// 实时曲线控件：基于开源库 ScottPlot 5（MIT）显示 4 张子图（定位按钮回读 / 命令位置 / 命令速度 / 轴状态）。
-/// 每张子图独立自动缩放 Y 轴，横轴为最近 5 分钟的相对秒数（0 = 最新），支持滚轮缩放、拖拽平移和右键菜单。
+/// 实时曲线控件：基于开源库 ScottPlot 5（MIT）显示 4 张子图（定位按钮回读 / 位置 / 反馈速度 / 轴状态）。
+/// 位置、反馈速度、轴状态支持多条曲线同图显示（命令位置 + 多路反馈位置、多路反馈速度、多路状态字），
+/// 每张子图共用独立 Y 轴自动缩放，横轴为最近 5 分钟的相对秒数（0 = 起点）。
 /// </summary>
 public partial class TrendChart : UserControl
 {
+    private static readonly string[] SeriesColorKeys =
+    {
+        "Brush.Chart1", "Brush.Chart2", "Brush.Chart3", "Brush.Chart4", "Brush.Chart5"
+    };
+
+    private sealed class SeriesDefinition
+    {
+        public required string Label { get; init; }
+        public required string ColorKey { get; init; }
+        public required Func<CurveSample, double> Selector { get; init; }
+        public string Format { get; init; } = "0.###";
+    }
+
+    private sealed class LegendItem : ObservableObject
+    {
+        private string _valueText = "—";
+        private Brush _brush;
+
+        public LegendItem(string label, string colorKey)
+        {
+            Label = label;
+            ColorKey = colorKey;
+            _brush = ThemeManager.GetBrush(colorKey);
+        }
+
+        public string Label { get; }
+
+        public string ColorKey { get; }
+
+        public string ValueText
+        {
+            get => _valueText;
+            set => SetProperty(ref _valueText, value);
+        }
+
+        public Brush Brush
+        {
+            get => _brush;
+            set => SetProperty(ref _brush, value);
+        }
+    }
+
     private sealed class PlotSlot
     {
         public required WpfPlot Plot { get; init; }
         public required TextBlock Title { get; init; }
-        public required TextBlock Value { get; init; }
-        public required Func<CurveSample, double> Selector { get; init; }
-        public required int ColorIndex { get; init; }
+        public required ItemsControl Legend { get; init; }
         public required string Name { get; init; }
-        public string Format { get; init; } = "0.###";
         public bool FixedBool { get; init; }
         public bool KeepZeroMin { get; init; }
-        public ScottPlot.Plottables.Scatter? Current { get; set; }
-        public string ColorKey => $"Brush.Chart{ColorIndex}";
+        public ObservableCollection<SeriesDefinition> Series { get; } = new();
+        public ObservableCollection<LegendItem> LegendItems { get; } = new();
+        public List<ScottPlot.Plottables.Scatter> Current { get; } = new();
     }
 
     private readonly PlotSlot[] _slots;
@@ -42,22 +84,35 @@ public partial class TrendChart : UserControl
 
         _slots = new[]
         {
-            MakeSlot(Plot0, Title0, Value0, "定位按钮（回读）", 1,
-                s => s.MoveButton, "0", fixedBool: true, keepZeroMin: false),
-            MakeSlot(Plot1, Title1, Value1, "命令位置", 2,
-                s => s.CommandPosition, "0.###", fixedBool: false, keepZeroMin: true),
-            MakeSlot(Plot2, Title2, Value2, "命令速度", 3,
-                s => s.CommandVelocity, "0.###", fixedBool: false, keepZeroMin: true),
-            MakeSlot(Plot3, Title3, Value3, "轴状态", 4,
-                s => s.AxisState, "0.###", fixedBool: false, keepZeroMin: false)
+            new PlotSlot
+            {
+                Plot = Plot0, Title = Title0, Legend = Legend0, Name = "定位按钮（回读）",
+                FixedBool = true, KeepZeroMin = false
+            },
+            new PlotSlot
+            {
+                Plot = Plot1, Title = Title1, Legend = Legend1, Name = "位置",
+                FixedBool = false, KeepZeroMin = true
+            },
+            new PlotSlot
+            {
+                Plot = Plot2, Title = Title2, Legend = Legend2, Name = "反馈速度",
+                FixedBool = false, KeepZeroMin = true
+            },
+            new PlotSlot
+            {
+                Plot = Plot3, Title = Title3, Legend = Legend3, Name = "轴状态",
+                FixedBool = false, KeepZeroMin = true
+            }
         };
 
         foreach (var slot in _slots)
         {
             InitPlot(slot.Plot);
-            slot.Value.Foreground = ThemeManager.GetBrush(slot.ColorKey);
+            slot.Legend.ItemsSource = slot.LegendItems;
         }
 
+        ConfigureSlotsForAxis(null);
         HookUserViewInteraction();
         DataContextChanged += OnDataContextChanged;
         ThemeManager.ThemeChanged += OnThemeChanged;
@@ -78,23 +133,6 @@ public partial class TrendChart : UserControl
             RenderAll();
         };
         _refreshTimer.Start();
-    }
-
-    private static PlotSlot MakeSlot(WpfPlot plot, TextBlock title, TextBlock value, string name, int colorIndex,
-        Func<CurveSample, double> selector, string format, bool fixedBool, bool keepZeroMin)
-    {
-        return new PlotSlot
-        {
-            Plot = plot,
-            Title = title,
-            Value = value,
-            Name = name,
-            ColorIndex = colorIndex,
-            Selector = selector,
-            Format = format,
-            FixedBool = fixedBool,
-            KeepZeroMin = keepZeroMin
-        };
     }
 
     /// <summary>滚轮缩放或左键拖拽平移时，自动退出“自动跟随”，否则每 100ms 的自动设限会把用户缩放覆盖掉。</summary>
@@ -168,7 +206,10 @@ public partial class TrendChart : UserControl
         foreach (var slot in _slots)
         {
             ApplyPlotTheme(slot.Plot.Plot);
-            slot.Value.Foreground = ThemeManager.GetBrush(slot.ColorKey);
+            foreach (var item in slot.LegendItems)
+            {
+                item.Brush = ThemeManager.GetBrush(item.ColorKey);
+            }
         }
 
         _dirty = true;
@@ -187,16 +228,103 @@ public partial class TrendChart : UserControl
             _vm.Updated += OnCurveUpdated;
         }
 
-        string axisTitle = _vm?.Title ?? "轴";
+        ConfigureSlotsForAxis(_vm);
+        _dirty = true;
+    }
+
+    /// <summary>按当前轴（A 轴 3 路 / B 轴 4 路）重建各子图的曲线系列与图例。</summary>
+    private void ConfigureSlotsForAxis(CurveViewModel? vm)
+    {
+        string axisTitle = vm?.Title ?? "轴";
+        int channels = Math.Max(1, vm?.ChannelCount ?? 1);
+
         foreach (var slot in _slots)
         {
             slot.Title.Text = $"{axisTitle} · {slot.Name}";
-            slot.Value.Text = "当前 —";
-            slot.Value.Foreground = ThemeManager.GetBrush(slot.ColorKey);
+            slot.Series.Clear();
+            foreach (var definition in BuildSeries(slot.Name, channels))
+            {
+                slot.Series.Add(definition);
+            }
+
+            slot.LegendItems.Clear();
+            foreach (var definition in slot.Series)
+            {
+                slot.LegendItems.Add(new LegendItem(definition.Label, definition.ColorKey));
+            }
+        }
+    }
+
+    private static List<SeriesDefinition> BuildSeries(string slotName, int channels)
+    {
+        var list = new List<SeriesDefinition>();
+        switch (slotName)
+        {
+            case "定位按钮（回读）":
+                list.Add(new SeriesDefinition
+                {
+                    Label = "回读",
+                    ColorKey = ColorKeyAt(0),
+                    Selector = s => s.MoveButton,
+                    Format = "0"
+                });
+                break;
+
+            case "位置":
+                // 命令位置 + 各反馈位置同图显示（A 轴 1+3 条，B 轴 1+4 条）
+                list.Add(new SeriesDefinition
+                {
+                    Label = "命令位置",
+                    ColorKey = ColorKeyAt(0),
+                    Selector = s => s.CommandPosition
+                });
+                for (int i = 0; i < channels; i++)
+                {
+                    int index = i;
+                    list.Add(new SeriesDefinition
+                    {
+                        Label = $"反馈位置[{index}]",
+                        ColorKey = ColorKeyAt(i + 1),
+                        Selector = s => ValueAt(s.FeedbackPosition, index)
+                    });
+                }
+                break;
+
+            case "反馈速度":
+                for (int i = 0; i < channels; i++)
+                {
+                    int index = i;
+                    list.Add(new SeriesDefinition
+                    {
+                        Label = $"反馈速度[{index}]",
+                        ColorKey = ColorKeyAt(i),
+                        Selector = s => ValueAt(s.FeedbackVelocity, index)
+                    });
+                }
+                break;
+
+            case "轴状态":
+                for (int i = 0; i < channels; i++)
+                {
+                    int index = i;
+                    list.Add(new SeriesDefinition
+                    {
+                        Label = $"状态字[{index}]",
+                        ColorKey = ColorKeyAt(i),
+                        Selector = s => ValueAt(s.AxisState, index),
+                        Format = "0"
+                    });
+                }
+                break;
         }
 
-        _dirty = true;
+        return list;
     }
+
+    private static string ColorKeyAt(int index) => SeriesColorKeys[Math.Abs(index) % SeriesColorKeys.Length];
+
+    private static double ValueAt(double[] values, int index) =>
+        index >= 0 && index < values.Length ? values[index] : double.NaN;
 
     private void OnCurveUpdated()
     {
@@ -226,11 +354,12 @@ public partial class TrendChart : UserControl
         foreach (var slot in _slots)
         {
             var plt = slot.Plot.Plot;
-            if (slot.Current is not null)
+            foreach (var scatter in slot.Current)
             {
-                plt.Remove(slot.Current);
-                slot.Current = null;
+                plt.Remove(scatter);
             }
+
+            slot.Current.Clear();
 
             // 时间轴从 0 秒开始按实际经过时间增长：未满 5 分钟显示 0 ~ 当前秒数，满 5 分钟后窗口向前滑动；
             // 手动缩放时只取当前可视时间范围，范围越小分辨率越高
@@ -259,34 +388,66 @@ public partial class TrendChart : UserControl
             // 横轴刻度跟随当前可视范围，放大后自动给出更细的时间刻度
             var (tickPositions, tickLabels) = BuildTicks(viewLeft, viewRight);
 
-            var points = new List<(double X, double Y)>(Math.Min(samples.Count, 2048));
-            if (epoch.HasValue)
+            bool hasAnyPoints = false;
+            double dataMin = double.PositiveInfinity;
+            double dataMax = double.NegativeInfinity;
+            int seriesCount = Math.Max(1, slot.Series.Count);
+            int perSeriesMaxPoints = Math.Max(2000, MaxRenderPoints / seriesCount);
+
+            for (int si = 0; si < slot.Series.Count; si++)
             {
-                foreach (var sample in samples)
+                var definition = slot.Series[si];
+                var points = CollectPoints(samples, epoch, definition.Selector, viewLeft, viewRight);
+                double? latest = LastValidValue(samples, definition.Selector);
+                if (si < slot.LegendItems.Count)
                 {
-                    double x = (sample.Time - epoch.Value).TotalSeconds;
-                    if (x < viewLeft || x > viewRight)
-                    {
-                        continue;
-                    }
-
-                    double v = slot.Selector(sample);
-                    if (double.IsNaN(v))
-                    {
-                        continue;
-                    }
-
-                    points.Add((x, v));
+                    slot.LegendItems[si].ValueText = latest.HasValue
+                        ? latest.Value.ToString(definition.Format, CultureInfo.InvariantCulture)
+                        : "—";
                 }
+
+                if (points.Count == 0)
+                {
+                    continue;
+                }
+
+                hasAnyPoints = true;
+                foreach (var point in points)
+                {
+                    if (point.Y < dataMin)
+                    {
+                        dataMin = point.Y;
+                    }
+
+                    if (point.Y > dataMax)
+                    {
+                        dataMax = point.Y;
+                    }
+                }
+
+                // 单张子图总绘制点数控制在约 10000 个：超出时每路按时间分桶保留最小/最大值（峰值不丢）；
+                // 放大到局部范围后可视点数减少，会自动恢复为原始采样点，细节更精确。
+                var renderPoints = points.Count > perSeriesMaxPoints
+                    ? DecimateMinMax(points, perSeriesMaxPoints)
+                    : points;
+
+                var xs = new double[renderPoints.Count];
+                var ys = new double[renderPoints.Count];
+                for (int i = 0; i < renderPoints.Count; i++)
+                {
+                    xs[i] = renderPoints[i].X;
+                    ys[i] = renderPoints[i].Y;
+                }
+
+                var color = ThemeManager.GetPlotColor(definition.ColorKey);
+                var scatter = plt.Add.Scatter(xs, ys, color);
+                scatter.MarkerSize = 0;
+                scatter.LineWidth = 1.8f;
+                scatter.LegendText = string.Empty;
+                slot.Current.Add(scatter);
             }
 
-            double? latest = LastValidValue(samples, slot.Selector);
-            slot.Value.Text = latest.HasValue
-                ? $"当前 {latest.Value.ToString(slot.Format, CultureInfo.InvariantCulture)}"
-                : "当前 —";
-            slot.Value.Foreground = ThemeManager.GetBrush(slot.ColorKey);
-
-            if (points.Count == 0)
+            if (!hasAnyPoints)
             {
                 if (autoFollow)
                 {
@@ -298,27 +459,6 @@ public partial class TrendChart : UserControl
                 continue;
             }
 
-            // 单张子图最多绘制 10000 个点：超出时按时间分桶保留每桶最小/最大值（峰值不丢）；
-            // 放大到局部范围后可视点数减少，会自动恢复为原始采样点，细节更精确。
-            var renderPoints = points.Count > MaxRenderPoints
-                ? DecimateMinMax(points, MaxRenderPoints)
-                : points;
-
-            var xs = new double[renderPoints.Count];
-            var ys = new double[renderPoints.Count];
-            for (int i = 0; i < renderPoints.Count; i++)
-            {
-                xs[i] = renderPoints[i].X;
-                ys[i] = renderPoints[i].Y;
-            }
-
-            var color = ThemeManager.GetPlotColor(slot.ColorKey);
-            var scatter = plt.Add.Scatter(xs, ys, color);
-            scatter.MarkerSize = 0;
-            scatter.LineWidth = 1.8f;
-            scatter.LegendText = string.Empty;
-            slot.Current = scatter;
-
             if (!autoFollow)
             {
                 // 手动查看模式：保留用户的缩放/平移范围，只更新曲线数据与刻度标签
@@ -327,8 +467,8 @@ public partial class TrendChart : UserControl
                 continue;
             }
 
-            double min = points.Min(p => p.Y);
-            double max = points.Max(p => p.Y);
+            double min = dataMin;
+            double max = dataMax;
             if (slot.FixedBool)
             {
                 min = 0;
@@ -359,6 +499,39 @@ public partial class TrendChart : UserControl
             plt.Axes.Bottom.SetTicks(tickPositions, tickLabels);
             slot.Plot.Refresh();
         }
+    }
+
+    private static List<(double X, double Y)> CollectPoints(
+        IReadOnlyList<CurveSample> samples,
+        DateTime? epoch,
+        Func<CurveSample, double> selector,
+        double viewLeft,
+        double viewRight)
+    {
+        var points = new List<(double X, double Y)>(Math.Min(samples.Count, 2048));
+        if (!epoch.HasValue)
+        {
+            return points;
+        }
+
+        foreach (var sample in samples)
+        {
+            double x = (sample.Time - epoch.Value).TotalSeconds;
+            if (x < viewLeft || x > viewRight)
+            {
+                continue;
+            }
+
+            double v = selector(sample);
+            if (double.IsNaN(v))
+            {
+                continue;
+            }
+
+            points.Add((x, v));
+        }
+
+        return points;
     }
 
     private static (double[] Positions, string[] Labels) BuildTicks(double left, double right)

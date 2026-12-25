@@ -1,7 +1,7 @@
 # OmronFinsTest 欧姆龙 FINS 变量测试台 · 源码分发包
 
-- 版本：v1.2.1.1
-- 发布日期：2026-12-24
+- 版本：v1.2.2.0
+- 发布日期：2026-12-25
 - 目标框架：.NET 10（界面 `net10.0-windows`，核心库与后台程序 `net10.0`）
 - 第三方库：POmronFinsTCP.Net 3.4.1（FINS）、WPF-UI 4.3.0、ScottPlot.WPF 5.1.59、Serilog 4.4.2
 

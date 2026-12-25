@@ -42,8 +42,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>OmronFinsTest 欧姆龙 FINS 变量测试台</h1>
-  <div class="sub">版本 v1.2.0.0 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59 / Serilog 4.4.2</div>
-  <div><span class="tag">FINS/TCP</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">变量轮询</span><span class="tag">地址诊断</span><span class="tag">测试序列</span><span class="tag">自动重连</span><span class="tag">四级日志落盘</span><span class="tag">日志筛选</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
+  <div class="sub">版本 v1.2.2.0 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59 / Serilog 4.4.2</div>
+  <div><span class="tag">FINS/TCP</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">多变量同图</span><span class="tag">变量轮询</span><span class="tag">地址诊断</span><span class="tag">测试序列</span><span class="tag">自动重连</span><span class="tag">四级日志落盘</span><span class="tag">日志筛选</span><span class="tag">关键字高亮</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
 
@@ -55,9 +55,10 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <tr><td><code>config\connection.json</code></td><td>连接参数、主题选择（Theme）、日志目录、日志筛选状态（等级勾选 / 快捷组合 / 关键字）等；界面配置与命令行配置互不影响</td></tr>
     <tr><td><code>config\tags.json</code>、<code>test-sequence*.json</code></td><td>变量表与测试序列定义（首次运行自动生成默认变量表；序列文件随包提供，可直接编辑后重启生效）</td></tr>
     <tr><td><code>FinsTest-yyyyMMdd.log</code></td><td>界面运行日志，按天滚动保留 31 天；默认写入软件（exe）所在目录，可在“运行日志”页单独设置存储目录</td></tr>
-    <tr><td><code>OmronFinsTest-src.zip</code></td><td>完整工程源码压缩包（平铺 <code>source\</code> 内容，不含 bin/obj）</td></tr>
+    <tr><td><code>OmronFinsTest-src-v1.2.2.0.zip</code></td><td>完整工程源码分发包：含 <code>README.md</code>、<code>OmronFinsTest\source\</code> 与同级的 <code>000_Shared\Tools.Wpf.Common\</code> 公共库（排除 bin/obj），解压后可独立编译</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
-    <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标与项目文件（解决方案 <code>OmronFinsTest.sln</code>，含界面 <code>Fins.TestApp</code>、命令行 <code>Fins.BackendHost</code> 与核心库 <code>Fins.Core</code>）</td></tr>
+    <tr><td><code>source\</code></td><td>完整工程源码（解决方案 <code>OmronFinsTest.sln</code>，含界面 <code>Fins.TestApp</code>、命令行 <code>Fins.BackendHost</code> 与核心库 <code>Fins.Core</code>）；<code>src\Fins.TestApp\Assets\app.ico</code> 为正式应用图标（蓝底 FINS 设备，含 16~256 多尺寸）</td></tr>
+    <tr><td><code>000_Shared\Tools.Wpf.Common\</code>（源码包同级目录）</td><td>公共 WPF 类库：LogEntry、FileLogService（Serilog 按天滚动）、HighlightTextBlock（日志关键字命中高亮）、ScrollViewerHelper、CommonThemePalette（深浅色板）；<code>Fins.TestApp.csproj</code> 通过相对路径引用，<code>000_Shared</code> 与 <code>OmronFinsTest</code> 需保持同级</td></tr>
   </table>
 </div>
 
@@ -88,8 +89,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>典型示例：A/B 双轴同步 0↔50 往返，到位后定位按钮写 0，等待 1 秒再发下一个位置，速度 15，未显式配置 timeoutMs 时默认等待超时 100 秒</li>
   </ul></div>
   <div class="card"><h3>实时曲线（ScottPlot 5 开源库）</h3><ul>
-    <li>2×2 子图显示：定位按钮回读、命令位置、命令速度、轴状态，各图独立自动缩放 Y 轴</li>
-    <li>时间轴从 0s 开始按实际经过时间动态增长；每张子图最多绘制约 10000 个点，超出时按时间分桶保留每桶最小/最大值（尖峰不丢），放大后恢复原始采样点；支持滚轮缩放、拖拽平移、右键自适应/保存图片；缩放或拖拽后自动取消“自动跟随”并保留缩放范围</li>
+    <li><b>开始曲线与记录时间：</b>工具栏提供“开始曲线”按钮，点击后清空轴 A / 轴 B 旧曲线、记录时间归零并恢复自动跟随；旁边实时显示 <code>记录时间 HH:mm:ss</code>（按已记录数据时长每秒刷新，暂停时保持不变）；保留“暂停曲线”“清空曲线”</li>
+    <li><b>2×2 子图与多变量同图：</b>定位按钮（回读）；位置（命令位置 + 全部反馈位置[0..N-1]）；反馈速度（全部反馈速度[0..N-1]，已移除命令速度）；轴状态（全部状态字[0..N-1]）。轴 A 数组 3 路、轴 B 4 路，按轴变量数组长度自动展开；每张子图共用独立 Y 轴自动缩放，图例显示每条曲线颜色与当前值</li>
+    <li>时间轴从 0s 开始按实际经过时间动态增长；每张子图总绘制点数控制在约 10000 个，超出时每路按时间分桶保留最小/最大值（尖峰不丢），放大后恢复原始采样点；支持滚轮缩放、拖拽平移、右键自适应/保存图片；缩放或拖拽后自动取消“自动跟随”并保留缩放范围</li>
     <li>测试序列停止后曲线继续采集 10 秒再自动暂停，保留停止前后波形方便排查；再次运行序列自动恢复</li>
   </ul></div>
   <div class="card"><h3>界面 / 主题 / 导航</h3><ul>
@@ -98,15 +100,15 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>标题栏仅显示“标题 + 主题下拉”；连接状态灯与状态文字位于顶部共享连接设置卡片右侧；底部固定状态栏：左侧最新日志（<code>HH:mm:ss.fff [级别] 内容</code> 按等级着色），右侧连接 / 轮询 / 周期 / 通讯错误 / 变量数 / 端点汇总</li>
     <li>主题下拉：深色 / 浅色 / 跟随系统，全局即时生效并持久化到 <code>connection.json</code>；首次启动无配置时按深色显示</li>
     <li>同一栏按钮、输入框、下拉框、复选框统一 26px 高度并保留间距；按钮悬停稍浅、按下更深，禁用文字深浅模式均可读</li>
-    <li>滚轮跟随鼠标：曲线、变量表、诊断结果、测试序列、日志、更新记录等可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）</li>
-    <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；用同名 <code>app.ico</code> 直接覆盖即可替换</li>
+    <li>滚轮跟随鼠标：曲线、变量表、诊断结果、测试序列、日志、更新记录等可滚动区域先滚动自身，到边界后再冒泡外层（统一使用公共库 <code>000_Shared\Tools.Wpf.Common</code> 的 <code>ScrollViewerHelper</code>）</li>
+    <li>应用图标使用 <code>Assets\app.ico</code> 正式图标（蓝底 FINS 设备，7 个尺寸 16~256），已接入 exe、任务栏、标题栏与 Alt+Tab；更换时用同名 <code>app.ico</code> 覆盖后重新编译发布即可</li>
   </ul></div>
   <div class="card"><h3>日志与版本</h3><ul>
     <li><b>日志分级与着色：</b>DEBUG（灰）/ INFO（浅色）/ WARN（黄）/ ERROR（红）；协议异常、连接失败、超时、重连、输入校验等按关键字自动归类</li>
     <li><b>日志界面：</b>“运行日志”独立成页，按时间从旧到新排列，最新一条在最下面；打开软件、切换日志页或新增日志时自动滚动到底部；界面最多保留最近 1000 条，文件保留完整记录；底部状态栏显示最新一条日志（<code>HH:mm:ss.fff [级别] 内容</code>）</li>
     <li><b>文件存储：</b>基于 Serilog + Serilog.Sinks.File，写入 UTF-8 文本日志，按天滚动、保留最近 31 天；默认目录为软件所在目录</li>
     <li><b>可配置日志目录：</b>“运行日志”页提供目录输入框与“应用 / 选择目录… / 恢复默认 / 打开目录”；设置保存到 <code>connection.json</code> 的 <code>LogDirectory</code>，重启后恢复；无效目录报 ERROR 日志并回退原目录</li>
-    <li><b>日志筛选：</b>快捷筛选“全部 / 仅警告及以上 / 仅错误”一键切换（默认全部）；DEBUG / INFO / WARN / ERROR 四个复选框可多选组合，勾选即生效；关键字输入框即时过滤（不区分大小写）可一键清空。筛选基于 <code>ICollectionView.Filter</code> 配合日志列表虚拟化（回收模式），只影响界面显示，不删除、不影响日志落盘与自动滚底；筛选状态随 <code>connection.json</code> 持久化，重启后保持</li>
+    <li><b>日志筛选与关键字高亮：</b>快捷筛选“全部 / 仅警告及以上 / 仅错误”一键切换（默认全部）；DEBUG / INFO / WARN / ERROR 四个复选框可多选组合，勾选即生效；关键字输入框即时过滤（不区分大小写，首尾空格忽略）可一键清空。命中的关键字片段在日志中以“换色 + 底色”高亮（浅色主题黄底深字、深色主题暗黄底亮黄字，单条多处命中全部高亮，新进日志按当前关键字同步高亮，未命中文字保持等级配色）。筛选基于 <code>ICollectionView.Filter</code> 配合日志列表虚拟化（回收模式），只影响界面显示，不删除、不影响日志落盘与自动滚底；筛选状态随 <code>connection.json</code> 持久化，重启后保持</li>
   </ul></div>
 </div>
 
@@ -114,7 +116,10 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-    <tr><td><code>v1.2.0.0</code></td><td>2026-12-24</td><td>功能新增（当前版本）</td><td>运行日志新增筛选：DEBUG / INFO / WARN / ERROR 多选复选框、快捷筛选“全部 / 仅警告及以上 / 仅错误”、关键字即时过滤（不区分大小写）与一键清空；基于 ICollectionView.Filter + 日志列表虚拟化，只影响显示，不影响落盘与自动滚底；筛选状态持久化到 config\connection.json。更新记录每个版本补充发布日期（YYYY-MM-DD），当前版本标注“当前版本”。</td></tr><td>界面框架对齐项目说明与 NetScan 样板：FluentWindow 标题栏仅保留主题下拉，连接状态移入顶部共享连接卡片；左侧 NavigationView 侧边栏内置 Frame 导航到独立 Page（轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 更新记录）；每个功能页顶部为“页面标题 + 一行说明”，正文统一圆角卡片分区；母版 App.xaml 统一全局样式（26px 控件、表格、日志模板）；底部固定状态栏显示最新日志（按等级着色）与状态汇总；主题扩展为深色 / 浅色 / 跟随系统并持久化；页面改为 DI 瞬态注册；修复关闭窗口时主题监听注销异常；发布改为 win-x64 自包含单文件 OmronFinsTest.exe。FINS 连接、双轴控制、曲线、序列、诊断等业务逻辑保持不变。</td></tr>
+    <tr><td><code>v1.2.2.0</code></td><td>2026-12-25</td><td>功能新增（当前版本）</td><td>实时曲线页新增“开始曲线”按钮与“记录时间 HH:mm:ss”显示（点击开始清空旧曲线、记录时间归零并恢复自动跟随）；2×2 子图调整为定位按钮回读 / 位置（命令位置 + 多路反馈位置）/ 反馈速度（多路反馈速度，移除命令速度）/ 轴状态（多路状态字），多变量同图显示并带图例当前值；反馈位置、反馈速度、轴状态按轴变量数组长度全部绘制（轴 A 3 路、轴 B 4 路）；单图总点数仍控制在约 1 万点自动降采样。</td></tr>
+    <tr><td><code>v1.2.1.1</code></td><td>2026-12-24</td><td>Bug 更新</td><td>四款软件换用各自正式应用图标（exe、标题栏、任务栏同步更新）；公共 WPF 类库目录由 Shared 重命名为 000_Shared 并更新引用。</td></tr>
+    <tr><td><code>v1.2.1.0</code></td><td>2026-12-24</td><td>功能新增</td><td>运行日志关键字筛选命中片段高亮（换色 + 底色，深浅主题两套配色，多处全部高亮，新进日志同步高亮，不破坏等级配色）；抽出公共 WPF 类库 000_Shared\Tools.Wpf.Common（LogEntry、FileLogService、HighlightTextBlock、ScrollViewerHelper、CommonThemePalette），四款软件统一引用。</td></tr>
+    <tr><td><code>v1.2.0.0</code></td><td>2026-12-24</td><td>功能新增</td><td>运行日志新增筛选：DEBUG / INFO / WARN / ERROR 多选复选框、快捷筛选“全部 / 仅警告及以上 / 仅错误”、关键字即时过滤（不区分大小写）与一键清空；基于 ICollectionView.Filter + 日志列表虚拟化，只影响显示，不影响落盘与自动滚底；筛选状态持久化到 config\connection.json。界面框架对齐项目说明：FluentWindow 标题栏仅保留主题下拉，连接状态移入顶部共享连接卡片；左侧 NavigationView 侧边栏内置 Frame 导航到独立 Page；母版 App.xaml 统一全局样式；底部固定状态栏显示最新日志与状态汇总；主题扩展为深色 / 浅色 / 跟随系统并持久化；发布改为 win-x64 自包含单文件 OmronFinsTest.exe。FINS 连接、双轴控制、曲线、序列、诊断等业务逻辑保持不变。</td></tr>
     <tr><td><code>v1.0.2.1</code></td><td>2026-12-24</td><td>Bug 更新</td><td>日志分级着色、日志目录可配置、界面控件高度与间距统一、禁用态深浅模式可读；修复按钮状态与列表刷新问题。</td></tr>
     <tr><td><code>v1.0.0.0</code></td><td>2026-12-21</td><td>初版发布</td><td>FINS/TCP 连接与自动重连、变量轮询监视、A/B 双轴控制、地址诊断、JSON 测试序列、ScottPlot 实时曲线、四级文件日志与更新记录页。</td></tr>
   </table>
@@ -127,13 +132,13 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="row">
       <div class="box accent"><b>MainWindow</b><span>FluentWindow 标题栏（标题 + 主题下拉）、顶部共享连接设置卡片（含连接状态灯与状态文字）、NavigationView 侧边栏（内置 Frame 导航到独立 Page）、底部固定状态栏（最新日志着色 + 状态汇总）</span></div>
       <div class="box"><b>Pages / AxisPage</b><span>页面标题+说明卡片；A/B 双轴 AxisPanel 卡片：使能/复位/定位/齿轮同步与反馈</span></div>
-      <div class="box"><b>Pages / CurvePage</b><span>页面标题+说明与工具栏卡片；实时曲线卡片：2×2 子图、缩放平移、自动跟随</span></div>
+      <div class="box"><b>Pages / CurvePage</b><span>页面标题+说明与工具栏卡片（显示轴、开始曲线、暂停、自动跟随、清空、记录时间）；实时曲线卡片：2×2 多变量子图、缩放平移</span></div>
       <div class="box"><b>Pages / TagsPage</b><span>页面标题+说明与写入工具栏卡片；变量监视表卡片：选中写入、脉冲输出、读一次</span></div>
       <div class="box"><b>Pages / ProbePage</b><span>页面标题+说明与参数卡片；诊断结果卡片：分区读字、区域自检与修正</span></div>
       <div class="box"><b>Pages / SequencePage</b><span>页面标题+说明与运行控制卡片；序列内容卡片：轮数、步骤预览、运行/取消</span></div>
       <div class="box"><b>Pages / LogPage</b><span>运行日志页（整页卡片）：筛选栏（快捷筛选 / 等级多选 / 关键字 / 清空关键字）、分级着色列表、自动滚底、日志目录设置与清空</span></div>
       <div class="box"><b>Pages / AboutPage</b><span>更新记录页（页面内 ScrollViewer、禁用横向滚动、自动换行）</span></div>
-      <div class="box"><b>Controls / TrendChart</b><span>ScottPlot 5 2×2 实时曲线控件（降采样、峰值保留）</span></div>
+      <div class="box"><b>Controls / TrendChart</b><span>ScottPlot 5 2×2 实时曲线控件：多变量曲线同图、图例当前值、降采样、峰值保留</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>数据绑定 · Mvvm 属性 / 命令</small></div>
@@ -142,7 +147,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="row">
       <div class="box accent"><b>MainViewModel</b><span>连接/重连/轮询编排、轴命令、诊断、序列、主题切换、日志集合与目录、日志筛选视图（ICollectionView）与筛选状态持久化、状态栏汇总、版本号</span></div>
       <div class="box"><b>AxisViewModel</b><span>单轴使能/定位/反馈状态</span></div>
-      <div class="box"><b>CurveViewModel</b><span>曲线采样、暂停/跟随、清图</span></div>
+      <div class="box"><b>CurveViewModel</b><span>单轴曲线采样（命令位置 + 多路反馈位置/反馈速度/轴状态）、记录时长、暂停/跟随、清图</span></div>
       <div class="box"><b>TagRowViewModel</b><span>单行变量的选中、值与显示</span></div>
     </div>
   </div>
@@ -157,9 +162,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="layer">
     <div class="lt">基础设施层 · Infrastructure</div>
     <div class="row">
-      <div class="box"><b>Theme / ThemeManager</b><span>WPF-UI ApplicationThemeManager / SystemThemeWatcher 与自定义 Brush.* 调色板</span></div>
-      <div class="box"><b>Behaviors / ScrollViewerHelper</b><span>附加行为：滚轮先滚鼠标下控件，到边界后冒泡外层</span></div>
-      <div class="box"><b>Logging / FileLogService</b><span>Serilog 4.4.2 + Serilog.Sinks.File：四级日志、按天滚动保留 31 天、默认软件目录、切换自定义目录</span></div>
+      <div class="box"><b>公共库 / 000_Shared\Tools.Wpf.Common</b><span>LogEntry、FileLogService（Serilog 按天滚动保留 31 天）、HighlightTextBlock（日志关键字高亮）、ScrollViewerHelper（滚轮先滚控件）、CommonThemePalette（深浅色板与图表配色）</span></div>
+      <div class="box"><b>Theme / ThemeManager</b><span>WPF-UI ApplicationThemeManager / SystemThemeWatcher，委托公共库 CommonThemePalette 切换 Brush.* 调色板</span></div>
       <div class="box"><b>FolderPickerService</b><span>选择日志目录</span></div>
       <div class="box"><b>App / DI 容器</b><span>Microsoft.Extensions.DependencyInjection 10.0.8：注册日志、主题、PLC 通道、MainViewModel、MainWindow 与各 Page（AddTransient）</span></div>
       <div class="box"><b>Converters / Mvvm</b><span>值转换器（BoolToBrush / BoolToText / 布尔可见性）、ViewModel 基类与命令实现</span></div>
@@ -193,7 +197,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>请在已接入 PLC 的内网环境使用；连接参数（IP、端口、节点号）须与目标 PLC 一致。</li>
     <li>测试序列中的定位、使能、同步等命令会直接驱动轴动作，请在设备安全状态下运行，确认急停与限位有效。</li>
     <li>日志文件与 <code>connection.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可。</li>
-    <li>替换软件图标：准备 256×256 的 PNG，执行项目根目录的 <code>tools\png2ico.ps1</code> 生成多尺寸 ico，将生成的 <code>app.ico</code> 覆盖到 <code>source\Assets\app.ico</code> 后重新编译发布。</li>
+    <li>替换软件图标：用新的多尺寸 <code>app.ico</code> 覆盖 <code>source\src\Fins.TestApp\Assets\app.ico</code> 后重新编译发布即可，exe、标题栏、任务栏图标会同步更新。</li>
   </ul>
 </div>
 <footer>AI生成软件 · 软件功能与程序框架说明</footer>
