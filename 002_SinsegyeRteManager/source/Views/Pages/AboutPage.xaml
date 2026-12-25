@@ -25,11 +25,29 @@
                                FontSize="12"
                                Margin="0,4,0,14" />
 
+                    <TextBlock Text="v1.5.2.0"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="发布日期：2026-12-25 · 当前版本 · 功能新增"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 新增“性能监控”页面：通过 SSH 读取控制器 /proc/stat 与 /proc/meminfo，实时绘制 CPU 总占用率与内存占用率曲线（固定 0–100% 纵轴、最近 60 秒滑动窗口），同时显示当前占用率、已用 / 总内存与采样耗时。" />
+                        <LineBreak />
+                        <Run Text="· 刷新间隔可设置（200–60000 ms，默认 1000 ms）并持久化到 config\settings.json；监控中修改并离开输入框即可即时调整定时周期，无需重启监控。" />
+                        <LineBreak />
+                        <Run Text="· 先读取 CPU 核心数量（nproc --all，回退 /proc/cpuinfo），再按核心数量动态创建各核心占用率图表，每个核心一张实时曲线卡片并显示当前占用率；断开连接自动停止监控并重置，重新连接后重新读取核心数。" />
+                        <LineBreak />
+                        <Run Text="· 图表使用开源库 ScottPlot.WPF 5.1.59（MIT）绘制，深 / 浅主题切换时曲线与坐标配色同步更新；多个核心图表共用刷新节拍，页面滚轮优先滚动外层内容。" />
+                    </TextBlock>
+
                     <TextBlock Text="v1.5.1.1"
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
-                    <TextBlock Text="发布日期：2026-12-24 · 当前版本 · Bug 更新"
+                    <TextBlock Text="发布日期：2026-12-24 · Bug 更新"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 

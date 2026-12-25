@@ -1529,6 +1529,9 @@ public partial class MainViewModel : ObservableObject
         return "提示：请根据上面的输出排查（退出码非 0）。";
     }
 
+    /// <summary>供独立页面的子 ViewModel 写入同一份运行日志（落盘 + 日志页 + 底部最新日志）。</summary>
+    public void ReportLog(string text, AppLogLevel level = AppLogLevel.Info) => AppendLog(text, level);
+
     private void AppendLog(string text, AppLogLevel level = AppLogLevel.Info)
     {
         // 日志先落盘（文件保留完整记录），界面最多保留最近 MaxLogLines 条，避免长会话内存膨胀

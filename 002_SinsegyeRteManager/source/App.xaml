@@ -66,6 +66,17 @@
             <SolidColorBrush x:Key="Brush.DangerDisabledBg" Color="#2A2224" />
             <SolidColorBrush x:Key="Brush.DangerDisabledBorder" Color="#35292B" />
             <SolidColorBrush x:Key="Brush.DangerDisabledText" Color="#9A8A8C" />
+            <!-- 图表默认深色（运行时由公共库按主题整体替换） -->
+            <SolidColorBrush x:Key="Brush.ChartBg" Color="#141920" />
+            <SolidColorBrush x:Key="Brush.ChartDataBg" Color="#1A1F26" />
+            <SolidColorBrush x:Key="Brush.ChartGrid" Color="#2A3340" />
+            <SolidColorBrush x:Key="Brush.ChartGridMinor" Color="#1F2732" />
+            <SolidColorBrush x:Key="Brush.ChartFrame" Color="#333A45" />
+            <SolidColorBrush x:Key="Brush.ChartAxis" Color="#333A45" />
+            <SolidColorBrush x:Key="Brush.Chart1" Color="#4FC1FF" />
+            <SolidColorBrush x:Key="Brush.Chart2" Color="#F97316" />
+            <SolidColorBrush x:Key="Brush.Chart3" Color="#22C55E" />
+            <SolidColorBrush x:Key="Brush.Chart4" Color="#C084FC" />
 
             <!-- ===== 转换器 ===== -->
             <converters:InverseBooleanConverter x:Key="InverseBoolean" />

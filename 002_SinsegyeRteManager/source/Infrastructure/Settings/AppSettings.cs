@@ -25,4 +25,7 @@ public sealed class AppSettings
 
     /// <summary>日志快捷筛选组合：0 全部 / 1 仅警告及以上 / 2 仅错误 / 3 自定义。</summary>
     public int LogFilterPreset { get; set; }
+
+    /// <summary>性能监控刷新间隔（毫秒），范围 200–60000，默认 1000。</summary>
+    public int MonitorRefreshIntervalMs { get; set; } = 1000;
 }

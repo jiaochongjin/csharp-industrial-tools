@@ -5,7 +5,7 @@
         xmlns:pages="clr-namespace:SinsegyeRteManager.Views.Pages"
         xmlns:behaviors="clr-namespace:SinsegyeRteManager.Behaviors"
         xmlns:logging="clr-namespace:Tools.Wpf.Common.Logging;assembly=Tools.Wpf.Common"
-        Title="Sinsegye RTE 控制器管理工具 · v1.5.1.1"
+        Title="Sinsegye RTE 控制器管理工具 · v1.5.2.0"
         Icon="pack://application:,,,/Assets/app.ico"
         Width="1180" Height="900"
         MinWidth="1000" MinHeight="720"
@@ -29,7 +29,7 @@
         </Grid.RowDefinitions>
 
         <!-- ===== 标题栏：标题 + 主题选择 ===== -->
-        <ui:TitleBar Grid.Row="0" Title="Sinsegye RTE 控制器管理工具 · v1.5.1.1" Margin="6,0,0,0">
+        <ui:TitleBar Grid.Row="0" Title="Sinsegye RTE 控制器管理工具 · v1.5.2.0" Margin="6,0,0,0">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
             </ui:TitleBar.Icon>
@@ -152,6 +152,9 @@
                 <ui:NavigationViewItem Content="CPU 分配（GRUB）"
                                        TargetPageType="{x:Type pages:CpuAllocationPage}"
                                        Icon="{ui:SymbolIcon Symbol=List24}" />
+                <ui:NavigationViewItem Content="性能监控"
+                                       TargetPageType="{x:Type pages:PerformanceMonitorPage}"
+                                       Icon="{ui:SymbolIcon Symbol=Pulse24}" />
                 <ui:NavigationViewItem Content="运行日志"
                                        TargetPageType="{x:Type pages:LogPage}"
                                        Icon="{ui:SymbolIcon Symbol=DocumentText24}" />

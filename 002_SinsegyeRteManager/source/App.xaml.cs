@@ -1,6 +1,7 @@
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using SinsegyeRteManager.Infrastructure;
+using SinsegyeRteManager.Infrastructure.Monitoring;
 using Tools.Wpf.Common.Logging;
 using SinsegyeRteManager.Infrastructure.Settings;
 using SinsegyeRteManager.Services;
@@ -18,6 +19,7 @@ public partial class App : Application
     private ServiceProvider? _services;
     private FileLogService? _logService;
     private MainViewModel? _viewModel;
+    private PerformanceMonitorViewModel? _monitorViewModel;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -40,12 +42,15 @@ public partial class App : Application
         services.AddSingleton<IClipboardService, ClipboardService>();
         services.AddSingleton<IFolderPickerService, FolderPickerService>();
         services.AddSingleton<IThemeService, ThemeService>();
+        services.AddSingleton<ICpuMonitorService, CpuMonitorService>();
         services.AddSingleton<MainViewModel>();
+        services.AddSingleton<PerformanceMonitorViewModel>();
         services.AddSingleton<MainWindow>();
         services.AddTransient<RteServicePage>();
         services.AddTransient<DebInstallPage>();
         services.AddTransient<AssetInfoPage>();
         services.AddTransient<CpuAllocationPage>();
+        services.AddTransient<PerformanceMonitorPage>();
         services.AddTransient<LogPage>();
         services.AddTransient<AboutPage>();
 
@@ -55,6 +60,7 @@ public partial class App : Application
         themeService.Initialize();
 
         _viewModel = _services.GetRequiredService<MainViewModel>();
+        _monitorViewModel = _services.GetRequiredService<PerformanceMonitorViewModel>();
         var window = _services.GetRequiredService<MainWindow>();
         MainWindow = window;
         window.Show();
@@ -62,11 +68,13 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _monitorViewModel?.Shutdown();
         _viewModel?.Shutdown();
         _services?.Dispose();
         _logService?.Dispose();
         _logService = null;
         _services = null;
+        _monitorViewModel = null;
         _viewModel = null;
         base.OnExit(e);
     }
