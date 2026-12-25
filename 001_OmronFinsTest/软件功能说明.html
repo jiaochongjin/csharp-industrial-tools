@@ -42,7 +42,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>OmronFinsTest 欧姆龙 FINS 变量测试台</h1>
-  <div class="sub">版本 v1.2.2.0 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59 / Serilog 4.4.2</div>
+  <div class="sub">版本 v1.2.2.3 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59 / Serilog 4.4.2</div>
   <div><span class="tag">FINS/TCP</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">多变量同图</span><span class="tag">变量轮询</span><span class="tag">地址诊断</span><span class="tag">测试序列</span><span class="tag">自动重连</span><span class="tag">四级日志落盘</span><span class="tag">日志筛选</span><span class="tag">关键字高亮</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -55,7 +55,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <tr><td><code>config\connection.json</code></td><td>连接参数、主题选择（Theme）、日志目录、日志筛选状态（等级勾选 / 快捷组合 / 关键字）等；界面配置与命令行配置互不影响</td></tr>
     <tr><td><code>config\tags.json</code>、<code>test-sequence*.json</code></td><td>变量表与测试序列定义（首次运行自动生成默认变量表；序列文件随包提供，可直接编辑后重启生效）</td></tr>
     <tr><td><code>FinsTest-yyyyMMdd.log</code></td><td>界面运行日志，按天滚动保留 31 天；默认写入软件（exe）所在目录，可在“运行日志”页单独设置存储目录</td></tr>
-    <tr><td><code>OmronFinsTest-src-v1.2.2.0.zip</code></td><td>完整工程源码分发包：含 <code>README.md</code>、<code>OmronFinsTest\source\</code> 与同级的 <code>000_Shared\Tools.Wpf.Common\</code> 公共库（排除 bin/obj），解压后可独立编译</td></tr>
+    <tr><td><code>OmronFinsTest-src-v1.2.2.3.zip</code></td><td>完整工程源码分发包：含 <code>README.md</code>、<code>OmronFinsTest\source\</code> 与同级的 <code>000_Shared\Tools.Wpf.Common\</code> 公共库（排除 bin/obj），解压后可独立编译</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码（解决方案 <code>OmronFinsTest.sln</code>，含界面 <code>Fins.TestApp</code>、命令行 <code>Fins.BackendHost</code> 与核心库 <code>Fins.Core</code>）；<code>src\Fins.TestApp\Assets\app.ico</code> 为正式应用图标（蓝底 FINS 设备，含 16~256 多尺寸）</td></tr>
     <tr><td><code>000_Shared\Tools.Wpf.Common\</code>（源码包同级目录）</td><td>公共 WPF 类库：LogEntry、FileLogService（Serilog 按天滚动）、HighlightTextBlock（日志关键字命中高亮）、ScrollViewerHelper、CommonThemePalette（深浅色板）；<code>Fins.TestApp.csproj</code> 通过相对路径引用，<code>000_Shared</code> 与 <code>OmronFinsTest</code> 需保持同级</td></tr>
@@ -69,6 +69,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>可勾选自动重连，设置重连间隔（最小 5 秒）与最大次数（0 = 一直尝试）</li>
     <li>仅首次连接成功后异常断开才自动重连；首次连接失败、手动断开不重连</li>
     <li>重连前先完全停止轮询并等待轮询退出，重连期间不循环读数据；重连后先验证读数据成功才算成功；读写与连接串行化，失败关闭底层 socket</li>
+    <li>断线检测按本轮读数快照判断：只有全部变量读取失败才累计通讯失败次数，连续 3 次判定通讯中断并触发自动重连；个别变量地址/类型错误不会误判断线</li>
   </ul></div>
   <div class="card"><h3>轮询与变量监视</h3><ul>
     <li>后台周期读取全部带 FINS 地址的变量，显示实时值、状态与通讯周期</li>
@@ -87,12 +88,13 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>JSON 序列步骤：write / pulse / delay / waitUntil / assert / log</li>
     <li>界面可设运行轮数：0 无限循环（可取消）、N 运行 N 轮</li>
     <li>典型示例：A/B 双轴同步 0↔50 往返，到位后定位按钮写 0，等待 1 秒再发下一个位置，速度 15，未显式配置 timeoutMs 时默认等待超时 100 秒</li>
+    <li>序列运行期间连接断开（通讯中断自动重连或手动断开）时直接取消序列，状态显示“连接已断开，已取消序列（完成 N 轮）”；重连成功后不自动重启序列，需手动再次点击“运行测试序列”重新开始</li>
   </ul></div>
   <div class="card"><h3>实时曲线（ScottPlot 5 开源库）</h3><ul>
-    <li><b>开始曲线与记录时间：</b>工具栏提供“开始曲线”按钮，点击后清空轴 A / 轴 B 旧曲线、记录时间归零并恢复自动跟随；旁边实时显示 <code>记录时间 HH:mm:ss</code>（按已记录数据时长每秒刷新，暂停时保持不变）；保留“暂停曲线”“清空曲线”</li>
+    <li><b>监控操作与监控时间：</b>工具栏提供“开始监控 / 停止监控 / 清空曲线”，旁边实时显示 <code>监控时间 HH:mm:ss</code>，语义与 002 一致：开始监控需先连接 PLC，点击后清空轴 A / 轴 B 旧曲线、监控时间从 00:00:00 重新计时并恢复自动跟随；停止监控停止采集并保留已采集曲线与监控时间（时间冻结）；清空曲线清空数据并归零监控时间（监控中重新计时并继续采集）；断开连接自动停止监控并保留曲线</li>
     <li><b>2×2 子图与多变量同图：</b>定位按钮（回读）；位置（命令位置 + 全部反馈位置[0..N-1]）；反馈速度（全部反馈速度[0..N-1]，已移除命令速度）；轴状态（全部状态字[0..N-1]）。轴 A 数组 3 路、轴 B 4 路，按轴变量数组长度自动展开；每张子图共用独立 Y 轴自动缩放，图例显示每条曲线颜色与当前值</li>
     <li>时间轴从 0s 开始按实际经过时间动态增长；每张子图总绘制点数控制在约 10000 个，超出时每路按时间分桶保留最小/最大值（尖峰不丢），放大后恢复原始采样点；支持滚轮缩放、拖拽平移、右键自适应/保存图片；缩放或拖拽后自动取消“自动跟随”并保留缩放范围</li>
-    <li>测试序列停止后曲线继续采集 10 秒再自动暂停，保留停止前后波形方便排查；再次运行序列自动恢复</li>
+    <li>测试序列停止后曲线继续监控 10 秒再自动停止监控，保留停止前后波形方便排查；再次运行序列时仅恢复因序列自动停止的监控（手动停止或从未开始的监控不会自动恢复）</li>
   </ul></div>
   <div class="card"><h3>界面 / 主题 / 导航</h3><ul>
     <li>WPF-UI：FluentWindow + 左侧 NavigationView 侧边栏，侧边栏内置 Frame 导航到独立 Page，导航顺序“轴控制 → 实时曲线 → 变量监视 → 地址诊断 → 测试序列 → 运行日志 → 更新记录”</li>
@@ -116,7 +118,10 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-    <tr><td><code>v1.2.2.0</code></td><td>2026-12-25</td><td>功能新增（当前版本）</td><td>实时曲线页新增“开始曲线”按钮与“记录时间 HH:mm:ss”显示（点击开始清空旧曲线、记录时间归零并恢复自动跟随）；2×2 子图调整为定位按钮回读 / 位置（命令位置 + 多路反馈位置）/ 反馈速度（多路反馈速度，移除命令速度）/ 轴状态（多路状态字），多变量同图显示并带图例当前值；反馈位置、反馈速度、轴状态按轴变量数组长度全部绘制（轴 A 3 路、轴 B 4 路）；单图总点数仍控制在约 1 万点自动降采样。</td></tr>
+    <tr><td><code>v1.2.2.3</code></td><td>2026-12-25</td><td>Bug 更新（当前版本）</td><td>测试序列运行期间连接断开（通讯中断自动重连或手动断开）时直接取消正在运行的序列，状态显示“连接已断开，已取消序列（完成 N 轮）”；重连成功后不自动重新启动序列，需手动再次点击运行测试序列；序列脚本与执行器逻辑保持不变。</td></tr>
+    <tr><td><code>v1.2.2.2</code></td><td>2026-12-25</td><td>Bug 更新</td><td>修复断线后不触发自动重连：变量读取异常会被转换为失败快照而不抛异常，原逻辑只把异常当作轮询失败，导致通讯中断后仍被判定为读取成功、通讯错误不累计、自动重连不触发；现按本轮失败快照判断，全部变量读取失败才累计通讯失败次数，连续 3 次判定通讯中断并触发自动重连，重连成功后恢复轮询。</td></tr>
+    <tr><td><code>v1.2.2.1</code></td><td>2026-12-25</td><td>Bug 更新</td><td>实时曲线工具栏改为与 002 一致的监控操作：开始监控 / 停止监控 / 清空曲线 / 监控时间 HH:mm:ss（去掉“开始曲线”“暂停曲线”按钮与记录时间）；开始监控清空旧曲线并重新计时，停止监控保留曲线与监控时间，清空曲线归零监控时间（监控中重新计时并继续采集），断开连接自动停止监控并保留曲线；测试序列停止后继续监控 10 秒再自动停止，再次运行序列仅恢复因序列自动停止的监控。</td></tr>
+    <tr><td><code>v1.2.2.0</code></td><td>2026-12-25</td><td>功能新增</td><td>实时曲线页新增“开始曲线”按钮与“记录时间 HH:mm:ss”显示（v1.2.2.1 已改为与 002 一致的“开始监控 / 停止监控 / 清空曲线 / 监控时间”）；2×2 子图调整为定位按钮回读 / 位置（命令位置 + 多路反馈位置）/ 反馈速度（多路反馈速度，移除命令速度）/ 轴状态（多路状态字），多变量同图显示并带图例当前值；反馈位置、反馈速度、轴状态按轴变量数组长度全部绘制（轴 A 3 路、轴 B 4 路）；单图总点数仍控制在约 1 万点自动降采样。</td></tr>
     <tr><td><code>v1.2.1.1</code></td><td>2026-12-24</td><td>Bug 更新</td><td>四款软件换用各自正式应用图标（exe、标题栏、任务栏同步更新）；公共 WPF 类库目录由 Shared 重命名为 000_Shared 并更新引用。</td></tr>
     <tr><td><code>v1.2.1.0</code></td><td>2026-12-24</td><td>功能新增</td><td>运行日志关键字筛选命中片段高亮（换色 + 底色，深浅主题两套配色，多处全部高亮，新进日志同步高亮，不破坏等级配色）；抽出公共 WPF 类库 000_Shared\Tools.Wpf.Common（LogEntry、FileLogService、HighlightTextBlock、ScrollViewerHelper、CommonThemePalette），四款软件统一引用。</td></tr>
     <tr><td><code>v1.2.0.0</code></td><td>2026-12-24</td><td>功能新增</td><td>运行日志新增筛选：DEBUG / INFO / WARN / ERROR 多选复选框、快捷筛选“全部 / 仅警告及以上 / 仅错误”、关键字即时过滤（不区分大小写）与一键清空；基于 ICollectionView.Filter + 日志列表虚拟化，只影响显示，不影响落盘与自动滚底；筛选状态持久化到 config\connection.json。界面框架对齐项目说明：FluentWindow 标题栏仅保留主题下拉，连接状态移入顶部共享连接卡片；左侧 NavigationView 侧边栏内置 Frame 导航到独立 Page；母版 App.xaml 统一全局样式；底部固定状态栏显示最新日志与状态汇总；主题扩展为深色 / 浅色 / 跟随系统并持久化；发布改为 win-x64 自包含单文件 OmronFinsTest.exe。FINS 连接、双轴控制、曲线、序列、诊断等业务逻辑保持不变。</td></tr>
@@ -132,7 +137,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="row">
       <div class="box accent"><b>MainWindow</b><span>FluentWindow 标题栏（标题 + 主题下拉）、顶部共享连接设置卡片（含连接状态灯与状态文字）、NavigationView 侧边栏（内置 Frame 导航到独立 Page）、底部固定状态栏（最新日志着色 + 状态汇总）</span></div>
       <div class="box"><b>Pages / AxisPage</b><span>页面标题+说明卡片；A/B 双轴 AxisPanel 卡片：使能/复位/定位/齿轮同步与反馈</span></div>
-      <div class="box"><b>Pages / CurvePage</b><span>页面标题+说明与工具栏卡片（显示轴、开始曲线、暂停、自动跟随、清空、记录时间）；实时曲线卡片：2×2 多变量子图、缩放平移</span></div>
+      <div class="box"><b>Pages / CurvePage</b><span>页面标题+说明与工具栏卡片（显示轴、开始监控、停止监控、清空曲线、自动跟随、监控时间）；实时曲线卡片：2×2 多变量子图、缩放平移</span></div>
       <div class="box"><b>Pages / TagsPage</b><span>页面标题+说明与写入工具栏卡片；变量监视表卡片：选中写入、脉冲输出、读一次</span></div>
       <div class="box"><b>Pages / ProbePage</b><span>页面标题+说明与参数卡片；诊断结果卡片：分区读字、区域自检与修正</span></div>
       <div class="box"><b>Pages / SequencePage</b><span>页面标题+说明与运行控制卡片；序列内容卡片：轮数、步骤预览、运行/取消</span></div>

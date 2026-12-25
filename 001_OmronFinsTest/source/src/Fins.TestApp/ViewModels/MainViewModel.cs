@@ -47,13 +47,16 @@ public sealed class MainViewModel : ObservableObject
     private CancellationTokenSource? _sequenceCts;
     private string _lastPollError = string.Empty;
 
-    // 实时曲线状态：测试序列停止后继续采集 10 秒再自动暂停，便于保留停止前后的曲线排查问题
+    // 实时曲线状态：与 002 性能监控一致，手动“开始监控 / 停止监控”，停止后保留曲线与监控时间；
+    // 测试序列停止后继续监控 10 秒再自动停止，便于保留停止前后的曲线排查问题
     private int _curveAxisIndex;
-    private bool _isCurvePaused;
-    private bool _curveAutoPaused;
+    private bool _isCurveMonitoring;
+    private bool _curveHasMonitored;
+    private bool _curveAutoStopped;
     private DateTime? _curveAutoStopAt;
-    private string _curveStatusText = "曲线运行中";
-    private string _curveRecordTimeText = "记录时间 00:00:00";
+    private readonly Stopwatch _curveMonitorClock = new();
+    private string _curveStatusText = "未连接：请先连接控制器";
+    private string _curveMonitorTimeText = "监控时间 00:00:00";
 
     // 断线自动重连状态（间隔最小 5 秒；次数 0 表示一直尝试）
     private const int ReconnectFailThreshold = 3;   // 连续失败多少次判定为通讯中断
@@ -80,6 +83,7 @@ public sealed class MainViewModel : ObservableObject
     private bool _isConnected;
     private bool _isPolling;
     private bool _isSequenceRunning;
+    private string? _sequenceCancelReason;
     private string _statusText = "未连接";
     private string _sequenceStatus = "未运行";
     private string _repeatCountText = "0";
@@ -171,7 +175,8 @@ public sealed class MainViewModel : ObservableObject
         ClearLogsCommand = new RelayCommand(() => Logs.Clear());
         ClearLogKeywordCommand = new RelayCommand(() => LogKeyword = string.Empty);
         ClearCurveCommand = new RelayCommand(ClearCurves);
-        StartCurveCommand = new RelayCommand(StartCurves);
+        StartCurveMonitorCommand = new RelayCommand(StartCurveMonitoring, () => IsConnected && !IsCurveMonitoring);
+        StopCurveMonitorCommand = new RelayCommand(StopCurveMonitoring, () => IsCurveMonitoring);
         ApplyLogDirectoryCommand = new RelayCommand(() => TryApplyLogDirectory(LogDirectoryText, saveSettings: true));
         SelectLogDirectoryCommand = new RelayCommand(SelectLogDirectory);
         ResetLogDirectoryCommand = new RelayCommand(() => TryApplyLogDirectory(_logService.DefaultDirectory, saveSettings: true, forceDefault: true));
@@ -377,45 +382,34 @@ public sealed class MainViewModel : ObservableObject
             if (SetProperty(ref _curveAxisIndex, value))
             {
                 OnPropertyChanged(nameof(SelectedCurve));
-                UpdateCurveRecordTime();
+                UpdateCurveMonitorTime();
             }
         }
     }
 
     public CurveViewModel SelectedCurve => CurveAxisIndex == 1 ? _curveB : _curveA;
 
-    /// <summary>曲线是否暂停采集（暂停后波形保留，可随时继续或清空）。</summary>
-    public bool IsCurvePaused
+    /// <summary>曲线是否正在监控采集（与 002 的“开始监控 / 停止监控”一致；停止后保留已采集曲线）。</summary>
+    public bool IsCurveMonitoring
     {
-        get => _isCurvePaused;
-        set
+        get => _isCurveMonitoring;
+        private set
         {
-            if (!SetProperty(ref _isCurvePaused, value))
+            if (SetProperty(ref _isCurveMonitoring, value))
             {
-                return;
+                CommandManager.InvalidateRequerySuggested();
             }
-
-            if (value)
-            {
-                _curveAutoStopAt = null;
-                _curveAutoPaused = false;
-            }
-
-            _curveA.IsPaused = value;
-            _curveB.IsPaused = value;
-            UpdateCurveStatus();
-            UpdateCurveRecordTime();
         }
     }
 
-    /// <summary>当前曲线已记录时长（HH:mm:ss）。</summary>
-    public string CurveRecordTimeText
+    /// <summary>当前曲线监控时长（HH:mm:ss；开始监控从 0 计时，停止后保留，清空曲线归零）。</summary>
+    public string CurveMonitorTimeText
     {
-        get => _curveRecordTimeText;
-        private set => SetProperty(ref _curveRecordTimeText, value);
+        get => _curveMonitorTimeText;
+        private set => SetProperty(ref _curveMonitorTimeText, value);
     }
 
-    /// <summary>曲线状态说明（运行中 / 序列停止后倒计时 / 已暂停）。</summary>
+    /// <summary>曲线状态说明（未连接 / 点击开始 / 监控中 / 已停止 / 序列停止后倒计时）。</summary>
     public string CurveStatusText
     {
         get => _curveStatusText;
@@ -499,6 +493,18 @@ public sealed class MainViewModel : ObservableObject
             if (SetProperty(ref _isConnected, value))
             {
                 OnPropertyChanged(nameof(FooterText));
+                if (!value && IsCurveMonitoring)
+                {
+                    StopCurveMonitoringInternal("连接已断开，已停止监控（保留已采集曲线）", AppLogLevel.Warn);
+                }
+
+                if (!value)
+                {
+                    CancelRunningSequenceForDisconnect();
+                }
+
+                UpdateCurveStatus();
+                CommandManager.InvalidateRequerySuggested();
             }
         }
     }
@@ -683,7 +689,9 @@ public sealed class MainViewModel : ObservableObject
 
     public ICommand ClearCurveCommand { get; }
 
-    public ICommand StartCurveCommand { get; }
+    public ICommand StartCurveMonitorCommand { get; }
+
+    public ICommand StopCurveMonitorCommand { get; }
 
     public ICommand ApplyLogDirectoryCommand { get; }
 
@@ -760,17 +768,31 @@ public sealed class MainViewModel : ObservableObject
         _reconnectSuppressed = false;
         _reconnectAttempts = 0;
         _lastReconnectAttemptUtc = DateTime.MinValue;
+        CancelRunningSequenceForDisconnect();
         await StopPollingAsync();
         await _channel.DisconnectAsync();
         IsConnected = false;
         StatusText = "已断开";
     }
 
+    /// <summary>连接断开时直接取消正在运行的测试序列（不等待序列继续执行或报步骤失败）。</summary>
+    private void CancelRunningSequenceForDisconnect()
+    {
+        if (!IsSequenceRunning || _sequenceCts is null || _sequenceCts.IsCancellationRequested)
+        {
+            return;
+        }
+
+        _sequenceCancelReason = "连接已断开";
+        _sequenceCts.Cancel();
+        AppLog("连接已断开，正在取消运行中的测试序列。", AppLogLevel.Warn);
+    }
+
     /// <summary>自动重连定时检查：按设定间隔（最小 5 秒）和次数（0=一直尝试）发起重连。</summary>
     private async void OnReconnectTimerTick(object? sender, EventArgs e)
     {
         UpdateCurveAutoStop();
-        UpdateCurveRecordTime();
+        UpdateCurveMonitorTime();
 
         if (!_wantConnected || !AutoReconnect || _reconnecting || _connecting || IsConnected || _reconnectSuppressed)
         {
@@ -881,7 +903,10 @@ public sealed class MainViewModel : ObservableObject
                 return;
             }
 
-            if (result.Success)
+            // ReadTagAsync 会把通讯异常转换成失败快照，ReadAllAsync 不会抛异常，
+            // 因此 PollResult.Error 为空并不代表本轮通讯成功，必须结合快照失败情况判断。
+            var allFailed = result.Snapshots.Count == 0 || result.FailCount >= result.Snapshots.Count;
+            if (result.Success && !allFailed)
             {
                 _consecutivePollFailures = 0;
                 ApplySnapshots(result.Snapshots, result.CycleMs);
@@ -889,14 +914,16 @@ public sealed class MainViewModel : ObservableObject
             }
 
             ErrorCount++;
-            if (!string.Equals(_lastPollError, result.Error, StringComparison.Ordinal))
+            var pollError = result.Error
+                ?? result.Snapshots.FirstOrDefault(s => !s.Ok)?.Error
+                ?? "本轮变量读取全部失败";
+            if (!string.Equals(_lastPollError, pollError, StringComparison.Ordinal))
             {
-                _lastPollError = result.Error ?? string.Empty;
-                AppLog("轮询失败：" + result.Error, AppLogLevel.Error);
+                _lastPollError = pollError;
+                AppLog("轮询失败：" + pollError, AppLogLevel.Error);
             }
 
-            // 单次读取失败（ReadTagAsync 把异常转成失败快照）也算通讯失败
-            var allFailed = result.Snapshots.Count == 0 || result.FailCount >= result.Snapshots.Count;
+            // 只有全部变量读取失败才累计通讯失败次数；个别变量地址/类型错误不算断线
             if (allFailed)
             {
                 _consecutivePollFailures++;
@@ -965,7 +992,7 @@ public sealed class MainViewModel : ObservableObject
 
     private void RecordCurveSamples(Dictionary<string, TagSnapshot> map)
     {
-        if (IsCurvePaused)
+        if (!IsCurveMonitoring)
         {
             return;
         }
@@ -1031,61 +1058,113 @@ public sealed class MainViewModel : ObservableObject
         return values;
     }
 
-    private void StartCurves()
+    private void StartCurveMonitoring()
     {
+        if (!IsConnected)
+        {
+            CurveStatusText = "未连接：请先连接控制器";
+            AppLog("尚未连接 PLC，无法开始实时曲线监控。", AppLogLevel.Warn);
+            return;
+        }
+
+        if (IsCurveMonitoring)
+        {
+            return;
+        }
+
         _curveA.Clear();
         _curveB.Clear();
-        _curveAutoStopAt = null;
-        _curveAutoPaused = false;
-        _isCurvePaused = false;
-        _curveA.IsPaused = false;
-        _curveB.IsPaused = false;
         _curveA.AutoFollow = true;
         _curveB.AutoFollow = true;
-        OnPropertyChanged(nameof(IsCurvePaused));
+        _curveAutoStopAt = null;
+        _curveAutoStopped = false;
+        _curveHasMonitored = true;
+        IsCurveMonitoring = true;
+        _curveMonitorClock.Restart();
+        UpdateCurveMonitorTime();
         UpdateCurveStatus();
-        UpdateCurveRecordTime();
-        AppLog("实时曲线已开始记录（旧曲线已清空，记录时间从 00:00:00 重新计时）。");
+        AppLog("开始实时曲线监控（已清空旧曲线，监控时间从 00:00:00 重新计时）。");
+    }
+
+    private void StopCurveMonitoring()
+    {
+        if (!IsCurveMonitoring)
+        {
+            return;
+        }
+
+        _curveAutoStopped = false;
+        StopCurveMonitoringInternal("已停止监控（保留已采集曲线）", AppLogLevel.Info);
+    }
+
+    private void StopCurveMonitoringInternal(string statusText, AppLogLevel logLevel)
+    {
+        if (!IsCurveMonitoring)
+        {
+            UpdateCurveStatus();
+            return;
+        }
+
+        IsCurveMonitoring = false;
+        _curveMonitorClock.Stop();
+        _curveAutoStopAt = null;
+        CurveStatusText = statusText;
+        UpdateCurveMonitorTime();
+        AppLog(statusText, logLevel);
     }
 
     private void ClearCurves()
     {
         _curveA.Clear();
         _curveB.Clear();
-        UpdateCurveRecordTime();
-        AppLog("实时曲线已清空。");
+        if (IsCurveMonitoring)
+        {
+            _curveMonitorClock.Restart();
+            CurveStatusText = "监控中 · 已清空曲线";
+        }
+        else
+        {
+            _curveMonitorClock.Reset();
+            CurveStatusText = "已清空曲线数据";
+        }
+
+        _curveAutoStopped = false;
+        UpdateCurveMonitorTime();
+        AppLog("已清空实时曲线数据。", AppLogLevel.Debug);
     }
 
-    /// <summary>测试序列开始时恢复曲线采集（仅恢复因序列停止而自动暂停的曲线，手动暂停保持暂停）。</summary>
+    /// <summary>测试序列开始时恢复因序列停止而自动停止的监控；手动停止或从未开始时不自动恢复。</summary>
     private void ResumeCurveForSequence()
     {
         _curveAutoStopAt = null;
-        if (_curveAutoPaused && IsCurvePaused)
+        if (_curveAutoStopped && !IsCurveMonitoring)
         {
-            _curveAutoPaused = false;
-            _isCurvePaused = false;
-            _curveA.IsPaused = false;
-            _curveB.IsPaused = false;
-            OnPropertyChanged(nameof(IsCurvePaused));
+            _curveAutoStopped = false;
+            IsCurveMonitoring = true;
+            _curveMonitorClock.Start();
+            UpdateCurveStatus();
+            UpdateCurveMonitorTime();
+            AppLog("测试序列开始，恢复实时曲线监控。", AppLogLevel.Info);
+            return;
         }
 
         UpdateCurveStatus();
-        UpdateCurveRecordTime();
+        UpdateCurveMonitorTime();
     }
 
-    /// <summary>测试序列停止后，曲线继续采集 10 秒再自动暂停。</summary>
+    /// <summary>测试序列停止后，曲线继续监控 10 秒再自动停止。</summary>
     private void BeginCurveAutoStopCountdown()
     {
-        if (IsCurvePaused)
+        if (!IsCurveMonitoring)
         {
             UpdateCurveStatus();
             return;
         }
 
-        _curveAutoPaused = false;
+        _curveAutoStopped = false;
         _curveAutoStopAt = DateTime.Now.AddSeconds(10);
         UpdateCurveStatus();
-        AppLog("测试序列已停止，曲线继续采集 10 秒后自动暂停（保留波形便于排查）。");
+        AppLog("测试序列已停止，曲线继续监控 10 秒后自动停止（保留波形便于排查）。");
     }
 
     private void UpdateCurveAutoStop()
@@ -1102,40 +1181,53 @@ public sealed class MainViewModel : ObservableObject
         }
 
         _curveAutoStopAt = null;
-        _curveAutoPaused = true;
-        _isCurvePaused = true;
-        _curveA.IsPaused = true;
-        _curveB.IsPaused = true;
-        OnPropertyChanged(nameof(IsCurvePaused));
-        UpdateCurveStatus();
-        UpdateCurveRecordTime();
-        AppLog("曲线已自动暂停（测试序列停止满 10 秒）。");
+        _curveAutoStopped = true;
+        if (IsCurveMonitoring)
+        {
+            IsCurveMonitoring = false;
+            _curveMonitorClock.Stop();
+        }
+
+        CurveStatusText = "已停止监控（测试序列停止 10 秒自动停止，保留已采集曲线）";
+        UpdateCurveMonitorTime();
+        AppLog("实时曲线监控已自动停止（测试序列停止满 10 秒，保留已采集曲线）。");
     }
 
-    private void UpdateCurveRecordTime()
+    private void UpdateCurveMonitorTime()
     {
-        int totalSeconds = (int)Math.Floor(Math.Max(0, SelectedCurve.ElapsedSeconds));
-        string text = $"记录时间 {totalSeconds / 3600:00}:{totalSeconds % 3600 / 60:00}:{totalSeconds % 60:00}";
-        if (!string.Equals(_curveRecordTimeText, text, StringComparison.Ordinal))
+        int totalSeconds = (int)Math.Floor(Math.Max(0, _curveMonitorClock.Elapsed.TotalSeconds));
+        string text = $"监控时间 {totalSeconds / 3600:00}:{totalSeconds % 3600 / 60:00}:{totalSeconds % 60:00}";
+        if (!string.Equals(_curveMonitorTimeText, text, StringComparison.Ordinal))
         {
-            CurveRecordTimeText = text;
+            CurveMonitorTimeText = text;
         }
     }
 
     private void UpdateCurveStatus()
     {
-        if (IsCurvePaused)
+        if (IsCurveMonitoring)
         {
-            CurveStatusText = _curveAutoPaused ? "已自动暂停（测试序列停止 10 秒）" : "已暂停（手动）";
+            if (_curveAutoStopAt is DateTime stopAt)
+            {
+                int remain = Math.Max(0, (int)Math.Ceiling((stopAt - DateTime.Now).TotalSeconds));
+                CurveStatusText = $"监控中 · 序列已停止，{remain} 秒后自动停止";
+            }
+            else
+            {
+                CurveStatusText = "监控中";
+            }
         }
-        else if (_curveAutoStopAt is DateTime stopAt)
+        else if (!IsConnected)
         {
-            int remain = Math.Max(0, (int)Math.Ceiling((stopAt - DateTime.Now).TotalSeconds));
-            CurveStatusText = $"序列已停止，曲线 {remain} 秒后自动暂停";
+            CurveStatusText = "未连接：请先连接控制器";
+        }
+        else if (_curveAutoStopped)
+        {
+            CurveStatusText = "已停止监控（测试序列停止 10 秒自动停止，保留已采集曲线）";
         }
         else
         {
-            CurveStatusText = "曲线运行中";
+            CurveStatusText = _curveHasMonitored ? "已停止监控（保留已采集曲线）" : "已连接：点击“开始监控”采集曲线";
         }
     }
 
@@ -1324,6 +1416,7 @@ public sealed class MainViewModel : ObservableObject
             sequence.Repeat = repeat;
         }
 
+        _sequenceCancelReason = null;
         _sequenceCts = new CancellationTokenSource();
         IsSequenceRunning = true;
         ResumeCurveForSequence();
@@ -1344,8 +1437,16 @@ public sealed class MainViewModel : ObservableObject
         }
         catch (OperationCanceledException)
         {
-            SequenceStatus = $"已取消（完成 {_lastRound} 轮）";
-            AppLog($"测试序列已取消，完成 {_lastRound} 轮。");
+            if (_sequenceCancelReason is not null)
+            {
+                SequenceStatus = $"{_sequenceCancelReason}，已取消序列（完成 {_lastRound} 轮）";
+                AppLog($"{_sequenceCancelReason}，测试序列已取消，完成 {_lastRound} 轮。", AppLogLevel.Warn);
+            }
+            else
+            {
+                SequenceStatus = $"已取消（完成 {_lastRound} 轮）";
+                AppLog($"测试序列已取消，完成 {_lastRound} 轮。");
+            }
         }
         catch (Exception ex)
         {
@@ -1356,17 +1457,22 @@ public sealed class MainViewModel : ObservableObject
         {
             _runningSequenceName = string.Empty;
             IsSequenceRunning = false;
+            bool canceledByDisconnect = _sequenceCancelReason is not null;
+            _sequenceCancelReason = null;
             _sequenceCts?.Dispose();
             _sequenceCts = null;
             BeginCurveAutoStopCountdown();
 
-            try
+            if (IsConnected && !canceledByDisconnect)
             {
-                await ReadOnceAsync();
-            }
-            catch
-            {
-                // 序列结束后刷新失败不影响结果
+                try
+                {
+                    await ReadOnceAsync();
+                }
+                catch
+                {
+                    // 序列结束后刷新失败不影响结果
+                }
             }
         }
     }

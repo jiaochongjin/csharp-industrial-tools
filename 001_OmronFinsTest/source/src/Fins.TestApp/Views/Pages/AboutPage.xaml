@@ -25,8 +25,27 @@
                                FontSize="12"
                                Margin="0,4,0,14" />
 
+                    <TextBlock Text="v1.2.2.3" Foreground="{DynamicResource Brush.Accent}" FontSize="14" FontWeight="Bold" />
+                    <TextBlock Text="发布日期：2026-12-25 · 当前版本 · Bug 更新" Foreground="{DynamicResource Brush.Sub}" Margin="0,2,0,8" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 测试序列运行期间连接断开（通讯中断自动重连或手动断开）时，直接取消正在运行的测试序列，状态显示“连接已断开，已取消序列（完成 N 轮）”。" /><LineBreak />
+                        <Run Text="· 重连成功后不自动重新启动序列，需手动再次点击运行测试序列；序列脚本与执行器逻辑保持不变。" />
+                    </TextBlock>
+                    <TextBlock Text="v1.2.2.2" Foreground="{DynamicResource Brush.Accent}" FontSize="14" FontWeight="Bold" />
+                    <TextBlock Text="发布日期：2026-12-25 · Bug 更新" Foreground="{DynamicResource Brush.Sub}" Margin="0,2,0,8" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 修复断线后不触发自动重连：变量读取异常会被转换为失败快照而不抛异常，原逻辑只把异常当作轮询失败，导致通讯中断后仍被判定为读取成功，通讯错误不累计、重连不触发。" /><LineBreak />
+                        <Run Text="· 现在按本轮失败快照判断：全部变量读取失败才累计通讯失败次数，连续 3 次判定通讯中断并触发自动重连；恢复后自动重连并重启轮询；个别变量地址/类型错误不会误判断线。" />
+                    </TextBlock>
+                    <TextBlock Text="v1.2.2.1" Foreground="{DynamicResource Brush.Accent}" FontSize="14" FontWeight="Bold" />
+                    <TextBlock Text="发布日期：2026-12-25 · Bug 更新" Foreground="{DynamicResource Brush.Sub}" Margin="0,2,0,8" />
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 实时曲线工具栏改为与 002 一致的监控操作：开始监控 / 停止监控 / 清空曲线 / 监控时间 HH:mm:ss（去掉“开始曲线”“暂停曲线”按钮与记录时间）。" /><LineBreak />
+                        <Run Text="· 开始监控：清空旧曲线并从 00:00:00 重新计时，需先连接 PLC；停止监控：停止采集并保留已采集曲线与监控时间；清空曲线：清空数据并归零监控时间（监控中重新计时并继续采集）。" /><LineBreak />
+                        <Run Text="· 断开连接自动停止监控并保留曲线；测试序列停止后继续监控 10 秒再自动停止、序列再次开始时恢复；监控时间暂停/停止时冻结。" />
+                    </TextBlock>
                     <TextBlock Text="v1.2.2.0" Foreground="{DynamicResource Brush.Accent}" FontSize="14" FontWeight="Bold" />
-                    <TextBlock Text="发布日期：2026-12-25 · 当前版本 · 功能新增" Foreground="{DynamicResource Brush.Sub}" Margin="0,2,0,8" />
+                    <TextBlock Text="发布日期：2026-12-25 · 功能新增" Foreground="{DynamicResource Brush.Sub}" Margin="0,2,0,8" />
                     <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
                         <Run Text="· 实时曲线页新增“开始曲线”按钮与记录时间显示：点击开始后清空旧曲线、记录时间从 00:00:00 重新计时，并恢复自动跟随。" /><LineBreak />
                         <Run Text="· 位置子图改为同图显示命令位置 + 全部反馈位置，反馈速度子图同图显示全部反馈速度（移除命令速度），轴状态子图同图显示全部状态字；每张子图可多变量曲线同图显示，图例按变量显示颜色与当前值。" /><LineBreak />

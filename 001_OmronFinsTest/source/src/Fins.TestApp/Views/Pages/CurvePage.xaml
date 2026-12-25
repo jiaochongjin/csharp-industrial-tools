@@ -17,25 +17,26 @@
         <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
             <StackPanel>
                 <TextBlock Text="实时曲线" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,2" />
-                <TextBlock Text="按 A / B 轴显示定位按钮回读、位置（命令位置 + 各反馈位置）、各反馈速度与各轴状态（ScottPlot 2×2 子图，5 分钟滑动窗口）"
+                <TextBlock Text="按 A / B 轴显示定位按钮回读、位置（命令位置 + 各反馈位置）、各反馈速度与各轴状态；点击“开始监控”开始采集（ScottPlot 2×2 子图，5 分钟滑动窗口）"
                            Foreground="{DynamicResource Brush.Sub}" FontSize="12" TextWrapping="Wrap" />
 
                 <WrapPanel Margin="0,10,0,0">
                     <TextBlock Text="显示轴" Style="{StaticResource CaptionStyle}" />
                     <ComboBox ItemsSource="{Binding CurveAxes}" SelectedIndex="{Binding CurveAxisIndex}" Width="96" />
-                    <Button Content="开始曲线" Command="{Binding StartCurveCommand}" Style="{StaticResource AccentButtonStyle}"
-                            ToolTip="清空旧曲线并从现在开始记录，记录时间归零" />
-                    <CheckBox Content="暂停曲线" IsChecked="{Binding IsCurvePaused}" VerticalAlignment="Center"
-                              ToolTip="暂停后波形保留；测试序列停止时会继续采集 10 秒再自动暂停" />
+                    <Button Content="开始监控" Command="{Binding StartCurveMonitorCommand}" Style="{StaticResource AccentButtonStyle}"
+                            ToolTip="清空旧曲线并从 00:00:00 开始监控（需先连接 PLC）" />
+                    <Button Content="停止监控" Command="{Binding StopCurveMonitorCommand}"
+                            ToolTip="停止采集并保留已采集曲线与监控时间" />
+                    <Button Content="清空曲线" Command="{Binding ClearCurveCommand}"
+                            ToolTip="清空曲线数据，监控中会重新从 00:00:00 计时，停止状态下监控时间归零" />
                     <CheckBox Content="自动跟随" IsChecked="{Binding SelectedCurve.AutoFollow, Mode=TwoWay}" VerticalAlignment="Center"
                               ToolTip="勾选时 5 分钟窗口随最新数据滚动并自动缩放；滚轮缩放/拖拽平移会自动取消，重新勾选恢复全览" />
-                    <Button Content="清空曲线" Command="{Binding ClearCurveCommand}" Margin="0" />
-                    <TextBlock Text="{Binding CurveRecordTimeText}" Foreground="{DynamicResource Brush.Text}" FontWeight="SemiBold"
+                    <TextBlock Text="{Binding CurveMonitorTimeText}" Foreground="{DynamicResource Brush.Text}" FontWeight="SemiBold"
                                VerticalAlignment="Center" Margin="12,0,0,0" />
                     <TextBlock Text="{Binding CurveStatusText}" Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center" Margin="12,0,0,0" />
                 </WrapPanel>
 
-                <TextBlock Text="时间轴从 0s 开始动态计时，满 5 分钟后滑动 · 单图最多约 1 万点自动降采样，放大回原始精度 · 滚轮缩放/拖拽后自动进入手动查看 · 勾选“自动跟随”恢复动态时间轴"
+                <TextBlock Text="监控时间从 00:00:00 开始计时，停止监控后保留曲线与时长，清空曲线后时间归零 · 时间轴从 0s 开始动态计时，满 5 分钟后滑动 · 单图最多约 1 万点自动降采样，放大回原始精度 · 滚轮缩放/拖拽后自动进入手动查看"
                            Foreground="{DynamicResource Brush.Sub}" FontSize="11" TextWrapping="Wrap" Margin="0,8,0,0" />
             </StackPanel>
         </Border>
