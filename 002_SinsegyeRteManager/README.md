@@ -1,6 +1,6 @@
 # SinsegyeRteManager 控制器管理工具 · 源码分发包
 
-- 版本：v1.5.2.2
+- 版本：v1.5.2.3
 - 发布日期：2026-12-25
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
 - 第三方库：SSH.NET 2026.0.1（SSH 通道）、WPF-UI 4.3.0、CommunityToolkit.Mvvm 8.4.2、Serilog 4.4.2 + Serilog.Sinks.File 8.0.0、ScottPlot.WPF 5.1.59（性能曲线，MIT）
@@ -63,6 +63,6 @@ dotnet publish .\SinsegyeRteManager\source\SinsegyeRteManager.csproj -c Release 
 
 ## 六、功能说明
 
-v1.5.2.2 性能监控页：先通过 SSH 读取 CPU 核心数量，再按核心数量动态创建各核心占用率曲线；CPU 总占用率与内存占用率来自 `/proc/stat`、`/proc/meminfo`，各核心占用率按 Xenomai 实时域 `/proc/xenomai/sched/stat` 统计（核心占用率 = 100% − `[ROOT/n]` 的 %CPU，读取不到时回退 `/proc/stat`）。当前值汇总栏直接列出每个核心的实时占用率，各核心曲线卡片位于总览曲线之前，页面高度约束到导航视口、滚轮可正常滚动；各核心曲线纵轴底部留 2 个百分点，0.0% 曲线也能清楚显示。刷新间隔 200–60000 ms 可设并持久化，监控中修改即时生效。
+v1.5.2.3 性能监控页：先通过 SSH 读取 CPU 核心数量，再按核心数量动态创建各核心占用率曲线；CPU 总占用率来自 `/proc/stat`；内存占用按控制器 `free -h` 的“已用”口径计算（已用 = `MemTotal − MemFree − Buffers − Cached − SReclaimable`），与 `free -h` 显示一致；各核心占用率按 Xenomai 实时域 `/proc/xenomai/sched/stat` 统计（核心占用率 = 100% − `[ROOT/n]` 的 %CPU，读取不到时回退 `/proc/stat`）。当前值汇总栏直接列出每个核心的实时占用率，各核心曲线卡片位于总览曲线之前，页面高度约束到导航视口、滚轮可正常滚动；各核心曲线纵轴底部留 2 个百分点，0.0% 曲线也能清楚显示。刷新间隔 200–60000 ms 可设并持久化，监控中修改即时生效。
 
 完整功能与框架说明见 `SinsegyeRteManager\软件功能说明.html`。

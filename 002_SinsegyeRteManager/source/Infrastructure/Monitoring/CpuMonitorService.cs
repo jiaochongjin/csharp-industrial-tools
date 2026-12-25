@@ -7,7 +7,7 @@ namespace SinsegyeRteManager.Infrastructure.Monitoring;
 
 /// <summary>
 /// 基于 SSH 的 Linux 性能采集：
-/// CPU 总占用与内存来自 /proc/stat、/proc/meminfo；各核心占用率优先来自 Xenomai 实时域
+/// CPU 总占用与内存来自 /proc/stat、/proc/meminfo（内存已用按 free -h 口径计算）；各核心占用率优先来自 Xenomai 实时域
 /// /proc/xenomai/sched/stat（核心占用率 = 100% − [ROOT/n] 的 %CPU），不可用时回退 /proc/stat。
 /// </summary>
 public sealed class CpuMonitorService : ICpuMonitorService
@@ -133,7 +133,7 @@ public sealed class CpuMonitorService : ICpuMonitorService
                 }
             }
 
-            double usedBytes = Math.Max(0, memory.TotalBytes - memory.AvailableBytes);
+            double usedBytes = memory.UsedBytes;
             double memoryPercent = memory.TotalBytes > 0
                 ? Math.Clamp(usedBytes / memory.TotalBytes * 100d, 0d, 100d)
                 : 0d;
@@ -370,17 +370,16 @@ public sealed class CpuMonitorService : ICpuMonitorService
     }
 
     /// <summary>
-    /// 解析 /proc/meminfo：MemTotal、MemAvailable（缺失时用 MemFree + Buffers + Cached + SReclaimable 估算）。
+    /// 解析 /proc/meminfo 并按 free -h 的“已用”口径计算：
+    /// 已用 = MemTotal − MemFree − Buffers − Cached − SReclaimable（缓冲/缓存为 Buffers + Cached + SReclaimable）。
     /// </summary>
     public static MemoryInfo ParseMemInfo(string output)
     {
         double totalKb = 0;
-        double availableKb = 0;
         double freeKb = 0;
         double buffersKb = 0;
         double cachedKb = 0;
         double reclaimableKb = 0;
-        bool hasAvailable = false;
 
         foreach (string rawLine in EnumerateLines(output))
         {
@@ -409,10 +408,6 @@ public sealed class CpuMonitorService : ICpuMonitorService
                 case "MemTotal":
                     totalKb = kb;
                     break;
-                case "MemAvailable":
-                    availableKb = kb;
-                    hasAvailable = true;
-                    break;
                 case "MemFree":
                     freeKb = kb;
                     break;
@@ -428,20 +423,16 @@ public sealed class CpuMonitorService : ICpuMonitorService
             }
         }
 
-        if (!hasAvailable)
-        {
-            availableKb = freeKb + buffersKb + cachedKb + reclaimableKb;
-        }
-
         if (totalKb <= 0)
         {
             throw new InvalidOperationException("解析 /proc/meminfo 失败：未找到 MemTotal。");
         }
 
+        double buffCacheKb = Math.Max(0, buffersKb) + Math.Max(0, cachedKb) + Math.Max(0, reclaimableKb);
+        double usedKb = Math.Clamp(totalKb - Math.Max(0, freeKb) - buffCacheKb, 0, totalKb);
+
         const double bytesPerKb = 1024d;
-        return new MemoryInfo(
-            Math.Max(0, availableKb) * bytesPerKb,
-            totalKb * bytesPerKb);
+        return new MemoryInfo(usedKb * bytesPerKb, totalKb * bytesPerKb);
     }
 
     /// <summary>按两次累计计数计算占用率：1 - idle（含 iowait）增量 / 总增量，结果限制在 0~100。</summary>
@@ -527,5 +518,5 @@ public readonly record struct CpuCounters(
     public double Total => User + Nice + System + Idle + Iowait + Irq + SoftIrq + Steal;
 }
 
-/// <summary>内存容量（字节）。</summary>
-public readonly record struct MemoryInfo(double AvailableBytes, double TotalBytes);
+/// <summary>内存容量（字节）：已用按 free -h 口径（Total − Free − Buffers − Cached − SReclaimable）。</summary>
+public readonly record struct MemoryInfo(double UsedBytes, double TotalBytes);

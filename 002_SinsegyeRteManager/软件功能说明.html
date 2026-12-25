@@ -42,7 +42,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>SinsegyeRteManager RTE 控制器管理工具</h1>
-  <div class="sub">版本 v1.5.2.2 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
+  <div class="sub">版本 v1.5.2.3 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
   <div><span class="tag">SSH 连接</span><span class="tag">RTE 服务</span><span class="tag">DEB 安装</span><span class="tag">SN / 型号写入</span><span class="tag">CPU 分配</span><span class="tag">性能监控</span><span class="tag">Xenomai 实时域核心占用</span><span class="tag">CPU / 内存曲线</span><span class="tag">终端</span><span class="tag">日志筛选</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -53,7 +53,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>SinsegyeRteManager.exe</code></td><td>主程序（win-x64 自包含单文件发布）；运行后在软件目录写入 <code>SinsegyeRte-yyyyMMdd.log</code> 日志</td></tr>
     <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择、日志筛选状态（等级勾选 / 快捷组合 / 关键字）、性能监控刷新间隔（200–60000 ms，默认 1000 ms）等应用设置</td></tr>
-    <tr><td><code>SinsegyeRteManager-src-v1.5.2.2.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
+    <tr><td><code>SinsegyeRteManager-src-v1.5.2.3.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标；内嵌 <code>amidelnx_64</code> 工具随发布打包；性能曲线使用 ScottPlot.WPF 5.1.59</td></tr>
   </table>
@@ -85,12 +85,13 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>备份 /etc/default/grub 后写入新参数并执行 <code>sudo update-grub</code>；需断电重启生效，重启后重新读取核对</li>
     <li>至少保留 1 个实时核与 1 个非实时核，校验通过后再应用</li>
   </ul></div>
-  <div class="card"><h3>性能监控（v1.5.2.0 新增，v1.5.2.2 修复）</h3><ul>
+  <div class="card"><h3>性能监控（v1.5.2.0 新增，v1.5.2.3 更新）</h3><ul>
     <li>位于左侧导航“CPU 分配（GRUB）”与“运行日志”之间；页面包含顶部控制区、当前值汇总条、各核心占用率曲线卡片、CPU / 内存总览曲线卡片（核心曲线在总览上方，首屏即可看到）</li>
     <li>先通过 SSH 读取 CPU 核心数量（<code>nproc --all</code>，不可用时回退 <code>grep -c '^processor' /proc/cpuinfo</code>），再按核心数量动态创建各核心曲线卡片；未读取前只显示提示，也可手动点击“读取核心数”</li>
-    <li>每次采样通过 SSH 读取 <code>/proc/stat</code>、<code>/proc/meminfo</code> 与 <code>/proc/xenomai/sched/stat</code>：CPU 总占用率用两次 <code>/proc/stat</code> 差值计算（idle 含 iowait，输出 0–100%）；内存占用按 <code>MemTotal - MemAvailable</code> 计算，无 <code>MemAvailable</code> 时回退 <code>MemFree + Buffers + Cached + SReclaimable</code>；各核心占用率按 Xenomai 实时域统计：核心占用率 = 100% − <code>[ROOT/n]</code> 的 %CPU（无 ROOT 行时用该核心其余实时线程 / IRQ 的 %CPU 之和），读取不到 <code>/proc/xenomai/sched/stat</code> 时自动回退 <code>/proc/stat</code> 并在日志中提示来源；计数器回退 / 重置的采样点自动忽略</li>
+    <li>每个采样周期通过 SSH 读取 <code>/proc/stat</code>、<code>/proc/meminfo</code> 与 <code>/proc/xenomai/sched/stat</code>：CPU 总占用率用两次 <code>/proc/stat</code> 差值计算（idle 含 iowait，输出 0–100%）；内存“已用”按控制器 <code>free -h</code> 口径计算：已用 = <code>MemTotal − MemFree − Buffers − Cached − SReclaimable</code>（与 <code>free -h</code> 的“已用”一致），占用率 = 已用 / 总内存；各核心占用率按 Xenomai 实时域统计：核心占用率 = 100% − <code>[ROOT/n]</code> 的 %CPU（无 ROOT 行时用该核心其余实时线程 / IRQ 的 %CPU 之和），读取不到 <code>/proc/xenomai/sched/stat</code> 时自动回退 <code>/proc/stat</code> 并在日志中提示来源；计数器回退 / 重置的采样点自动忽略</li>
     <li>当前值汇总条直接列出每个核心的实时占用率（核心 0 / 核心 1 …）；总览曲线同时显示 CPU 总占用率（蓝）与内存占用率（橙），固定 0–100% 纵轴、最近 60 秒滑动窗口；每张图显示已用 / 总内存、核心数与最近采样时间 / 次数 / 耗时</li>
     <li>各核心每核一张实时曲线卡片并显示当前占用率；纵轴底部留 2 个百分点，0.0% 曲线不再压在底框线上，清晰可见</li>
+    <li>内存“已用”不再采用 <code>MemTotal - MemAvailable</code>，改为与控制器 <code>free -h</code> 一致的 <code>MemTotal − MemFree − Buffers − Cached − SReclaimable</code>，实测软件与 <code>free -b</code> 的占用率差异约 0.01 个百分点（仅两次读取时间差）。</li>
     <li>刷新间隔 200–60000 ms，默认 1000 ms，持久化到 <code>config\settings.json</code>；监控中修改并离开输入框即可即时调整定时周期，无需重启监控</li>
     <li>支持“读取核心数 / 开始监控 / 停止监控 / 清空曲线”；后台使用 <code>PeriodicTimer</code> 定时周期采样，不占用 UI 线程；SSH 连续 3 次采样失败或连接断开自动停止监控，断开后清空图表与核心数，重新连接后重新读取核心数</li>
     <li>图表使用开源库 ScottPlot.WPF 5.1.59（MIT）绘制，固定 0–100% 刻度与时间刻度；多张图表共用 120 ms 渲染节拍；深 / 浅主题切换时背景、网格、坐标文字与曲线配色同步刷新；图表不响应滚轮缩放，滚轮用于滚动页面内 <code>ScrollViewer</code>（页面高度约束到导航视口，滚轮可正常滚动）</li>
@@ -120,7 +121,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-    <tr><td><code>v1.5.2.2</code></td><td>2026-12-25</td><td>Bug 更新（当前版本）</td><td>修复“性能监控”页各核心占用率看不到、滚轮无法向下滚动的问题：页面高度约束到导航视口，滚轮恢复滚动；各核心曲线卡片移到总体曲线之前，首屏即可看到；当前值汇总栏直接列出每个核心的实时占用率（核心 0 / 核心 1 …）；各核心曲线纵轴底部留 2 个百分点，0.0% 曲线也能清楚显示；其余页面同步补上页面高度约束，避免内容超长时内层滚动区域吞掉滚轮事件。</td></tr>
+    <tr><td><code>v1.5.2.3</code></td><td>2026-12-25</td><td>Bug 更新（当前版本）</td><td>修复“性能监控”页内存占用与控制器 free -h 的“已用”不一致的问题：已用内存改按 free -h 口径计算，即 MemTotal − MemFree − Buffers − Cached − SReclaimable，内存占用率与“已用 / 总内存”显示随之与 free -h 对齐（实测软件 1.36 GiB / 39.21%，free -b 为 1.36 GiB / 39.20%）。</td></tr>
+    <tr><td><code>v1.5.2.2</code></td><td>2026-12-25</td><td>Bug 更新</td><td>修复“性能监控”页各核心占用率看不到、滚轮无法向下滚动的问题：页面高度约束到导航视口，滚轮恢复滚动；各核心曲线卡片移到总体曲线之前，首屏即可看到；当前值汇总栏直接列出每个核心的实时占用率（核心 0 / 核心 1 …）；各核心曲线纵轴底部留 2 个百分点，0.0% 曲线也能清楚显示；其余页面同步补上页面高度约束，避免内容超长时内层滚动区域吞掉滚轮事件。</td></tr>
     <tr><td><code>v1.5.2.1</code></td><td>2026-12-25</td><td>Bug 更新</td><td>各核心占用率改按 Xenomai 实时域统计获取：通过 SSH（按需 sudo）读取 /proc/xenomai/sched/stat，核心占用率 = 100% − [ROOT/n] 的 %CPU（如 ROOT 97.1% → 占用 2.9%），与实时核实际负载一致；核心占用率来源写入运行日志（Xenomai 实时域 / 回退 /proc/stat）；无法读取 /proc/xenomai/sched/stat 时自动回退 /proc/stat，不影响监控启动。</td></tr>
     <tr><td><code>v1.5.2.0</code></td><td>2026-12-25</td><td>功能新增</td><td>新增“性能监控”页面：通过 SSH 读取控制器 /proc/stat 与 /proc/meminfo，实时绘制 CPU 总占用率与内存占用率曲线（固定 0–100% 纵轴、最近 60 秒滑动窗口），同时显示当前占用率、已用 / 总内存与采样耗时；刷新间隔可设置（200–60000 ms，默认 1000 ms）并持久化到 config\settings.json，监控中修改即时生效；先读取 CPU 核心数量（nproc --all，回退 /proc/cpuinfo），再按核心数量动态创建各核心占用率图表，每核一张实时曲线卡片并显示当前占用率；断开连接自动停止监控并重置；图表使用开源库 ScottPlot.WPF 5.1.59（MIT）绘制，深 / 浅主题切换时曲线与坐标配色同步更新，页面滚轮优先滚动外层内容。</td></tr>
     <tr><td><code>v1.5.1.1</code></td><td>2026-12-24</td><td>Bug 更新</td><td>更换为对应应用图标：exe 文件、主窗口标题栏与任务栏图标同步更新。</td></tr>
@@ -167,7 +169,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="lt">服务层 · Services</div>
     <div class="row">
       <div class="box accent"><b>ISshService / SshService</b><span>SSH.NET 封装：连接/断开、普通与 sudo 命令执行、文件上传、读取配置、实时输出</span></div>
-      <div class="box"><b>ICpuMonitorService</b><span>性能监控采集接口：读取 CPU 核心数量、单次采样 CPU / 内存占用与各核心 Xenomai 占用率、重置采样基准</span></div>
+      <div class="box"><b>ICpuMonitorService</b><span>性能监控采集接口：读取 CPU 核心数量、单次采样 CPU / 内存占用（内存已用按 free -h 口径）与各核心 Xenomai 占用率、重置采样基准</span></div>
       <div class="box"><b>DmiScriptBuilder</b><span>生成读写 SN / 产品型号的 DMI 脚本</span></div>
       <div class="box"><b>IDialogService / MessageBoxDialogService</b><span>确认 / 提示对话框</span></div>
       <div class="box"><b>IClipboardService</b><span>剪贴板复制</span></div>
@@ -180,7 +182,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="row">
       <div class="box"><b>Logging / FileLogService</b><span>Serilog 4.4.2 + Serilog.Sinks.File 8.0.0：四级日志、按天滚动保留 31 天、默认软件目录、自定义目录持久化、目录可用性校验</span></div>
       <div class="box"><b>Theme / ThemePalette + Settings</b><span>WPF-UI ApplicationThemeManager / SystemThemeWatcher 与自定义 Brush.* 调色板（含主题切换 Changed 事件）；AppSettingsService 持久化 config/settings.json（主题选择、日志筛选状态、性能监控刷新间隔）</span></div>
-      <div class="box"><b>Monitoring / CpuMonitorService</b><span>经 SSH 读取核心数与 /proc/stat、/proc/meminfo、/proc/xenomai/sched/stat；解析总 CPU / 内存占用、Xenomai 实时域各核心占用率（核心占用率 = 100% − [ROOT/n] %CPU，读取失败回退 /proc/stat 并记录来源），异常采样忽略</span></div>
+      <div class="box"><b>Monitoring / CpuMonitorService</b><span>经 SSH 读取核心数与 /proc/stat、/proc/meminfo、/proc/xenomai/sched/stat；解析总 CPU、内存已用 / 占用率（按 free -h 口径：MemTotal − MemFree − Buffers − Cached − SReclaimable）、Xenomai 实时域各核心占用率（核心占用率 = 100% − [ROOT/n] %CPU，读取失败回退 /proc/stat 并记录来源），异常采样忽略</span></div>
       <div class="box"><b>App / DI 容器</b><span>Microsoft.Extensions.DependencyInjection 10.0.8：注册 SSH、对话框、剪贴板、日志、设置、主题、MainViewModel、MainWindow 与各 Page（AddTransient）</span></div>
       <div class="box"><b>Behaviors / ScrollViewerHelper</b><span>附加行为：滚轮先滚鼠标下控件，到边界后冒泡外层</span></div>
       <div class="box"><b>FolderPickerService</b><span>OpenFolderDialog 选择日志目录</span></div>
@@ -197,7 +199,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     </div>
   </div>
 </div>
-<div class="card note"><b>数据流：</b>界面按钮 → MainViewModel 命令 → ISshService 经 SSH.NET 在控制器执行/上传/读写 → 输出按等级追加到界面日志集合（按等级着色、自动滚底）并同步经 IFileLogService 落盘 → 界面异步刷新；耗时操作后台执行，异常转日志提示。性能监控页由 PerformanceMonitorViewModel 经 ICpuMonitorService，在 PeriodicTimer 后台循环中通过 SSH 采样 /proc/stat、/proc/meminfo 与 /proc/xenomai/sched/stat，解析结果由事件回送 UI，ScottPlot 图表按共享节拍刷新；断开连接时自动停止并重置。</div>
+<div class="card note"><b>数据流：</b>界面按钮 → MainViewModel 命令 → ISshService 经 SSH.NET 在控制器执行/上传/读写 → 输出按等级追加到界面日志集合（按等级着色、自动滚底）并同步经 IFileLogService 落盘 → 界面异步刷新；耗时操作后台执行，异常转日志提示。性能监控页由 PerformanceMonitorViewModel 经 ICpuMonitorService，在 PeriodicTimer 后台循环中通过 SSH 采样 /proc/stat、/proc/meminfo 与 /proc/xenomai/sched/stat，解析结果（内存已用按 free -h 口径）由事件回送 UI，ScottPlot 图表按共享节拍刷新；断开连接时自动停止并重置。</div>
 
 <h2>五、使用与注意事项</h2>
 <div class="card">
@@ -206,7 +208,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>CPU 分配与 GRUB 修改会影响控制器启动参数，应用前请确认实时核/非实时核划分，必要时备份 <code>/etc/default/grub</code>；修改后需断电重启生效。</li>
     <li>删除 Application.app、停止 RTE 服务为不可逆/中断性操作，请在控制器安全状态下执行。</li>
     <li>日志文件与 <code>config\*.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可。</li>
-    <li>性能监控通过 SSH 只读采样，需要 Linux 控制器提供 <code>/proc/stat</code>、<code>/proc/meminfo</code>、<code>/proc/xenomai/sched/stat</code> 与 <code>nproc</code>（缺失时回退 <code>/proc/cpuinfo</code>）；<code>/proc/xenomai/sched/stat</code> 不可读时各核心占用率自动回退 <code>/proc/stat</code> 并在日志中提示；刷新间隔建议不低于 200 ms，间隔过小会增加 SSH 登录与命令执行开销。</li>
+    <li>性能监控通过 SSH 只读采样，需要 Linux 控制器提供 <code>/proc/stat</code>、<code>/proc/meminfo</code>、<code>/proc/xenomai/sched/stat</code> 与 <code>nproc</code>（缺失时回退 <code>/proc/cpuinfo</code>）；内存“已用”按 <code>free -h</code> 口径（<code>MemTotal − MemFree − Buffers − Cached − SReclaimable</code>）计算，与 <code>free -h</code> 的“已用”列一致；<code>/proc/xenomai/sched/stat</code> 不可读时各核心占用率自动回退 <code>/proc/stat</code> 并在日志中提示；刷新间隔建议不低于 200 ms，间隔过小会增加 SSH 登录与命令执行开销。</li>
     <li>替换软件图标：准备 256×256 的 PNG，执行项目根目录的 <code>tools\png2ico.ps1</code> 生成多尺寸 ico，覆盖到 <code>source\Assets\app.ico</code> 后重新编译发布。</li>
   </ul>
 </div>

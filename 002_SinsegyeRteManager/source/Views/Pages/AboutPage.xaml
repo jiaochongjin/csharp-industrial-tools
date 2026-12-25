@@ -25,11 +25,23 @@
                                FontSize="12"
                                Margin="0,4,0,14" />
 
-                    <TextBlock Text="v1.5.2.2"
+                    <TextBlock Text="v1.5.2.3"
                                Foreground="{DynamicResource Brush.Accent}"
                                FontSize="14"
                                FontWeight="Bold" />
                     <TextBlock Text="发布日期：2026-12-25 · 当前版本 · Bug 更新"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               Margin="0,2,0,8" />
+
+                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" LineHeight="24" Margin="0,0,0,14">
+                        <Run Text="· 修复“性能监控”页内存占用与控制器 free -h 的“已用”不一致的问题：已用内存改按 free -h 口径计算，即 MemTotal − MemFree − Buffers − Cached − SReclaimable，内存占用率与“已用 / 总内存”显示随之与 free -h 对齐。" />
+                    </TextBlock>
+
+                    <TextBlock Text="v1.5.2.2"
+                               Foreground="{DynamicResource Brush.Accent}"
+                               FontSize="14"
+                               FontWeight="Bold" />
+                    <TextBlock Text="发布日期：2026-12-25 · Bug 更新"
                                Foreground="{DynamicResource Brush.Sub}"
                                Margin="0,2,0,8" />
 
