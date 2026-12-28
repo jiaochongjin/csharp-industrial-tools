@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.5.4.0", Date = "2026-12-28", Type = "功能新增", IsCurrent = true,
+            Version = "1.5.4.1", Date = "2026-12-28", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面调整", Text = "移除工具栏“基本系统信息”按钮及对应的命令脚本，界面与命令列表不再包含该项。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.5.4.0", Date = "2026-12-28", Type = "功能新增",
             Items =
             [
                 new ChangelogItem { Category = "功能新增", Text = "点击“应用更新”卡片里的“更新内容”按钮改为弹出窗口：窗口顶部下拉框可选择不同版本，查看各版本的更新内容。" },

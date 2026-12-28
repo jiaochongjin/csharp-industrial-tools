@@ -37,9 +37,6 @@ public partial class MainViewModel : ObservableObject
     public const string ReadDmiScript =
         "echo '===SYSTEM==='; dmidecode -t 1; echo '===BASEBOARD==='; dmidecode -t 2";
 
-    /// <summary>基本系统信息（内核版本、主机名、架构）。</summary>
-    public const string SystemInfoScript = "uname -a";
-
     /// <summary>读取 CPU 核心数、GRUB 默认内核参数配置 + 当前已生效的内核参数。</summary>
     public const string ReadCpuConfigScript =
         "echo '===CORES==='; nproc --all 2>/dev/null || nproc; " +
@@ -497,7 +494,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ConnectCommand))]
     [NotifyCanExecuteChangedFor(nameof(DisconnectCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ShowSystemInfoCommand))]
     [NotifyCanExecuteChangedFor(nameof(RestartRteCommand))]
     [NotifyCanExecuteChangedFor(nameof(StopRteCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteApplicationCommand))]
@@ -513,7 +509,6 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ConnectCommand))]
     [NotifyCanExecuteChangedFor(nameof(DisconnectCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ShowSystemInfoCommand))]
     [NotifyCanExecuteChangedFor(nameof(RestartRteCommand))]
     [NotifyCanExecuteChangedFor(nameof(StopRteCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteApplicationCommand))]
@@ -654,10 +649,6 @@ public partial class MainViewModel : ObservableObject
     }
 
     private bool CanDisconnect() => (IsConnected || WantConnected) && !IsBusy;
-
-    /// <summary>查看基本系统信息：uname -a，输出直接显示在终端里。</summary>
-    [RelayCommand(CanExecute = nameof(CanRunScript))]
-    private Task ShowSystemInfoAsync() => RunIsolatedAsync(() => ExecuteAsync(SystemInfoScript, "基本系统信息（uname -a）", useSudo: false));
 
     // ---------------- CPU 分配（GRUB 内核参数，通用：读取核心 → 勾选实时核 → 写入） ----------------
 

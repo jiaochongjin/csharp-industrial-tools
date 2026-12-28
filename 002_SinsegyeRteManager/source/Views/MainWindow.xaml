@@ -101,9 +101,6 @@
                                 Command="{Binding ConnectCommand}"
                                 ToolTip="使用上面的 IP / 端口 / 用户名 / 密码建立 SSH 连接" />
                         <Button Content="断开" Command="{Binding DisconnectCommand}" />
-                        <Button Content="基本系统信息" Margin="0"
-                                ToolTip="执行 uname -a，输出显示在下方终端"
-                                Command="{Binding ShowSystemInfoCommand}" />
                     </WrapPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <Ellipse Width="9" Height="9" VerticalAlignment="Center">

@@ -1,7 +1,8 @@
 # SinsegyeRteManager 控制器管理工具 · 源码分发包
 
-- 版本：v1.5.4.0
+- 版本：v1.5.4.1
 - 发布日期：2026-12-28
+- 本次改动：移除工具栏“基本系统信息”按钮及对应的命令脚本。
 - 关于页与联网更新：侧边栏末项改为“关于”页（应用图标、软件名、当前版本与发布日期）；新增“应用更新”联网更新（公共库 Tools.Wpf.Common 统一提供：检查更新 / 后台下载安装 / 三个更新开关 / 更新内容，公开仓库匿名检查无需令牌，开关存 config\update-options.json）；新增侧边栏“搜索页面”过滤并高亮命中，回车进入第一个匹配页、Esc 清空；点击“更新内容”按钮弹出窗口，可在顶部下拉框选择不同版本查看各版本更新内容；三个更新开关折叠在“应用更新”卡片的“更新选项”中，默认收起。
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
 - 第三方库：SSH.NET 2026.0.1（SSH 通道）、WPF-UI 4.3.0、CommunityToolkit.Mvvm 8.4.2、Serilog 4.4.2 + Serilog.Sinks.File 8.0.0、ScottPlot.WPF 5.1.59（性能曲线，MIT）
@@ -34,7 +35,7 @@ SinsegyeRteManager-源码分发包/
 
 ## 二、直接运行（免安装）
 
-免安装程序位于软件目录下的 `SinsegyeRteManager-v1.5.4.0\` 文件夹：`SinsegyeRteManager.exe` 双击即用，无需安装 .NET 运行时。整个版本文件夹拷走即可运行。
+免安装程序位于软件目录下的 `SinsegyeRteManager-v1.5.4.1\` 文件夹：`SinsegyeRteManager.exe` 双击即用，无需安装 .NET 运行时。整个版本文件夹拷走即可运行。
 
 ## 三、源码编译
 
