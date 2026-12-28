@@ -9,5 +9,6 @@ public partial class AboutPage : Page
     {
         InitializeComponent();
         DataContext = viewModel;
+        UpdatePanel.ChangelogEntries = NetScan.ChangelogData.Entries;
     }
 }

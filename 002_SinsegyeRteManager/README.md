@@ -1,7 +1,8 @@
 # SinsegyeRteManager 控制器管理工具 · 源码分发包
 
-- 版本：v1.5.2.3
-- 发布日期：2026-12-25
+- 版本：v1.5.4.0
+- 发布日期：2026-12-28
+- 关于页与联网更新：侧边栏末项改为“关于”页（应用图标、软件名、当前版本与发布日期）；新增“应用更新”联网更新（公共库 Tools.Wpf.Common 统一提供：检查更新 / 后台下载安装 / 三个更新开关 / 更新内容，公开仓库匿名检查无需令牌，开关存 config\update-options.json）；新增侧边栏“搜索页面”过滤并高亮命中，回车进入第一个匹配页、Esc 清空；点击“更新内容”按钮弹出窗口，可在顶部下拉框选择不同版本查看各版本更新内容；三个更新开关折叠在“应用更新”卡片的“更新选项”中，默认收起。
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
 - 第三方库：SSH.NET 2026.0.1（SSH 通道）、WPF-UI 4.3.0、CommunityToolkit.Mvvm 8.4.2、Serilog 4.4.2 + Serilog.Sinks.File 8.0.0、ScottPlot.WPF 5.1.59（性能曲线，MIT）
 
@@ -19,7 +20,7 @@ SinsegyeRteManager-源码分发包/
       ├─ App.xaml / App.xaml.cs       启动、依赖注入、主题与日志初始化
       ├─ Assets/app.ico, app.png      应用图标（同名覆盖即可替换）
       ├─ Resources/amidelnx_64        写入 SN 前自动上传到控制器的必要文件
-      ├─ Views/Pages/                 RTE 服务、DEB 安装、资产信息写入、CPU 分配、性能监控、运行日志、更新记录
+      ├─ Views/Pages/                 RTE 服务、DEB 安装、资产信息写入、CPU 分配、性能监控、运行日志、关于
       ├─ Views/Controls/              CPU / 内存总览曲线、各核心占用率曲线（ScottPlot）
       ├─ ViewModels/                  MainViewModel（连接、终端、各页命令）、PerformanceMonitorViewModel、CoreUsageChartViewModel
       ├─ Services/                    SSH、命令执行、脚本组装、主题、对话框、剪贴板、ICpuMonitorService
@@ -33,7 +34,7 @@ SinsegyeRteManager-源码分发包/
 
 ## 二、直接运行（免安装）
 
-使用分发包中的 `SinsegyeRteManager.exe`，双击即用，无需安装 .NET 运行时。
+免安装程序位于软件目录下的 `SinsegyeRteManager-v1.5.4.0\` 文件夹：`SinsegyeRteManager.exe` 双击即用，无需安装 .NET 运行时。整个版本文件夹拷走即可运行。
 
 ## 三、源码编译
 

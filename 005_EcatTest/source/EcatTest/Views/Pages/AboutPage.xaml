@@ -46,7 +46,6 @@
                                        Margin="0,8,0,0" />
                         </StackPanel>
                     </Border>
-
                     </StackPanel>
             </Border>
 
@@ -58,67 +57,7 @@
                                   TagPrefix="EcatTest"
                                   AssetFileName="EcatTest.exe" />
 
-            <!-- ===== 更新内容 ===== -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
-                <StackPanel>
-
-                    <TextBlock Text="更新内容"
-                               Foreground="{DynamicResource Brush.Text}"
-                               FontSize="15"
-                               FontWeight="SemiBold" />
-                    <TextBlock Text="按版本倒序，最新在上；版本号格式：主版本.框架更新.功能新增.Bug 更新；每个版本标注发布日期。"
-                               Foreground="{DynamicResource Brush.Sub}"
-                               FontSize="12"
-                               TextWrapping="Wrap"
-                               Margin="0,4,0,14" />
-
-                    <StackPanel Visibility="{Binding IsChangelogExpanded, ElementName=UpdatePanel, Converter={StaticResource BoolToVisibility}}">
-                    <ItemsControl ItemsSource="{Binding UpdateRecords}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate>
-                                <StackPanel Margin="0,0,0,18">
-                                    <TextBlock Text="{Binding VersionTitle}"
-                                               Foreground="{DynamicResource Brush.Accent}"
-                                               FontSize="14"
-                                               FontWeight="Bold" />
-                                    <TextBlock Text="{Binding DateText}"
-                                               Foreground="{DynamicResource Brush.Sub}"
-                                               Margin="0,2,0,8" />
-                                    <ItemsControl ItemsSource="{Binding Items}">
-                                        <ItemsControl.ItemTemplate>
-                                            <DataTemplate>
-                                                <Grid Margin="0,0,0,7">
-                                                    <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="76" />
-                                                        <ColumnDefinition Width="*" />
-                                                    </Grid.ColumnDefinitions>
-                                                    <Border Grid.Column="0"
-                                                            Background="{DynamicResource Brush.Panel2}"
-                                                            CornerRadius="4"
-                                                            Padding="6,2"
-                                                            HorizontalAlignment="Left"
-                                                            VerticalAlignment="Top">
-                                                        <TextBlock Text="{Binding Category}"
-                                                                   Foreground="{DynamicResource Brush.Accent}"
-                                                                   FontSize="12" />
-                                                    </Border>
-                                                    <TextBlock Grid.Column="1"
-                                                               Text="{Binding Content}"
-                                                               Foreground="{DynamicResource Brush.Text}"
-                                                               TextWrapping="Wrap"
-                                                               LineHeight="22"
-                                                               Margin="6,0,0,0" />
-                                                </Grid>
-                                            </DataTemplate>
-                                        </ItemsControl.ItemTemplate>
-                                    </ItemsControl>
-                                </StackPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                    </StackPanel>
                 </StackPanel>
-            </Border>                </StackPanel>
         </ScrollViewer>
     </Grid>
 </Page>

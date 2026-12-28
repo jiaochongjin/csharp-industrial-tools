@@ -42,7 +42,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>BatchPrinter 批量打印软件</h1>
-  <div class="sub">版本 v1.7.0.0 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / PDFtoPrinter 1.5.6 / Serilog 4.4.2 · Windows 10/11 x64</div>
+  <div class="sub">版本 v1.7.3.0 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / PDFtoPrinter 1.5.6 / Serilog 4.4.2 · Windows 10/11 x64</div>
   <div><span class="tag">批量打印</span><span class="tag">PDF 原样直打</span><span class="tag">文件夹递归扫描</span><span class="tag">报销票据识别</span><span class="tag">四级日志落盘</span><span class="tag">日志筛选</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -85,12 +85,12 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>非 PDF 或文本未命中时回退文件名关键字；命中自动打印 2 份，日志记录识别结果</li>
   </ul></div>
   <div class="card"><h3>界面 / 主题 / 导航</h3><ul>
-    <li>WPF-UI：FluentWindow 标题栏（标题 + 主题下拉）+ 左侧 NavigationView 侧边栏，侧边栏内置 Frame 导航到独立 Page，导航顺序“打印任务 → 运行日志 → 更新记录”</li>
-    <li>每个页面顶部为“页面标题（加粗）+ 一行说明”，正文用统一圆角卡片分区：打印任务页 = 任务工具栏卡片 + 进度/打印设置摘要 InfoStrip + 文档列表 DataGrid 卡片；运行日志与更新记录各自独立成页</li>
+    <li>WPF-UI：FluentWindow 标题栏（标题 + 主题下拉）+ 左侧 NavigationView 侧边栏，侧边栏内置 Frame 导航到独立 Page，导航顺序“打印任务 → 运行日志 → 关于”</li>
+    <li>每个页面顶部为“页面标题（加粗）+ 一行说明”，正文用统一圆角卡片分区：打印任务页 = 任务工具栏卡片 + 进度/打印设置摘要 InfoStrip + 文档列表 DataGrid 卡片；运行日志与关于各自独立成页</li>
     <li>底部固定状态栏：左侧最新日志（<code>HH:mm:ss.fff [级别] 内容</code> 按等级着色），右侧显示任务状态 / 文档数量 / 版本号等汇总</li>
     <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，全局即时生效并持久化到 <code>config\settings.json</code>；首次启动无配置时按深色显示</li>
     <li>同一栏按钮、输入框、下拉框、复选框统一 26px 高度并保留间距；按钮悬停稍浅、按下更深，禁用态深浅模式可读；危险操作（清空列表等）使用红色 Danger 按钮</li>
-    <li>滚轮跟随鼠标：文档列表、日志列表、更新记录等可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）</li>
+    <li>滚轮跟随鼠标：文档列表、日志列表、关于等可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；同名覆盖即可替换</li>
   </ul></div>
   <div class="card"><h3>日志与版本</h3><ul>
@@ -100,11 +100,24 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   </ul></div>
 </div>
 
+<div class="card"><h3>关于页（应用更新）与侧边栏搜索</h3><ul>
+    <li>侧边栏末项为“关于”：显示应用图标、软件名、当前版本号与发布日期；下方的“应用更新”由公共库 <code>000_Shared\Tools.Wpf.Common</code> 的 <code>AboutUpdatePanel</code> 统一提供（各软件共用同一套实现）</li>
+    <li>应用更新：匿名读取 GitHub Releases 发布列表（公开仓库，无需令牌；按软件对应 tag 前缀过滤本软件发布），支持检查更新、后台下载 / 安装新版本、检查结果写入运行日志；发布附带 exe 资产时可后台下载，流量计费网络不自动下载</li>
+    <li>三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）持久化到 <code>config\update-options.json</code>；发现新版本或下载完成时用系统通知提醒，同一版本只提醒一次</li>
+    <li>侧边栏顶部“搜索页面”输入框：按页面名称或关键词过滤左侧导航项并高亮命中文字，无匹配时提示“没有匹配的页面”，回车进入第一个匹配页，Esc 清空；输入框 MinHeight 34、内容垂直居中，占位文字不被裁切</li>
+  </ul></div>
+<div class="card"><h3>更新内容弹窗与折叠更新选项</h3><ul>
+    <li>“应用更新”卡片提供“检查更新”“下载 / 安装新版本”“更新内容”按钮；点击“更新内容”弹出窗口，顶部下拉框按版本倒序列出所有版本，选择任一版本即可查看该版本的更新内容（版本号、发布日期、类型与具体说明）</li>
+    <li>“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关折叠在“应用更新”卡片内的“更新选项”中，默认收起，点击标题展开 / 收起</li>
+    <li>各版本更新内容统一定义在源码 <code>ChangelogData.cs</code>（公共模型 <code>Tools.Wpf.Common.Updates.ChangelogEntry / ChangelogItem</code>），弹窗由公共库 <code>ChangelogDialog</code> 提供，五款软件共用</li>
+  </ul></div>
 <h2>三、版本记录</h2>
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-    <tr><td><code>v1.7.0.0</code></td><td>2026-12-24</td><td>功能新增（当前版本）</td><td>运行日志新增筛选：DEBUG / INFO / WARN / ERROR 多选复选框、快捷筛选“全部 / 仅警告及以上 / 仅错误”、关键字即时过滤（不区分大小写）与一键清空；基于 ICollectionView.Filter + 日志列表虚拟化，只影响显示，不影响落盘与自动滚底；筛选状态持久化到 config\settings.json。更新记录每个版本补充发布日期（YYYY-MM-DD），当前版本标注“当前版本”。</td></tr><td>主界面按项目说明与 NetScan 样板重构：FluentWindow 标题栏（仅主题下拉）+ 左侧 NavigationView 侧边栏（内置 Frame 导航到独立 Page，汉堡可收起）；功能拆分为“打印任务 / 运行日志 / 更新记录”三个独立页面，每页顶部“页面标题 + 一行说明”，正文圆角卡片分区（工具栏卡片 + 进度摘要 InfoStrip + 文档列表卡片）；母版 App.xaml 全局样式统一基于 WPF-UI 默认样式（26px 控件、主/普通/危险按钮、表格、日志模板）；运行日志独立成页并失去弹出式日志面板；底部固定状态栏显示最新日志（按等级着色）与打印机/文档数/状态/版本号汇总；主题深色 / 浅色 / 跟随系统持久化到 config\settings.json；DI 注册页面（AddTransient）；发布改为 win-x64 自包含单文件，修复 PDFtoPrinter 随包绝对路径导致的单文件启动报错。批量打印、报销识别、文件夹分隔页等业务逻辑保持不变。</td></tr>
+<tr><td><code>v1.7.3.0</code></td><td>2026-12-28</td><td>功能新增（当前版本）</td><td>点击“更新内容”按钮改为弹出窗口：窗口顶部下拉框可选择不同版本，查看各版本的更新内容；三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）折叠到“应用更新”卡片内的“更新选项”中，默认收起。</td></tr>
+<tr><td><code>v1.7.2.0</code></td><td>2026-12-28</td><td>功能新增</td><td>侧边栏末项改为“关于”页（应用图标、软件名、当前版本与发布日期）；新增“应用更新”联网更新（公共库 Tools.Wpf.Common 统一提供：检查更新 / 后台下载安装 / 三个更新开关 / 更新内容，公开仓库匿名检查无需令牌，开关存 config\update-options.json）；新增侧边栏“搜索页面”过滤并高亮命中，回车进入第一个匹配页、Esc 清空。</td></tr>
+    <tr><td><code>v1.7.0.0</code></td><td>2026-12-24</td><td>功能新增</td><td>运行日志新增筛选：DEBUG / INFO / WARN / ERROR 多选复选框、快捷筛选“全部 / 仅警告及以上 / 仅错误”、关键字即时过滤（不区分大小写）与一键清空；基于 ICollectionView.Filter + 日志列表虚拟化，只影响显示，不影响落盘与自动滚底；筛选状态持久化到 config\settings.json。关于每个版本补充发布日期（YYYY-MM-DD），当前版本标注“当前版本”。</td></tr><td>主界面按项目说明与 NetScan 样板重构：FluentWindow 标题栏（仅主题下拉）+ 左侧 NavigationView 侧边栏（内置 Frame 导航到独立 Page，汉堡可收起）；功能拆分为“打印任务 / 运行日志 / 关于”三个独立页面，每页顶部“页面标题 + 一行说明”，正文圆角卡片分区（工具栏卡片 + 进度摘要 InfoStrip + 文档列表卡片）；母版 App.xaml 全局样式统一基于 WPF-UI 默认样式（26px 控件、主/普通/危险按钮、表格、日志模板）；运行日志独立成页并失去弹出式日志面板；底部固定状态栏显示最新日志（按等级着色）与打印机/文档数/状态/版本号汇总；主题深色 / 浅色 / 跟随系统持久化到 config\settings.json；DI 注册页面（AddTransient）；发布改为 win-x64 自包含单文件，修复 PDFtoPrinter 随包绝对路径导致的单文件启动报错。批量打印、报销识别、文件夹分隔页等业务逻辑保持不变。</td></tr>
     <tr><td><code>v1.5.1.0</code></td><td>2026-12-24</td><td>Bug 更新 / 功能完善</td><td>日志四级分级着色与自动滚底；日志落盘可配置目录；界面控件高度与间距统一；修复打印设置窗口按钮行与说明文字共用网格行的问题。</td></tr>
     <tr><td><code>v1.5.0</code></td><td>2026-12-23</td><td>功能完善</td><td>报销打印改为扫描 PDF 文本内容识别（PdfPig），未命中时回退文件名关键字判断。</td></tr>
     <tr><td><code>v1.4.0</code></td><td>2026-12-23</td><td>功能新增</td><td>新增报销打印开关：识别火车票/飞机票/专票并自动打印 2 份。</td></tr>
@@ -122,7 +135,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="box accent"><b>MainWindow</b><span>FluentWindow 标题栏（标题 + 主题下拉）、NavigationView 侧边栏（内置 Frame 导航到独立 Page）、底部固定状态栏（最新日志着色 + 打印机/文档数/状态/版本汇总）</span></div>
       <div class="box"><b>Pages / TasksPage</b><span>打印任务页：任务工具栏卡片、进度/打印设置摘要 InfoStrip、文档列表 DataGrid 卡片（勾选/状态徽标/空态提示）</span></div>
       <div class="box"><b>Pages / LogPage</b><span>运行日志页（整页卡片）：筛选栏（快捷筛选 / 等级多选 / 关键字 / 清空关键字）、分级着色列表、自动滚底、日志目录设置与清空</span></div>
-      <div class="box"><b>Pages / AboutPage</b><span>更新记录页（页面内 ScrollViewer、禁用横向滚动、自动换行）</span></div>
+      <div class="box"><b>Pages / AboutPage</b><span>关于页（页面内 ScrollViewer、禁用横向滚动、自动换行）</span></div>
       <div class="box"><b>PrintSettingsWindow</b><span>打印设置对话框（份数、纸张、方向、单双面、PDF 直打）</span></div>
     </div>
   </div>

@@ -44,7 +44,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>NetScan 局域网扫描工具</h1>
-  <div class="sub">版本 v1.1.4.1 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
+  <div class="sub">版本 v1.1.6.0 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
   <div><span class="tag">网卡选择</span><span class="tag">活跃 IP 扫描</span><span class="tag">ICMP + ARP 双阶段</span><span class="tag">TCP / UDP 端口扫描</span><span class="tag">日志分级与筛选</span><span class="tag">日志落盘与目录设置</span><span class="tag">侧边栏搜索</span><span class="tag">深色 / 浅色 / 跟随系统</span><span class="tag">关于页与联网更新</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -54,9 +54,10 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>NetScan.exe</code></td><td>主程序（自包含单文件，约 75 MB，免安装、无需预装 .NET 运行时）；运行时在软件目录写入 <code>NetScan-yyyyMMdd.log</code> 日志</td></tr>
-    <tr><td><code>NetScan-src-v1.1.4.1.zip</code></td><td>源码分发包（单层根 <code>NetScan-源码分发包/</code>，含 <code>source\</code>、<code>000_Shared</code>、README、本说明；不含 bin / obj / 日志 / 可执行产物）</td></tr>
+    <tr><td><code>NetScan-src-v1.1.6.0.zip</code></td><td>源码分发包（单层根 <code>NetScan-源码分发包/</code>，含 <code>source\</code>、<code>000_Shared</code>、README、本说明；不含 bin / obj / 日志 / 可执行产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
-    <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择（深色 / 浅色 / 跟随系统）、自定义日志目录、日志筛选条件（等级多选 / 关键字）、更新选项（自动检查 / 自动下载更新 / 显示更新通知）与上次通知的版本</td></tr>
+    <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择（深色 / 浅色 / 跟随系统）、自定义日志目录、日志筛选条件（等级多选 / 关键字）</td></tr>
+<tr><td><code>config\update-options.json</code></td><td>应用更新选项（自动检查 / 自动下载更新 / 显示更新通知，默认全部开启），由公共库 <code>Tools.Wpf.Common</code> 的 <code>UpdateOptionsStore</code> 读写，首次保存时生成</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 图标与项目文件 <code>NetScan.csproj</code></td></tr>
   </table>
 </div>
@@ -113,35 +114,46 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>应用更新：显示更新源（GitHub Releases，仓库 jiaochongjin/csharp-industrial-tools），提供“检查更新”“下载新版本 / 安装新版本”“更新内容 ▸/▾”按钮；检查结果直接显示在“检查结果”区域，并写入运行日志（成功 INFO、失败 WARN）</li>
     <li>仓库已设为公开，检查更新直接匿名访问 GitHub Releases，无需任何访问令牌；匿名访问限额每小时 60 次，404 / 401 / 403 / 限额超限分别给出明确的失败原因</li>
     <li>发现新版本时显示“发现新版本 vX（发布日期）”，与发布附带 <code>NetScan.exe</code> 资产时“下载新版本”在后台流式下载并显示进度，完成后变为“安装新版本”；发布未附带资产时点击后在浏览器打开发布页；已是最新时显示“已是最新版本 vX”</li>
-    <li>三个更新开关（与 DeskBox 同款，持久化到 <code>config\settings.json</code>）：自动检查（启动后自动检查一次）、自动下载更新（后台流式下载，按流量计费的网络不自动下载）、显示更新通知（系统托盘通知，同一版本只提醒一次）</li>
+    <li>三个更新开关（持久化到 <code>config\update-options.json</code>，由公共库统一管理）：自动检查（启动后自动检查一次）、自动下载更新（后台流式下载，按流量计费的网络不自动下载）、显示更新通知（系统托盘通知，同一版本只提醒一次）</li>
     <li>更新内容：可展开 / 收起（默认展开），按版本倒序显示每个版本改了什么，每条标注类型与发布日期，当前版本标注“当前版本”；区域使用页面内 ScrollViewer，禁用横向滚动，长文本自动换行完整显示，滚轮优先滚更新内容到边界后再交给外层</li>
     <li>检查更新、下载均在后台异步执行（HttpClient + 取消令牌），不阻塞界面；支持页面底部功能边界说明</li>
   </ul></div>
   <div class="card"><h3>版本号</h3><ul>
-    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.1.4.1</code>（发布日期 2026-12-28）</li>
+    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.1.6.0</code>（发布日期 2026-12-28）</li>
     <li>标题栏、底部状态栏与“关于”页均显示版本；每个版本均标注发布日期（<code>YYYY-MM-DD</code>），并标注当前版本 / 初版发布</li>
-    <li>每次版本变更后在 GitHub 仓库发布对应 Release（tag 形如 <code>NetScan-v1.1.4.1</code>，附 <code>NetScan.exe</code> 资产与更新内容），软件内“检查更新”即可发现新版本</li>
+    <li>每次版本变更后在 GitHub 仓库发布对应 Release（tag 形如 <code>NetScan-v1.1.6.0</code>，附 <code>NetScan.exe</code> 资产与更新内容），软件内“检查更新”即可发现新版本</li>
   </ul></div>
 </div>
 
+<div class="card"><h3>应用更新（公共库统一实现）</h3><ul>
+    <li>“应用更新”卡片切换为公共库 <code>000_Shared\Tools.Wpf.Common</code> 的 <code>AboutUpdatePanel</code> + <code>UpdateManager</code>，与 001 / 002 / 003 / 005 共用同一套代码，不再单独维护</li>
+    <li>更新开关改存 <code>config\update-options.json</code>（默认全部开启）；检查 / 下载 / 通知日志通过 <code>UpdateLogHub</code> 写入运行日志；界面与交互保持不变</li>
+  </ul></div>
+<div class="card"><h3>更新内容弹窗与折叠更新选项</h3><ul>
+    <li>“应用更新”卡片提供“检查更新”“下载 / 安装新版本”“更新内容”按钮；点击“更新内容”弹出窗口，顶部下拉框按版本倒序列出所有版本，选择任一版本即可查看该版本的更新内容（版本号、发布日期、类型与具体说明）</li>
+    <li>“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关折叠在“应用更新”卡片内的“更新选项”中，默认收起，点击标题展开 / 收起</li>
+    <li>各版本更新内容统一定义在源码 <code>ChangelogData.cs</code>（公共模型 <code>Tools.Wpf.Common.Updates.ChangelogEntry / ChangelogItem</code>），弹窗由公共库 <code>ChangelogDialog</code> 提供，五款软件共用</li>
+  </ul></div>
 <h2>三、版本记录</h2>
 <div class="card">
   <table>
     <tr><th>版本</th><th>类型</th><th>发布日期</th><th>更新内容</th></tr>
-    <tr><td><code>v1.1.4.1</code></td><td>Bug 更新（当前版本）</td><td>2026-12-28</td><td>修正侧边栏“搜索页面”输入框文字显示不全：去掉固定高度，占位文字与输入内容按控件自身高度完整显示，不再被裁切；仓库已设为公开，检查更新直接匿名访问 GitHub Releases，无需任何访问令牌：移除“关于”页的 GitHub 访问令牌输入框，更新源说明改为“公开仓库匿名检查，无需令牌”，404、401/403、匿名访问限额分别给出明确失败原因。</td></tr>
+<tr><td><code>v1.1.6.0</code></td><td>功能新增（当前版本）</td><td>2026-12-28</td><td>公共库 Tools.Wpf.Common 的 AboutUpdatePanel 同步更新：点击“更新内容”按钮改为弹出窗口，窗口顶部下拉框可选择不同版本查看各版本更新内容；三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）折叠到“应用更新”卡片内的“更新选项”中，默认收起。</td></tr>
+<tr><td><code>v1.1.5.0</code></td><td>功能新增</td><td>2026-12-28</td><td>“应用更新”切换为公共库 000_Shared\Tools.Wpf.Common 的统一实现（AboutUpdatePanel + UpdateManager），删除原 NetScan 自带更新代码；更新开关改存 config\update-options.json，检查 / 下载 / 通知日志经 UpdateLogHub 写入运行日志，界面与交互保持不变。</td></tr>
+    <tr><td><code>v1.1.4.1</code></td><td>Bug 更新</td><td>2026-12-28</td><td>修正侧边栏“搜索页面”输入框文字显示不全：去掉固定高度，占位文字与输入内容按控件自身高度完整显示，不再被裁切；仓库已设为公开，检查更新直接匿名访问 GitHub Releases，无需任何访问令牌：移除“关于”页的 GitHub 访问令牌输入框，更新源说明改为“公开仓库匿名检查，无需令牌”，404、401/403、匿名访问限额分别给出明确失败原因。</td></tr>
     <tr><td><code>v1.1.4.0</code></td><td>功能新增</td><td>2026-12-28</td><td>侧边栏末项由“更新记录”改为“关于”：显示应用图标、软件名、当前版本与发布日期；新增“应用更新”（检查更新、下载 / 安装新版本、检查结果）、三个更新开关（自动检查 / 自动下载更新 / 显示更新通知，持久化到 <code>config\settings.json</code>）与“更新内容”（可展开收起、版本倒序、标注发布日期）；侧边栏新增“搜索页面”输入框（过滤导航项、命中高亮、回车进入、Esc 清空）；检查更新在后台异步执行并写日志。</td></tr>
     <tr><td><code>v1.1.3.2</code></td><td>Bug 更新</td><td>2026-12-24</td><td>修正默认主题：无配置文件的新机器上由“跟随系统”改为“深色”，与项目界面规范一致；已有配置的用户不受影响。</td></tr>
     <tr><td><code>v1.1.3.1</code></td><td>Bug 更新</td><td>2026-12-24</td><td>更换为对应应用图标：exe 文件、主窗口标题栏与任务栏图标同步更新。</td></tr>
     <tr><td><code>v1.1.3.0</code></td><td>功能新增</td><td>2026-12-24</td><td>运行日志关键字筛选命中高亮（浅色黄底深字、深色暗黄底亮黄字，多处命中全部高亮）；抽出公共 WPF 类库 <code>000_Shared\Tools.Wpf.Common</code>（日志、高亮控件、滚轮行为、主题色板）；关键字过滤统一去除首尾空格。</td></tr>
     <tr><td><code>v1.1.2.1</code></td><td>Bug 更新</td><td>2026-12-24</td><td>修复运行日志页“日志目录”输入框默认为空的问题：现在始终显示当前实际生效的日志目录（默认即软件所在目录），恢复默认后同样回显默认目录路径；配置仍保留“默认（软件所在目录）”模式。</td></tr>
-    <tr><td><code>v1.1.2.0</code></td><td>功能新增</td><td>2026-12-24</td><td>运行日志新增筛选：DEBUG / INFO / WARN / ERROR 等级多选，快捷组合（全部等级 / INFO 及以上 / 警告与错误 / 仅错误 / 自定义），关键字按时间、等级、内容包含匹配（不区分大小写）；筛选条件自动保存到 <code>config\settings.json</code>；更新记录为每个版本标注发布日期。</td></tr>
+    <tr><td><code>v1.1.2.0</code></td><td>功能新增</td><td>2026-12-24</td><td>运行日志新增筛选：DEBUG / INFO / WARN / ERROR 等级多选，快捷组合（全部等级 / INFO 及以上 / 警告与错误 / 仅错误 / 自定义），关键字按时间、等级、内容包含匹配（不区分大小写）；筛选条件自动保存到 <code>config\settings.json</code>；关于为每个版本标注发布日期。</td></tr>
     <tr><td><code>v1.1.1.1</code></td><td>Bug 更新</td><td>2026-12-24</td><td>修复 UDP 扫描 1-65535 等大范围时界面无响应：UDP“开放或过滤”默认只统计数量，勾选“显示开放或过滤”最多列出前 2000 个；结果批量刷新，仅对确认开放端口逐条记日志，避免界面卡死与日志暴涨。</td></tr>
     <tr><td><code>v1.1.1.0</code></td><td>功能新增</td><td>2026-12-24</td><td>新增 UDP 端口扫描：空数据报探测，应答 = 开放，ICMP 端口不可达 = 关闭，超时无应答 = 开放或过滤；端口预设与服务名随协议切换，结果增加“说明”列与 UDP 统计。</td></tr>
-    <tr><td><code>v1.1.0.3</code></td><td>Bug 更新</td><td>2026-12-24</td><td>修复滚轮跟随鼠标滚动：页面高度贴合 NavigationView 内容视口，避免外层页面抢走滚轮，鼠标停在活跃设备列表、开放端口列表、运行日志或更新记录页时，滚轮直接滚动当前控件，滚到顶部 / 底部边界后再冒泡给外层；更新记录页重新使用页面内 ScrollViewer 并禁用横向滚动，长文本自动换行完整显示。</td></tr>
-    <tr><td><code>v1.1.0.2</code></td><td>Bug 更新</td><td>2026-12-24</td><td>修复启动后进入更新记录页触发 <code>StaticResourceHolder</code> 异常（移除了对不存在的 <code>ScrollViewerStyle</code> 资源的引用）；修复关闭窗口时 <code>SystemThemeWatcher.UnWatch</code> 抛出窗口句柄无效异常，主题监听增加安全启停。</td></tr>
+    <tr><td><code>v1.1.0.3</code></td><td>Bug 更新</td><td>2026-12-24</td><td>修复滚轮跟随鼠标滚动：页面高度贴合 NavigationView 内容视口，避免外层页面抢走滚轮，鼠标停在活跃设备列表、开放端口列表、运行日志或关于页时，滚轮直接滚动当前控件，滚到顶部 / 底部边界后再冒泡给外层；关于页重新使用页面内 ScrollViewer 并禁用横向滚动，长文本自动换行完整显示。</td></tr>
+    <tr><td><code>v1.1.0.2</code></td><td>Bug 更新</td><td>2026-12-24</td><td>修复启动后进入关于页触发 <code>StaticResourceHolder</code> 异常（移除了对不存在的 <code>ScrollViewerStyle</code> 资源的引用）；修复关闭窗口时 <code>SystemThemeWatcher.UnWatch</code> 抛出窗口句柄无效异常，主题监听增加安全启停。</td></tr>
     <tr><td><code>v1.1.0.1</code></td><td>Bug 更新</td><td>2026-12-24</td><td>首次启动默认主题改为跟随系统；接入 <code>Assets\app.ico</code> 应用图标（含标题栏）；全局附加行为实现滚轮跟随鼠标；底部状态栏最新日志按等级着色；设备发现、端口扫描页补齐页面标题与一行说明。</td></tr>
     <tr><td><code>v1.1.0.0</code></td><td>性能优化 / 框架更新</td><td>2026-12-24</td><td>活跃 IP 扫描拆分为 ICMP Ping + ARP 补充探测两阶段；默认 Ping 超时 800→300 ms、并发 64→128；Ping 无响应地址改用独立工作线程并发 SendARP，不再占用线程池；按阶段显示进度与状态。实测 /24 网段由约 29 秒降至约 8~9 秒（关闭 ARP 约 3.4 秒）。</td></tr>
-    <tr><td><code>v1.0.0.0</code></td><td>初版发布</td><td>2026-12-24</td><td>网卡枚举与网段计算、活跃 IP 扫描、TCP 端口扫描、四级文件日志与自定义日志目录、深色/浅色/跟随系统主题、更新记录页。</td></tr>
+    <tr><td><code>v1.0.0.0</code></td><td>初版发布</td><td>2026-12-24</td><td>网卡枚举与网段计算、活跃 IP 扫描、TCP 端口扫描、四级文件日志与自定义日志目录、深色/浅色/跟随系统主题、关于页。</td></tr>
   </table>
 </div>
 
@@ -184,8 +196,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="box"><b>Network / HostNameResolver</b><span>反向 DNS 解析主机名，超时跳过</span></div>
       <div class="box"><b>Network / NetworkAdapterService</b><span>NetworkInterface 枚举 IPv4 网卡、过滤与排序</span></div>
       <div class="box"><b>Logging / FileLogService</b><span>Serilog 4.4.2 + Serilog.Sinks.File：四级日志、按天滚动保留 31 天、默认软件目录、切换自定义目录</span></div>
-      <div class="box"><b>Settings / AppSettingsService</b><span>config\settings.json 持久化主题、日志目录、日志筛选条件（等级多选 / 关键字）与更新选项（自动检查 / 自动下载更新 / 显示更新通知 / 上次通知版本），原子写入</span></div>
-      <div class="box"><b>Update / GitHubUpdateChecker · UpdateDownloader · MeteredNetworkHelper</b><span>匿名读取 GitHub Releases 发布列表并过滤 NetScan-v* 版本；后台流式下载发布附带的安装包并回报进度；检测按流量计费网络</span></div>
+      <div class="box"><b>Settings / AppSettingsService</b><span>config\settings.json 持久化主题、日志目录、日志筛选条件（等级多选 / 关键字），原子写入</span></div>
+      <div class="box"><b>Updates / 公共库 Tools.Wpf.Common</b><span>AboutUpdatePanel + UpdateManager 统一提供“应用更新”（匿名读取 GitHub Releases 并过滤 NetScan-v*、后台流式下载、流量计费网络检测、系统通知、update-options.json 持久化），NetScan 不再保留自带更新代码</span></div>
       <div class="box"><b>Notifications / TrayNotificationService</b><span>系统托盘通知：发现新版本或下载完成时提醒，点击打开发布页或启动安装包，同一版本只提醒一次</span></div>
       <div class="box"><b>Theme / ThemeService · ThemePalette</b><span>WPF-UI ApplicationThemeManager / SystemThemeWatcher，深 / 浅 / 跟随系统与自定义画刷同步替换</span></div>
       <div class="box"><b>Behaviors / ScrollViewerHelper</b><span>附加行为：滚轮先滚鼠标下控件，到边界后冒泡外层</span></div>
@@ -211,7 +223,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>UDP 无连接，超时无应答仅表示“开放或过滤”（可能被防火墙过滤）；扫描 1-65535 等大范围时建议保持“显示开放或过滤”未勾选，避免大量结果影响查看；勾选后最多列出前 2000 个“开放或过滤”。</li>
     <li>ICMP 被防火墙拦截的设备可能漏报，可保持勾选“ARP 补充探测”（仅对所选网卡所在本网段有效）；ARP 对无响应地址单次约 3~4 秒，已并发处理，网段越大耗时越长，只需快速发现常规在线设备时可关闭该选项。</li>
     <li>扫描范围最大支持 /16（65,534 个地址），网段过大时请选择掩码更大的网卡或关闭 ARP 补充探测。</li>
-    <li>日志文件与 <code>config\settings.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可。</li>
+    <li>日志文件、<code>config\settings.json</code> 与 <code>config\update-options.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可。</li>
     <li>替换软件图标：准备 256×256 的 PNG，用 ImageMagick 或 <code>System.Drawing</code> 生成多尺寸 ico，将生成的 <code>app.ico</code> 覆盖到 <code>source\Assets\app.ico</code> 后重新编译发布。</li>
     <li>联网更新读取 GitHub 公开仓库（jiaochongjin/csharp-industrial-tools）的 Releases：匿名访问无需令牌，每小时限额 60 次；每次版本变更后在该仓库发布 <code>NetScan-v&lt;版本&gt;</code> 的 Release 并附 <code>NetScan.exe</code>，即可被软件发现并下载。</li>
   </ul>

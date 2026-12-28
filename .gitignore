@@ -23,6 +23,7 @@ logs/
 **/config/theme.json
 **/config/log-settings.json
 **/config/connection.json
+**/config/update-options.json
 004_NetScan/config/
 001_OmronFinsTest/config/
 002_SinsegyeRteManager/config/
@@ -41,6 +42,7 @@ tools/icon-draft/
 001_OmronFinsTest/界面_FinsTestApp/
 001_OmronFinsTest/后台_FinsBackendHost/
 003_BatchPrinter/PDF-XChange Viewer Settings.dat
+003_BatchPrinter/*-v*/PDF-XChange Viewer Settings.dat
 
 # 系统文件
 Thumbs.db

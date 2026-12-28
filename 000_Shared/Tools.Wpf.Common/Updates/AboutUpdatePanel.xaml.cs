@@ -8,7 +8,8 @@ namespace Tools.Wpf.Common.Updates;
 /// 用法：
 /// <c>&lt;upd:AboutUpdatePanel x:Name="UpdatePanel" AppName="NetScan" DisplayName="局域网扫描工具"
 /// TagPrefix="NetScan" AssetFileName="NetScan.exe" /&gt;</c>
-/// 下方“更新内容”区域用 <c>Visibility="{Binding IsChangelogExpanded, ElementName=UpdatePanel, Converter={StaticResource BoolToVisibility}}"</c> 联动展开 / 收起。
+/// 宿主关于页在代码里设置 <see cref="ChangelogEntries"/>（各版本更新内容），点击“更新内容”按钮弹出窗口按版本查看；
+/// 三个更新开关默认折叠在卡片内的“更新选项”中。
 /// </summary>
 public partial class AboutUpdatePanel : System.Windows.Controls.UserControl
 {
@@ -20,6 +21,9 @@ public partial class AboutUpdatePanel : System.Windows.Controls.UserControl
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
     }
+
+    /// <summary>各版本更新内容（宿主关于页提供），点击“更新内容”时在弹窗中按版本选择显示。</summary>
+    public IReadOnlyList<ChangelogEntry> ChangelogEntries { get; set; } = Array.Empty<ChangelogEntry>();
 
     /// <summary>软件英文名 / exe 名（不含扩展名），如 NetScan。</summary>
     public static readonly DependencyProperty AppNameProperty = DependencyProperty.Register(
@@ -37,9 +41,9 @@ public partial class AboutUpdatePanel : System.Windows.Controls.UserControl
     public static readonly DependencyProperty AssetFileNameProperty = DependencyProperty.Register(
         nameof(AssetFileName), typeof(string), typeof(AboutUpdatePanel), new PropertyMetadata(string.Empty));
 
-    /// <summary>更新内容区域是否展开（随面板的“更新内容”按钮切换，供宿主页面绑定）。</summary>
+    /// <summary>保留兼容：原内嵌“更新内容”区域的展开状态（现更新内容改为弹窗显示）。</summary>
     public static readonly DependencyProperty IsChangelogExpandedProperty = DependencyProperty.Register(
-        nameof(IsChangelogExpanded), typeof(bool), typeof(AboutUpdatePanel), new PropertyMetadata(true));
+        nameof(IsChangelogExpanded), typeof(bool), typeof(AboutUpdatePanel), new PropertyMetadata(false));
 
     public string AppName
     {
@@ -88,7 +92,6 @@ public partial class AboutUpdatePanel : System.Windows.Controls.UserControl
 
         _manager = new UpdateManager(options);
         _manager.PropertyChanged += OnManagerPropertyChanged;
-        IsChangelogExpanded = _manager.IsChangelogVisible;
         DataContext = _manager;
 
         // 勾选“自动检查”时在后台检查一次更新（不阻塞界面）
@@ -97,10 +100,13 @@ public partial class AboutUpdatePanel : System.Windows.Controls.UserControl
 
     private void OnManagerPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(UpdateManager.IsChangelogVisible) && _manager is not null)
-        {
-            IsChangelogExpanded = _manager.IsChangelogVisible;
-        }
+        // 保留兼容处理，无必须同步的状态
+    }
+
+    private void OnChangelogButtonClick(object sender, RoutedEventArgs e)
+    {
+        var owner = Window.GetWindow(this);
+        ChangelogDialog.Show(owner, DisplayName, ChangelogEntries);
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)

@@ -1,0 +1,167 @@
+using Tools.Wpf.Common.Updates;
+
+namespace NetScan;
+
+/// <summary>各版本更新内容（关于页“更新内容”弹窗使用，最新版本在上）。</summary>
+public static class ChangelogData
+{
+    public static IReadOnlyList<ChangelogEntry> Entries { get; } =
+    [
+        new ChangelogEntry
+        {
+            Version = "1.1.6.0", Date = "2026-12-28", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "功能新增", Text = "公共库 Tools.Wpf.Common 的 AboutUpdatePanel 同步更新：点击“更新内容”改为弹出窗口，窗口顶部下拉框可选择不同版本查看各版本更新内容。" },
+                new ChangelogItem { Category = "功能优化", Text = "“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关折叠到“应用更新”卡片内的“更新选项”中，默认收起。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.5.0", Date = "2026-12-28", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· “应用更新”切换为公共库 000_Shared\\Tools.Wpf.Common 的统一实现（AboutUpdatePanel + UpdateManager）：检查更新、后台下载 / 安装新版本、托盘通知、三个更新开关与其他软件共用同一套代码，不再单独维护。" },
+                new ChangelogItem { Text = "· 更新开关改存 config\\update-options.json（首次启动默认全部开启）；检查 / 下载 / 通知日志通过 UpdateLogHub 写入运行日志；删除原 NetScan 自带的更新实现。" },
+                new ChangelogItem { Text = "· 界面与交互保持不变：关于页仍显示应用图标、版本与发布日期、检查更新 / 下载或安装 / 更新内容展开收起、三个更新开关。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.4.1", Date = "2026-12-28", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 修正侧边栏“搜索页面”输入框文字显示不全：去掉固定高度，占位文字与输入内容按控件自身高度完整显示，不再被裁切。" },
+                new ChangelogItem { Text = "· 仓库已设为公开，检查更新直接匿名访问 GitHub Releases，无需任何访问令牌：移除“关于”页的 GitHub 访问令牌输入框，更新源说明改为“公开仓库匿名检查，无需令牌”；404、401/403、匿名访问达到每小时 60 次上限分别给出明确的失败原因。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.4.0", Date = "2026-12-28", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 侧边栏末项由“更新记录”改为“关于”：页面顶部为“关于”标题，下方显示应用图标、软件名与当前版本（版本号读程序集元数据，改 csproj 即生效）、当前版本发布日期。" },
+                new ChangelogItem { Text = "· 新增“应用更新”：点击“检查更新”联网读取 GitHub Releases 上 NetScan 的最新发布版本，在“应用更新”下方直接显示“发现新版本 vX（发布日期）”或“已是最新版本”；发现新版本时可点击“下载新版本”在浏览器打开发布页面。" },
+                new ChangelogItem { Text = "· 新增“更新内容”：可展开 / 收起（默认展开），按版本倒序列出每个版本改了什么，每条版本标注发布日期。" },
+                new ChangelogItem { Text = "· 更新选项（与 DeskBox 同款开关，持久化到 config\\settings.json）：自动检查（启动后自动检查一次，发现新版本时通知）；自动下载更新（发现新版本后在后台流式下载发布里附带的 NetScan 安装包，完成后提醒安装；按流量计费的网络不会自动下载，可手动点击下载）；显示更新通知（发现新版本或下载完成时用系统托盘通知提醒，点击通知打开发布页或启动安装包，同一版本只提醒一次）。" },
+                new ChangelogItem { Text = "· “下载新版本”按钮随状态变化：有安装资产时显示下载进度并在下载完成后变为“安装新版本”；发布未附带安装资产时打开浏览器发布页面。" },
+                new ChangelogItem { Text = "· 侧边栏新增“搜索页面”输入框：按页面名称或关键词（如 ping、tcp、日志、版本）过滤左侧导航项，未匹配的导航项隐藏，命中的文字高亮；无匹配时显示“没有匹配的页面”，回车进入第一个匹配页，Esc 清空；侧边栏收起时搜索框自动隐藏。" },
+                new ChangelogItem { Text = "· 检查更新在后台异步执行（HttpClient + 取消令牌），不阻塞界面；结果同时写入运行日志（成功 INFO、失败 WARN）；公开仓库匿名检查，无需令牌。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.3.2", Date = "2026-12-24", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 修正默认主题：无配置文件的新机器上由“跟随系统”改为“深色”，与项目界面规范一致；已有 config\\settings.json 的用户不受影响。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.3.1", Date = "2026-12-24", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 更换为对应应用图标：exe 文件、主窗口标题栏与任务栏图标同步更新。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.3.0", Date = "2026-12-24", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 运行日志关键字筛选命中高亮：命中的文字使用浅色模式黄底深字、深色模式暗黄底亮黄字，一条日志内多处命中全部高亮，按关键字切段渲染（TextBlock + Run），不破坏日志等级配色；关键字变化时重新着色，新进日志按当前关键字高亮。" },
+                new ChangelogItem { Text = "· 四款上位工具抽出公共 WPF 类库 000_Shared\\Tools.Wpf.Common：日志条目、Serilog 文件日志服务、日志关键字高亮控件、滚轮优先滚动行为、深/浅主题色板统一由公共库提供，同类功能只维护一处。" },
+                new ChangelogItem { Text = "· 关键字过滤统一去除首尾空格后再匹配，与高亮逻辑保持一致。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.2.1", Date = "2026-12-24", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 修复运行日志页“日志目录”输入框默认为空的问题：现在始终显示当前实际生效的日志目录（默认即软件所在目录），恢复默认后同样回显默认目录路径。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.2.0", Date = "2026-12-24", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 运行日志新增筛选：DEBUG / INFO / WARN / ERROR 等级多选，快捷组合（全部等级 / INFO 及以上 / 警告与错误 / 仅错误 / 自定义），按时间、等级、内容关键字包含匹配（不区分大小写）；筛选条件自动保存到 config\\settings.json，下次启动保持。" },
+                new ChangelogItem { Text = "· 更新记录为每个版本标注发布日期。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.1.1", Date = "2026-12-24", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 修复 UDP 扫描 1-65535 等大范围时界面无响应：UDP“开放或过滤”端口默认只统计数量、不逐条加入列表和日志；需要查看时可在端口扫描页勾选“显示开放或过滤”，最多列出前 2000 个。" },
+                new ChangelogItem { Text = "· 扫描结果改为整体批量替换集合、一次刷新界面；仅对确认开放的端口逐条记录日志，避免海量结果导致界面卡死和日志文件暴涨。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.1.0", Date = "2026-12-24", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 新增 UDP 端口扫描：端口扫描页可选择 TCP 或 UDP 协议；UDP 采用空数据报探测，收到 UDP 应答判定为“开放”，收到 ICMP 端口不可达判定为“关闭”，超时无应答判定为“开放或过滤”。" },
+                new ChangelogItem { Text = "· 常用端口预设随协议切换（UDP 内置 DNS、DHCP、NTP、SNMP、mDNS、EtherNet/IP 2222、PROFINET、BACnet/IP 等常用端口），服务名库补充 UDP 服务；结果列表增加“说明”列并展示 UDP 统计（确认开放 / 开放或过滤 / 关闭）。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.0.3", Date = "2026-12-24", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 修复滚轮跟随鼠标滚动：页面高度贴合 NavigationView 内容视口，避免外层页面抢走滚轮；鼠标停在活跃设备列表、开放端口列表或运行日志时，滚轮直接滚动当前控件，滚到顶部 / 底部边界后再冒泡给外层。" },
+                new ChangelogItem { Text = "· 更新记录页当时改为页面内 ScrollViewer 并禁用横向滚动，长文本自动换行完整显示；现随版本页并入“关于”页的“更新内容”区域。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.0.2", Date = "2026-12-24", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 修复启动或切换页面时提示“在 System.Windows.Markup.StaticResourceHolder 上提供值时引发了异常”：移除引用不存在资源 ScrollViewerStyle 的全局样式，页面 ScrollViewer 直接挂载滚轮附加行为。" },
+                new ChangelogItem { Text = "· 修复关闭程序时偶发“Could not get window handle”未处理异常：主题服务记录系统主题监听状态，关闭窗口时仅解除已建立的监听并安全处理句柄已销毁的情况。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.0.1", Date = "2026-12-24", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 界面规范完善：界面支持深色 / 浅色 / 跟随系统三种主题，可在标题栏切换并持久化（当前规范为默认深色）。" },
+                new ChangelogItem { Text = "· 应用图标接入：窗口标题栏、任务栏与 exe 使用 Assets\\app.ico，可用同名图标文件直接替换。" },
+                new ChangelogItem { Text = "· 滚轮跟随鼠标：鼠标停在活跃设备列表、开放端口列表或运行日志等可滚动区域上时，滚轮先滚动该区域，滚到边界后再滚外层。" },
+                new ChangelogItem { Text = "· 底部状态栏左侧最新日志按 DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红着色；设备发现、端口扫描页补齐页面标题与一行说明。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.0.0", Date = "2026-12-24", Type = "框架更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 扫描性能优化：将活跃 IP 扫描拆分为“ICMP Ping 阶段 + ARP 补充探测阶段”，Ping 默认超时由 800 ms 调整为 300 ms，默认并发由 64 提升至 128；Ping 无响应地址改为用独立工作线程并发执行 SendARP（最多 256 个），不再阻塞线程池。" },
+                new ChangelogItem { Text = "· 扫描过程按阶段显示状态：Ping 探测 → 解析 MAC/主机名 → ARP 补充探测 → 解析新设备信息，/24 网段扫描速度明显提升；大网段开启 ARP 补充探测时日志会给出耗时提示。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.0.0.0", Date = "2026-12-24", Type = "初版发布",
+            Items =
+            [
+                new ChangelogItem { Text = "· 设备发现：枚举本机已启用的 IPv4 网卡，自动计算网段、可用主机范围与主机数量；支持刷新网卡，默认优先选择带网关的物理网卡。" },
+                new ChangelogItem { Text = "· 活跃 IP 扫描：在所选网卡对应的网段内并发发送 ICMP Ping，实时显示扫描进度与活跃设备数量；支持 ARP 补充探测（可发现禁 ping 设备）、反向解析主机名，并显示 IP、MAC、延迟、探测方式。" },
+                new ChangelogItem { Text = "· 端口扫描：选中活跃设备后进入端口扫描页，使用 TCP connect 探测开放端口；内置常用端口（含 S7 102、Modbus TCP 502、EtherNet/IP 44818、OPC UA 4840 等工业端口）、1-1024、1-65535 以及自定义端口列表（支持 80,443,8000-8100 形式）。" },
+                new ChangelogItem { Text = "· 结果展示：开放端口列表显示端口、服务名、协议、状态、连接耗时；扫描过程显示进度与已发现数量，支持随时停止与清空结果。" },
+                new ChangelogItem { Text = "· 日志功能：DEBUG（灰）/ INFO（浅色）/ WARN（黄）/ ERROR（红）四级着色，最新日志在底部并自动滚动；Serilog 按天滚动落盘，默认存软件所在目录，可在“运行日志”页单独设置存储目录并持久化。" },
+                new ChangelogItem { Text = "· 界面主题：使用 WPF-UI 的 FluentWindow 与 NavigationView，支持深色 / 浅色 / 跟随系统三种模式，标题栏即时切换并持久化；按钮、输入框、下拉框、复选框统一 26px 高度并保留间距。" },
+                new ChangelogItem { Text = "· 技术栈：.NET 10 / C# / WPF / MVVM（CommunityToolkit.Mvvm）/ 依赖注入（Microsoft.Extensions.DependencyInjection）/ WPF-UI 4.3.0 / Serilog 4.4.2；网络探测使用 .NET 内置 Ping、TcpClient 与 Windows iphlpapi!SendARP。" },
+            ]
+        },
+    ];
+}
+

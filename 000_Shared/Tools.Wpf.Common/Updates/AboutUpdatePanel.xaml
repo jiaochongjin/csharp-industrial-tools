@@ -6,7 +6,7 @@
              FontFamily="Microsoft YaHei UI"
              FontSize="13"
              UseLayoutRounding="True">
-    <!-- ===== 应用更新（公共控件）：更新状态、检查 / 下载 / 折叠按钮、检查结果、三个更新开关 ===== -->
+    <!-- ===== 应用更新（公共控件）：更新状态、检查 / 下载 / 更新内容弹窗按钮、检查结果、折叠的更新选项 ===== -->
     <Border Style="{StaticResource CardStyle}" VerticalAlignment="Top">
         <StackPanel>
             <Grid>
@@ -52,10 +52,11 @@
                             Command="{Binding DownloadOrInstallCommand}"
                             MinWidth="88"
                             ToolTip="已下载时启动新版本安装包；否则下载发布资产，没有资产时打开浏览器发布页面" />
-                    <Button Content="{Binding UpdateNotesToggleText}"
-                            Command="{Binding ToggleUpdateNotesCommand}"
+                    <Button x:Name="ChangelogButton"
+                            Content="更新内容"
                             Margin="0"
-                            ToolTip="展开 / 收起各版本更新内容" />
+                            Click="OnChangelogButtonClick"
+                            ToolTip="打开弹窗，选择不同版本查看更新内容" />
                 </StackPanel>
             </Grid>
 
@@ -79,86 +80,100 @@
                 </StackPanel>
             </Border>
 
-            <!-- 更新选项：自动检查 / 自动下载更新 / 显示更新通知（持久化到 config\update-options.json） -->
-            <Border BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Margin="0,12,0,0" Padding="0,4,0,0">
-                <StackPanel>
-                    <Grid Margin="0,2,0,2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock Text="自动检查"
-                                       Foreground="{DynamicResource Brush.Text}"
-                                       FontSize="13"
-                                       FontWeight="SemiBold" />
-                            <TextBlock Text="启动后自动检查一次，发现新版本时通知你"
-                                       Foreground="{DynamicResource Brush.Sub}"
-                                       FontSize="12"
-                                       TextWrapping="Wrap"
-                                       Margin="0,2,12,0" />
-                        </StackPanel>
-                        <ui:ToggleSwitch Grid.Column="1"
-                                         IsChecked="{Binding AutoCheckOnStartup, Mode=TwoWay}"
-                                         OnContent=""
-                                         OffContent=""
-                                         VerticalAlignment="Center"
-                                         AutomationProperties.Name="自动检查" />
-                    </Grid>
+            <!-- 更新选项（默认折叠在“应用更新”卡片内）：自动检查 / 自动下载更新 / 显示更新通知，持久化到 config\update-options.json -->
+            <Expander x:Name="OptionsExpander"
+                      IsExpanded="False"
+                      BorderThickness="0"
+                      Background="Transparent"
+                      Foreground="{DynamicResource Brush.Text}"
+                      Margin="0,8,0,0"
+                      Padding="0">
+                <Expander.Header>
+                    <TextBlock Foreground="{DynamicResource Brush.Sub}" FontSize="12">
+                        <Run Text="更新选项" FontWeight="SemiBold" />
+                        <Run Text="　自动检查 / 自动下载更新 / 显示更新通知" />
+                    </TextBlock>
+                </Expander.Header>
+                <Border BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Margin="0,8,0,0" Padding="0,4,0,0">
+                    <StackPanel>
+                        <Grid Margin="0,2,0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="自动检查"
+                                           Foreground="{DynamicResource Brush.Text}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Text="启动后自动检查一次，发现新版本时通知你"
+                                           Foreground="{DynamicResource Brush.Sub}"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,12,0" />
+                            </StackPanel>
+                            <ui:ToggleSwitch Grid.Column="1"
+                                             IsChecked="{Binding AutoCheckOnStartup, Mode=TwoWay}"
+                                             OnContent=""
+                                             OffContent=""
+                                             VerticalAlignment="Center"
+                                             AutomationProperties.Name="自动检查" />
+                        </Grid>
 
-                    <Border BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Margin="0,6,0,0" />
+                        <Border BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Margin="0,6,0,0" />
 
-                    <Grid Margin="0,8,0,2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock Text="自动下载更新"
-                                       Foreground="{DynamicResource Brush.Text}"
-                                       FontSize="13"
-                                       FontWeight="SemiBold" />
-                            <TextBlock Text="发现新版本后在后台自动下载，完成后提醒你安装；按流量计费的网络不会自动下载"
-                                       Foreground="{DynamicResource Brush.Sub}"
-                                       FontSize="12"
-                                       TextWrapping="Wrap"
-                                       Margin="0,2,12,0" />
-                        </StackPanel>
-                        <ui:ToggleSwitch Grid.Column="1"
-                                         IsChecked="{Binding AutoDownloadUpdate, Mode=TwoWay}"
-                                         OnContent=""
-                                         OffContent=""
-                                         VerticalAlignment="Center"
-                                         AutomationProperties.Name="自动下载更新" />
-                    </Grid>
+                        <Grid Margin="0,8,0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="自动下载更新"
+                                           Foreground="{DynamicResource Brush.Text}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Text="发现新版本后在后台自动下载，完成后提醒你安装；按流量计费的网络不会自动下载"
+                                           Foreground="{DynamicResource Brush.Sub}"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,12,0" />
+                            </StackPanel>
+                            <ui:ToggleSwitch Grid.Column="1"
+                                             IsChecked="{Binding AutoDownloadUpdate, Mode=TwoWay}"
+                                             OnContent=""
+                                             OffContent=""
+                                             VerticalAlignment="Center"
+                                             AutomationProperties.Name="自动下载更新" />
+                        </Grid>
 
-                    <Border BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Margin="0,6,0,0" />
+                        <Border BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Margin="0,6,0,0" />
 
-                    <Grid Margin="0,8,0,2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock Text="显示更新通知"
-                                       Foreground="{DynamicResource Brush.Text}"
-                                       FontSize="13"
-                                       FontWeight="SemiBold" />
-                            <TextBlock Text="发现新版本或下载完成时通过系统通知提醒"
-                                       Foreground="{DynamicResource Brush.Sub}"
-                                       FontSize="12"
-                                       TextWrapping="Wrap"
-                                       Margin="0,2,12,0" />
-                        </StackPanel>
-                        <ui:ToggleSwitch Grid.Column="1"
-                                         IsChecked="{Binding ShowUpdateNotification, Mode=TwoWay}"
-                                         OnContent=""
-                                         OffContent=""
-                                         VerticalAlignment="Center"
-                                         AutomationProperties.Name="显示更新通知" />
-                    </Grid>
-                </StackPanel>
-            </Border>
+                        <Grid Margin="0,8,0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="显示更新通知"
+                                           Foreground="{DynamicResource Brush.Text}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Text="发现新版本或下载完成时通过系统通知提醒"
+                                           Foreground="{DynamicResource Brush.Sub}"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,12,0" />
+                            </StackPanel>
+                            <ui:ToggleSwitch Grid.Column="1"
+                                             IsChecked="{Binding ShowUpdateNotification, Mode=TwoWay}"
+                                             OnContent=""
+                                             OffContent=""
+                                             VerticalAlignment="Center"
+                                             AutomationProperties.Name="显示更新通知" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </Expander>
         </StackPanel>
     </Border>
 </UserControl>

@@ -58,8 +58,6 @@ public partial class MainWindow : FluentWindow
                 RootNavigation.Navigate(typeof(DiscoveryPage));
             }
 
-            // 勾选“自动检查”时，窗口出来后后台检查一次更新（不阻塞界面）
-            _ = _viewModel.RunStartupAutoCheckAsync();
         };
         Closed += (_, _) =>
         {

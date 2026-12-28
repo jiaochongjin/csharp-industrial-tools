@@ -44,7 +44,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>EcatTest EtherCAT 测试工具</h1>
-  <div class="sub">版本 v1.0.0.1 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
+  <div class="sub">版本 v1.0.2.0 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
   <div><span class="tag">SOEM 1.4.0 主站</span><span class="tag">网口可选</span><span class="tag">从站扫描</span><span class="tag">状态切换</span><span class="tag">SDO 读写</span><span class="tag">ESI XML 导入</span><span class="tag">PDO 周期收发</span><span class="tag">TX / RX 报文监控</span><span class="tag">PCAP 导出</span><span class="tag">日志筛选与高亮</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -54,7 +54,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>EcatTest.exe</code></td><td>主程序（自包含单文件、约 148 MB，内置 <code>soem_bridge.dll</code>，无需安装 .NET 运行时；运行时在软件目录写入日志、<code>config\</code> 与 <code>esi\</code>）</td></tr>
-    <tr><td><code>EcatTest-src-v1.0.0.1.zip</code></td><td>源码分发包：经典 <code>.sln</code>、<code>000_Shared\Tools.Wpf.Common</code>、<code>EcatTest</code> 主程序与 <code>EcatNative</code> 原生桥接源码（不含 bin / obj / 日志 / 可执行产物）</td></tr>
+    <tr><td><code>EcatTest-src-v1.0.2.0.zip</code></td><td>源码分发包：经典 <code>.sln</code>、<code>000_Shared\Tools.Wpf.Common</code>、<code>EcatTest</code> 主程序与 <code>EcatNative</code> 原生桥接源码（不含 bin / obj / 日志 / 可执行产物）</td></tr>
     <tr><td><code>README.md</code></td><td>分发说明：版本、第三方库、包结构、编译 / 发布命令、运行前提与使用限制</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>soem_bridge.dll</code></td><td>SOEM 1.4.0 原生桥接（x64，预编译），供源码编译输出引用；可由 <code>source\EcatNative</code> 重新编译</td></tr>
@@ -108,25 +108,38 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>日志目录输入框始终回显当前实际生效目录；“当前日志文件”显示完整路径；底部状态栏左侧显示最新一条日志并按等级着色</li>
   </ul></div>
   <div class="card"><h3>界面 / 主题 / 图标</h3><ul>
-    <li>WPF-UI：FluentWindow + 左侧 NavigationView 侧边栏，导航顺序固定为“适配器与扫描 → 从站与 SDO → 过程数据 → 报文监控 → 运行日志 → 更新记录”</li>
+    <li>WPF-UI：FluentWindow + 左侧 NavigationView 侧边栏，导航顺序固定为“适配器与扫描 → 从站与 SDO → 过程数据 → 报文监控 → 运行日志 → 关于”</li>
     <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，即时生效并持久化；首次启动默认深色，仅选择“跟随系统”时才监听系统主题</li>
     <li>同一栏按钮、输入框、下拉框、复选框统一 26 px 高度并保留间距（按钮间距 ≥ 8 px、标签与控件约 6 px、控件组间 12~16 px）；按钮悬停稍浅、按下更深；禁用态文字深浅模式均可读</li>
-    <li>滚轮跟随鼠标：报文列表、从站列表、对象字典树、日志列表、更新记录等可滚动区域优先滚动鼠标下控件，到边界后再交给外层；更新记录页使用页面内滚动并禁用横向滚动、长文本自动换行</li>
+    <li>滚轮跟随鼠标：报文列表、从站列表、对象字典树、日志列表、关于等可滚动区域优先滚动鼠标下控件，到边界后再交给外层；关于页使用页面内滚动并禁用横向滚动、长文本自动换行</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；用同名 <code>app.ico</code> 覆盖后重新编译即可替换</li>
   </ul></div>
-  <div class="card"><h3>版本号与更新记录</h3><ul>
-    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.0.0.1</code>；标题栏、底部状态栏与“更新记录”页均显示版本</li>
-    <li>更新记录按版本倒序、版本号用强调色，每个版本标注发布日期（<code>YYYY-MM-DD</code>），按“框架更新 / 功能新增 / Bug修复”分类列出更新内容</li>
-    <li>更新记录页为页面内 <code>ScrollViewer</code> 滚动并禁用横向滚动，长文本自动换行完整显示</li>
+  <div class="card"><h3>版本号与关于</h3><ul>
+    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.0.2.0</code>；标题栏、底部状态栏与“关于”页均显示版本</li>
+    <li>关于按版本倒序、版本号用强调色，每个版本标注发布日期（<code>YYYY-MM-DD</code>），按“框架更新 / 功能新增 / Bug修复”分类列出更新内容</li>
+    <li>关于页为页面内 <code>ScrollViewer</code> 滚动并禁用横向滚动，长文本自动换行完整显示</li>
   </ul></div>
 </div>
 
+<div class="card"><h3>关于页（应用更新）与侧边栏搜索</h3><ul>
+    <li>侧边栏末项为“关于”：显示应用图标、软件名、当前版本号与发布日期；下方的“应用更新”由公共库 <code>000_Shared\Tools.Wpf.Common</code> 的 <code>AboutUpdatePanel</code> 统一提供（各软件共用同一套实现）</li>
+    <li>应用更新：匿名读取 GitHub Releases 发布列表（公开仓库，无需令牌；按软件对应 tag 前缀过滤本软件发布），支持检查更新、后台下载 / 安装新版本、检查结果写入运行日志；发布附带 exe 资产时可后台下载，流量计费网络不自动下载</li>
+    <li>三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）持久化到 <code>config\update-options.json</code>；发现新版本或下载完成时用系统通知提醒，同一版本只提醒一次</li>
+    <li>侧边栏顶部“搜索页面”输入框：按页面名称或关键词过滤左侧导航项并高亮命中文字，无匹配时提示“没有匹配的页面”，回车进入第一个匹配页，Esc 清空；输入框 MinHeight 34、内容垂直居中，占位文字不被裁切</li>
+  </ul></div>
+<div class="card"><h3>更新内容弹窗与折叠更新选项</h3><ul>
+    <li>“应用更新”卡片提供“检查更新”“下载 / 安装新版本”“更新内容”按钮；点击“更新内容”弹出窗口，顶部下拉框按版本倒序列出所有版本，选择任一版本即可查看该版本的更新内容（版本号、发布日期、类型与具体说明）</li>
+    <li>“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关折叠在“应用更新”卡片内的“更新选项”中，默认收起，点击标题展开 / 收起</li>
+    <li>各版本更新内容统一定义在源码 <code>ChangelogData.cs</code>（公共模型 <code>Tools.Wpf.Common.Updates.ChangelogEntry / ChangelogItem</code>），弹窗由公共库 <code>ChangelogDialog</code> 提供，五款软件共用</li>
+  </ul></div>
 <h2>三、版本记录</h2>
 <div class="card">
   <table>
     <tr><th>版本</th><th>类型</th><th>发布日期</th><th>更新内容</th></tr>
-    <tr><td><code>v1.0.0.1</code></td><td>Bug 更新（当前版本）</td><td>2026-12-25</td><td>修复标题栏“主题”下拉框选中项与下拉列表文字不显示的问题：主题选项绑定的字段由不存在的 <code>DisplayName</code> 改为 <code>Name</code>，并统一 <code>ComboBox</code> / <code>ComboBoxItem</code> 在浅色、深色主题下的文字颜色。</td></tr>
-    <tr><td><code>v1.0.0.0</code></td><td>初版发布</td><td>2026-12-25</td><td>基于 SOEM 1.4.0 将本机网口作为 EtherCAT 主站：网口枚举与选择、从站扫描、状态切换（INIT / PRE-OP / SAFE-OP / OP）、SDO 读写与快捷读取、ESI XML / 文件夹导入与自动匹配、对象字典树、过程数据周期收发（周期 µs 自由输入）、TX / RX 报文监控与解析、PCAP 导出；WPF-UI FluentWindow + NavigationView 六页布局、深色 / 浅色 / 跟随系统主题（默认深色）、日志四级着色与筛选高亮 / 日志目录设置、四段版本号与更新记录页。</td></tr>
+<tr><td><code>v1.0.2.0</code></td><td>功能新增（当前版本）</td><td>2026-12-28</td><td>点击“更新内容”按钮改为弹出窗口：窗口顶部下拉框可选择不同版本，查看各版本的更新内容；三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）折叠到“应用更新”卡片内的“更新选项”中，默认收起。</td></tr>
+<tr><td><code>v1.0.1.0</code></td><td>功能新增</td><td>2026-12-28</td><td>侧边栏末项改为“关于”页（应用图标、软件名、当前版本与发布日期）；新增“应用更新”联网更新（公共库 Tools.Wpf.Common 统一提供：检查更新 / 后台下载安装 / 三个更新开关 / 更新内容，公开仓库匿名检查无需令牌，开关存 config\update-options.json）；新增侧边栏“搜索页面”过滤并高亮命中，回车进入第一个匹配页、Esc 清空。</td></tr>
+    <tr><td><code>v1.0.0.1</code></td><td>Bug 更新</td><td>2026-12-25</td><td>修复标题栏“主题”下拉框选中项与下拉列表文字不显示的问题：主题选项绑定的字段由不存在的 <code>DisplayName</code> 改为 <code>Name</code>，并统一 <code>ComboBox</code> / <code>ComboBoxItem</code> 在浅色、深色主题下的文字颜色。</td></tr>
+    <tr><td><code>v1.0.0.0</code></td><td>初版发布</td><td>2026-12-25</td><td>基于 SOEM 1.4.0 将本机网口作为 EtherCAT 主站：网口枚举与选择、从站扫描、状态切换（INIT / PRE-OP / SAFE-OP / OP）、SDO 读写与快捷读取、ESI XML / 文件夹导入与自动匹配、对象字典树、过程数据周期收发（周期 µs 自由输入）、TX / RX 报文监控与解析、PCAP 导出；WPF-UI FluentWindow + NavigationView 六页布局、深色 / 浅色 / 跟随系统主题（默认深色）、日志四级着色与筛选高亮 / 日志目录设置、四段版本号与关于页。</td></tr>
   </table>
 </div>
 
@@ -141,7 +154,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="box"><b>Pages / ProcessDataPage</b><span>周期设置、周期统计、输出 / 输入十六进制</span></div>
       <div class="box"><b>Pages / FrameMonitorPage</b><span>报文过滤、报文列表、帧详情 / 数据报解析 / 十六进制、PCAP 导出</span></div>
       <div class="box"><b>Pages / LogPage</b><span>日志列表（分级着色 / 关键字高亮 / 自动滚底）、等级筛选、日志目录设置</span></div>
-      <div class="box"><b>Pages / AboutPage</b><span>版本信息、技术栈、更新记录（页面内滚动）</span></div>
+      <div class="box"><b>Pages / AboutPage</b><span>版本信息、技术栈、关于（页面内滚动）</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>数据绑定 · CommunityToolkit.Mvvm 命令 / 属性 · 依赖注入</small></div>
@@ -153,7 +166,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="box"><b>SlaveSdoViewModel</b><span>在线从站与状态切换、SDO 读写与快捷读取、ESI 导入 / 删除、对象字典树与预览</span></div>
       <div class="box"><b>ProcessDataViewModel</b><span>周期校验与预设、周期启停、输出下发 / 清零、输入暂停刷新、统计定时刷新</span></div>
       <div class="box"><b>FrameMonitorViewModel</b><span>监控启停 / 清空、增量拉取前端帧、过滤与自动滚动、选中帧详情、保留条数、PCAP 导出</span></div>
-      <div class="box"><b>LogViewModel · AboutViewModel</b><span>日志筛选 / 高亮 / 持久化、日志目录切换、清空 / 打开目录；版本、技术栈与更新记录</span></div>
+      <div class="box"><b>LogViewModel · AboutViewModel</b><span>日志筛选 / 高亮 / 持久化、日志目录切换、清空 / 打开目录；版本、技术栈与关于</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>通过 Service 接口调用（构造函数依赖注入）</small></div>

@@ -1,7 +1,8 @@
 # EcatTest EtherCAT 测试工具 · 源码分发包
 
-- 版本：v1.0.0.1
-- 发布日期：2026-12-25
+- 版本：v1.0.2.0
+- 发布日期：2026-12-28
+- 关于页与联网更新：侧边栏末项改为“关于”页（应用图标、软件名、当前版本与发布日期）；新增“应用更新”联网更新（公共库 Tools.Wpf.Common 统一提供：检查更新 / 后台下载安装 / 三个更新开关 / 更新内容，公开仓库匿名检查无需令牌，开关存 config\update-options.json）；新增侧边栏“搜索页面”过滤并高亮命中，回车进入第一个匹配页、Esc 清空；点击“更新内容”按钮弹出窗口，可在顶部下拉框选择不同版本查看各版本更新内容；三个更新开关折叠在“应用更新”卡片的“更新选项”中，默认收起。
 - 目标框架：.NET 10（`net10.0-windows`，WPF，x64）
 - 界面库：WPF-UI 4.3.0　MVVM：CommunityToolkit.Mvvm 8.4.2　EtherCAT 主站：SOEM 1.4.0（原生 `soem_bridge.dll`）
 - ESI 解析：Dahlke.EtherCAT.Esi 0.12.1　抓包 / PCAP：SharpPcap 6.3.1　日志：Tools.Wpf.Common + Serilog 4.4.2
@@ -38,7 +39,7 @@ EcatTest-源码分发包/
 
 ## 二、直接运行（免安装）
 
-运行 `EcatTest.exe`（自包含单文件，约 148 MB，无需安装 .NET 运行时）。首次运行会在 exe 同目录生成 `config\`、`esi\` 与 `EcatTest-yyyyMMdd.log`。
+免安装程序位于软件目录下的 `EcatTest-v1.0.2.0\` 文件夹：`EcatTest.exe`（自包含单文件）与运行依赖 `soem_bridge.dll` 同放，双击即用，无需安装 .NET 运行时。首次运行会在 exe 同目录（版本文件夹内）生成 `config\`、`esi\` 与 `EcatTest-yyyyMMdd.log`。整个版本文件夹拷走即可运行。
 
 运行前提：
 
@@ -92,7 +93,7 @@ powershell -ExecutionPolicy Bypass -File .\EcatNative\build_native.ps1 -ZigPath 
 - **过程数据**：按设定周期（µs 自由输入正整数，预设 125 / 250 / 500 / 1000 / 2000 / 5000 / 10000）在后台线程收发过程数据；输出十六进制下发 / 清零；输入十六进制实时刷新（可暂停）；WKC、周期计数、耗时、抖动与错误周期统计。
 - **报文监控**：通过 SOEM 抓帧钩子采集 TX / RX 原始以太网帧，支持仅 EtherCAT、方向、命令过滤，保留条数设置，选中帧查看十六进制与 EtherCAT 数据报解析，导出 PCAP（SharpPcap）。
 - **运行日志**：DEBUG 灰 / INFO 浅 / WARN 黄 / ERROR 红，最新在底部并自动滚动；等级多选、快捷组合、关键字筛选与命中高亮，筛选条件持久化；日志目录可修改、恢复默认、打开目录。
-- **更新记录**：版本号格式 `主版本.框架更新.功能新增.Bug更新`，每个版本标注发布日期。
+- **关于**：版本号格式 `主版本.框架更新.功能新增.Bug更新`，每个版本标注发布日期。
 
 ## 六、使用限制
 

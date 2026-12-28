@@ -1,6 +1,6 @@
 # NetScan 局域网扫描工具 · 源码分发包
 
-- 版本：v1.1.4.1
+- 版本：v1.1.6.0
 - 发布日期：2026-12-28
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
 - 界面库：WPF-UI 4.3.0　MVVM：CommunityToolkit.Mvvm 8.4.2　日志：Serilog 4.4.2
@@ -26,17 +26,17 @@ NetScan-源码分发包/
       ├─ Assets/app.ico, app.png     应用图标（同名覆盖即可替换）
       ├─ Views/                      窗口与页面：设备发现、端口扫描、运行日志、关于
       ├─ ViewModels/                 MainViewModel（界面状态与命令）
-      ├─ Services/                   服务接口定义（含更新检查、更新下载、通知）
+      ├─ Services/                   服务接口定义（日志等服务）
       ├─ Core/                       模型、子网计算、端口目录与端口表达式解析
-      └─ Infrastructure/             扫描、端口探测、网卡枚举、配置、主题、
-                                     联网更新（GitHub Releases）、托盘通知等实现
+      └─ Infrastructure/             扫描、端口探测、网卡枚举、配置、主题等实现
+                                      （联网更新 / 托盘通知由公共库 000_Shared\Tools.Wpf.Common 提供）
 ```
 
 > `NetScan/source/NetScan.csproj` 通过相对路径 `..\..\000_Shared\Tools.Wpf.Common\Tools.Wpf.Common.csproj` 引用公共库，因此 **`000_Shared` 与 `NetScan` 必须保持在同一级目录**，单独拷走 `NetScan` 会编译失败。
 
 ## 二、直接运行（免安装）
 
-使用单独交付的 `NetScan.exe`（自包含单文件，约 75 MB）：双击即用，无需安装 .NET 运行时；首次运行会在 exe 同目录生成 `config\` 与日志文件。
+免安装程序位于软件目录下的 `NetScan-v1.1.6.0\` 文件夹：`NetScan.exe`（自包含单文件，约 75 MB）双击即用，无需安装 .NET 运行时；首次运行会在 exe 同目录（版本文件夹内）生成 `config\` 与日志文件。整个版本文件夹拷走即可运行。
 
 ## 三、源码编译
 
@@ -61,7 +61,8 @@ dotnet publish .\NetScan\source\NetScan.csproj -c Release -r win-x64 --self-cont
 
 | 内容 | 路径 |
 | --- | --- |
-| 配置（主题、日志目录、更新选项等） | `<软件目录>\config\settings.json`（首次运行/首次保存时生成） |
+| 配置（主题、日志目录、日志筛选等） | `<软件目录>\config\settings.json`（首次运行/首次保存时生成） |
+| 应用更新选项（自动检查 / 自动下载更新 / 显示更新通知） | `<软件目录>\config\update-options.json`（公共库统一管理，首次保存时生成） |
 | 已下载的更新安装包 | `%LOCALAPPDATA%\NetScan\updates\v<版本>\` |
 | 运行日志（按天滚动，保留 31 天） | `<软件目录>\NetScan-yyyyMMdd.log`，可在“运行日志”页另设目录 |
 
@@ -75,4 +76,6 @@ dotnet publish .\NetScan\source\NetScan.csproj -c Release -r win-x64 --self-cont
 
 本程序仅用于**已获授权**的本地网络巡检：端口扫描只做 TCP 连接探测，不发送任何应用层数据，不做漏洞利用或口令尝试。扫描范围为所选网卡 IPv4 子网的可用主机地址，最大支持 /16。
 
-联网更新（“关于”页 → 应用更新）读取 GitHub Releases 发布列表：仓库已设为公开，检查更新直接匿名访问，无需任何访问令牌。匿名访问限额为每小时 60 次，超出或接口异常时“检查结果”会给出明确的失败原因；发现新版本且发布附带 `NetScan.exe` 资产时可自动后台下载，按流量计费的网络不自动下载。
+联网更新（“关于”页 → 应用更新）读取 GitHub Releases 发布列表：仓库已设为公开，检查更新直接匿名访问，无需任何访问令牌。匿名访问限额为每小时 60 次，超出或接口异常时“检查结果”会给出明确的失败原因；发现新版本且发布附带 `NetScan.exe` 资产时可自动后台下载，按流量计费的网络不自动下载。该功能由公共库 `000_Shared\Tools.Wpf.Common` 的 `AboutUpdatePanel` / `UpdateManager` 统一提供（与 001 / 002 / 003 / 005 共用同一套实现）。
+
+“关于”页“应用更新”卡片的按钮为“检查更新”“下载 / 安装新版本”“更新内容”：点击“更新内容”弹出窗口，顶部下拉框可选择不同版本查看各版本更新内容；三个更新开关折叠在“更新选项”中，默认收起。上述界面与弹窗由公共库 Updates（AboutUpdatePanel / ChangelogDialog / ChangelogEntry）统一提供。
