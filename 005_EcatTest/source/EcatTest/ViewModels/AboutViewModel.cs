@@ -10,6 +10,12 @@ public sealed class AboutViewModel : ObservableObject
     {
         UpdateRecords =
         [
+            new UpdateRecord("1.0.1.0", "2026-12-28",
+            [
+                new UpdateItem("功能新增", "侧边栏末项由“更新记录”改为“关于”页面：显示应用图标、软件名、当前版本与发布日期。"),
+                new UpdateItem("功能新增", "新增“应用更新”（联网更新，公共库 Tools.Wpf.Common 统一提供）：读取 GitHub Releases 上本软件的最新发布（公开仓库匿名检查，无需令牌），支持检查更新、后台下载 / 安装新版本、检查结果提示并写入运行日志；三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）持久化到 config\\update-options.json。"),
+                new UpdateItem("功能新增", "新增侧边栏“搜索页面”输入框：按页面名称或关键词过滤导航项并高亮命中文字，无匹配时提示“没有匹配的页面”，回车进入第一个匹配页，Esc 清空。")
+            ]),
             new UpdateRecord("1.0.0.1", "2026-12-25",
             [
                 new UpdateItem("Bug修复", "修复标题栏“主题”下拉框选中项与下拉列表文字不显示的问题：主题选项绑定的字段由不存在的 DisplayName 改为 Name，并统一 ComboBox / ComboBoxItem 在浅色、深色主题下的文字颜色。")

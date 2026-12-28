@@ -1,3 +1,6 @@
+using Application = System.Windows.Application;
+using Color = System.Windows.Media.Color;
+using ColorConverter = System.Windows.Media.ColorConverter;
 using System.Windows;
 using System.Windows.Media;
 

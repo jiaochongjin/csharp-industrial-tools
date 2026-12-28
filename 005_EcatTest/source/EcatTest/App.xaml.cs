@@ -1,3 +1,4 @@
+using Tools.Wpf.Common.Updates;
 using System.IO;
 using System.Windows;
 using EcatTest.Core;
@@ -31,6 +32,7 @@ public partial class App : Application
         var settings = new AppSettingsService();
         var logService = new FileLogService("EcatTest", settings.Current.LogDirectory);
         _logService = logService;
+        UpdateLogHub.Sink = logService.Write;
 
         DispatcherUnhandledException += (_, args) =>
         {

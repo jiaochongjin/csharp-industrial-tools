@@ -1,3 +1,4 @@
+using Tools.Wpf.Common.Updates;
 using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using SinsegyeRteManager.Infrastructure;
@@ -27,6 +28,7 @@ public partial class App : Application
 
         var settings = new AppSettingsService();
         _logService = new FileLogService("SinsegyeRte");
+        UpdateLogHub.Sink = _logService.Write;
         DispatcherUnhandledException += (_, args) =>
         {
             _logService.Write(AppLogLevel.Error, "未处理的异常：" + args.Exception);

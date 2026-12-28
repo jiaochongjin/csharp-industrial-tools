@@ -1,3 +1,4 @@
+using Tools.Wpf.Common.Updates;
 using System.Windows;
 using BatchPrinter.Infrastructure;
 using Tools.Wpf.Common.Logging;
@@ -26,6 +27,7 @@ public partial class App : Application
         var settings = new AppSettingsService();
         var logService = new FileLogService("BatchPrinter");
         _logService = logService;
+        UpdateLogHub.Sink = logService.Write;
 
         DispatcherUnhandledException += (_, args) =>
         {

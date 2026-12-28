@@ -1,3 +1,4 @@
+using Tools.Wpf.Common.Behaviors;
 using System.Windows;
 using EcatTest.Services;
 using EcatTest.ViewModels;
@@ -13,6 +14,7 @@ public partial class MainWindow : FluentWindow
     public MainWindow(MainViewModel viewModel, IServiceProvider serviceProvider, IThemeService themeService)
     {
         InitializeComponent();
+        NavSearchHelper.Attach(RootNavigation, NavSearchBox, NavSearchEmptyHint);
 
         _themeService = themeService;
         DataContext = viewModel;

@@ -1,3 +1,4 @@
+using Tools.Wpf.Common.Behaviors;
 using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Input;
@@ -20,6 +21,7 @@ public partial class MainWindow : FluentWindow
     public MainWindow(MainViewModel viewModel, IServiceProvider serviceProvider, IThemeService themeService)
     {
         InitializeComponent();
+        NavSearchHelper.Attach(RootNavigation, NavSearchBox, NavSearchEmptyHint);
         _viewModel = viewModel;
         DataContext = viewModel;
 

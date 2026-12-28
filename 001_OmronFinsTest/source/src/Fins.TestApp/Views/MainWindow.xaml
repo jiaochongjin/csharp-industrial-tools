@@ -2,9 +2,10 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:ctrl="clr-namespace:Tools.Wpf.Common.Controls;assembly=Tools.Wpf.Common"
         xmlns:pages="clr-namespace:Fins.TestApp.Views.Pages"
         xmlns:logging="clr-namespace:Tools.Wpf.Common.Logging;assembly=Tools.Wpf.Common"
-        Title="欧姆龙 FINS 变量测试台 · OmronFinsTest · v1.2.2.3"
+        Title="欧姆龙 FINS 变量测试台 · OmronFinsTest · v1.2.3.0"
         Icon="pack://application:,,,/Assets/app.ico"
         Width="1340" Height="880"
         MinWidth="1120" MinHeight="720"
@@ -27,7 +28,7 @@
         </Grid.RowDefinitions>
 
         <!-- ===== 标题栏：标题 + 主题选择 ===== -->
-        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · OmronFinsTest · v1.2.2.3" Margin="6,0,0,0">
+        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · OmronFinsTest · v1.2.3.0" Margin="6,0,0,0">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
             </ui:TitleBar.Icon>
@@ -122,28 +123,65 @@
                            AlwaysShowHeader="False"
                            Background="Transparent"
                            Foreground="{DynamicResource Brush.Text}">
+            <!-- ===== 侧边栏搜索：按页面名称 / 关键词过滤导航项，命中文字高亮，回车跳转、Esc 清空 ===== -->
+            <ui:NavigationView.PaneHeader>
+                <StackPanel Margin="0,4,0,8"
+                            Visibility="{Binding IsPaneOpen, ElementName=RootNavigation, Converter={StaticResource BoolToVisibility}}">
+                    <ui:TextBox x:Name="NavSearchBox"
+                                PlaceholderText="搜索页面"
+                                ClearButtonEnabled="True"
+                                MinHeight="34"
+                                VerticalContentAlignment="Center"
+                                Margin="0,0,0,0"
+                                ToolTip="输入页面名称或关键词筛选左侧导航；回车进入第一个匹配页，Esc 清空">
+                        <ui:TextBox.Icon>
+                            <ui:SymbolIcon Symbol="Search24" />
+                        </ui:TextBox.Icon>
+                    </ui:TextBox>
+                    <TextBlock x:Name="NavSearchEmptyHint"
+                               Text="没有匹配的页面"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               FontSize="12"
+                               Margin="4,6,0,0"
+                               Visibility="Collapsed" />
+                </StackPanel>
+            </ui:NavigationView.PaneHeader>
             <ui:NavigationView.MenuItems>
-                <ui:NavigationViewItem Content="轴控制"
+                <ui:NavigationViewItem
                                        TargetPageType="{x:Type pages:AxisPage}"
-                                       Icon="{ui:SymbolIcon Symbol=PlugConnected24}" />
-                <ui:NavigationViewItem Content="实时曲线"
+                                       Icon="{ui:SymbolIcon Symbol=PlugConnected24}">
+                    <ctrl:HighlightTextBlock DisplayText="轴控制" Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                                        TargetPageType="{x:Type pages:CurvePage}"
-                                       Icon="{ui:SymbolIcon Symbol=ChartMultiple24}" />
-                <ui:NavigationViewItem Content="变量监视"
+                                       Icon="{ui:SymbolIcon Symbol=ChartMultiple24}">
+                    <ctrl:HighlightTextBlock DisplayText="实时曲线" Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                                        TargetPageType="{x:Type pages:TagsPage}"
-                                       Icon="{ui:SymbolIcon Symbol=List24}" />
-                <ui:NavigationViewItem Content="地址诊断"
+                                       Icon="{ui:SymbolIcon Symbol=List24}">
+                    <ctrl:HighlightTextBlock DisplayText="变量监视" Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                                        TargetPageType="{x:Type pages:ProbePage}"
-                                       Icon="{ui:SymbolIcon Symbol=Search24}" />
-                <ui:NavigationViewItem Content="测试序列"
+                                       Icon="{ui:SymbolIcon Symbol=Search24}">
+                    <ctrl:HighlightTextBlock DisplayText="地址诊断" Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                                        TargetPageType="{x:Type pages:SequencePage}"
-                                       Icon="{ui:SymbolIcon Symbol=Play24}" />
-                <ui:NavigationViewItem Content="运行日志"
+                                       Icon="{ui:SymbolIcon Symbol=Play24}">
+                    <ctrl:HighlightTextBlock DisplayText="测试序列" Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                                        TargetPageType="{x:Type pages:LogPage}"
-                                       Icon="{ui:SymbolIcon Symbol=DocumentText24}" />
-                <ui:NavigationViewItem Content="更新记录"
+                                       Icon="{ui:SymbolIcon Symbol=DocumentText24}">
+                    <ctrl:HighlightTextBlock DisplayText="运行日志" Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem
                                        TargetPageType="{x:Type pages:AboutPage}"
-                                       Icon="{ui:SymbolIcon Symbol=History24}" />
+                                       Icon="{ui:SymbolIcon Symbol=Info24}">
+                    <ctrl:HighlightTextBlock DisplayText="关于" Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
             </ui:NavigationView.MenuItems>
         </ui:NavigationView>
 

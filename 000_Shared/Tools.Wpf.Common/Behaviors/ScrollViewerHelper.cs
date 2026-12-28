@@ -98,7 +98,7 @@ public static class ScrollViewerHelper
     {
         double lineHeight = element switch
         {
-            Control control when control.FontSize > 0 => control.FontSize * 1.8,
+            System.Windows.Controls.Control control when control.FontSize > 0 => control.FontSize * 1.8,
             _ => 13 * 1.8
         };
 

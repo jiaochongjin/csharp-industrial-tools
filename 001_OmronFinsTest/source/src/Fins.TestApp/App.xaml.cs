@@ -1,3 +1,4 @@
+using Tools.Wpf.Common.Updates;
 using System.IO;
 using System.Windows;
 using Fins.Core.Fins;
@@ -24,6 +25,7 @@ public partial class App : Application
         base.OnStartup(e);
 
         _logService = new FileLogService("FinsTest");
+        UpdateLogHub.Sink = _logService.Write;
 
         DispatcherUnhandledException += (_, args) =>
         {
