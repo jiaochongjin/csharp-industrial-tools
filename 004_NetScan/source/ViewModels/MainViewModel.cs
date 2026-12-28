@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -9,6 +10,7 @@ using NetScan.Core.Models;
 using NetScan.Core.Network;
 using Tools.Wpf.Common.Logging;
 using NetScan.Infrastructure.Settings;
+using NetScan.Infrastructure.Update;
 using NetScan.Services;
 
 namespace NetScan.ViewModels;
@@ -33,13 +35,24 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly IAppSettingsService _settings;
     private readonly IThemeService _themeService;
     private readonly IFolderPickerService _folderPicker;
+    private readonly IUpdateChecker _updateChecker;
+    private readonly IUpdateDownloader _updateDownloader;
+    private readonly INotificationService _notification;
 
     private CancellationTokenSource? _hostScanCts;
     private CancellationTokenSource? _portScanCts;
+    private CancellationTokenSource? _updateCts;
+    private CancellationTokenSource? _downloadCts;
     private int _hostScanGeneration;
     private int _portScanGeneration;
     private string _customPortText = "80,443,8000-8100";
     private bool _suppressLogFilter;
+    private string? _updateReleaseUrl;
+    private string? _updateAssetUrl;
+    private string? _updateAssetName;
+    private string _latestVersion = string.Empty;
+    private string? _downloadedUpdatePath;
+    private bool _startupAutoCheckStarted;
 
     public MainViewModel(
         INetworkAdapterService adapterService,
@@ -48,7 +61,10 @@ public sealed partial class MainViewModel : ObservableObject
         IFileLogService logService,
         IAppSettingsService settings,
         IThemeService themeService,
-        IFolderPickerService folderPicker)
+        IFolderPickerService folderPicker,
+        IUpdateChecker updateChecker,
+        IUpdateDownloader updateDownloader,
+        INotificationService notification)
     {
         _adapterService = adapterService;
         _hostScanService = hostScanService;
@@ -57,6 +73,14 @@ public sealed partial class MainViewModel : ObservableObject
         _settings = settings;
         _themeService = themeService;
         _folderPicker = folderPicker;
+        _updateChecker = updateChecker;
+        _updateDownloader = updateDownloader;
+        _notification = notification;
+
+        // 更新相关开关（持久化在 config\settings.json）
+        _autoCheckOnStartup = _settings.Current.AutoCheckOnStartup;
+        _autoDownloadUpdate = _settings.Current.AutoDownloadUpdate;
+        _showUpdateNotification = _settings.Current.ShowUpdateNotification;
 
         ThemeOptions = new[] { new ThemeOption("深色", AppThemeMode.Dark), new ThemeOption("浅色", AppThemeMode.Light), new ThemeOption("跟随系统", AppThemeMode.System) };
         _selectedThemeOption = ThemeOptions.FirstOrDefault(t => t.Mode == _themeService.CurrentMode) ?? ThemeOptions[0];
@@ -113,7 +137,25 @@ public sealed partial class MainViewModel : ObservableObject
 
     public event Action<AppPage>? NavigationRequested;
 
-    public string VersionText { get; } = "1.1.2.1";
+    /// <summary>侧边栏搜索关键字：匹配页面名称与关键词，命中项保留并高亮，未命中项隐藏。</summary>
+    [ObservableProperty]
+    private string _navSearchText = string.Empty;
+
+    /// <summary>当前版本号：读程序集元数据，改 csproj 的 Version 即自动生效，界面不写死。</summary>
+    public string VersionText { get; } = ReadAppVersion();
+
+    /// <summary>当前版本的发布日期（版本升级时同步修改）。</summary>
+    public string VersionDateText { get; } = "2026-12-28";
+
+    /// <summary>带前缀的版本号，如 v1.1.4.0。</summary>
+    public string VersionDisplayText => $"v{VersionText}";
+
+    /// <summary>标题栏文本：软件名 · 英文名 · 版本号。</summary>
+    public string WindowTitle => $"局域网扫描工具 · NetScan · v{VersionText}";
+
+    /// <summary>更新源说明。</summary>
+    public string UpdateSourceText =>
+        $"更新源：GitHub Releases（{_updateChecker.RepositoryText}）· 公开仓库匿名检查，无需令牌";
 
     public IReadOnlyList<PortProtocolOption> PortProtocols { get; }
 
@@ -1172,6 +1214,388 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+// ===== 关于页：联网检查更新 =====
+
+    [ObservableProperty]
+    private string _updateStatusText = "尚未检查更新，点击“检查更新”获取最新发布版本。";
+
+    [ObservableProperty]
+    private string _updateDetailText = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasUpdateDetail;
+
+    [ObservableProperty]
+    private bool _isCheckingUpdate;
+
+    [ObservableProperty]
+    private bool _hasNewVersion;
+
+    [ObservableProperty]
+    private bool _isUpdateNotesExpanded = true;
+
+    [ObservableProperty]
+    private string _updateNotesToggleText = "更新内容 ▴";
+
+    [ObservableProperty]
+    private string _downloadStatusText = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasDownloadStatus;
+
+    [ObservableProperty]
+    private string _updateActionText = "下载新版本";
+
+    [ObservableProperty]
+    private bool _isDownloadingUpdate;
+
+    // ===== 更新开关（持久化到 config\settings.json） =====
+
+    /// <summary>自动检查：启动后自动检查一次更新。</summary>
+    [ObservableProperty]
+    private bool _autoCheckOnStartup;
+
+    /// <summary>自动下载更新：发现新版本后在后台自动下载（按流量计费的网络不自动下载）。</summary>
+    [ObservableProperty]
+    private bool _autoDownloadUpdate;
+
+    /// <summary>显示更新通知：发现新版本或下载完成时通过系统通知提醒。</summary>
+    [ObservableProperty]
+    private bool _showUpdateNotification;
+
+    partial void OnAutoCheckOnStartupChanged(bool value) => SaveUpdateSettings();
+
+    partial void OnAutoDownloadUpdateChanged(bool value) => SaveUpdateSettings();
+
+    partial void OnShowUpdateNotificationChanged(bool value) => SaveUpdateSettings();
+
+    private void SaveUpdateSettings()
+    {
+        AppSettings settings = _settings.Current;
+        settings.AutoCheckOnStartup = AutoCheckOnStartup;
+        settings.AutoDownloadUpdate = AutoDownloadUpdate;
+        settings.ShowUpdateNotification = ShowUpdateNotification;
+        _settings.Save();
+        if (!string.IsNullOrEmpty(_settings.LastError))
+        {
+            AppendLog(AppLogLevel.Warn, "保存更新设置失败：" + _settings.LastError);
+        }
+    }
+
+    partial void OnIsCheckingUpdateChanged(bool value) => CheckUpdateCommand.NotifyCanExecuteChanged();
+
+    partial void OnHasNewVersionChanged(bool value)
+    {
+        OpenReleasePageCommand.NotifyCanExecuteChanged();
+        DownloadOrInstallCommand.NotifyCanExecuteChanged();
+    }
+
+    partial void OnIsDownloadingUpdateChanged(bool value) => DownloadOrInstallCommand.NotifyCanExecuteChanged();
+
+    /// <summary>展开 / 收起“更新内容”（各版本改动列表）。</summary>
+    partial void OnIsUpdateNotesExpandedChanged(bool value) =>
+        UpdateNotesToggleText = value ? "更新内容 ▴" : "更新内容 ▾";
+
+    [RelayCommand]
+    private void ToggleUpdateNotes() => IsUpdateNotesExpanded = !IsUpdateNotesExpanded;
+
+    /// <summary>窗口加载后调用：勾选了“自动检查”时在后台检查一次更新。</summary>
+    public async Task RunStartupAutoCheckAsync()
+    {
+        if (_startupAutoCheckStarted || !AutoCheckOnStartup)
+        {
+            return;
+        }
+
+        _startupAutoCheckStarted = true;
+        AppendLog(AppLogLevel.Info, "已开启“自动检查”，启动后在后台自动检查一次更新");
+        await CheckUpdateAsync();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanCheckUpdate))]
+    private async Task CheckUpdateAsync()
+    {
+        _updateCts?.Cancel();
+        _updateCts?.Dispose();
+        _updateCts = new CancellationTokenSource();
+        CancellationToken token = _updateCts.Token;
+
+        // 新一轮检查：取消上一轮未完成的下载，重置下载状态
+        _downloadCts?.Cancel();
+        _downloadCts?.Dispose();
+        _downloadCts = null;
+        _downloadedUpdatePath = null;
+        IsDownloadingUpdate = false;
+        SetDownloadStatus(string.Empty, "下载新版本");
+
+        IsCheckingUpdate = true;
+        UpdateStatusText = "正在检查最新版本…";
+        SetUpdateDetail(string.Empty);
+        AppendLog(AppLogLevel.Info, $"开始检查更新（当前版本 v{VersionText}），{UpdateSourceText}");
+
+        UpdateCheckResult result;
+        try
+        {
+            result = await _updateChecker.CheckAsync(VersionText, token);
+        }
+        catch (Exception ex)
+        {
+            result = UpdateCheckResult.Fail("检查更新异常：" + ex.Message);
+        }
+        finally
+        {
+            IsCheckingUpdate = false;
+        }
+
+        if (!result.Succeeded)
+        {
+            HasNewVersion = false;
+            _updateReleaseUrl = null;
+            _updateAssetUrl = null;
+            _updateAssetName = null;
+            DownloadOrInstallCommand.NotifyCanExecuteChanged();
+            UpdateStatusText = "检查更新失败";
+            SetUpdateDetail(result.ErrorMessage ?? "未知原因");
+            AppendLog(AppLogLevel.Warn, "检查更新失败：" + (result.ErrorMessage ?? "未知原因"));
+            return;
+        }
+
+        _updateReleaseUrl = result.ReleaseUrl;
+        _updateAssetUrl = result.AssetDownloadUrl;
+        _updateAssetName = result.AssetName;
+        string published = result.PublishedAt?.ToLocalTime().ToString("yyyy-MM-dd") ?? "未知";
+
+        if (result.HasUpdate)
+        {
+            _latestVersion = result.LatestVersion ?? string.Empty;
+            HasNewVersion = true;
+            UpdateStatusText = $"发现新版本 v{_latestVersion}（发布日期：{published}）· 当前版本 v{VersionText}";
+            SetUpdateDetail(string.IsNullOrWhiteSpace(result.Notes)
+                ? "点击“下载新版本”打开 GitHub 发布页面；各版本改动见下方“更新内容”。"
+                : TrimReleaseNotes(result.Notes));
+            AppendLog(AppLogLevel.Info, $"检查到新版本 v{_latestVersion}（发布日期：{published}），当前版本 v{VersionText}");
+            IsUpdateNotesExpanded = true;
+            DownloadOrInstallCommand.NotifyCanExecuteChanged();
+
+            NotifyNewVersionOnce(_latestVersion, published);
+
+            if (AutoDownloadUpdate)
+            {
+                if (!string.IsNullOrWhiteSpace(_updateAssetUrl) && !string.IsNullOrWhiteSpace(_updateAssetName))
+                {
+                    if (MeteredNetworkHelper.IsMeteredConnection())
+                    {
+                        SetDownloadStatus("当前网络按流量计费，已跳过自动下载；需要时请点击“下载新版本”手动下载。", "下载新版本");
+                        AppendLog(AppLogLevel.Info, "当前网络按流量计费，已跳过自动下载更新");
+                    }
+                    else
+                    {
+                        // 后台下载，不阻塞界面；按钮状态与进度同步刷新
+                        await StartUpdateDownloadAsync();
+                    }
+                }
+                else
+                {
+                    SetDownloadStatus("该版本发布未附带可下载的安装包，请点击“下载新版本”打开发布页面手动下载。", "下载新版本");
+                }
+            }
+        }
+        else
+        {
+            HasNewVersion = false;
+            _latestVersion = result.LatestVersion ?? string.Empty;
+            UpdateStatusText = $"已是最新版本 v{VersionText}（检查于 {DateTime.Now:HH:mm:ss}）";
+            SetUpdateDetail($"GitHub 上最新的 NetScan 发布为 v{result.LatestVersion}（发布日期：{published}）。");
+            AppendLog(AppLogLevel.Info, $"已是最新版本 v{VersionText}，GitHub 最新发布 v{result.LatestVersion}");
+        }
+    }
+
+    private bool CanCheckUpdate() => !IsCheckingUpdate;
+
+    /// <summary>发现新版本时弹一次系统通知（同一版本只通知一次，避免每次启动重复打扰）。</summary>
+    private void NotifyNewVersionOnce(string version, string published)
+    {
+        if (!ShowUpdateNotification)
+        {
+            return;
+        }
+
+        if (string.Equals(_settings.Current.LastNotifiedUpdateVersion, version, StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        _settings.Current.LastNotifiedUpdateVersion = version;
+        _settings.Save();
+        _notification.Notify(
+            "发现新版本",
+            $"NetScan v{version} 已发布（{published}），当前版本 v{VersionText}。点击查看更新。",
+            OpenReleasePage);
+    }
+
+    /// <summary>“下载新版本 / 安装新版本”按钮：已下载则启动安装包，否则有安装资产就直接下载，没有就打开浏览器发布页。</summary>
+    [RelayCommand(CanExecute = nameof(CanDownloadOrInstall))]
+    private async Task DownloadOrInstallAsync()
+    {
+        if (!string.IsNullOrEmpty(_downloadedUpdatePath))
+        {
+            InstallDownloadedUpdate();
+            return;
+        }
+
+        if (IsDownloadingUpdate)
+        {
+            return;
+        }
+
+        if (!string.IsNullOrWhiteSpace(_updateAssetUrl) && !string.IsNullOrWhiteSpace(_updateAssetName))
+        {
+            await StartUpdateDownloadAsync();
+        }
+        else
+        {
+            OpenReleasePage();
+        }
+    }
+
+    private bool CanDownloadOrInstall() =>
+        !IsDownloadingUpdate && (HasNewVersion || !string.IsNullOrEmpty(_downloadedUpdatePath));
+
+    private async Task StartUpdateDownloadAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_updateAssetUrl) || string.IsNullOrWhiteSpace(_updateAssetName))
+        {
+            return;
+        }
+
+        string version = _latestVersion;
+        string assetName = _updateAssetName;
+        string assetUrl = _updateAssetUrl;
+
+        _downloadCts?.Cancel();
+        _downloadCts?.Dispose();
+        _downloadCts = new CancellationTokenSource();
+        CancellationToken cancellationToken = _downloadCts.Token;
+
+        IsDownloadingUpdate = true;
+        SetDownloadStatus($"正在后台下载 v{version}（{assetName}）… 0%", "正在下载 0%");
+        AppendLog(AppLogLevel.Info, $"开始在后台下载新版本 v{version}：{assetName}");
+
+        var progress = new Progress<double>(percent =>
+        {
+            string percentText = percent >= 0 ? $" {percent:0}%" : string.Empty;
+            SetDownloadStatus($"正在后台下载 v{version}（{assetName}）…{percentText}", $"正在下载{percentText}");
+        });
+
+        UpdateDownloadResult result;
+        try
+        {
+            result = await _updateDownloader.DownloadAsync(version, assetName, assetUrl, progress, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            result = UpdateDownloadResult.Fail("下载异常：" + ex.Message);
+        }
+        finally
+        {
+            IsDownloadingUpdate = false;
+        }
+
+        if (result.Succeeded && !string.IsNullOrEmpty(result.FilePath))
+        {
+            _downloadedUpdatePath = result.FilePath;
+            SetDownloadStatus($"新版本 v{version} 已下载完成：{result.FilePath}", "安装新版本");
+            DownloadOrInstallCommand.NotifyCanExecuteChanged();
+            AppendLog(AppLogLevel.Info, $"新版本 v{version} 下载完成：{result.FilePath}");
+
+            if (ShowUpdateNotification)
+            {
+                _notification.Notify("更新下载完成", $"NetScan v{version} 已下载完成，点击安装。", InstallDownloadedUpdate);
+            }
+        }
+        else
+        {
+            SetDownloadStatus("后台下载失败：" + (result.ErrorMessage ?? "未知原因") + "；可点击“下载新版本”到发布页面手动下载。", "下载新版本");
+            AppendLog(AppLogLevel.Warn, "后台下载失败：" + (result.ErrorMessage ?? "未知原因"));
+        }
+    }
+
+    private void InstallDownloadedUpdate()
+    {
+        if (string.IsNullOrEmpty(_downloadedUpdatePath))
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(_downloadedUpdatePath) { UseShellExecute = true });
+            AppendLog(AppLogLevel.Info, "已启动新版本安装包：" + _downloadedUpdatePath);
+        }
+        catch (Exception ex)
+        {
+            AppendLog(AppLogLevel.Error, "启动新版本安装包失败：" + ex.Message);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanOpenReleasePage))]
+    private void OpenReleasePage()
+    {
+        if (string.IsNullOrWhiteSpace(_updateReleaseUrl))
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo(_updateReleaseUrl) { UseShellExecute = true });
+            AppendLog(AppLogLevel.Info, "已在浏览器打开新版本发布页面：" + _updateReleaseUrl);
+        }
+        catch (Exception ex)
+        {
+            AppendLog(AppLogLevel.Error, "打开发布页面失败：" + ex.Message);
+        }
+    }
+
+    private bool CanOpenReleasePage() => HasNewVersion && !string.IsNullOrWhiteSpace(_updateReleaseUrl);
+
+    private void SetUpdateDetail(string text)
+    {
+        UpdateDetailText = text;
+        HasUpdateDetail = !string.IsNullOrWhiteSpace(text);
+    }
+
+    private void SetDownloadStatus(string text, string actionText)
+    {
+        DownloadStatusText = text ?? string.Empty;
+        HasDownloadStatus = !string.IsNullOrWhiteSpace(text);
+        UpdateActionText = actionText;
+    }
+
+    /// <summary>发布说明过长时截断，避免卡片撑爆；完整说明在浏览器发布页里看。</summary>
+    private static string TrimReleaseNotes(string notes)
+    {
+        string text = notes.Trim();
+        const int maxLength = 400;
+        return text.Length <= maxLength
+            ? "发布说明：" + text
+            : "发布说明：" + text[..maxLength] + "…（完整说明请点击“下载新版本”在浏览器查看）";
+    }
+
+    private static string ReadAppVersion()
+    {
+        Assembly assembly = typeof(MainViewModel).Assembly;
+        string? informational = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (!string.IsNullOrWhiteSpace(informational))
+        {
+            int plusIndex = informational.IndexOf('+');
+            return plusIndex > 0 ? informational[..plusIndex] : informational;
+        }
+
+        Version? version = assembly.GetName().Version;
+        return version is null ? "0.0.0.0" : $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
+    }
+
     // ===== 状态与辅助 =====
 
     public void Shutdown()
@@ -1180,10 +1604,16 @@ public sealed partial class MainViewModel : ObservableObject
         _portScanGeneration++;
         _hostScanCts?.Cancel();
         _portScanCts?.Cancel();
+        _updateCts?.Cancel();
+        _downloadCts?.Cancel();
         _hostScanCts?.Dispose();
         _portScanCts?.Dispose();
+        _updateCts?.Dispose();
+        _downloadCts?.Dispose();
         _hostScanCts = null;
         _portScanCts = null;
+        _updateCts = null;
+        _downloadCts = null;
     }
 
     private void UpdateCommandStates()

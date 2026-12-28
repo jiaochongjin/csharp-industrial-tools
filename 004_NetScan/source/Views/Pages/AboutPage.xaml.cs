@@ -1,11 +1,13 @@
 using System.Windows.Controls;
+using NetScan.ViewModels;
 
 namespace NetScan.Views.Pages;
 
 public partial class AboutPage : Page
 {
-    public AboutPage()
+    public AboutPage(MainViewModel viewModel)
     {
         InitializeComponent();
+        DataContext = viewModel;
     }
 }

@@ -1,7 +1,7 @@
 # NetScan 局域网扫描工具 · 源码分发包
 
-- 版本：v1.1.3.2
-- 发布日期：2026-12-24
+- 版本：v1.1.4.1
+- 发布日期：2026-12-28
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
 - 界面库：WPF-UI 4.3.0　MVVM：CommunityToolkit.Mvvm 8.4.2　日志：Serilog 4.4.2
 
@@ -9,65 +9,70 @@
 
 ```text
 NetScan-源码分发包/
-├─ NetScan.sln                       解决方案（含 2 个项目，VS 双击即可打开）
 ├─ README.md                         本文件
 ├─ 000_Shared/
 │  └─ Tools.Wpf.Common/              公共库（多软件共用）
 │     ├─ Behaviors/ScrollViewerHelper.cs        滚轮优先滚动鼠标下的控件
-│     ├─ Controls/HighlightTextBlock.cs         日志关键字命中高亮
+│     ├─ Controls/HighlightTextBlock.cs         日志/导航关键字命中高亮
 │     ├─ Logging/FileLogService.cs              按天滚动文件日志
 │     ├─ Logging/LogEntry.cs                    日志条目模型
 │     └─ Themes/CommonThemePalette.cs           公共主题色
-└─ 004_NetScan/
-   ├─ source/                        主程序工程（MVVM 分层）
-   │  ├─ NetScan.csproj
-   │  ├─ App.xaml / App.xaml.cs      启动、依赖注入、主题初始化
-   │  ├─ Assets/app.ico, app.png     应用图标（同名覆盖即可替换）
-   │  ├─ Views/                      窗口与页面：设备发现、端口扫描、运行日志、更新记录
-   │  ├─ ViewModels/                 MainViewModel（界面状态与命令）
-   │  ├─ Services/                   服务接口定义
-   │  ├─ Core/                       模型、子网计算、端口目录与端口表达式解析
-   │  └─ Infrastructure/             扫描、端口探测、网卡枚举、配置、主题等实现
-   └─ 软件功能说明.html              功能与使用说明
+└─ NetScan/
+   ├─ 软件功能说明.html               功能与使用说明
+   └─ source/                        主程序工程（MVVM 分层）
+      ├─ NetScan.sln                 解决方案（含主程序 + 公共库 2 个项目，VS 双击即可打开）
+      ├─ NetScan.csproj
+      ├─ App.xaml / App.xaml.cs      启动、依赖注入、主题初始化
+      ├─ Assets/app.ico, app.png     应用图标（同名覆盖即可替换）
+      ├─ Views/                      窗口与页面：设备发现、端口扫描、运行日志、关于
+      ├─ ViewModels/                 MainViewModel（界面状态与命令）
+      ├─ Services/                   服务接口定义（含更新检查、更新下载、通知）
+      ├─ Core/                       模型、子网计算、端口目录与端口表达式解析
+      └─ Infrastructure/             扫描、端口探测、网卡枚举、配置、主题、
+                                     联网更新（GitHub Releases）、托盘通知等实现
 ```
 
-> `004_NetScan/source/NetScan.csproj` 通过相对路径 `..\..\000_Shared\Tools.Wpf.Common\Tools.Wpf.Common.csproj` 引用公共库，因此 **`000_Shared` 与 `004_NetScan` 必须保持在同一级目录**，单独拷走 `004_NetScan` 会编译失败。
+> `NetScan/source/NetScan.csproj` 通过相对路径 `..\..\000_Shared\Tools.Wpf.Common\Tools.Wpf.Common.csproj` 引用公共库，因此 **`000_Shared` 与 `NetScan` 必须保持在同一级目录**，单独拷走 `NetScan` 会编译失败。
 
 ## 二、直接运行（免安装）
 
-使用分发包中的 `NetScan.exe`：双击即用，无需安装 .NET 运行时；首次运行会在 exe 同目录生成 `config\` 与日志文件。
+使用单独交付的 `NetScan.exe`（自包含单文件，约 75 MB）：双击即用，无需安装 .NET 运行时；首次运行会在 exe 同目录生成 `config\` 与日志文件。
 
 ## 三、源码编译
 
-环境要求：Windows 10/11 + .NET 10 SDK（`dotnet --version` ≥ 10.0）。
+环境要求：Windows 10/11 + .NET 10 SDK（`dotnet --version` ≥ 10.0）。以下命令在解压后的 `NetScan-源码分发包` 目录执行：
 
 ```powershell
 # 还原 + 编译（Release）
-dotnet build .\NetScan.sln -c Release
+dotnet build .\NetScan\source\NetScan.sln -c Release
 
 # 生成免安装单文件版（推荐分发给其它机器）
-dotnet publish .\004_NetScan\source\NetScan.csproj -c Release -r win-x64 --self-contained true `
-  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+dotnet publish .\NetScan\source\NetScan.csproj -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+  -p:EnableCompressionInSingleFile=true -p:DebugType=None
 
 # 生成依赖框架的精简版（目标机需预装 .NET 10 桌面运行时）
-dotnet publish .\004_NetScan\source\NetScan.csproj -c Release -r win-x64 --self-contained false
+dotnet publish .\NetScan\source\NetScan.csproj -c Release -r win-x64 --self-contained false
 ```
 
-编译产物：`004_NetScan\source\bin\Release\net10.0-windows\`。
+编译产物：`NetScan\source\bin\Release\net10.0-windows\`。
 
 ## 四、运行时文件位置
 
 | 内容 | 路径 |
 | --- | --- |
-| 配置（主题、日志目录、扫描参数） | `<软件目录>\config\settings.json` |
+| 配置（主题、日志目录、更新选项等） | `<软件目录>\config\settings.json`（首次运行/首次保存时生成） |
+| 已下载的更新安装包 | `%LOCALAPPDATA%\NetScan\updates\v<版本>\` |
 | 运行日志（按天滚动，保留 31 天） | `<软件目录>\NetScan-yyyyMMdd.log`，可在“运行日志”页另设目录 |
 
 程序不写注册表、不依赖固定安装路径，整个目录拷走即可在其它机器运行。
 
 ## 五、功能说明
 
-见 `004_NetScan\软件功能说明.html`（设备发现、端口扫描、日志筛选与高亮、主题切换、更新记录）。
+见 `NetScan\软件功能说明.html`（设备发现、端口扫描、日志筛选与高亮、主题切换、“关于”页与联网更新）。
 
 ## 六、使用限制
 
 本程序仅用于**已获授权**的本地网络巡检：端口扫描只做 TCP 连接探测，不发送任何应用层数据，不做漏洞利用或口令尝试。扫描范围为所选网卡 IPv4 子网的可用主机地址，最大支持 /16。
+
+联网更新（“关于”页 → 应用更新）读取 GitHub Releases 发布列表：仓库已设为公开，检查更新直接匿名访问，无需任何访问令牌。匿名访问限额为每小时 60 次，超出或接口异常时“检查结果”会给出明确的失败原因；发现新版本且发布附带 `NetScan.exe` 资产时可自动后台下载，按流量计费的网络不自动下载。

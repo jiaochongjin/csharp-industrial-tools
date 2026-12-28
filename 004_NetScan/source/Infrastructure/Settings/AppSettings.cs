@@ -22,4 +22,16 @@ public sealed class AppSettings
 
     /// <summary>日志筛选：关键字（空白表示不过滤）。</summary>
     public string LogFilterKeyword { get; set; } = string.Empty;
+
+    /// <summary>自动检查：启动后自动检查一次更新。</summary>
+    public bool AutoCheckOnStartup { get; set; } = true;
+
+    /// <summary>自动下载更新：发现新版本后在后台自动下载安装包（按流量计费的网络不自动下载）。</summary>
+    public bool AutoDownloadUpdate { get; set; } = true;
+
+    /// <summary>显示更新通知：发现新版本或下载完成时通过系统通知提醒。</summary>
+    public bool ShowUpdateNotification { get; set; } = true;
+
+    /// <summary>上次已弹过“发现新版本”通知的版本号，避免同一版本重复打扰。</summary>
+    public string LastNotifiedUpdateVersion { get; set; } = string.Empty;
 }

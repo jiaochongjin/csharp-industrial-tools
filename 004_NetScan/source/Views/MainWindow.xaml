@@ -3,8 +3,9 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:pages="clr-namespace:NetScan.Views.Pages"
+        xmlns:ctrl="clr-namespace:Tools.Wpf.Common.Controls;assembly=Tools.Wpf.Common"
         xmlns:logging="clr-namespace:Tools.Wpf.Common.Logging;assembly=Tools.Wpf.Common"
-        Title="局域网扫描工具 · NetScan · v1.1.3.1"
+        Title="{Binding WindowTitle}"
         Icon="pack://application:,,,/Assets/app.ico"
         Width="1360" Height="880"
         MinWidth="1160" MinHeight="720"
@@ -25,7 +26,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="局域网扫描工具 · NetScan · v1.1.3.1" Margin="6,0,0,0">
+        <ui:TitleBar Grid.Row="0" Title="{Binding WindowTitle}" Margin="6,0,0,0">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
             </ui:TitleBar.Icon>
@@ -53,19 +54,53 @@
                            AlwaysShowHeader="False"
                            Background="Transparent"
                            Foreground="{DynamicResource Brush.Text}">
+            <!-- ===== 侧边栏搜索：按页面名称 / 关键词过滤导航项，命中文字高亮，回车跳转、Esc 清空 ===== -->
+            <ui:NavigationView.PaneHeader>
+                <StackPanel Margin="0,4,0,8"
+                            Visibility="{Binding IsPaneOpen, ElementName=RootNavigation, Converter={StaticResource BoolToVisibility}}">
+                    <ui:TextBox x:Name="NavSearchBox"
+                                Text="{Binding NavSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                PlaceholderText="搜索页面"
+                                ClearButtonEnabled="True"
+                                MinHeight="34"
+                                VerticalContentAlignment="Center"
+                                Margin="0,0,0,0"
+                                TextChanged="OnNavSearchTextChanged"
+                                KeyDown="OnNavSearchKeyDown"
+                                ToolTip="输入页面名称或关键词筛选左侧导航；回车进入第一个匹配页，Esc 清空">
+                        <ui:TextBox.Icon>
+                            <ui:SymbolIcon Symbol="Search24" />
+                        </ui:TextBox.Icon>
+                    </ui:TextBox>
+                    <TextBlock x:Name="NavSearchEmptyHint"
+                               Text="没有匹配的页面"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               FontSize="12"
+                               Margin="4,6,0,0"
+                               Visibility="Collapsed" />
+                </StackPanel>
+            </ui:NavigationView.PaneHeader>
             <ui:NavigationView.MenuItems>
-                <ui:NavigationViewItem Content="设备发现"
-                                       TargetPageType="{x:Type pages:DiscoveryPage}"
-                                       Icon="{ui:SymbolIcon Symbol=Search24}" />
-                <ui:NavigationViewItem Content="端口扫描"
-                                       TargetPageType="{x:Type pages:PortScanPage}"
-                                       Icon="{ui:SymbolIcon Symbol=PlugConnected24}" />
-                <ui:NavigationViewItem Content="运行日志"
-                                       TargetPageType="{x:Type pages:LogPage}"
-                                       Icon="{ui:SymbolIcon Symbol=DocumentText24}" />
-                <ui:NavigationViewItem Content="更新记录"
-                                       TargetPageType="{x:Type pages:AboutPage}"
-                                       Icon="{ui:SymbolIcon Symbol=History24}" />
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:DiscoveryPage}"
+                                       Icon="{ui:SymbolIcon Symbol=Search24}">
+                    <ctrl:HighlightTextBlock DisplayText="设备发现"
+                                             Keyword="{Binding NavSearchText}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:PortScanPage}"
+                                       Icon="{ui:SymbolIcon Symbol=PlugConnected24}">
+                    <ctrl:HighlightTextBlock DisplayText="端口扫描"
+                                             Keyword="{Binding NavSearchText}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:LogPage}"
+                                       Icon="{ui:SymbolIcon Symbol=DocumentText24}">
+                    <ctrl:HighlightTextBlock DisplayText="运行日志"
+                                             Keyword="{Binding NavSearchText}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:AboutPage}"
+                                       Icon="{ui:SymbolIcon Symbol=Info24}">
+                    <ctrl:HighlightTextBlock DisplayText="关于"
+                                             Keyword="{Binding NavSearchText}" />
+                </ui:NavigationViewItem>
             </ui:NavigationView.MenuItems>
         </ui:NavigationView>
 
