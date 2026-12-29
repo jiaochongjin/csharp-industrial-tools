@@ -1,12 +1,14 @@
 using System.Diagnostics;
 using System.Printing;
+using BatchPrinter.Services;
 
-namespace BatchPrinter.Services;
+namespace BatchPrinter.Infrastructure.Printing;
 
-public static class PrinterService
+/// <summary>Windows 打印机枚举（本机与已连接）与打印机驱动属性窗口。</summary>
+public sealed class PrinterService : IPrinterService
 {
     /// <summary>枚举本机与已连接的打印机。</summary>
-    public static List<string> GetPrinters(out string? defaultPrinter)
+    public IReadOnlyList<string> GetPrinters(out string? defaultPrinter)
     {
         var list = new List<string>();
         defaultPrinter = null;
@@ -23,11 +25,12 @@ public static class PrinterService
         {
             // 打印后台服务未启动等情况返回空列表
         }
+
         return list;
     }
 
     /// <summary>打开 Windows 打印机驱动属性窗口。</summary>
-    public static void OpenPrinterProperties(string printerName)
+    public void OpenPrinterProperties(string printerName)
     {
         Process.Start(new ProcessStartInfo("rundll32.exe", $"printui.dll,PrintUIEntry /p /n \"{printerName}\"")
         {

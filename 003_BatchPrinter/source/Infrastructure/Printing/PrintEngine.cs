@@ -8,41 +8,24 @@ using System.Windows.Documents;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using BatchPrinter.Models;
+using BatchPrinter.Core.Models;
+using BatchPrinter.Core.Printing;
+using BatchPrinter.Services;
 using PDFtoImage;
 using SkiaSharp;
 
-namespace BatchPrinter.Services;
+namespace BatchPrinter.Infrastructure.Printing;
 
 /// <summary>
 /// 打印引擎：PDF 优先使用 PDFtoPrinter（NuGet）把 PDF 原始文件直接送打印机，不转图片；失败时回退 PDFium 渲染后经 XPS 输出；
 /// 图片用 WPF 解码后经 XPS 输出；其他 Office 等格式调用系统关联程序的 printto 动词。
 /// </summary>
-public sealed class PrintEngine
+public sealed class PrintEngine : IPrintEngine
 {
-    public const string SupportedFilter =
-        "支持的文档|*.pdf;*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff;*.doc;*.docx;*.xls;*.xlsx;*.ppt;*.pptx;*.txt|" +
-        "PDF 文档|*.pdf|图片|*.png;*.jpg;*.jpeg;*.bmp;*.tif;*.tiff|Office 文档|*.doc;*.docx;*.xls;*.xlsx;*.ppt;*.pptx|所有文件|*.*";
-
-    public static readonly string[] SupportedExtensions =
-    {
-        ".pdf", ".png", ".jpg", ".jpeg", ".bmp", ".tif", ".tiff",
-        ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".txt"
-    };
-
-    public static bool IsSupported(string path)
-        => SupportedExtensions.Contains(Path.GetExtension(path).ToLowerInvariant());
-
-    public static bool IsPdf(string path)
-        => Path.GetExtension(path).Equals(".pdf", StringComparison.OrdinalIgnoreCase);
-
-    public static bool IsImage(string path)
-        => Path.GetExtension(path).ToLowerInvariant() is ".png" or ".jpg" or ".jpeg" or ".bmp" or ".tif" or ".tiff";
-
     public async Task PrintAsync(string path, string printerName, PrintSettings settings, CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
-        if (IsPdf(path))
+        if (DocumentFormat.IsPdf(path))
         {
             // 默认用成熟库 PDFtoPrinter 直接打印原始 PDF（不转图片）；失败时回退到 PDFium 渲染打印
             if (settings.DirectPdf)
@@ -58,7 +41,7 @@ public sealed class PrintEngine
             await RenderAndPrintPdfAsync(path, printerName, settings, ct).ConfigureAwait(false);
             return;
         }
-        if (IsImage(path)) { await RenderAndPrintImageAsync(path, printerName, settings, ct).ConfigureAwait(false); return; }
+        if (DocumentFormat.IsImage(path)) { await RenderAndPrintImageAsync(path, printerName, settings, ct).ConfigureAwait(false); return; }
         await PrintViaShellAsync(path, printerName, ct).ConfigureAwait(false);
     }
 

@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace BatchPrinter.Infrastructure.Settings;
 
-/// <summary>应用设置读写（config/settings.json），保存主题选择。</summary>
+/// <summary>应用设置读写（config/settings.json），保存主题选择、日志目录与日志筛选状态。</summary>
 public interface IAppSettingsService
 {
     AppSettings Current { get; }

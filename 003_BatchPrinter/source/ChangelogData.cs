@@ -9,7 +9,34 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.7.3.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.7.3.3", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面优化", Text = "对齐最新项目说明的“Apple 风格强化规范”（自 NetScan v1.2.1.0 起的默认落地基线）：页面大标题改为 30px Bold、行高 38，说明文字 13px，页面主边距 28,18,28,26，页头与内容间距 16px。" },
+                new ChangelogItem { Category = "界面优化", Text = "外层主卡片保留 28px 圆角与 24px 内边距，卡片内设置项 / 信息项 / 功能说明改为 18px 圆角、1px 描边的内嵌分组（InsetGroupStyle / InfoStripStyle）；文档列表与日志列表改为 16px 圆角内嵌分组，表头 36px、行高 34px，空状态时折叠列表避免遮住表头。" },
+                new ChangelogItem { Category = "界面优化", Text = "柔和阴影与半透明材质：卡片统一 Shadow.Card（BlurRadius 18、ShadowDepth 4、Direction 270、Performance 渲染；浅色 RGB(24,38,66) 13%，深色黑色 28%）；窗口背景、标题栏 / 状态栏、卡片、内嵌分组使用半透明色，窗口加入两处预着色径向渐变环境光（不使用实时 BlurEffect）；高对比度下关闭 Mica、阴影与环境光，回落系统语义色。" },
+                new ChangelogItem { Category = "界面优化", Text = "三页视觉统一：卡片标题配 32×32 淡蓝图标底座 + 16px 线性 SymbolIcon；文档计数、日志筛选统计、版本号与发布日期改为胶囊标签（PillBadgeStyle）；打印任务页操作区、运行日志页目录工具栏与筛选区、关于页功能说明改为内嵌分组 + 分隔线；打印设置窗口同步半透明标题栏材质。" },
+                new ChangelogItem { Category = "体验优化", Text = "侧边栏与动效性能：导航页启用 NavigationCacheMode=Enabled 复用页面实例；NavigationView 设 Transition=None、TransitionDuration=0，侧边栏宽度 216、搜索框占位统一为“搜索”，折叠时在同一位置显示 36×36 搜索图标按钮，点击展开侧边栏并自动聚焦搜索框（与 Ctrl+F 一致）。" },
+                new ChangelogItem { Category = "可访问性", Text = "页面入场动效调整为 0.30 秒淡入 + 6px 上移，动画期间对页面启用 DPI 对齐的 BitmapCache，动画完成或页面卸载时立即清除缓存并还原变换与透明度，避免快速切页残留与点击卡顿；系统“减少动态效果”时跳过动画。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.7.3.2", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
+            Items =
+            [
+                new ChangelogItem { Category = "架构重构", Text = "按最新项目说明重写分层架构：Core（模型 / 集合 / 文档格式）← Services（IPrintEngine、IBatchPrintService、IDocumentScanService、IReimburseDetector、IPrinterService、IFolderPickerService、IThemeService）← Infrastructure（PrintEngine、BatchPrintService、DocumentScanService、ReimburseDetector、PrinterService、FolderPickerService、Theme、Settings）← ViewModels ← Views。" },
+                new ChangelogItem { Category = "架构重构", Text = "打印流程编排从 ViewModel 下沉到 BatchPrintService（逐项打印、报销识别加倍、文件夹之间插空白分隔页）；报销识别独立为 ReimburseDetector，文件夹扫描独立为 DocumentScanService（后台线程递归扫描，不阻塞界面）；Mvvm 改用成熟开源库 CommunityToolkit.Mvvm 8.4.2。" },
+                new ChangelogItem { Category = "界面优化", Text = "按 Apple 设计风格重写全部界面：深浅两套 Apple 灰阶色板（深色 #18181B / 浅色 #F2F2F5 背景，28px 圆角大卡片、16px 圆角内嵌状态条），主色按钮为实心蓝、危险操作（清空列表 / 停止打印 / 清空日志）为独立 Danger 按钮；页面标题 20 / 卡片标题 15 / 正文 13 / 说明 12 字号阶梯，统一 2px 强调色键盘焦点环。" },
+                new ChangelogItem { Category = "界面优化", Text = "结构重排：打印任务页顶部一张卡片完成文档管理、打印机、报销打印与进度 / 主操作（进度条 + 开始打印 / 停止打印），下方文档列表为主视觉，状态列同时用图标与文字表达（打印中 / 已打印 / 失败），并给出状态图例与空状态引导；运行日志页按等级多选、快捷组合、关键字筛选并高亮命中；关于页版本号与发布日期改为数据绑定。" },
+                new ChangelogItem { Category = "体验优化", Text = "清空 / 移除文档列表、清空日志改为就地提示 + 撤销，不弹阻塞式确认框；添加文件夹扫描期间主按钮与相关操作禁用并显示“正在扫描…”，扫描无结果改为界面提示与日志警告；空列表 / 无打印机等不再弹出消息框。" },
+                new ChangelogItem { Category = "可访问性", Text = "新增页面进入动效（0.34 秒淡入上移，系统关闭动画时自动跳过）、Windows 高对比度模式适配（系统语义色画刷并关闭 Mica）、“减少动态效果”遵循系统设置；Ctrl+F 聚焦页面搜索、Ctrl+1~3 切换功能页，按钮补充快捷键与用途提示。" },
+                new ChangelogItem { Category = "功能优化", Text = "打印进度条按已处理文档数实时推进；批量打印结束后的结果摘要与停止打印行为保持原逻辑；日志目录设置改为持久化到 config\\settings.json（原 config\\log-settings.json），界面集合上限提升到 2000 条并整批刷新降低大量日志时的界面卡顿。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.7.3.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面优化", Text = "按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。" },

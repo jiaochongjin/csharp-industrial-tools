@@ -1,460 +1,728 @@
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
-using System.Text.Json;
+using System.Reflection;
 using System.Windows;
-using System.Windows.Data;
-using System.Windows.Input;
-using System.Windows.Threading;
-using BatchPrinter.Infrastructure;
-using Tools.Wpf.Common.Logging;
+using BatchPrinter.Core.Collections;
+using BatchPrinter.Core.Models;
+using BatchPrinter.Core.Printing;
 using BatchPrinter.Infrastructure.Settings;
-using BatchPrinter.Infrastructure.Theme;
-using BatchPrinter.Models;
-using BatchPrinter.Mvvm;
 using BatchPrinter.Services;
 using BatchPrinter.Views;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Microsoft.Win32;
+using Tools.Wpf.Common.Logging;
 
 namespace BatchPrinter.ViewModels;
 
-public sealed class MainViewModel : ObservableObject
+/// <summary>
+/// 主视图模型：只管界面状态、命令与交互编排；
+/// 文档扫描、批量打印、报销识别、打印机枚举、主题、日志落盘、设置持久化都经 Service 接口调用下层。
+/// </summary>
+public sealed partial class MainViewModel : ObservableObject
 {
-    private readonly PrintEngine _engine = new();
-    private readonly AsyncRelayCommand _printCommand;
+    private const int MaxLogEntries = 2000;
+
+    private readonly IBatchPrintService _batchPrintService;
+    private readonly IPrinterService _printerService;
+    private readonly IDocumentScanService _documentScanService;
     private readonly IFileLogService _logService;
     private readonly IFolderPickerService _folderPicker;
     private readonly IThemeService _themeService;
     private readonly IAppSettingsService _appSettings;
-    private CancellationTokenSource? _cts;
 
-    // 日志筛选状态：默认全部显示，持久化到 config/settings.json
-    private bool _logFilterDebug = true;
-    private bool _logFilterInfo = true;
-    private bool _logFilterWarn = true;
-    private bool _logFilterError = true;
-    private int _selectedLogPresetIndex;
-    private string _logKeyword = string.Empty;
-    private bool _updatingLogFilter;
+    private CancellationTokenSource? _printCts;
+    private CancellationTokenSource? _scanCts;
+    private bool _suppressLogFilter;
+    private List<LogEntry>? _clearedLogsSnapshot;
+    private List<PrintJobItem>? _documentsSnapshot;
 
-    private string? _selectedPrinter;
-    private string _currentProgressText = "就绪";
-    private string _listCountText = "列表中有 0 个文档";
-    private bool _isPrinting;
-    private bool _isReimbursePrint;
-    private string _logDirectoryText = string.Empty;
-    private string _latestLogText = string.Empty;
-    private AppLogLevel _latestLogLevel;
-    private string _statusSummaryText = string.Empty;
-
-    private const int MaxLogLines = 500;
-
-    public MainViewModel(IFileLogService logService, IFolderPickerService folderPicker, IThemeService themeService, IAppSettingsService appSettings)
+    public MainViewModel(
+        IBatchPrintService batchPrintService,
+        IPrinterService printerService,
+        IDocumentScanService documentScanService,
+        IFileLogService logService,
+        IFolderPickerService folderPicker,
+        IThemeService themeService,
+        IAppSettingsService appSettings)
     {
+        _batchPrintService = batchPrintService;
+        _printerService = printerService;
+        _documentScanService = documentScanService;
         _logService = logService;
         _folderPicker = folderPicker;
         _themeService = themeService;
         _appSettings = appSettings;
-        _logDirectoryText = _logService.Directory;
 
-        Printers = new ObservableCollection<string>();
-        Documents = new ObservableCollection<PrintJobItem>();
-        Logs = new ObservableCollection<LogEntry>();
+        ThemeOptions = new[]
+        {
+            new ThemeOption("深色", AppThemeMode.Dark),
+            new ThemeOption("浅色", AppThemeMode.Light),
+            new ThemeOption("跟随系统", AppThemeMode.System)
+        };
+        _selectedThemeOption = ThemeOptions.FirstOrDefault(t => t.Mode == _themeService.CurrentMode) ?? ThemeOptions[^1];
+
+        LogFilterPresets = new[]
+        {
+            new LogFilterPresetOption("全部等级", true, true, true, true),
+            new LogFilterPresetOption("INFO 及以上（隐藏 DEBUG）", false, true, true, true),
+            new LogFilterPresetOption("警告与错误（WARN+ERROR）", false, false, true, true),
+            new LogFilterPresetOption("仅错误（ERROR）", false, false, false, true),
+            new LogFilterPresetOption("自定义", false, false, false, false, IsCustom: true)
+        };
+        AppSettings saved = _appSettings.Current;
+        _isDebugLogEnabled = saved.LogFilterDebug;
+        _isInfoLogEnabled = saved.LogFilterInfo;
+        _isWarnLogEnabled = saved.LogFilterWarn;
+        _isErrorLogEnabled = saved.LogFilterError;
+        _logKeyword = saved.LogKeyword ?? string.Empty;
+        _selectedLogFilterPreset = FindMatchingLogFilterPreset() ?? LogFilterPresets[^1];
+        UpdateLogFilterSummary();
+
+        Settings.PropertyChanged += (_, _) => OnPropertyChanged(nameof(SettingsSummaryText));
         Documents.CollectionChanged += OnDocumentsChanged;
 
-        // 日志筛选：ICollectionView 过滤，只影响界面显示，不删除 Logs、不影响文件落盘与自动滚底
-        AppSettings saved = _appSettings.Current;
-        _logFilterDebug = saved.LogFilterDebug;
-        _logFilterInfo = saved.LogFilterInfo;
-        _logFilterWarn = saved.LogFilterWarn;
-        _logFilterError = saved.LogFilterError;
-        _logKeyword = saved.LogKeyword ?? string.Empty;
-        _selectedLogPresetIndex = saved.LogFilterPreset is >= 0 and <= 3 ? saved.LogFilterPreset : 0;
-        LogsView = CollectionViewSource.GetDefaultView(Logs);
-        LogsView.Filter = FilterLogEntry;
+        LogDirectoryText = _logService.Directory;
+        UpdateLogDirectoryInfo();
 
-        ClearLogsCommand = new RelayCommand(ClearLogs);
-        ClearLogKeywordCommand = new RelayCommand(() => LogKeyword = string.Empty);
-        ApplyLogDirectoryCommand = new RelayCommand(() => ApplyLogDirectoryInput(LogDirectoryText));
-        SelectLogDirectoryCommand = new RelayCommand(SelectLogDirectory);
-        ResetLogDirectoryCommand = new RelayCommand(() => ApplyLogDirectoryInput(_logService.DefaultDirectory, forceDefault: true));
-        OpenLogDirectoryCommand = new RelayCommand(OpenLogDirectory);
+        if (!string.IsNullOrEmpty(_appSettings.LastError))
+        {
+            AppendLog(AppLogLevel.Warn, _appSettings.LastError);
+        }
 
-        AddDocumentsCommand = new RelayCommand(AddDocuments);
-        AddFolderCommand = new RelayCommand(AddFolder);
-        PrinterPropertiesCommand = new RelayCommand(OpenPrinterProperties, () => !string.IsNullOrEmpty(SelectedPrinter));
-        SettingsCommand = new RelayCommand(OpenSettings);
-        _printCommand = new AsyncRelayCommand(PrintAsync, CanPrint);
-        PrintCommand = _printCommand;
-        StopCommand = new RelayCommand(StopPrint, () => IsPrinting);
-        SelectAllCommand = new RelayCommand(() => SetAllSelected(true));
-        UnselectAllCommand = new RelayCommand(() => SetAllSelected(false));
-        RemoveSelectedCommand = new RelayCommand(RemoveSelected);
-        ClearAllCommand = new RelayCommand(ClearAll);
-
-        // 主题初始化由 App 启动时完成，这里只按当前主题选中下拉项（不触发保存）
-        _selectedThemeOption = ThemeOptions.FirstOrDefault(o => o.Mode == _themeService.CurrentMode) ?? ThemeOptions[0];
-
-        AddLog("软件启动。", AppLogLevel.Info);
-        AddLog($"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}），当前文件：{_logService.CurrentFilePath}", AppLogLevel.Debug);
+        AppendLog(AppLogLevel.Info, $"批量打印工具 v{VersionText} 启动。");
+        AppendLog(AppLogLevel.Debug, $"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}），当前文件：{_logService.CurrentFilePath}");
         LoadPrinters();
         UpdateStatusSummary();
     }
 
-    public ObservableCollection<PrintJobItem> Documents { get; }
-    public ObservableCollection<string> Printers { get; }
-    public ObservableCollection<LogEntry> Logs { get; }
+    // ================= 集合与数据 =================
+
+    public ObservableCollection<PrintJobItem> Documents { get; } = new();
+
+    public ObservableCollection<string> Printers { get; } = new();
+
+    public RangeObservableCollection<LogEntry> Logs { get; } = new();
+
+    /// <summary>按当前日志筛选条件过滤后的日志列表（绑定到运行日志页）。</summary>
+    public RangeObservableCollection<LogEntry> VisibleLogs { get; } = new();
+
     public PrintSettings Settings { get; } = new();
 
-    /// <summary>日志列表的筛选视图（等级多选 + 关键字），界面绑定该视图，Logs 集合本身保持完整。</summary>
-    public ICollectionView LogsView { get; }
+    /// <summary>打印设置摘要（份数 / 纸张 / 方向 / 双面），设置变更后即时刷新。</summary>
+    public string SettingsSummaryText => $"份数 {Settings.Copies} · {Settings.PaperSize} · {Settings.OrientationText} · {Settings.Duplex}";
 
-    /// <summary>日志快捷筛选组合：0 全部 / 1 仅警告及以上 / 2 仅错误 / 3 自定义。</summary>
-    public IReadOnlyList<string> LogPresetOptions { get; } = new[] { "全部", "仅警告及以上", "仅错误", "自定义" };
+    // ================= 版本与标题 =================
 
-    public bool LogFilterDebug
+    /// <summary>当前版本号：读程序集元数据，改 csproj 的 Version 即自动生效，界面不写死。</summary>
+    public string VersionText { get; } = ReadAppVersion();
+
+    /// <summary>当前版本的发布日期（版本升级时同步修改）。</summary>
+    public string VersionDateText { get; } = "2026-12-29";
+
+    /// <summary>带前缀的版本号，如 v1.7.3.3。</summary>
+    public string VersionDisplayText => $"v{VersionText}";
+
+    /// <summary>标题栏文本：软件名 · 英文名 · 版本号。</summary>
+    public string WindowTitle => $"批量打印工具 · BatchPrinter · v{VersionText}";
+
+    /// <summary>侧边栏搜索关键字：匹配页面名称与关键词，命中项保留并高亮，未命中项隐藏。</summary>
+    [ObservableProperty]
+    private string _navSearchText = string.Empty;
+
+    // ================= 主题 =================
+
+    public IReadOnlyList<ThemeOption> ThemeOptions { get; }
+
+    [ObservableProperty]
+    private ThemeOption _selectedThemeOption = null!;
+
+    partial void OnSelectedThemeOptionChanged(ThemeOption value)
     {
-        get => _logFilterDebug;
-        set
+        if (value is null)
         {
-            if (!SetProperty(ref _logFilterDebug, value) || _updatingLogFilter)
-            {
-                return;
-            }
-
-            SyncLogPresetFromFilters();
-            RefreshLogsView();
-            SaveLogFilterSettings();
-        }
-    }
-
-    public bool LogFilterInfo
-    {
-        get => _logFilterInfo;
-        set
-        {
-            if (!SetProperty(ref _logFilterInfo, value) || _updatingLogFilter)
-            {
-                return;
-            }
-
-            SyncLogPresetFromFilters();
-            RefreshLogsView();
-            SaveLogFilterSettings();
-        }
-    }
-
-    public bool LogFilterWarn
-    {
-        get => _logFilterWarn;
-        set
-        {
-            if (!SetProperty(ref _logFilterWarn, value) || _updatingLogFilter)
-            {
-                return;
-            }
-
-            SyncLogPresetFromFilters();
-            RefreshLogsView();
-            SaveLogFilterSettings();
-        }
-    }
-
-    public bool LogFilterError
-    {
-        get => _logFilterError;
-        set
-        {
-            if (!SetProperty(ref _logFilterError, value) || _updatingLogFilter)
-            {
-                return;
-            }
-
-            SyncLogPresetFromFilters();
-            RefreshLogsView();
-            SaveLogFilterSettings();
-        }
-    }
-
-    /// <summary>快捷筛选下拉选中项；选择“全部 / 仅警告及以上 / 仅错误”时同步勾选等级复选框。</summary>
-    public int SelectedLogPresetIndex
-    {
-        get => _selectedLogPresetIndex;
-        set
-        {
-            if (!SetProperty(ref _selectedLogPresetIndex, value) || _updatingLogFilter)
-            {
-                return;
-            }
-
-            if (value is >= 0 and <= 2)
-            {
-                ApplyLogPreset(value);
-                return;
-            }
-
-            SaveLogFilterSettings();
-        }
-    }
-
-    /// <summary>日志关键字过滤内容（不区分大小写，即时生效）。</summary>
-    public string LogKeyword
-    {
-        get => _logKeyword;
-        set
-        {
-            value ??= string.Empty;
-            if (!SetProperty(ref _logKeyword, value))
-            {
-                return;
-            }
-
-            RefreshLogsView();
-            SaveLogFilterSettings();
-        }
-    }
-
-    private void RefreshLogsView() => LogsView.Refresh();
-
-    /// <summary>ICollectionView 过滤谓词：等级多选 + 关键字（只匹配日志正文，不区分大小写）。</summary>
-    private bool FilterLogEntry(object item)
-    {
-        if (item is not LogEntry entry)
-        {
-            return false;
+            return;
         }
 
-        bool levelVisible = entry.Level switch
-        {
-            AppLogLevel.Debug => LogFilterDebug,
-            AppLogLevel.Info => LogFilterInfo,
-            AppLogLevel.Warn => LogFilterWarn,
-            AppLogLevel.Error => LogFilterError,
-            _ => true
-        };
-        if (!levelVisible)
-        {
-            return false;
-        }
-
-        string keyword = (LogKeyword ?? string.Empty).Trim();
-
-
-        return keyword.Length == 0 || entry.Message.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+        _themeService.Apply(value.Mode);
+        AppendLog(AppLogLevel.Info, $"界面主题已切换为：{value.DisplayName}");
     }
 
-    /// <summary>根据当前勾选的等级反推快捷组合：全部 / 仅警告及以上 / 仅错误 / 自定义。</summary>
-    private void SyncLogPresetFromFilters()
-    {
-        int preset = LogFilterDebug && LogFilterInfo && LogFilterWarn && LogFilterError ? 0
-            : !LogFilterDebug && !LogFilterInfo && LogFilterWarn && LogFilterError ? 1
-            : !LogFilterDebug && !LogFilterInfo && !LogFilterWarn && LogFilterError ? 2
-            : 3;
+    // ================= 打印机与打印任务 =================
 
-        _updatingLogFilter = true;
-        try
-        {
-            SelectedLogPresetIndex = preset;
-        }
-        finally
-        {
-            _updatingLogFilter = false;
-        }
+    [ObservableProperty]
+    private string? _selectedPrinter;
+
+    [ObservableProperty]
+    private string _currentProgressText = "就绪";
+
+    [ObservableProperty]
+    private double _printProgress;
+
+    [ObservableProperty]
+    private bool _isPrinting;
+
+    [ObservableProperty]
+    private bool _isScanning;
+
+    [ObservableProperty]
+    private string _listCountText = "列表中有 0 个文档";
+
+    /// <summary>报销打印：勾选后，识别为火车票 / 飞机票 / 专票的文档自动打印 2 份。</summary>
+    [ObservableProperty]
+    private bool _isReimbursePrint;
+
+    [ObservableProperty]
+    private string _documentNoticeText = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasDocumentNotice;
+
+    [ObservableProperty]
+    private string _latestLogText = string.Empty;
+
+    [ObservableProperty]
+    private AppLogLevel _latestLogLevel;
+
+    [ObservableProperty]
+    private string _statusSummaryText = string.Empty;
+
+    public bool IsIdle => !IsPrinting && !IsScanning;
+
+    public string PrintButtonText => IsPrinting ? "正在打印…" : "开始打印";
+
+    public string AddFolderButtonText => IsScanning ? "正在扫描…" : "添加文件夹";
+
+    partial void OnSelectedPrinterChanged(string? value)
+    {
+        OpenPrinterPropertiesCommand.NotifyCanExecuteChanged();
+        PrintCommand.NotifyCanExecuteChanged();
+        UpdateStatusSummary();
     }
 
-    /// <summary>应用快捷组合：0 全部、1 仅警告及以上（WARN + ERROR）、2 仅错误（ERROR）。</summary>
-    private void ApplyLogPreset(int preset)
+    partial void OnIsPrintingChanged(bool value) => OnBusyStateChanged();
+
+    partial void OnIsScanningChanged(bool value) => OnBusyStateChanged();
+
+    private void OnBusyStateChanged()
     {
-        _updatingLogFilter = true;
-        try
-        {
-            LogFilterDebug = preset == 0;
-            LogFilterInfo = preset == 0;
-            LogFilterWarn = preset is 0 or 1;
-            LogFilterError = true;
-        }
-        finally
-        {
-            _updatingLogFilter = false;
-        }
-
-        RefreshLogsView();
-        SaveLogFilterSettings();
-    }
-
-    /// <summary>把当前筛选状态写入 config/settings.json（保留主题等其它设置不变）。</summary>
-    private void SaveLogFilterSettings()
-    {
-        AppSettings settings = _appSettings.Current;
-        settings.LogFilterDebug = LogFilterDebug;
-        settings.LogFilterInfo = LogFilterInfo;
-        settings.LogFilterWarn = LogFilterWarn;
-        settings.LogFilterError = LogFilterError;
-        settings.LogKeyword = LogKeyword;
-        settings.LogFilterPreset = SelectedLogPresetIndex;
-        _appSettings.Save();
-    }
-
-    // ---------------- 主题 ----------------
-
-    /// <summary>主题下拉选项：深色 / 浅色 / 跟随系统。</summary>
-    public IReadOnlyList<ThemeOption> ThemeOptions { get; } = new[]
-    {
-        new ThemeOption("深色", AppThemeMode.Dark),
-        new ThemeOption("浅色", AppThemeMode.Light),
-        new ThemeOption("跟随系统", AppThemeMode.System)
-    };
-
-    private ThemeOption? _selectedThemeOption;
-    public ThemeOption? SelectedThemeOption
-    {
-        get => _selectedThemeOption;
-        set
-        {
-            if (SetProperty(ref _selectedThemeOption, value) && value is not null)
-            {
-                _themeService.Apply(value.Mode);
-                AddLog($"界面主题已切换为：{value.DisplayName}", AppLogLevel.Info);
-            }
-        }
-    }
-
-    public string LatestLogText
-    {
-        get => _latestLogText;
-        set => SetProperty(ref _latestLogText, value);
-    }
-
-    public AppLogLevel LatestLogLevel
-    {
-        get => _latestLogLevel;
-        set => SetProperty(ref _latestLogLevel, value);
-    }
-
-    /// <summary>底部状态栏右侧：打印机、文档数量、打印状态与版本号汇总。</summary>
-    public string StatusSummaryText
-    {
-        get => _statusSummaryText;
-        set => SetProperty(ref _statusSummaryText, value);
-    }
-
-    /// <summary>窗口标题：软件名 · 英文名 · 版本号（随程序集版本自动更新）。</summary>
-    public string WindowTitle => $"批量打印工具 · BatchPrinter · {AppVersion}";
-
-    public string AppVersion
-    {
-        get
-        {
-            var raw = System.Reflection.Assembly.GetExecutingAssembly()
-                .GetCustomAttributes(typeof(System.Reflection.AssemblyInformationalVersionAttribute), false)
-                .OfType<System.Reflection.AssemblyInformationalVersionAttribute>()
-                .FirstOrDefault()?.InformationalVersion ?? "1.0.0";
-            // 去掉 SourceLink 追加的 “+提交哈希” 构建元数据，只保留四段版本号
-            var plusIndex = raw.IndexOf('+');
-            return "v" + (plusIndex >= 0 ? raw[..plusIndex] : raw);
-        }
+        OnPropertyChanged(nameof(IsIdle));
+        OnPropertyChanged(nameof(PrintButtonText));
+        OnPropertyChanged(nameof(AddFolderButtonText));
+        PrintCommand.NotifyCanExecuteChanged();
+        StopPrintCommand.NotifyCanExecuteChanged();
+        AddDocumentsCommand.NotifyCanExecuteChanged();
+        AddFolderCommand.NotifyCanExecuteChanged();
+        OpenSettingsCommand.NotifyCanExecuteChanged();
+        NotifyDocumentCommands();
+        UpdateStatusSummary();
     }
 
     private void UpdateStatusSummary()
     {
-        var printerText = string.IsNullOrEmpty(SelectedPrinter) ? "未选择打印机" : SelectedPrinter;
-        var selectedCount = Documents.Count(d => d.IsSelected);
-        var stateText = IsPrinting ? "正在打印" : "空闲";
-        StatusSummaryText = $"打印机 {printerText} · 文档 {Documents.Count} 个（已勾选 {selectedCount} 个） · {stateText} · {AppVersion}";
+        string printerText = string.IsNullOrEmpty(SelectedPrinter) ? "未选择打印机" : SelectedPrinter;
+        int selectedCount = Documents.Count(d => d.IsSelected);
+        string stateText = IsPrinting ? "正在打印" : IsScanning ? "正在扫描文件夹" : "空闲";
+        StatusSummaryText = $"打印机 {printerText} · 文档 {Documents.Count} 个（已勾选 {selectedCount} 个） · {stateText} · {VersionDisplayText}";
     }
 
-    /// <summary>报销打印：勾选后，文件名含火车票/飞机票/专票关键字的文档自动打印 2 份。</summary>
-    public bool IsReimbursePrint
+    private bool CanEditDocuments() => !IsPrinting && !IsScanning;
+
+    private bool CanAddDocuments() => CanEditDocuments();
+
+    private bool CanSelectAll() => CanEditDocuments() && Documents.Count > 0;
+
+    private bool CanRemoveSelected() => CanEditDocuments() && Documents.Any(d => d.IsSelected);
+
+    private bool CanClearAll() => CanEditDocuments() && Documents.Count > 0;
+
+    private bool CanPrint() => CanEditDocuments() && !string.IsNullOrEmpty(SelectedPrinter) && Documents.Any(d => d.IsSelected);
+
+    private bool CanStopPrint() => IsPrinting;
+
+    private bool CanOpenPrinterProperties() => !string.IsNullOrEmpty(SelectedPrinter);
+
+    private void NotifyDocumentCommands()
     {
-        get => _isReimbursePrint;
-        set => SetProperty(ref _isReimbursePrint, value);
+        PrintCommand.NotifyCanExecuteChanged();
+        SelectAllCommand.NotifyCanExecuteChanged();
+        UnselectAllCommand.NotifyCanExecuteChanged();
+        RemoveSelectedCommand.NotifyCanExecuteChanged();
+        ClearAllCommand.NotifyCanExecuteChanged();
     }
 
-    private static readonly string[] TrainKeywords = { "火车票", "铁路", "12306", "车票" };
-    private static readonly string[] FlightKeywords = { "飞机票", "机票", "航空", "航班", "电子客票" };
-    private static readonly string[] SpecialInvoiceKeywords = { "专票", "增值税专用发票", "专用发票" };
-
-    private static readonly string[] InvoiceTextKeywords = { "增值税专用发票", "专用发票", "专票" };
-    private static readonly string[] TrainTextKeywords = { "铁路电子客票", "火车票", "12306", "中国铁路", "铁路客票" };
-    private static readonly string[] FlightTextKeywords = { "航空运输电子客票行程单", "电子客票", "民航", "机票", "飞机票", "航班" };
-
-    /// <summary>根据文件名识别报销票据类型，返回 火车票 / 飞机票 / 专票，未命中返回 null。</summary>
-    private static string? DetectReimburseTypeByFileName(string fileName)
+    [RelayCommand(CanExecute = nameof(CanAddDocuments))]
+    private void AddDocuments()
     {
-        if (TrainKeywords.Any(k => fileName.Contains(k, StringComparison.OrdinalIgnoreCase))) return "火车票";
-        if (FlightKeywords.Any(k => fileName.Contains(k, StringComparison.OrdinalIgnoreCase))) return "飞机票";
-        if (SpecialInvoiceKeywords.Any(k => fileName.Contains(k, StringComparison.OrdinalIgnoreCase))) return "专票";
-        return null;
-    }
-
-    private static string? DetectReimburseTypeByText(string text)
-    {
-        if (string.IsNullOrWhiteSpace(text)) return null;
-        // 去掉所有空白，兼容 PDF 提取出的字符间带空格/换行的情况
-        var compact = System.Text.RegularExpressions.Regex.Replace(text, @"\s+", "");
-        if (InvoiceTextKeywords.Any(k => compact.Contains(k, StringComparison.OrdinalIgnoreCase))) return "专票";
-        if (TrainTextKeywords.Any(k => compact.Contains(k, StringComparison.OrdinalIgnoreCase))) return "火车票";
-        if (FlightTextKeywords.Any(k => compact.Contains(k, StringComparison.OrdinalIgnoreCase))) return "飞机票";
-        return null;
-    }
-
-    /// <summary>优先扫描 PDF 文本内容识别火车票/飞机票/专票；非 PDF 或文本未命中时回退文件名关键字。</summary>
-    private static async Task<string?> DetectReimburseTypeAsync(PrintJobItem item, CancellationToken ct)
-    {
-        if (PrintEngine.IsPdf(item.FilePath))
+        var dialog = new OpenFileDialog
         {
-            try
-            {
-                var text = await Task.Run(() => PdfTextExtractor.ExtractText(item.FilePath), ct).ConfigureAwait(false);
-                var byText = DetectReimburseTypeByText(text);
-                if (byText is not null) return byText + "（PDF内容）";
-            }
-            catch (OperationCanceledException) { throw; }
-            catch { /* PDF 文本提取失败时回退文件名判断 */ }
-        }
-        return DetectReimburseTypeByFileName(item.FileName);
-    }
-
-    public RelayCommand ClearLogsCommand { get; }
-    public RelayCommand ClearLogKeywordCommand { get; }
-    public RelayCommand ApplyLogDirectoryCommand { get; }
-    public RelayCommand SelectLogDirectoryCommand { get; }
-    public RelayCommand ResetLogDirectoryCommand { get; }
-    public RelayCommand OpenLogDirectoryCommand { get; }
-
-    public string LogDirectoryText
-    {
-        get => _logDirectoryText;
-        set => SetProperty(ref _logDirectoryText, value);
-    }
-
-    public string LogDirectoryModeText =>
-        string.Equals(_logService.Directory, _logService.DefaultDirectory, StringComparison.OrdinalIgnoreCase)
-            ? "默认：软件目录"
-            : "自定义目录";
-
-    public string LogFilePathText
-    {
-        get
+            Title = "添加文档",
+            Multiselect = true,
+            Filter = DocumentFormat.SupportedFilter
+        };
+        if (dialog.ShowDialog() == true)
         {
-            try
-            {
-                return _logService.CurrentFilePath;
-            }
-            catch
-            {
-                return string.Empty;
-            }
+            AddFiles(dialog.FileNames.Select(f => (f, (string?)null)));
         }
     }
 
-    public void AddLog(string message, AppLogLevel level = AppLogLevel.Info)
+    [RelayCommand(CanExecute = nameof(CanAddDocuments))]
+    private async Task AddFolderAsync()
     {
-        // 日志先落盘（文件保留完整记录），界面最多保留最近 MaxLogLines 条
+        IReadOnlyList<string> folders = _folderPicker.PickFolders("选择文件夹（可多选，自动包含子文件夹）", null, multiselect: true);
+        if (folders.Count == 0)
+        {
+            return;
+        }
+
+        _scanCts?.Dispose();
+        _scanCts = new CancellationTokenSource();
+        CancellationToken ct = _scanCts.Token;
+
+        IsScanning = true;
+        CurrentProgressText = "正在扫描文件夹…";
+        try
+        {
+            IReadOnlyList<ScannedDocument> scanned = await _documentScanService.ScanAsync(folders, AppendLog, ct);
+            if (scanned.Count == 0)
+            {
+                CurrentProgressText = "所选文件夹及其子文件夹下没有支持的文档格式";
+                AppendLog(AppLogLevel.Warn, $"添加文件夹：所选文件夹及其子文件夹下没有支持的文档格式（支持 {DocumentFormat.SupportedSummary}）");
+                return;
+            }
+
+            AddFiles(scanned.Select(s => (s.FilePath, (string?)s.SourceFolder)));
+        }
+        catch (OperationCanceledException)
+        {
+            CurrentProgressText = "已取消扫描文件夹";
+            AppendLog(AppLogLevel.Warn, "已取消扫描文件夹。");
+        }
+        catch (Exception ex)
+        {
+            CurrentProgressText = "扫描文件夹失败：" + ex.Message;
+            AppendLog(AppLogLevel.Error, "扫描文件夹失败：" + ex.Message);
+        }
+        finally
+        {
+            IsScanning = false;
+        }
+    }
+
+    private void AddFiles(IEnumerable<(string File, string? Folder)> files)
+    {
+        int added = 0;
+        foreach ((string file, string? folder) in files)
+        {
+            if (!File.Exists(file) || !DocumentFormat.IsSupported(file)) continue;
+            if (Documents.Any(d => string.Equals(d.FilePath, file, StringComparison.OrdinalIgnoreCase))) continue;
+            Documents.Add(new PrintJobItem(file, folder));
+            added++;
+        }
+
+        Renumber();
+        if (added > 0)
+        {
+            DismissDocumentNotice();
+            if (!IsPrinting)
+            {
+                CurrentProgressText = $"已添加 {added} 个文档，点击「开始打印」";
+            }
+
+            AppendLog(AppLogLevel.Info, $"添加 {added} 个文档，当前共 {Documents.Count} 个");
+        }
+    }
+
+    private void OnDocumentsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (e.NewItems is not null)
+        {
+            foreach (PrintJobItem item in e.NewItems)
+            {
+                item.PropertyChanged += OnDocumentPropertyChanged;
+            }
+        }
+
+        if (e.OldItems is not null)
+        {
+            foreach (PrintJobItem item in e.OldItems)
+            {
+                item.PropertyChanged -= OnDocumentPropertyChanged;
+            }
+        }
+
+        NotifyDocumentCommands();
+        UpdateStatusSummary();
+    }
+
+    private void OnDocumentPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PrintJobItem.IsSelected))
+        {
+            NotifyDocumentCommands();
+            UpdateStatusSummary();
+        }
+    }
+
+    private void Renumber()
+    {
+        for (int i = 0; i < Documents.Count; i++)
+        {
+            Documents[i].Index = i + 1;
+        }
+
+        ListCountText = $"列表中有 {Documents.Count} 个文档";
+        NotifyDocumentCommands();
+        UpdateStatusSummary();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanSelectAll))]
+    private void SelectAll()
+    {
+        foreach (PrintJobItem d in Documents) d.IsSelected = true;
+        UpdateStatusSummary();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanSelectAll))]
+    private void UnselectAll()
+    {
+        foreach (PrintJobItem d in Documents) d.IsSelected = false;
+        UpdateStatusSummary();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRemoveSelected))]
+    private void RemoveSelected()
+    {
+        List<PrintJobItem> removed = Documents.Where(d => d.IsSelected).ToList();
+        if (removed.Count == 0)
+        {
+            return;
+        }
+
+        _documentsSnapshot = Documents.ToList();
+        foreach (PrintJobItem d in removed)
+        {
+            Documents.Remove(d);
+        }
+
+        Renumber();
+        AppendLog(AppLogLevel.Info, $"移除 {removed.Count} 个文档，剩余 {Documents.Count} 个");
+        ShowDocumentNotice($"已移除 {removed.Count} 个文档（当前共 {Documents.Count} 个），可撤销。");
+    }
+
+    [RelayCommand(CanExecute = nameof(CanClearAll))]
+    private void ClearAll()
+    {
+        int count = Documents.Count;
+        if (count == 0)
+        {
+            return;
+        }
+
+        _documentsSnapshot = Documents.ToList();
+        Documents.Clear();
+        Renumber();
+        CurrentProgressText = "就绪";
+        AppendLog(AppLogLevel.Info, $"清空文档列表（{count} 个）");
+        ShowDocumentNotice($"已清空文档列表中的 {count} 个文档，可撤销。");
+    }
+
+    [RelayCommand]
+    private void UndoDocuments()
+    {
+        List<PrintJobItem>? snapshot = _documentsSnapshot;
+        DismissDocumentNotice();
+        if (snapshot is null || snapshot.Count == 0)
+        {
+            return;
+        }
+
+        Documents.Clear();
+        foreach (PrintJobItem item in snapshot)
+        {
+            Documents.Add(item);
+        }
+
+        Renumber();
+        CurrentProgressText = $"已恢复 {Documents.Count} 个文档，点击「开始打印」";
+        AppendLog(AppLogLevel.Info, $"已撤销，恢复 {Documents.Count} 个文档");
+    }
+
+    [RelayCommand]
+    private void DismissDocumentNotice()
+    {
+        _documentsSnapshot = null;
+        HasDocumentNotice = false;
+        DocumentNoticeText = string.Empty;
+    }
+
+    private void ShowDocumentNotice(string text)
+    {
+        DocumentNoticeText = text;
+        HasDocumentNotice = true;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanOpenPrinterProperties))]
+    private void OpenPrinterProperties()
+    {
+        if (string.IsNullOrEmpty(SelectedPrinter))
+        {
+            return;
+        }
+
+        try
+        {
+            AppendLog(AppLogLevel.Info, $"打开打印机属性：{SelectedPrinter}");
+            _printerService.OpenPrinterProperties(SelectedPrinter);
+        }
+        catch (Exception ex)
+        {
+            CurrentProgressText = "打开打印机属性失败：" + ex.Message;
+            AppendLog(AppLogLevel.Error, $"打开打印机属性失败：{ex.Message}（请确认打印机驱动已正确安装）");
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanEditDocuments))]
+    private void OpenSettings()
+    {
+        var vm = new PrintSettingsViewModel(Settings.Clone());
+        var win = new PrintSettingsWindow
+        {
+            DataContext = vm,
+            Owner = Application.Current.MainWindow
+        };
+        vm.CloseRequested += (_, ok) =>
+        {
+            if (ok)
+            {
+                Settings.CopyFrom(vm.Settings);
+                AppendLog(AppLogLevel.Info, $"打印设置已更新：份数={Settings.Copies}，纸张={Settings.PaperSize}，方向={Settings.OrientationText}，双面={Settings.Duplex}，PDF 直接打印={(Settings.DirectPdf ? "是" : "否")}");
+            }
+
+            win.DialogResult = ok;
+        };
+        win.ShowDialog();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanPrint))]
+    private async Task PrintAsync()
+    {
+        List<PrintJobItem> jobs = Documents.Where(d => d.IsSelected).ToList();
+        if (jobs.Count == 0 || string.IsNullOrEmpty(SelectedPrinter))
+        {
+            return;
+        }
+
+        DismissDocumentNotice();
+        _printCts?.Dispose();
+        _printCts = new CancellationTokenSource();
+        CancellationToken ct = _printCts.Token;
+        string printer = SelectedPrinter;
+        PrintSettings settings = Settings.Clone();
+
+        IsPrinting = true;
+        PrintProgress = 0;
+        CurrentProgressText = $"正在打印第 1 个文档（共 {jobs.Count} 个）";
+        AppendLog(AppLogLevel.Info, $"开始打印 {jobs.Count} 个文档 → {printer}（份数={settings.Copies}，纸张={settings.PaperSize}，{settings.OrientationText}，{settings.Duplex}）");
+
+        var progress = new Progress<BatchPrintProgress>(OnPrintProgress);
+        try
+        {
+            BatchPrintResult result = await _batchPrintService.PrintAsync(jobs, printer, settings, IsReimbursePrint, progress, AppendLog, ct);
+            PrintProgress = result.Total == 0 ? 0 : 100.0 * (result.SuccessCount + result.FailedCount) / result.Total;
+            CurrentProgressText = result.Cancelled
+                ? $"已停止打印：成功 {result.SuccessCount} 个，失败 {result.FailedCount} 个"
+                : $"打印完成：成功 {result.SuccessCount} 个，失败 {result.FailedCount} 个";
+            AppendLog(result.Cancelled ? AppLogLevel.Warn : AppLogLevel.Info, result.Cancelled ? "用户停止打印" : "本次打印任务结束");
+        }
+        catch (OperationCanceledException)
+        {
+            CurrentProgressText = "已停止打印";
+            AppendLog(AppLogLevel.Warn, "用户停止打印");
+        }
+        catch (Exception ex)
+        {
+            CurrentProgressText = "打印任务异常：" + ex.Message;
+            AppendLog(AppLogLevel.Error, "打印任务异常：" + ex.Message);
+        }
+        finally
+        {
+            IsPrinting = false;
+        }
+    }
+
+    private void OnPrintProgress(BatchPrintProgress progress)
+    {
+        PrintProgress = progress.Total == 0 ? 0 : 100.0 * progress.Completed / progress.Total;
+        if (progress.CurrentIndex is int index)
+        {
+            CurrentProgressText = $"正在打印第 {index + 1} 个文档（共 {progress.Total} 个）";
+        }
+        else if (progress.Completed > 0 && progress.Completed < progress.Total)
+        {
+            CurrentProgressText = $"已处理 {progress.Completed} / {progress.Total} 个文档（成功 {progress.SuccessCount}，失败 {progress.FailedCount}）";
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanStopPrint))]
+    private void StopPrint() => _printCts?.Cancel();
+
+    private void LoadPrinters()
+    {
+        Printers.Clear();
+        IReadOnlyList<string> list = _printerService.GetPrinters(out string? defaultPrinter);
+        foreach (string p in list)
+        {
+            Printers.Add(p);
+        }
+
+        SelectedPrinter = !string.IsNullOrEmpty(defaultPrinter) && Printers.Contains(defaultPrinter)
+            ? defaultPrinter
+            : Printers.FirstOrDefault();
+        AppendLog(Printers.Count == 0 ? AppLogLevel.Warn : AppLogLevel.Info,
+            Printers.Count == 0
+                ? "未检测到可用打印机（请确认 Print Spooler 服务已启动，并已在 Windows 设置中添加打印机）"
+                : $"检测到 {Printers.Count} 台打印机，当前选择：{SelectedPrinter}");
+    }
+
+    // ================= 日志目录 =================
+
+    [ObservableProperty]
+    private string _logDirectoryText = string.Empty;
+
+    [ObservableProperty]
+    private string _logDirectoryModeText = string.Empty;
+
+    [ObservableProperty]
+    private string _logFilePathText = string.Empty;
+
+    [RelayCommand]
+    private void ApplyLogDirectory()
+    {
+        string resolved;
+        try
+        {
+            resolved = _logService.ResolveDirectory(LogDirectoryText);
+        }
+        catch (Exception ex)
+        {
+            AppendLog(AppLogLevel.Error, "日志目录路径无效：" + ex.Message);
+            LogDirectoryText = _logService.Directory;
+            return;
+        }
+
+        string previous = _logService.Directory;
+        bool isDefault = string.Equals(resolved, _logService.DefaultDirectory, StringComparison.OrdinalIgnoreCase);
+        try
+        {
+            _logService.SetDirectory(isDefault ? null : resolved);
+        }
+        catch (Exception ex)
+        {
+            AppendLog(AppLogLevel.Error, $"日志目录不可用（{resolved}）：{ex.Message}");
+            LogDirectoryText = _logService.Directory;
+            return;
+        }
+
+        _appSettings.Current.LogDirectory = isDefault ? string.Empty : _logService.Directory;
+        _appSettings.Save();
+        if (!string.IsNullOrEmpty(_appSettings.LastError))
+        {
+            AppendLog(AppLogLevel.Warn, "保存日志目录设置失败：" + _appSettings.LastError);
+        }
+
+        LogDirectoryText = _logService.Directory;
+        UpdateLogDirectoryInfo();
+        if (!string.Equals(previous, _logService.Directory, StringComparison.OrdinalIgnoreCase))
+        {
+            AppendLog(AppLogLevel.Info, $"日志存储目录已切换为：{_logService.Directory}（{LogDirectoryModeText}），当前文件：{_logService.CurrentFilePath}");
+        }
+        else
+        {
+            AppendLog(AppLogLevel.Debug, $"日志存储目录保持不变：{_logService.Directory}（{LogDirectoryModeText}）。");
+        }
+    }
+
+    [RelayCommand]
+    private void SelectLogDirectory()
+    {
+        string? picked = _folderPicker.PickFolder("选择日志存储目录", _logService.Directory);
+        if (!string.IsNullOrWhiteSpace(picked))
+        {
+            LogDirectoryText = picked;
+            ApplyLogDirectory();
+        }
+    }
+
+    [RelayCommand]
+    private void ResetLogDirectory()
+    {
+        LogDirectoryText = _logService.DefaultDirectory;
+        ApplyLogDirectory();
+    }
+
+    [RelayCommand]
+    private void OpenLogDirectory()
+    {
+        try
+        {
+            Directory.CreateDirectory(_logService.Directory);
+            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{_logService.Directory}\"") { UseShellExecute = true });
+            AppendLog(AppLogLevel.Info, $"已打开日志目录：{_logService.Directory}");
+        }
+        catch (Exception ex)
+        {
+            AppendLog(AppLogLevel.Error, "打开日志目录失败：" + ex.Message);
+        }
+    }
+
+    private void UpdateLogDirectoryInfo()
+    {
+        bool isDefault = string.Equals(_logService.Directory, _logService.DefaultDirectory, StringComparison.OrdinalIgnoreCase);
+        LogDirectoryModeText = isDefault ? "当前：默认（软件所在目录）" : "当前：自定义目录";
+        LogFilePathText = _logService.CurrentFilePath;
+    }
+
+    // ================= 运行日志（落盘 + 界面集合 + 筛选 + 清空撤销） =================
+
+    [ObservableProperty]
+    private bool _isDebugLogEnabled;
+
+    [ObservableProperty]
+    private bool _isInfoLogEnabled;
+
+    [ObservableProperty]
+    private bool _isWarnLogEnabled;
+
+    [ObservableProperty]
+    private bool _isErrorLogEnabled;
+
+    [ObservableProperty]
+    private string _logKeyword = string.Empty;
+
+    [ObservableProperty]
+    private LogFilterPresetOption _selectedLogFilterPreset = null!;
+
+    [ObservableProperty]
+    private string _logFilterSummaryText = string.Empty;
+
+    [ObservableProperty]
+    private string _logClearNotice = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasLogClearNotice;
+
+    public IReadOnlyList<LogFilterPresetOption> LogFilterPresets { get; }
+
+    /// <summary>写一条日志：先落盘（文件保留完整记录），再按当前线程切回界面线程加入界面集合。</summary>
+    public void AppendLog(AppLogLevel level, string message)
+    {
         _logService.Write(level, message);
-
         var entry = new LogEntry(DateTime.Now, level, message);
+
         if (Application.Current?.Dispatcher is { } dispatcher && !dispatcher.CheckAccess())
         {
             dispatcher.BeginInvoke(() => AddLogEntry(entry));
@@ -468,432 +736,229 @@ public sealed class MainViewModel : ObservableObject
     private void AddLogEntry(LogEntry entry)
     {
         Logs.Add(entry);
-        while (Logs.Count > MaxLogLines) Logs.RemoveAt(0);
+        while (Logs.Count > MaxLogEntries)
+        {
+            LogEntry oldest = Logs[0];
+            Logs.RemoveAt(0);
+            VisibleLogs.Remove(oldest);
+        }
 
-        LatestLogText = entry.DisplayText;
+        if (MatchesLogFilter(entry))
+        {
+            VisibleLogs.Add(entry);
+        }
+
+        UpdateLogFilterSummary();
         LatestLogLevel = entry.Level;
+        LatestLogText = entry.DisplayText;
+        ClearLogsCommand.NotifyCanExecuteChanged();
     }
 
-    // ---------------- 退出清理 ----------------
+    [RelayCommand(CanExecute = nameof(CanClearLogs))]
+    private void ClearLogs()
+    {
+        int clearedCount = Logs.Count;
+        if (clearedCount == 0)
+        {
+            return;
+        }
 
-    /// <summary>关闭窗口时中止正在进行的打印任务并释放取消令牌。</summary>
+        _clearedLogsSnapshot = Logs.ToList();
+        Logs.ReplaceAll(Array.Empty<LogEntry>());
+        VisibleLogs.ReplaceAll(Array.Empty<LogEntry>());
+        UpdateLogFilterSummary();
+        LatestLogText = string.Empty;
+        LatestLogLevel = AppLogLevel.Info;
+        LogClearNotice = $"已清空当前显示的 {clearedCount:N0} 条日志（日志文件不受影响），可撤销。";
+        HasLogClearNotice = true;
+        ClearLogsCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanClearLogs() => Logs.Count > 0;
+
+    [RelayCommand]
+    private void UndoClearLogs()
+    {
+        if (_clearedLogsSnapshot is null || _clearedLogsSnapshot.Count == 0)
+        {
+            DismissLogClearNotice();
+            return;
+        }
+
+        List<LogEntry> merged = _clearedLogsSnapshot
+            .Concat(Logs)
+            .OrderBy(e => e.Timestamp)
+            .ToList();
+        if (merged.Count > MaxLogEntries)
+        {
+            merged = merged.Skip(merged.Count - MaxLogEntries).ToList();
+        }
+
+        Logs.ReplaceAll(merged);
+        RefreshVisibleLogs();
+        LogEntry? latest = Logs.LastOrDefault();
+        LatestLogText = latest?.DisplayText ?? string.Empty;
+        LatestLogLevel = latest?.Level ?? AppLogLevel.Info;
+        DismissLogClearNotice();
+        ClearLogsCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand]
+    private void DismissLogClearNotice()
+    {
+        _clearedLogsSnapshot = null;
+        HasLogClearNotice = false;
+        LogClearNotice = string.Empty;
+    }
+
+    partial void OnIsDebugLogEnabledChanged(bool value) => HandleLogLevelFilterChanged();
+
+    partial void OnIsInfoLogEnabledChanged(bool value) => HandleLogLevelFilterChanged();
+
+    partial void OnIsWarnLogEnabledChanged(bool value) => HandleLogLevelFilterChanged();
+
+    partial void OnIsErrorLogEnabledChanged(bool value) => HandleLogLevelFilterChanged();
+
+    partial void OnLogKeywordChanged(string value)
+    {
+        if (_suppressLogFilter)
+        {
+            return;
+        }
+
+        RefreshVisibleLogs();
+        SaveLogFilterSettings();
+    }
+
+    partial void OnSelectedLogFilterPresetChanged(LogFilterPresetOption value)
+    {
+        if (_suppressLogFilter || value is null || value.IsCustom)
+        {
+            return;
+        }
+
+        _suppressLogFilter = true;
+        IsDebugLogEnabled = value.Debug;
+        IsInfoLogEnabled = value.Info;
+        IsWarnLogEnabled = value.Warn;
+        IsErrorLogEnabled = value.Error;
+        _suppressLogFilter = false;
+
+        RefreshVisibleLogs();
+        SaveLogFilterSettings();
+    }
+
+    [RelayCommand]
+    private void ResetLogFilter()
+    {
+        _suppressLogFilter = true;
+        IsDebugLogEnabled = true;
+        IsInfoLogEnabled = true;
+        IsWarnLogEnabled = true;
+        IsErrorLogEnabled = true;
+        LogKeyword = string.Empty;
+        SelectedLogFilterPreset = LogFilterPresets[0];
+        _suppressLogFilter = false;
+
+        RefreshVisibleLogs();
+        SaveLogFilterSettings();
+    }
+
+    private void HandleLogLevelFilterChanged()
+    {
+        if (_suppressLogFilter)
+        {
+            return;
+        }
+
+        LogFilterPresetOption matched = FindMatchingLogFilterPreset() ?? LogFilterPresets[^1];
+        if (!ReferenceEquals(SelectedLogFilterPreset, matched))
+        {
+            _suppressLogFilter = true;
+            SelectedLogFilterPreset = matched;
+            _suppressLogFilter = false;
+        }
+
+        RefreshVisibleLogs();
+        SaveLogFilterSettings();
+    }
+
+    private LogFilterPresetOption? FindMatchingLogFilterPreset() =>
+        LogFilterPresets.FirstOrDefault(p => p.Matches(IsDebugLogEnabled, IsInfoLogEnabled, IsWarnLogEnabled, IsErrorLogEnabled));
+
+    private bool MatchesLogFilter(LogEntry entry)
+    {
+        bool levelMatched = entry.Level switch
+        {
+            AppLogLevel.Debug => IsDebugLogEnabled,
+            AppLogLevel.Info => IsInfoLogEnabled,
+            AppLogLevel.Warn => IsWarnLogEnabled,
+            AppLogLevel.Error => IsErrorLogEnabled,
+            _ => true
+        };
+        if (!levelMatched)
+        {
+            return false;
+        }
+
+        string keyword = (LogKeyword ?? string.Empty).Trim();
+        return keyword.Length == 0 || entry.DisplayText.Contains(keyword, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void RefreshVisibleLogs()
+    {
+        VisibleLogs.ReplaceAll(Logs.Where(MatchesLogFilter));
+        UpdateLogFilterSummary();
+    }
+
+    private void UpdateLogFilterSummary()
+    {
+        LogFilterSummaryText = $"显示 {VisibleLogs.Count:N0} / {Logs.Count:N0} 条";
+    }
+
+    private void SaveLogFilterSettings()
+    {
+        AppSettings settings = _appSettings.Current;
+        settings.LogFilterDebug = IsDebugLogEnabled;
+        settings.LogFilterInfo = IsInfoLogEnabled;
+        settings.LogFilterWarn = IsWarnLogEnabled;
+        settings.LogFilterError = IsErrorLogEnabled;
+        settings.LogKeyword = LogKeyword ?? string.Empty;
+        _appSettings.Save();
+    }
+
+    // ================= 退出清理 =================
+
+    /// <summary>关闭窗口时中止正在进行的打印与扫描任务并释放取消令牌。</summary>
     public void Shutdown()
     {
         try
         {
-            _cts?.Cancel();
+            _printCts?.Cancel();
+            _scanCts?.Cancel();
         }
         catch
         {
             // 退出阶段忽略取消失败
         }
 
-        _cts?.Dispose();
-        _cts = null;
+        _printCts?.Dispose();
+        _printCts = null;
+        _scanCts?.Dispose();
+        _scanCts = null;
     }
 
-    private void ClearLogs()
+    private static string ReadAppVersion()
     {
-        Logs.Clear();
-        AddLog("日志已清空。", AppLogLevel.Info);
-    }
-
-    private void SelectLogDirectory()
-    {
-        string? picked = _folderPicker.PickFolder("选择日志存储目录", _logService.Directory);
-        if (!string.IsNullOrWhiteSpace(picked))
+        Assembly assembly = typeof(MainViewModel).Assembly;
+        string? informational = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
+        if (!string.IsNullOrWhiteSpace(informational))
         {
-            ApplyLogDirectoryInput(picked);
-        }
-    }
-
-    private void OpenLogDirectory()
-    {
-        try
-        {
-            string directory = _logService.Directory;
-            Directory.CreateDirectory(directory);
-            Process.Start(new ProcessStartInfo("explorer.exe", $"\"{directory}\"") { UseShellExecute = true });
-            AddLog($"已打开日志目录：{directory}", AppLogLevel.Info);
-        }
-        catch (Exception ex)
-        {
-            AddLog("打开日志目录失败：" + ex.Message, AppLogLevel.Error);
-        }
-    }
-
-    private void ApplyLogDirectoryInput(string? directory, bool forceDefault = false)
-    {
-        string resolved;
-        try
-        {
-            resolved = forceDefault ? _logService.DefaultDirectory : _logService.ResolveDirectory(directory);
-        }
-        catch (Exception ex)
-        {
-            AddLog("日志目录路径无效：" + ex.Message, AppLogLevel.Error);
-            LogDirectoryText = _logService.Directory;
-            return;
+            int plusIndex = informational.IndexOf('+');
+            return plusIndex > 0 ? informational[..plusIndex] : informational;
         }
 
-        string previous = _logService.Directory;
-        try
-        {
-            _logService.SetDirectory(forceDefault || string.Equals(resolved, _logService.DefaultDirectory, StringComparison.OrdinalIgnoreCase)
-                ? null
-                : resolved);
-        }
-        catch (Exception ex)
-        {
-            AddLog($"日志目录不可用（{resolved}）：{ex.Message}", AppLogLevel.Error);
-            LogDirectoryText = _logService.Directory;
-            return;
-        }
-
-        LogDirectoryText = _logService.Directory;
-        OnPropertyChanged(nameof(LogDirectoryModeText));
-        OnPropertyChanged(nameof(LogFilePathText));
-        if (!string.Equals(previous, _logService.Directory, StringComparison.OrdinalIgnoreCase))
-        {
-            AddLog($"日志存储目录已切换为：{_logService.Directory}（{LogDirectoryModeText}），当前文件：{_logService.CurrentFilePath}", AppLogLevel.Info);
-        }
-        else
-        {
-            AddLog($"日志存储目录保持不变：{_logService.Directory}（{LogDirectoryModeText}）。", AppLogLevel.Debug);
-        }
-    }
-
-    
-    public string? SelectedPrinter
-    {
-        get => _selectedPrinter;
-        set
-        {
-            if (SetProperty(ref _selectedPrinter, value))
-            {
-                PrinterPropertiesCommand.RaiseCanExecuteChanged();
-                _printCommand.RaiseCanExecuteChanged();
-                UpdateStatusSummary();
-            }
-        }
-    }
-
-    public string CurrentProgressText
-    {
-        get => _currentProgressText;
-        set => SetProperty(ref _currentProgressText, value);
-    }
-
-    public string ListCountText
-    {
-        get => _listCountText;
-        set => SetProperty(ref _listCountText, value);
-    }
-
-    public bool IsPrinting
-    {
-        get => _isPrinting;
-        private set
-        {
-            if (!SetProperty(ref _isPrinting, value)) return;
-            StopCommand.RaiseCanExecuteChanged();
-            _printCommand.RaiseCanExecuteChanged();
-            OnPropertyChanged(nameof(IsIdle));
-            UpdateStatusSummary();
-        }
-    }
-
-    public bool IsIdle => !IsPrinting;
-
-    public ICommand AddDocumentsCommand { get; }
-    public ICommand AddFolderCommand { get; }
-    public RelayCommand PrinterPropertiesCommand { get; }
-    public RelayCommand SettingsCommand { get; }
-    public AsyncRelayCommand PrintCommand { get; }
-    public RelayCommand StopCommand { get; }
-    public RelayCommand SelectAllCommand { get; }
-    public RelayCommand UnselectAllCommand { get; }
-    public RelayCommand RemoveSelectedCommand { get; }
-    public RelayCommand ClearAllCommand { get; }
-
-    private void LoadPrinters()
-    {
-        Printers.Clear();
-        var list = PrinterService.GetPrinters(out var defaultPrinter);
-        foreach (var p in list) Printers.Add(p);
-        SelectedPrinter = !string.IsNullOrEmpty(defaultPrinter) && Printers.Contains(defaultPrinter)
-            ? defaultPrinter
-            : Printers.FirstOrDefault();
-        AddLog(Printers.Count == 0
-            ? "未检测到可用打印机（请确认 Print Spooler 服务已启动）"
-            : $"检测到 {Printers.Count} 台打印机，当前选择：{SelectedPrinter}",
-            Printers.Count == 0 ? AppLogLevel.Warn : AppLogLevel.Info);
-    }
-
-    private void AddDocuments()
-    {
-        if (IsPrinting) return;
-        var dlg = new OpenFileDialog
-        {
-            Title = "添加文档",
-            Multiselect = true,
-            Filter = PrintEngine.SupportedFilter
-        };
-        if (dlg.ShowDialog() == true)
-        {
-            AddFiles(dlg.FileNames, sourceFolder: null);
-        }
-    }
-
-    private void AddFolder()
-    {
-        if (IsPrinting) return;
-        var folders = _folderPicker.PickFolders("选择文件夹（可多选，自动包含子文件夹）", null, multiselect: true);
-        if (folders.Count == 0) return;
-
-        var options = new EnumerationOptions
-        {
-            RecurseSubdirectories = true,
-            IgnoreInaccessible = true,
-            ReturnSpecialDirectories = false
-        };
-
-        var all = new List<(string File, string? Folder)>();
-        foreach (var folder in folders)
-        {
-            try
-            {
-                var files = Directory.EnumerateFiles(folder, "*", options)
-                    .Where(PrintEngine.IsSupported)
-                    .OrderBy(f => f, StringComparer.CurrentCultureIgnoreCase)
-                    .ToList();
-                all.AddRange(files.Select(f => (f, (string?)folder)));
-                AddLog($"扫描文件夹“{folder}”（含子文件夹）：找到 {files.Count} 个支持文档");
-            }
-            catch (Exception ex)
-            {
-                AddLog($"扫描文件夹“{folder}”失败：{ex.Message}", AppLogLevel.Error);
-            }
-        }
-
-        if (all.Count == 0)
-        {
-            MessageBox.Show("所选文件夹及其子文件夹下没有支持的文档格式。", "添加文件夹", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        AddFiles(all);
-    }
-
-    private void AddFiles(IEnumerable<string> files, string? sourceFolder = null)
-        => AddFiles(files.Select(f => (f, sourceFolder)));
-
-    private void AddFiles(IEnumerable<(string File, string? Folder)> files)
-    {
-        var added = 0;
-        foreach (var (file, folder) in files)
-        {
-            if (!File.Exists(file) || !PrintEngine.IsSupported(file)) continue;
-            if (Documents.Any(d => string.Equals(d.FilePath, file, StringComparison.OrdinalIgnoreCase))) continue;
-            Documents.Add(new PrintJobItem(file, folder));
-            added++;
-        }
-        Renumber();
-        if (added > 0)
-        {
-            if (!IsPrinting) CurrentProgressText = $"已添加 {added} 个文档，点击打印开始";
-            AddLog($"添加 {added} 个文档，当前共 {Documents.Count} 个");
-        }
-    }
-
-    private void OnDocumentsChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
-    {
-        if (e.NewItems is not null)
-        {
-            foreach (PrintJobItem item in e.NewItems) item.PropertyChanged += OnDocumentPropertyChanged;
-        }
-        if (e.OldItems is not null)
-        {
-            foreach (PrintJobItem item in e.OldItems) item.PropertyChanged -= OnDocumentPropertyChanged;
-        }
-        _printCommand.RaiseCanExecuteChanged();
-        UpdateStatusSummary();
-    }
-
-    private void OnDocumentPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (e.PropertyName == nameof(PrintJobItem.IsSelected))
-        {
-            _printCommand.RaiseCanExecuteChanged();
-            UpdateStatusSummary();
-        }
-    }
-
-    private void Renumber()
-    {
-        for (var i = 0; i < Documents.Count; i++) Documents[i].Index = i + 1;
-        ListCountText = $"列表中有 {Documents.Count} 个文档";
-        _printCommand.RaiseCanExecuteChanged();
-        UpdateStatusSummary();
-    }
-
-    private void SetAllSelected(bool selected)
-    {
-        foreach (var d in Documents) d.IsSelected = selected;
-        UpdateStatusSummary();
-    }
-
-    private void RemoveSelected()
-    {
-        if (IsPrinting) return;
-        var removed = Documents.Where(d => d.IsSelected).ToList();
-        foreach (var d in removed) Documents.Remove(d);
-        Renumber();
-        if (removed.Count > 0) AddLog($"移除 {removed.Count} 个文档，剩余 {Documents.Count} 个");
-    }
-
-    private void ClearAll()
-    {
-        if (IsPrinting) return;
-        Documents.Clear();
-        Renumber();
-        CurrentProgressText = "就绪";
-        AddLog("清空文档列表");
-    }
-
-    private void OpenPrinterProperties()
-    {
-        if (string.IsNullOrEmpty(SelectedPrinter)) return;
-        try
-        {
-            AddLog($"打开打印机属性：{SelectedPrinter}");
-            PrinterService.OpenPrinterProperties(SelectedPrinter);
-        }
-        catch (Exception ex) { MessageBox.Show($"打开打印机属性失败：{ex.Message}", "打印机属性", MessageBoxButton.OK, MessageBoxImage.Warning); }
-    }
-
-    private void OpenSettings()
-    {
-        if (IsPrinting) return;
-        var vm = new PrintSettingsViewModel(Settings.Clone());
-        var win = new PrintSettingsWindow
-        {
-            DataContext = vm,
-            Owner = Application.Current.MainWindow
-        };
-        vm.CloseRequested += (_, ok) =>
-        {
-            if (ok)
-            {
-                Settings.CopyFrom(vm.Settings);
-                AddLog($"打印设置已更新：份数={Settings.Copies}，纸张={Settings.PaperSize}，方向={(Settings.Landscape ? "横向" : "纵向")}，双面={Settings.Duplex}");
-            }
-            win.DialogResult = ok;
-        };
-        win.ShowDialog();
-    }
-
-    private bool CanPrint() => !IsPrinting && !string.IsNullOrEmpty(SelectedPrinter) && Documents.Any(d => d.IsSelected);
-
-    private void StopPrint() => _cts?.Cancel();
-
-    private async Task PrintAsync()
-    {
-        var jobs = Documents.Where(d => d.IsSelected).ToList();
-        if (jobs.Count == 0)
-        {
-            MessageBox.Show("请先添加并勾选需要打印的文档。", "打印", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-        if (string.IsNullOrEmpty(SelectedPrinter))
-        {
-            MessageBox.Show("请先选择打印机。", "打印", MessageBoxButton.OK, MessageBoxImage.Information);
-            return;
-        }
-
-        _cts?.Dispose();
-        _cts = new CancellationTokenSource();
-        var ct = _cts.Token;
-        var printer = SelectedPrinter;
-        var settings = Settings.Clone();
-
-        IsPrinting = true;
-        AddLog($"开始打印 {jobs.Count} 个文档 → {printer}（份数={settings.Copies}，纸张={settings.PaperSize}，{(settings.Landscape ? "横向" : "纵向")}，{settings.Duplex}）");
-        var ok = 0;
-        var fail = 0;
-        foreach (var d in jobs) d.Status = PrintStatus.Pending;
-
-        try
-        {
-            for (var i = 0; i < jobs.Count; i++)
-            {
-                if (ct.IsCancellationRequested) break;
-                var item = jobs[i];
-                CurrentProgressText = $"正在打印第 {i + 1} 个文档（共 {jobs.Count} 个）";
-                item.Status = PrintStatus.Printing;
-                try
-                {
-                    var itemSettings = settings;
-                    if (IsReimbursePrint)
-                    {
-                        var reimburseType = await DetectReimburseTypeAsync(item, ct);
-                        if (reimburseType is not null)
-                        {
-                            var twoCopies = settings.Clone();
-                            twoCopies.Copies = 2;
-                            itemSettings = twoCopies;
-                            AddLog($"报销打印：{item.FileName} 识别为{reimburseType}，打印 2 份");
-                        }
-                    }
-                    await _engine.PrintAsync(item.FilePath, printer, itemSettings, ct);
-                    item.Status = PrintStatus.Printed;
-                    ok++;
-                    AddLog($"打印成功：{item.FileName}");
-                }
-                catch (OperationCanceledException)
-                {
-                    item.Status = PrintStatus.Pending;
-                    break;
-                }
-                catch (Exception ex)
-                {
-                    item.Status = PrintStatus.Failed;
-                    item.Message = ex.Message;
-                    fail++;
-                    AddLog($"打印失败：{item.FileName}，原因：{ex.Message}", AppLogLevel.Error);
-                }
-
-                // 分组插入空白分隔页：属于某个文件夹的文档打印完、且下一个待打印文档属于另一个文件夹时，插入一张空白纸
-                if (!ct.IsCancellationRequested && i < jobs.Count - 1)
-                {
-                    var next = jobs[i + 1];
-                    var curFolder = item.SourceFolder;
-                    var nextFolder = next.SourceFolder;
-                    var folderChanged = !string.Equals(curFolder, nextFolder, StringComparison.OrdinalIgnoreCase);
-                    if (folderChanged && !string.IsNullOrEmpty(curFolder))
-                    {
-                        try
-                        {
-                            await _engine.PrintBlankSeparatorAsync(printer, settings, ct);
-                            AddLog($"文件夹“{curFolder}”打印完成，已插入 1 张空白分隔页");
-                        }
-                        catch (OperationCanceledException) { break; }
-                        catch (Exception ex)
-                        {
-                            AddLog($"插入空白分隔页失败：{ex.Message}", AppLogLevel.Error);
-                        }
-                    }
-                }
-            }
-        }
-        finally
-        {
-            IsPrinting = false;
-        }
-
-        CurrentProgressText = ct.IsCancellationRequested
-            ? $"已停止打印：成功 {ok} 个，失败 {fail} 个"
-            : $"打印完成：成功 {ok} 个，失败 {fail} 个";
-        AddLog(ct.IsCancellationRequested ? "用户停止打印" : "本次打印任务结束",
-            ct.IsCancellationRequested ? AppLogLevel.Warn : AppLogLevel.Info);
+        Version? version = assembly.GetName().Version;
+        return version is null ? "0.0.0.0" : $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
     }
 }

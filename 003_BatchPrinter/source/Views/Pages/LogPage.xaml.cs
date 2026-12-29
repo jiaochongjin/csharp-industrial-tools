@@ -1,5 +1,4 @@
 using System.Collections.Specialized;
-using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 using BatchPrinter.ViewModels;
@@ -8,64 +7,65 @@ namespace BatchPrinter.Views.Pages;
 
 public partial class LogPage : Page
 {
-    private MainViewModel? _viewModel;
-    private bool _scrollPending;
+    private readonly MainViewModel _viewModel;
+    private INotifyCollectionChanged? _observedLogs;
+    private bool _attached;
 
     public LogPage(MainViewModel viewModel)
     {
         InitializeComponent();
-        DataContext = viewModel;
         _viewModel = viewModel;
+        DataContext = viewModel;
+
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
     }
 
-    private void OnLoaded(object sender, RoutedEventArgs e)
+    private void OnLoaded(object sender, System.Windows.RoutedEventArgs e)
     {
-        if (_viewModel is not null)
+        if (_observedLogs is null)
         {
-            _viewModel.LogsView.CollectionChanged -= OnLogsChanged;
-            _viewModel.LogsView.CollectionChanged += OnLogsChanged;
+            _observedLogs = _viewModel.VisibleLogs;
+            _observedLogs.CollectionChanged += OnVisibleLogsChanged;
+            _attached = true;
         }
 
-        ScheduleScrollToEnd();
+        ScrollToEnd();
     }
 
-    private void OnUnloaded(object sender, RoutedEventArgs e)
+    private void OnUnloaded(object sender, System.Windows.RoutedEventArgs e)
     {
-        if (_viewModel is not null)
+        if (_observedLogs is not null)
         {
-            _viewModel.LogsView.CollectionChanged -= OnLogsChanged;
-        }
-    }
-
-    private void OnLogsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (e.Action == NotifyCollectionChangedAction.Add)
-        {
-            ScheduleScrollToEnd();
-        }
-        else if (e.Action == NotifyCollectionChangedAction.Reset)
-        {
-            ScheduleScrollToEnd();
+            _observedLogs.CollectionChanged -= OnVisibleLogsChanged;
+            _observedLogs = null;
+            _attached = false;
         }
     }
 
-    private void ScheduleScrollToEnd()
+    private void OnVisibleLogsChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
-        if (_scrollPending)
+        if (_attached && e.Action == NotifyCollectionChangedAction.Add)
+        {
+            ScrollToEnd();
+        }
+    }
+
+    /// <summary>日志最新在底部：加载完成或新增日志时滚动到最后一条。</summary>
+    private void ScrollToEnd()
+    {
+        if (!IsLoaded)
         {
             return;
         }
 
-        _scrollPending = true;
-        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, () =>
         {
-            _scrollPending = false;
-            if (LogList.Items.Count > 0)
+            int count = LogList.Items.Count;
+            if (count > 0)
             {
-                LogList.ScrollIntoView(LogList.Items[LogList.Items.Count - 1]);
+                LogList.ScrollIntoView(LogList.Items[count - 1]);
             }
-        }));
+        });
     }
 }

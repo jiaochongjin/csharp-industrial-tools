@@ -1,5 +1,5 @@
 using System.Windows;
-using BatchPrinter.Infrastructure.Theme;
+using BatchPrinter.Core.Models;
 
 namespace BatchPrinter.Services;
 

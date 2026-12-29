@@ -1,22 +1,30 @@
-using BatchPrinter.Models;
-using BatchPrinter.Mvvm;
+using BatchPrinter.Core.Models;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace BatchPrinter.ViewModels;
 
-public sealed class PrintSettingsViewModel : ObservableObject
+/// <summary>打印设置窗口视图模型：对设置的副本编辑，确认后由调用方写回。</summary>
+public sealed partial class PrintSettingsViewModel : ObservableObject
 {
     public PrintSettingsViewModel(PrintSettings source)
     {
         Settings = source;
-        ConfirmCommand = new RelayCommand(() => { Result = true; CloseRequested?.Invoke(this, true); });
-        CancelCommand = new RelayCommand(() => CloseRequested?.Invoke(this, false));
     }
 
     public PrintSettings Settings { get; }
+
     public bool Result { get; private set; }
 
-    public RelayCommand ConfirmCommand { get; }
-    public RelayCommand CancelCommand { get; }
-
     public event EventHandler<bool>? CloseRequested;
+
+    [RelayCommand]
+    private void Confirm()
+    {
+        Result = true;
+        CloseRequested?.Invoke(this, true);
+    }
+
+    [RelayCommand]
+    private void Cancel() => CloseRequested?.Invoke(this, false);
 }
