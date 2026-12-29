@@ -140,6 +140,7 @@ public partial class MainViewModel : ObservableObject
         {
             _reconnectSuppressed = true;
             StatusText = $"自动重连已停止（已达 {max} 次），请手动连接";
+            ConnectionState = "连接失败";
             AppendLog($"自动重连已达最大次数 {max}，已停止自动重试，请检查网络后手动连接。", AppLogLevel.Warn);
             return;
         }
@@ -163,6 +164,7 @@ public partial class MainViewModel : ObservableObject
         {
             _reconnectAttempts++;
             var counter = maxAttempts > 0 ? $"{_reconnectAttempts}/{maxAttempts}" : _reconnectAttempts.ToString();
+            ConnectionState = "连接中";
             StatusText = $"连接已断开，自动重连第 {counter} 次…";
             AppendLog($"检测到 SSH 连接已断开，自动重连 {Settings.Host}:{Settings.Port}（第 {counter} 次，间隔 {Math.Max(5, Settings.ReconnectIntervalSeconds)}s）…", AppLogLevel.Warn);
 
@@ -173,6 +175,7 @@ public partial class MainViewModel : ObservableObject
                 _reconnectAttempts = 0;
                 _reconnectSuppressed = false;
                 _lastReconnectAttemptUtc = DateTime.MinValue;
+                ConnectionState = "已连接";
                 StatusText = $"已连接 {Settings.Host}:{Settings.Port}（已自动重连）";
                 AppendLog("自动重连成功，SSH 会话已恢复。", AppLogLevel.Info);
 
@@ -183,6 +186,7 @@ public partial class MainViewModel : ObservableObject
             catch (Exception ex)
             {
                 IsConnected = false;
+                ConnectionState = "连接失败";
                 StatusText = "连接已断开，等待下次自动重连…";
                 AppendLog($"自动重连第 {counter} 次失败：{Describe(ex)}", AppLogLevel.Error);
             }
@@ -212,6 +216,7 @@ public partial class MainViewModel : ObservableObject
         {
             IsConnected = false;
             AppendLog($"{reason}，正在重连 {Settings.Host}:{Settings.Port} …", AppLogLevel.Warn);
+            ConnectionState = "连接中";
             StatusText = "连接已断开，正在重连…";
             try
             {
@@ -220,6 +225,7 @@ public partial class MainViewModel : ObservableObject
                 _reconnectAttempts = 0;
                 _reconnectSuppressed = false;
                 _lastReconnectAttemptUtc = DateTime.MinValue;
+                ConnectionState = "已连接";
                 StatusText = $"已连接 {Settings.Host}:{Settings.Port}（已自动重连）";
                 AppendLog("重连成功，SSH 会话已恢复。", AppLogLevel.Info);
                 return true;
@@ -227,6 +233,7 @@ public partial class MainViewModel : ObservableObject
             catch (Exception ex)
             {
                 IsConnected = false;
+                ConnectionState = "连接失败";
                 AppendLog("重连失败：" + Describe(ex), AppLogLevel.Error);
                 return false;
             }
@@ -535,6 +542,10 @@ public partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(StatusSummaryText))]
     private string _statusText = "未连接";
 
+    /// <summary>连接状态（统一配色）：未连接 / 连接中 / 已连接 / 连接失败。</summary>
+    [ObservableProperty]
+    private string _connectionState = "未连接";
+
     /// <summary>底部状态栏右侧：连接状态、是否处理中与版本号汇总。</summary>
     public string StatusSummaryText => IsBusy ? $"{StatusText} · 处理中… · {AppVersion}" : $"{StatusText} · {AppVersion}";
 
@@ -596,6 +607,7 @@ public partial class MainViewModel : ObservableObject
         }
 
         IsBusy = true;
+        ConnectionState = "连接中";
         StatusText = "正在连接…";
         AppendLog($"正在连接 {Settings.Host}:{Settings.Port}（用户 {Settings.UserName}）…");
 
@@ -607,6 +619,7 @@ public partial class MainViewModel : ObservableObject
             _reconnectSuppressed = false;
             _lastReconnectAttemptUtc = DateTime.MinValue;
             IsConnected = true;
+            ConnectionState = "已连接";
             StatusText = $"已连接 {Settings.Host}:{Settings.Port}";
             AppendLog("连接成功，SSH 会话已建立。", AppLogLevel.Info);
 
@@ -635,6 +648,7 @@ public partial class MainViewModel : ObservableObject
                 WantConnected = false;
             }
 
+            ConnectionState = IsConnected ? "已连接" : "连接失败";
             StatusText = IsConnected ? $"已连接 {Settings.Host}:{Settings.Port}" : "未连接";
             AppendLog("连接失败：" + Describe(ex), AppLogLevel.Error);
         }
@@ -655,6 +669,7 @@ public partial class MainViewModel : ObservableObject
         _lastReconnectAttemptUtc = DateTime.MinValue;
         _sshService.Disconnect();
         IsConnected = false;
+        ConnectionState = "未连接";
         StatusText = "未连接";
         AppendLog("已断开 SSH 连接（已停止自动重连）。");
     }

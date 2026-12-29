@@ -44,7 +44,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>EcatTest EtherCAT 测试工具</h1>
-  <div class="sub">版本 v1.0.2.1 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
+  <div class="sub">版本 v1.0.3.0 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
   <div><span class="tag">SOEM 1.4.0 主站</span><span class="tag">网口可选</span><span class="tag">从站扫描</span><span class="tag">状态切换</span><span class="tag">SDO 读写</span><span class="tag">ESI XML 导入</span><span class="tag">PDO 周期收发</span><span class="tag">TX / RX 报文监控</span><span class="tag">PCAP 导出</span><span class="tag">日志筛选与高亮</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -53,8 +53,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
-    <tr><td><code>EcatTest.exe</code></td><td>主程序（自包含单文件、约 148 MB，内置 <code>soem_bridge.dll</code>，无需安装 .NET 运行时；运行时在软件目录写入日志、<code>config\</code> 与 <code>esi\</code>）</td></tr>
-    <tr><td><code>EcatTest-src-v1.0.2.1.zip</code></td><td>源码分发包：经典 <code>.sln</code>、<code>000_Shared\Tools.Wpf.Common</code>、<code>EcatTest</code> 主程序与 <code>EcatNative</code> 原生桥接源码（不含 bin / obj / 日志 / 可执行产物）</td></tr>
+    <tr><td><code>EcatTest.exe</code></td><td>主程序（自包含单文件、约 173 MB，内置 <code>soem_bridge.dll</code>，无需安装 .NET 运行时；运行时在软件目录写入日志、<code>config\</code> 与 <code>esi\</code>）</td></tr>
+    <tr><td><code>EcatTest-src-v1.0.3.0.zip</code></td><td>源码分发包：经典 <code>.sln</code>、<code>000_Shared\Tools.Wpf.Common</code>、<code>EcatTest</code> 主程序与 <code>EcatNative</code> 原生桥接源码（不含 bin / obj / 日志 / 可执行产物）</td></tr>
     <tr><td><code>README.md</code></td><td>分发说明：版本、第三方库、包结构、编译 / 发布命令、运行前提与使用限制</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>soem_bridge.dll</code></td><td>SOEM 1.4.0 原生桥接（x64，预编译），供源码编译输出引用；可由 <code>source\EcatNative</code> 重新编译</td></tr>
@@ -112,10 +112,11 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，即时生效并持久化；<b>首次无配置默认“跟随系统”</b>（调用 ApplicationThemeManager.ApplySystemTheme() 按系统主题应用，并由 SystemThemeWatcher 监听系统主题切换），手动选择深色 / 浅色时应用所选主题并持久化</li>
     <li>同一栏按钮、输入框、下拉框、复选框统一 26 px 高度并保留间距（按钮间距 ≥ 8 px、标签与控件约 6 px、控件组间 12~16 px）；按钮悬停稍浅、按下更深；禁用态文字深浅模式均可读</li>
     <li>滚轮跟随鼠标：报文列表、从站列表、对象字典树、日志列表、关于等可滚动区域优先滚动鼠标下控件，到边界后再交给外层；关于页使用页面内滚动并禁用横向滚动、长文本自动换行</li>
+    <li>Apple 风格强化规范：半透明 Chrome 层与预着色径向环境光（不使用实时模糊）、卡片小半径 Performance 阴影、深色默认 / 浅色 / 跟随系统；页面统一 30px 大标题与一行说明、28px 圆角卡片、18px 内嵌分组与 32px 图标芯片；连接状态统一配色（已连接=绿、未连接=灰、连接中=黄、连接失败=红），网口链路状态使用同色系胶囊</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；用同名 <code>app.ico</code> 覆盖后重新编译即可替换</li>
   </ul></div>
   <div class="card"><h3>版本号与关于</h3><ul>
-    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.0.2.1</code>；标题栏、底部状态栏与“关于”页均显示版本</li>
+    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.0.3.0</code>；标题栏、底部状态栏与“关于”页均显示版本</li>
     <li>关于按版本倒序、版本号用强调色，每个版本标注发布日期（<code>YYYY-MM-DD</code>），按“框架更新 / 功能新增 / Bug修复”分类列出更新内容</li>
     <li>关于页为页面内 <code>ScrollViewer</code> 滚动并禁用横向滚动，长文本自动换行完整显示</li>
   </ul></div>
@@ -136,7 +137,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>类型</th><th>发布日期</th><th>更新内容</th></tr>
-<tr><td><code>v1.0.2.1</code></td><td>2026-12-29</td><td>Bug 更新（当前版本）</td><td>按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。</td></tr>
+<tr><td><code>v1.0.3.0</code></td><td>2026-12-29</td><td>功能新增（当前版本）</td><td>按最新项目说明 Apple 风格强化规范重构界面框架与全部六个页面（半透明材质、径向环境光、卡片阴影、内嵌分组、图标芯片、胶囊摘要、统一控件尺寸）；侧边栏 216px、搜索支持折叠图标按钮与 Ctrl+F、页面缓存与 0.30 秒淡入轻上移动效；网口链路状态接入连接状态统一配色；清空报文/清空日志改为红色危险按钮；关于页重构。</td></tr>
+<tr><td><code>v1.0.2.1</code></td><td>2026-12-29</td><td>Bug 更新</td><td>按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。</td></tr>
 <tr><td><code>v1.0.2.0</code></td><td>功能新增</td><td>2026-12-28</td><td>点击“更新内容”按钮改为弹出窗口：窗口顶部下拉框可选择不同版本，查看各版本的更新内容；三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）折叠到“应用更新”卡片内的“更新选项”中，默认收起。</td></tr>
 <tr><td><code>v1.0.1.0</code></td><td>功能新增</td><td>2026-12-28</td><td>侧边栏末项改为“关于”页（应用图标、软件名、当前版本与发布日期）；新增“应用更新”联网更新（公共库 Tools.Wpf.Common 统一提供：检查更新 / 后台下载安装 / 三个更新开关 / 更新内容，公开仓库匿名检查无需令牌，开关存 config\update-options.json）；新增侧边栏“搜索页面”过滤并高亮命中，回车进入第一个匹配页、Esc 清空。</td></tr>
     <tr><td><code>v1.0.0.1</code></td><td>Bug 更新</td><td>2026-12-25</td><td>修复标题栏“主题”下拉框选中项与下拉列表文字不显示的问题：主题选项绑定的字段由不存在的 <code>DisplayName</code> 改为 <code>Name</code>，并统一 <code>ComboBox</code> / <code>ComboBoxItem</code> 在浅色、深色主题下的文字颜色。</td></tr>

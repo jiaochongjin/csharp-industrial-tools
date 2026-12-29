@@ -9,7 +9,18 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.0.2.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.0.3.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面更新", Text = "按最新项目说明的 Apple 风格强化规范（NetScan v1.2.1.0 起的默认落地基线）整体升级界面：页面边距 28,18,28,26，30px 加粗大标题（行高 38）与 13px 说明文字；外层主卡片 28px 圆角并统一 Shadow.Card 柔和阴影（BlurRadius 18 / ShadowDepth 4 / Direction 270）；卡片内工具栏 / 设置区改为 18px 圆角内嵌分组（InsetGroupStyle / InfoStripStyle）；卡片标题配 32×32 淡蓝图标底座 + 16px 线性 SymbolIcon，计数、筛选统计与摘要改为胶囊标签（PillBadgeStyle）。" },
+                new ChangelogItem { Category = "界面更新", Text = "深 / 浅两套 Apple 灰阶色板增加半透明材质（Chrome / Inset / Panel / Pill / IconChip），主窗口叠加两处预着色径向渐变环境光（GlowA / GlowB，不使用实时 BlurEffect）；高对比度模式使用系统语义色并关闭阴影、环境光与 Mica。六个页面（适配器与扫描、从站与 SDO、过程数据、报文监控、运行日志、关于）全部按新规范重构，列表统一放入 16px 圆角容器（表头 36 / 行高 34 / 无边框），空列表自动折叠表头并显示空状态引导。" },
+                new ChangelogItem { Category = "界面优化", Text = "侧边栏宽度调整为 216，搜索框占位统一为“搜索”；导航项启用 NavigationCacheMode=Enabled 复用页面实例，NavigationView 关闭切换过渡（Transition=None / TransitionDuration=0）；侧边栏折叠时显示 36×36 搜索图标按钮，点击自动展开并聚焦搜索框（与 Ctrl+F 一致）；页面采用 0.30 秒淡入 + 6px 上移动效（系统关闭动画时跳过），动画期间启用与 DPI 对齐的 BitmapCache 并在完成 / 卸载时清除。" },
+                new ChangelogItem { Category = "连接状态", Text = "新增连接状态统一配色（与项目说明一致）：网口链路已连接 = 绿色，未连接 / 未知 = 灰色，链路断开 / 连接失败 = 红色，连接中 = 黄色；在“适配器与扫描”页卡片右上角以胶囊显示当前网口链路状态，通过 ConnectionStatePillStyle / ConnectionStateTextStyle 语义样式集中维护。" },
+                new ChangelogItem { Category = "界面优化", Text = "“清空报文”与“清空日志”改为独立红色 Danger 按钮；页面标题、卡片副标题与说明层级统一；日志筛选统计改为胶囊展示；关于页改为图标底座 + 胶囊版本 / 发布日期 + 功能说明内嵌分组 + 技术栈与使用说明折叠面板。" },
+            ]
+        },        new ChangelogEntry
+        {
+            Version = "1.0.2.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面优化", Text = "按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。" },

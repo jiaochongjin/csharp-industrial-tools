@@ -2,15 +2,15 @@ using System.Windows;
 using System.Windows.Media;
 using EcatTest.Core.Models;
 using EcatTest.Services;
-using Tools.Wpf.Common.Themes;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 
 namespace EcatTest.Infrastructure.Theme;
 
 /// <summary>
-/// 主题服务：调用 WPF-UI 切换 Fluent 控件主题，同时用公共色板刷新自定义画刷；
-/// 首次无配置默认跟随系统（ApplySystemTheme + SystemThemeWatcher），支持深色 / 浅色 / 跟随系统，选择持久化。
+/// 主题服务：调用 WPF-UI 切换 Fluent 控件主题，同时刷新自定义画刷；
+/// 支持深色 / 浅色 / 跟随系统，选择持久化到 config/settings.json，首次无配置默认跟随系统；
+/// 跟随系统时用 SystemThemeWatcher 监听系统主题切换，Windows 开启高对比度时改用系统语义色并关闭 Mica。
 /// </summary>
 public sealed class ThemeService : IThemeService
 {
@@ -18,6 +18,7 @@ public sealed class ThemeService : IThemeService
     private Window? _window;
     private bool _initialized;
     private bool _isWatchingSystemTheme;
+    private bool _highContrastActive;
 
     public ThemeService(IAppSettingsService settings)
     {
@@ -35,12 +36,9 @@ public sealed class ThemeService : IThemeService
 
         _initialized = true;
         ApplicationThemeManager.Changed += OnWpfThemeChanged;
+        SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
         CurrentMode = ParseMode(_settings.Current.Theme);
-        ApplyResolved(CurrentMode);
-        if (CurrentMode == AppThemeMode.System && _window is not null)
-        {
-            StartWatching();
-        }
+        ApplyResolved(CurrentMode, persist: false);
     }
 
     public void Apply(AppThemeMode mode)
@@ -61,7 +59,7 @@ public sealed class ThemeService : IThemeService
             }
         }
 
-        ApplyResolved(mode);
+        ApplyResolved(mode, persist: false);
     }
 
     public void AttachWindow(Window window)
@@ -93,6 +91,7 @@ public sealed class ThemeService : IThemeService
         }
         catch (InvalidOperationException)
         {
+            // 窗口句柄尚未就绪或已销毁时忽略，避免影响启动 / 关闭
             _isWatchingSystemTheme = false;
         }
     }
@@ -110,6 +109,7 @@ public sealed class ThemeService : IThemeService
         }
         catch (InvalidOperationException)
         {
+            // 窗口已关闭、句柄已销毁时忽略
         }
         finally
         {
@@ -117,27 +117,72 @@ public sealed class ThemeService : IThemeService
         }
     }
 
-    private static void ApplyResolved(AppThemeMode mode)
+    private void ApplyResolved(AppThemeMode mode, bool persist)
     {
-        ApplicationTheme theme;
-        if (mode == AppThemeMode.System)
+        ApplicationTheme resolved;
+        if (SystemParameters.HighContrast)
         {
-            // 跟随系统（含首次无配置）：交给 WPF-UI 按系统主题应用，并由 SystemThemeWatcher 监听系统切换
-            ApplicationThemeManager.ApplySystemTheme();
-            theme = ApplicationThemeManager.GetAppTheme();
+            // Windows 高对比度（增强对比度）：交给 WPF-UI 高对比主题 + 系统语义色画刷，并关闭 Mica 半透明背景
+            _highContrastActive = true;
+            ApplicationThemeManager.Apply(ApplicationTheme.HighContrast, WindowBackdropType.None, true);
+            resolved = ApplicationTheme.HighContrast;
+            SetWindowBackdrop(WindowBackdropType.None);
         }
         else
         {
-            theme = mode == AppThemeMode.Light ? ApplicationTheme.Light : ApplicationTheme.Dark;
-            ApplicationThemeManager.Apply(theme, WindowBackdropType.Mica, true);
+            if (_highContrastActive)
+            {
+                _highContrastActive = false;
+                SetWindowBackdrop(WindowBackdropType.Mica);
+            }
+
+            if (mode == AppThemeMode.System)
+            {
+                // 跟随系统（含首次无配置）：交给 WPF-UI 按系统主题应用，并由 SystemThemeWatcher 监听系统切换
+                ApplicationThemeManager.ApplySystemTheme();
+                resolved = ApplicationThemeManager.GetAppTheme();
+            }
+            else
+            {
+                resolved = mode == AppThemeMode.Light ? ApplicationTheme.Light : ApplicationTheme.Dark;
+                ApplicationThemeManager.Apply(resolved, WindowBackdropType.Mica, true);
+            }
         }
 
-        CommonThemePalette.Apply(theme == ApplicationTheme.Light);
+        ThemePalette.Apply(resolved == ApplicationTheme.Light);
+
+        if (persist)
+        {
+            _settings.Current.Theme = mode.ToString();
+            _settings.Save();
+        }
     }
 
-    private static void OnWpfThemeChanged(ApplicationTheme theme, Color accent)
+    private void SetWindowBackdrop(WindowBackdropType backdrop)
     {
-        CommonThemePalette.Apply(theme == ApplicationTheme.Light);
+        if (_window is FluentWindow fluent)
+        {
+            fluent.WindowBackdropType = backdrop;
+        }
+    }
+
+    private void OnSystemParametersChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SystemParameters.HighContrast))
+        {
+            ApplyResolved(CurrentMode, persist: false);
+            return;
+        }
+
+        if (_highContrastActive || SystemParameters.HighContrast)
+        {
+            ApplyResolved(CurrentMode, persist: false);
+        }
+    }
+
+    private void OnWpfThemeChanged(ApplicationTheme theme, Color accent)
+    {
+        ThemePalette.Apply(theme == ApplicationTheme.Light);
     }
 
     private static AppThemeMode ParseMode(string? text)

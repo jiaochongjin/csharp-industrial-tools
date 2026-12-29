@@ -11,10 +11,10 @@
     <AssemblyName>EcatTest</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.2.1</Version>
-    <AssemblyVersion>1.0.2.1</AssemblyVersion>
-    <FileVersion>1.0.2.1</FileVersion>
-    <InformationalVersion>1.0.2.1</InformationalVersion>
+    <Version>1.0.3.0</Version>
+    <AssemblyVersion>1.0.3.0</AssemblyVersion>
+    <FileVersion>1.0.3.0</FileVersion>
+    <InformationalVersion>1.0.3.0</InformationalVersion>
     <Product>EtherCAT 测试工具</Product>
     <Company>EcatTest</Company>
     <AssemblyTitle>EtherCAT 测试工具 · EcatTest</AssemblyTitle>

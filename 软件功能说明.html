@@ -46,7 +46,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <header>
   <h1>C#项目 · 软件功能与程序框架说明</h1>
   <div class="sub">C# WPF MVVM 工业上位工具合集 · Windows 10/11 x64 · 各软件均含可执行程序、工程源码压缩包与本说明</div>
-  <div><span class="tag">001 OmronFinsTest v1.4.0.0</span><span class="tag">002 SinsegyeRteManager v1.6.0.1</span><span class="tag">003 BatchPrinter v1.7.3.3</span><span class="tag">004 NetScan v1.1.2.1</span><span class="tag">005 EcatTest v1.0.0.1</span></div>
+  <div><span class="tag">001 OmronFinsTest v1.4.0.0</span><span class="tag">002 SinsegyeRteManager v1.6.0.2</span><span class="tag">003 BatchPrinter v1.7.3.3</span><span class="tag">004 NetScan v1.1.2.1</span><span class="tag">005 EcatTest v1.0.3.0</span></div>
 </header>
 
 <h2>一、软件总览</h2>
@@ -69,10 +69,10 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <p><a href="001_OmronFinsTest/软件功能说明.html">查看 OmronFinsTest 详细说明与框架图 →</a></p>
   </div>
   <div class="card">
-    <h3 style="color:#2f6fed">002_SinsegyeRteManager · RTE 控制器管理 v1.6.0.1</h3>
+    <h3 style="color:#2f6fed">002_SinsegyeRteManager · RTE 控制器管理 v1.6.0.2</h3>
     <p class="note">目录：002_SinsegyeRteManager\ · 主程序：SinsegyeRteManager.exe</p>
     <ul>
-      <li>SSH 连接控制器，支持异常断开自动重连</li>
+      <li>SSH 连接控制器，支持异常断开自动重连；连接状态统一配色（已连接绿 / 未连接灰 / 连接中黄 / 连接失败红），主窗口状态胶囊与 RTE 服务页当前连接标题同步状态色</li>
       <li>重启/停止 RTE、删除 Application.app</li>
       <li>上传并安装 DEB 包</li>
       <li>写入/读取 SN 与产品型号到 BIOS（DMI）</li>
@@ -115,7 +115,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <p><a href="004_NetScan/软件功能说明.html">查看 NetScan 详细说明与框架图 →</a></p>
   </div>
   <div class="card">
-    <h3 style="color:#22b8cf">005_EcatTest · EtherCAT 测试工具 v1.0.0.1</h3>
+    <h3 style="color:#22b8cf">005_EcatTest · EtherCAT 测试工具 v1.0.3.0</h3>
     <p class="note">目录：005_EcatTest\ · 主程序：EcatTest.exe（win-x64 自包含单文件，内置 soem_bridge.dll）；EtherCAT 主站基于 SOEM 1.4.0，依赖 64 位 Npcap</p>
     <ul>
       <li>枚举本机 NPF 网口（友好名 / 类型 / 链路 / MAC / 描述），物理以太网卡优先，网口可自由选择并记住上次选择；支持扫描 EtherCAT 从站与释放网卡</li>
@@ -124,9 +124,10 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <li>ESI 导入：支持 XML 文件 / 文件夹 / 拖拽导入与删除，按 Vendor / Product / Revision 自动匹配从站，对象字典树双击或按钮填入 SDO 表单，无在线从站时可预览已导入 ESI</li>
       <li>过程数据周期收发：周期（µs）自由输入正整数、不设上下限，预设 125 / 250 / 500 / 1000 / 2000 / 5000 / 10000 µs；输出十六进制下发 / 清零，输入十六进制实时刷新（可暂停），统计 WKC、周期计数、耗时平均 / 最大 / 最小 / 抖动、错误周期</li>
       <li>报文监控：SOEM 抓帧钩子旁路采集 TX / RX 原始以太网帧，支持仅 EtherCAT、方向、命令过滤、保留条数（100~100000）、选中帧查看 EtherCAT 数据报解析与十六进制、导出 PCAP（SharpPcap）</li>
-      <li>WPF-UI FluentWindow + NavigationView 六页：适配器与扫描 / 从站与 SDO / 过程数据 / 报文监控 / 运行日志 / 更新记录；默认深色，深色 / 浅色 / 跟随系统切换并持久化；统一 26 px 控件并保留间距、滚轮跟随鼠标、更新记录页内滚动禁横向</li>
+      <li>按最新项目说明 Apple 风格强化规范重构界面：WPF-UI FluentWindow + 左侧 NavigationView 六页（适配器与扫描 / 从站与 SDO / 过程数据 / 报文监控 / 运行日志 / 关于），半透明 Chrome 层、预着色径向环境光、卡片小半径阴影、28px 圆角卡片与 18px 内嵌分组、32px 图标芯片、胶囊摘要；默认深色，深色 / 浅色 / 跟随系统；侧边栏 216px 支持折叠搜索与 Ctrl+F、导航缓存与 0.30 秒淡入轻上移动效；网口链路状态按连接状态统一配色（已连接绿 / 未连接灰 / 链路断开红 / 连接中黄）</li>
+      <li>关于页：应用图标、软件名、当前版本与发布日期，以及公共库统一提供的“应用更新”（匿名检查 GitHub Releases、后台下载安装、更新选项与更新内容弹窗）</li>
       <li>四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；最新在底部自动滚动）；日志筛选（等级多选 / 快捷组合 / 关键字命中换色加底色高亮，条件持久化）；Serilog 按天滚动落盘保留 31 天，默认软件目录并可单独设置目录；更新记录每个版本标注发布日期（<code>YYYY-MM-DD</code>）</li>
-      <li>四段版本号 v1.0.0.1、更新记录页；.NET 10 / WPF / CommunityToolkit.Mvvm / Microsoft.Extensions.DependencyInjection / WPF-UI / Dahlke.EtherCAT.Esi / SharpPcap / Serilog；原生层 soem_bridge.dll（C + SOEM 1.4.0）</li>
+      <li>四段版本号 v1.0.3.0、关于页（含更新记录与发布日期）；.NET 10 / WPF / CommunityToolkit.Mvvm / Microsoft.Extensions.DependencyInjection / WPF-UI / Dahlke.EtherCAT.Esi / SharpPcap / Serilog；原生层 soem_bridge.dll（C + SOEM 1.4.0）</li>
     </ul>
     <p><a href="005_EcatTest/软件功能说明.html">查看 EcatTest 详细说明与框架图 →</a></p>
   </div>
@@ -215,10 +216,10 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 ├─ 软件功能说明.html
 ├─ 001_OmronFinsTest\        OmronFinsTest-v1.4.0.0\（Windows WPF exe）、OmronFinsTest-v1.4.0.0-linux-x64\（Linux Avalonia 可执行 + config）、OmronFinsTest-src-v1.4.0.0.zip、README.md、source\、软件功能说明.html
 ├─ 000_Shared\               Tools.Wpf.Common\（四款软件共用 WPF 类库源码：日志 / 关键字高亮 / 滚轮行为 / 主题色板）
-├─ 002_SinsegyeRteManager\   SinsegyeRteManager.exe、SinsegyeRteManager-src-v1.6.0.1.zip、README.md、source\、软件功能说明.html、运行日志
+├─ 002_SinsegyeRteManager\   SinsegyeRteManager-v1.6.0.2\（SinsegyeRteManager.exe）、SinsegyeRteManager-src-v1.6.0.2.zip、README.md、source\、软件功能说明.html、运行日志
 ├─ 003_BatchPrinter\         BatchPrinter-v1.7.3.3\（BatchPrinter.exe、PDFtoPrinter_m.exe、PDF-XChange Viewer Settings.dat）、BatchPrinter-src-v1.7.3.3.zip、README.md、source\、软件功能说明.html
 ├─ 004_NetScan\              NetScan.exe、NetScan-src.zip、source\、config\、软件功能说明.html、运行日志
-└─ 005_EcatTest\             EcatTest.exe、EcatTest-src-v1.0.0.1.zip、README.md、软件功能说明.html、soem_bridge.dll、source\、config\、esi\、运行日志</pre>
+└─ 005_EcatTest\             EcatTest-v1.0.3.0\（EcatTest.exe、soem_bridge.dll）、EcatTest-src-v1.0.3.0.zip、README.md、软件功能说明.html、soem_bridge.dll、source\、config\、esi\、运行日志</pre>
 </div>
 <footer>AI生成软件 · 软件功能与程序框架说明</footer>
 </div></body></html>

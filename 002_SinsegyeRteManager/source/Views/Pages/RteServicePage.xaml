@@ -127,7 +127,8 @@
                             <StackPanel>
                                 <TextBlock Text="当前连接" Style="{StaticResource MetricLabelStyle}" />
                                 <TextBlock Text="{Binding StatusText}"
-                                           Foreground="{DynamicResource Brush.Text}"
+                                           Style="{StaticResource ConnectionStateTextStyle}"
+                                           Tag="{Binding ConnectionState}"
                                            FontSize="22"
                                            FontWeight="SemiBold"
                                            TextWrapping="Wrap"

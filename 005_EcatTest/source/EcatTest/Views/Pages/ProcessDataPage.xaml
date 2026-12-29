@@ -1,112 +1,176 @@
 <Page x:Class="EcatTest.Views.Pages.ProcessDataPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:beh="clr-namespace:Tools.Wpf.Common.Behaviors;assembly=Tools.Wpf.Common"
+      xmlns:navbeh="clr-namespace:EcatTest.Views.Behaviors"
       Background="Transparent"
       Foreground="{DynamicResource Brush.Text}"
       FontFamily="Microsoft YaHei UI"
       FontSize="13"
       UseLayoutRounding="True"
+      navbeh:PageMotion.IsEnabled="True"
       Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
-    <Grid Margin="16,10,16,12">
-        <ScrollViewer VerticalScrollBarVisibility="Auto"
+    <Grid Margin="28,18,28,26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ===== 页面大标题 ===== -->
+        <StackPanel Grid.Row="0" Margin="8,0,0,16">
+            <TextBlock Text="过程数据" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="底层周期线程独立按设定周期收发 EtherCAT 过程数据；界面每 100 ms 刷新一次统计与输入数据，不阻塞周期线程。周期可自由输入正整数（单位 µs，不设上下限）。"
+                       Style="{StaticResource PageSubtitleStyle}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled"
                       beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
             <StackPanel>
-                <!-- 周期与映射 -->
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+                <!-- ===== 周期与映射 ===== -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,20" Padding="24">
                     <StackPanel>
-                        <TextBlock Text="过程数据周期收发" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,2" />
-                        <TextBlock Text="底层周期线程独立按设定周期收发 EtherCAT 过程数据；界面每 100 ms 刷新一次统计与输入数据，不阻塞周期线程。周期可自由输入正整数（单位 µs，不设上下限）。"
-                                   Foreground="{DynamicResource Brush.Sub}"
-                                   FontSize="12"
-                                   TextWrapping="Wrap"
-                                   Margin="0,0,0,8" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Border Style="{StaticResource SectionIconChipStyle}">
+                                <ui:SymbolIcon Symbol="ArrowSync24"
+                                               FontSize="16"
+                                               Foreground="{DynamicResource Brush.Accent}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="过程数据周期收发" Style="{StaticResource SectionTitleStyle}" />
+                        </StackPanel>
 
-                        <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,0,8">
+                        <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,0,12" Padding="16,10">
                             <TextBlock Text="{Binding PdoSummaryText}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" />
                         </Border>
 
-                        <WrapPanel Margin="0,0,0,8">
-                            <TextBlock Text="周期 (µs)" Style="{StaticResource CaptionStyle}" />
-                            <TextBox Text="{Binding CycleUsText, UpdateSourceTrigger=PropertyChanged}"
-                                     Width="96"
-                                     ToolTip="输入大于 0 的整数（单位微秒），例如 125、250、500、1000"
-                                     AutomationProperties.Name="周期微秒" />
-                            <TextBlock Text="预设" Margin="10,0,10,0" Foreground="{DynamicResource Brush.Sub}" VerticalAlignment="Center" />
-                            <ItemsControl ItemsSource="{Binding CyclePresets}" VerticalAlignment="Center">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <Button Command="{Binding DataContext.SelectCyclePresetCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                CommandParameter="{Binding}"
-                                                MinWidth="62"
-                                                Margin="0,0,6,0">
-                                            <TextBlock Text="{Binding StringFormat='{}{0} µs'}" />
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </WrapPanel>
+                        <Border Style="{StaticResource InsetGroupStyle}" Margin="0,0,0,12" Padding="16,12">
+                            <StackPanel>
+                                <WrapPanel Margin="0,0,0,10">
+                                    <TextBlock Text="周期 (µs)" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding CycleUsText, UpdateSourceTrigger=PropertyChanged}"
+                                             Width="96"
+                                             ToolTip="输入大于 0 的整数（单位微秒），例如 125、250、500、1000"
+                                             AutomationProperties.Name="周期微秒" />
+                                    <TextBlock Text="预设" Margin="10,0,10,0" Foreground="{DynamicResource Brush.Sub}" VerticalAlignment="Center" />
+                                    <ItemsControl ItemsSource="{Binding CyclePresets}" VerticalAlignment="Center">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Command="{Binding DataContext.SelectCyclePresetCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                        CommandParameter="{Binding}"
+                                                        MinWidth="62"
+                                                        Margin="0,0,6,0">
+                                                    <TextBlock Text="{Binding StringFormat='{}{0} µs'}" />
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </WrapPanel>
 
-                        <WrapPanel Margin="0,0,0,8">
-                            <Button Content="启动周期"
-                                    Command="{Binding StartCommand}"
-                                    Style="{StaticResource AccentButtonStyle}"
-                                    MinWidth="96" />
-                            <Button Content="停止周期" Command="{Binding StopCommand}" MinWidth="88" />
-                            <TextBlock Text="{Binding TargetCycleText}" Foreground="{DynamicResource Brush.Sub}" VerticalAlignment="Center" />
-                        </WrapPanel>
+                                <WrapPanel>
+                                    <Button Content="启动周期"
+                                            Command="{Binding StartCommand}"
+                                            Style="{StaticResource AccentButtonStyle}"
+                                            MinWidth="96" />
+                                    <Button Content="停止周期" Command="{Binding StopCommand}" MinWidth="88" />
+                                    <TextBlock Text="{Binding TargetCycleText}" Foreground="{DynamicResource Brush.Sub}" VerticalAlignment="Center" Margin="10,0,0,0" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
 
-                        <Border Style="{StaticResource InfoStripStyle}">
+                        <Border Style="{StaticResource InfoStripStyle}" Padding="16,10">
                             <TextBlock Text="{Binding StartHintText}" TextWrapping="Wrap" Foreground="{DynamicResource Brush.Text}" />
                         </Border>
                     </StackPanel>
                 </Border>
 
-                <!-- 周期统计 -->
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+                <!-- ===== 周期统计 ===== -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,20" Padding="24">
                     <StackPanel>
-                        <TextBlock Text="周期统计" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,8" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="120" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Border Style="{StaticResource SectionIconChipStyle}">
+                                <ui:SymbolIcon Symbol="DataUsage24"
+                                               FontSize="16"
+                                               Foreground="{DynamicResource Brush.Accent}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="周期统计" Style="{StaticResource SectionTitleStyle}" />
+                        </StackPanel>
 
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="最后 WKC" Foreground="{DynamicResource Brush.Sub}" Margin="0,0,0,6" />
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding WkcText}" Foreground="{DynamicResource Brush.Text}" Margin="0,0,0,6" />
-
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="周期计数" Foreground="{DynamicResource Brush.Sub}" Margin="0,0,0,6" />
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CycleCountText}" Foreground="{DynamicResource Brush.Text}" Margin="0,0,0,6" />
-
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="周期耗时" Foreground="{DynamicResource Brush.Sub}" Margin="0,0,0,6" />
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CycleTimingText}" Foreground="{DynamicResource Brush.Text}" TextWrapping="Wrap" Margin="0,0,0,6" />
-
-                            <TextBlock Grid.Row="3" Grid.Column="0" Text="错误周期" Foreground="{DynamicResource Brush.Sub}" Margin="0,0,0,6" />
-                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding ErrorCycleText}" Foreground="{DynamicResource Brush.Text}" Margin="0,0,0,6" />
-
-                            <TextBlock Grid.Row="4" Grid.Column="0" Text="最后错误" Foreground="{DynamicResource Brush.Sub}" />
-                            <TextBlock Grid.Row="4" Grid.Column="1" Text="{Binding LastErrorText}" Foreground="{DynamicResource Brush.Text}" TextWrapping="Wrap" />
-                        </Grid>
+                        <Border Style="{StaticResource InsetGroupStyle}" Padding="0">
+                            <StackPanel>
+                                <Grid Margin="16,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="最后 WKC" Foreground="{DynamicResource Brush.Sub}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding WkcText}" Foreground="{DynamicResource Brush.Text}" />
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource Brush.InsetBorder}" Margin="16,0" />
+                                <Grid Margin="16,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="周期计数" Foreground="{DynamicResource Brush.Sub}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding CycleCountText}" Foreground="{DynamicResource Brush.Text}" />
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource Brush.InsetBorder}" Margin="16,0" />
+                                <Grid Margin="16,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="周期耗时" Foreground="{DynamicResource Brush.Sub}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding CycleTimingText}" Foreground="{DynamicResource Brush.Text}" TextWrapping="Wrap" />
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource Brush.InsetBorder}" Margin="16,0" />
+                                <Grid Margin="16,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="错误周期" Foreground="{DynamicResource Brush.Sub}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding ErrorCycleText}" Foreground="{DynamicResource Brush.Text}" />
+                                </Grid>
+                                <Border Height="1" Background="{DynamicResource Brush.InsetBorder}" Margin="16,0" />
+                                <Grid Margin="16,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="140" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="最后错误" Foreground="{DynamicResource Brush.Sub}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding LastErrorText}" Foreground="{DynamicResource Brush.Text}" TextWrapping="Wrap" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </Border>
 
-                <!-- 输出数据 -->
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+                <!-- ===== 输出数据 ===== -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,20" Padding="24">
                     <StackPanel>
-                        <TextBlock Text="输出数据（主站 → 从站）" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,6" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                            <Border Style="{StaticResource SectionIconChipStyle}">
+                                <ui:SymbolIcon Symbol="ArrowUpload24"
+                                               FontSize="16"
+                                               Foreground="{DynamicResource Brush.Accent}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="输出数据（主站 → 从站）" Style="{StaticResource SectionTitleStyle}" />
+                        </StackPanel>
+
                         <TextBox Text="{Binding OutputsHex, UpdateSourceTrigger=PropertyChanged}"
                                  Height="78"
                                  AcceptsReturn="True"
@@ -115,23 +179,28 @@
                                  VerticalScrollBarVisibility="Auto"
                                  FontFamily="Consolas"
                                  FontSize="12"
-                                 Margin="0,0,0,8"
+                                 Margin="0,0,0,10"
                                  beh:ScrollViewerHelper.IsWheelScrollEnabled="True"
                                  AutomationProperties.Name="输出十六进制"
                                  ToolTip="十六进制字节，空格或逗号分隔均可；长度不足输出区时自动补 0" />
-                        <WrapPanel Margin="0,0,0,6">
-                            <Button Content="下发输出"
-                                    Command="{Binding ApplyOutputsCommand}"
-                                    Style="{StaticResource AccentButtonStyle}"
-                                    MinWidth="88" />
-                            <Button Content="清零" Command="{Binding ZeroOutputsCommand}" MinWidth="68" Margin="0" />
-                        </WrapPanel>
-                        <TextBlock Text="{Binding OutputsHintText}"
-                                   Foreground="{DynamicResource Brush.Sub}"
-                                   FontSize="12"
-                                   TextWrapping="Wrap"
-                                   Margin="0,0,0,6" />
-                        <Border Style="{StaticResource InfoStripStyle}">
+
+                        <Border Style="{StaticResource InsetGroupStyle}" Margin="0,0,0,10" Padding="16,12">
+                            <StackPanel>
+                                <WrapPanel Margin="0,0,0,6">
+                                    <Button Content="下发输出"
+                                            Command="{Binding ApplyOutputsCommand}"
+                                            Style="{StaticResource AccentButtonStyle}"
+                                            MinWidth="88" />
+                                    <Button Content="清零" Command="{Binding ZeroOutputsCommand}" MinWidth="68" Margin="0" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding OutputsHintText}"
+                                           Foreground="{DynamicResource Brush.Sub}"
+                                           FontSize="12"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource InfoStripStyle}" Padding="16,10">
                             <TextBlock Text="{Binding ActualOutputsText}"
                                        TextWrapping="Wrap"
                                        FontFamily="Consolas"
@@ -141,15 +210,27 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 输入数据 -->
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,2">
+                <!-- ===== 输入数据 ===== -->
+                <Border Style="{StaticResource CardStyle}" Padding="24">
                     <StackPanel>
-                        <WrapPanel Margin="0,0,0,6">
-                            <TextBlock Text="输入数据（从站 → 主站）" Style="{StaticResource SectionTitleStyle}" Margin="0,0,8,0" />
+                        <Grid Margin="0,0,0,16">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Style="{StaticResource SectionIconChipStyle}">
+                                    <ui:SymbolIcon Symbol="ArrowDownload24"
+                                                   FontSize="16"
+                                                   Foreground="{DynamicResource Brush.Accent}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="输入数据（从站 → 主站）" Style="{StaticResource SectionTitleStyle}" />
+                            </StackPanel>
                             <CheckBox Content="暂停刷新输入"
                                       IsChecked="{Binding IsInputPaused, Mode=TwoWay}"
+                                      HorizontalAlignment="Right"
+                                      VerticalAlignment="Center"
                                       AutomationProperties.Name="暂停刷新输入" />
-                        </WrapPanel>
+                        </Grid>
+
                         <TextBox Text="{Binding InputsHex, Mode=OneWay}"
                                  IsReadOnly="True"
                                  Height="78"
@@ -158,7 +239,6 @@
                                  VerticalScrollBarVisibility="Auto"
                                  FontFamily="Consolas"
                                  FontSize="12"
-                                 Margin="0,0,0,0"
                                  beh:ScrollViewerHelper.IsWheelScrollEnabled="True"
                                  AutomationProperties.Name="输入十六进制" />
                     </StackPanel>

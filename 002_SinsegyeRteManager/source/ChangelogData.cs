@@ -9,7 +9,16 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.6.0.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.6.0.2", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "连接状态", Text = "统一连接状态配色：已连接=绿色、未连接=灰色、连接中=黄色、连接失败=红色；主窗口右上状态胶囊底色、边框与状态文字同色系，RTE 服务页当前连接标题同步使用状态色。" },
+                new ChangelogItem { Category = "连接状态", Text = "连接失败与自动重连失败/停止时保留“连接失败”状态显示，不再与未连接混淆；主动断开或重连成功、重连中分别恢复对应状态。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.6.0.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面优化", Text = "性能监控页将“控制器硬件信息”卡片调整到内容区最上方，作为页面第一张卡片显示；其下依次为并排等宽等高的“监控控制 / 当前值”双卡、各核心占用率曲线与 CPU / 内存总览曲线。" },
