@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.6.2.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.6.2.2", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面提示", Text = "侧边栏“命令行终端”页面命令输入框下方新增危险操作提示：“请勿输入 sudo reboot命令，此命令会重启Linux系统”（红色警示图标 + 警示文字）。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.6.2.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面调整", Text = "“命令行终端 / 实时日志”改为侧边栏“命令行终端”功能页：点击左侧导航或按 Ctrl+` 进入，在内容区直接查看实时日志与执行手动命令；移除标题栏“终端”按钮与独立终端窗口。" },
