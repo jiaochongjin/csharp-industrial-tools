@@ -14,7 +14,7 @@ public enum FinsTransport
 public sealed class FinsOptions
 {
     /// <summary>PLC 的 IP 地址。</summary>
-    public string Host { get; set; } = "192.168.2.203";
+    public string Host { get; set; } = "192.168.1.200";
 
     /// <summary>FINS 端口，欧姆龙默认为 9600。</summary>
     public int Port { get; set; } = 9600;

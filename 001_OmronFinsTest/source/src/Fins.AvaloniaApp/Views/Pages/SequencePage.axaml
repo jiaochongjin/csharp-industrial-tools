@@ -4,37 +4,42 @@
   <UserControl.Resources>
     <!-- 轴 A / 轴 B 共用同一张序列卡片模板，保证两侧界面完全一致 -->
     <DataTemplate x:Key="SequenceCardTemplate">
-      <Border Classes="card">
+      <Border Classes="card" Padding="20">
         <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*">
           <Grid Grid.Row="0">
-            <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Brush.Text}"
-                       FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
-            <Border Classes="badge" HorizontalAlignment="Right" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+              <Border Classes="iconChip">
+                <TextBlock Text="▶" FontSize="14" Foreground="{DynamicResource Brush.Accent}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <TextBlock Text="{Binding Title}" Classes="sectionTitle" FontSize="16" />
+            </StackPanel>
+            <Border Classes="pill" Padding="10,3" HorizontalAlignment="Right" VerticalAlignment="Center">
               <TextBlock Text="{Binding FileName}" Foreground="{DynamicResource Brush.Sub}"
                          FontSize="11" FontFamily="Consolas,DejaVu Sans Mono,monospace" />
             </Border>
           </Grid>
 
-          <TextBlock Grid.Row="1" Classes="pageSubtitle" Margin="0,6,0,10" TextWrapping="Wrap"
+          <TextBlock Grid.Row="1" Classes="pageSubtitle" Margin="0,8,0,12" TextWrapping="Wrap"
                      Text="独立脚本独立执行器，可与其他轴同时运行；按脚本逐步写目标值 → 按钮脉冲 → 等待反馈到位 → 判定公差，并按「轮数」整条循环。" />
 
-          <Border Grid.Row="2" Classes="info" Margin="0,0,0,10">
+          <Border Grid.Row="2" Classes="inset" Margin="0,0,0,12" Padding="14,10">
             <WrapPanel VerticalAlignment="Center">
               <Button Content="运行序列" Command="{Binding RunCommand}" Classes="accent" />
               <Button Content="取消" Command="{Binding CancelCommand}" Margin="0,0,12,0" />
               <TextBlock Text="轮数" Classes="caption" />
-              <TextBox Text="{Binding RepeatCountText, Mode=TwoWay}" Width="70"
+              <TextBox Text="{Binding RepeatCountText, Mode=TwoWay}" Width="76"
                        ToolTip.Tip="1 = 只跑一遍；0 = 无限循环（点取消停止）；N = 跑 N 轮" />
             </WrapPanel>
           </Border>
 
-          <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,10">
+          <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,12">
             <TextBlock Text="状态" Classes="caption" VerticalAlignment="Top" Margin="0,1,8,0" />
             <TextBlock Text="{Binding Status}" Classes="valueText" Margin="0"
                        TextWrapping="Wrap" MaxWidth="360" />
           </StackPanel>
 
-          <TextBlock Grid.Row="4" Classes="sectionTitle" TextTrimming="CharacterEllipsis" Margin="0,0,0,6">
+          <TextBlock Grid.Row="4" Classes="sectionTitle" TextTrimming="CharacterEllipsis" Margin="0,0,0,8">
             <Run Text="序列内容（" /><Run Text="{Binding FileName, Mode=OneWay}" /><Run Text="，可直接编辑后重启生效）" />
           </TextBlock>
 
@@ -55,15 +60,13 @@
     </DataTemplate>
   </UserControl.Resources>
 
-  <Grid Margin="20" RowDefinitions="Auto,*">
-    <!-- 页面标题 + 一行说明 -->
-    <StackPanel Grid.Row="0" Margin="2,0,0,16">
+  <Grid Margin="28,18,28,26" RowDefinitions="Auto,*">
+    <StackPanel Grid.Row="0" Margin="8,0,0,16">
       <TextBlock Text="测试序列" Classes="pageTitle" />
       <TextBlock Text="轴 A / 轴 B 各自一条独立脚本（config/test-sequence-A.json、test-sequence-B.json），两个运行按钮互不锁定，可同时启动并行运行；轮数 0 = 循环、1 = 单次、N = N 轮"
-                 Classes="pageSubtitle" Margin="0,6,0,0" />
+                 Classes="pageSubtitle" />
     </StackPanel>
 
-    <!-- 两轴等宽双卡 -->
     <Grid Grid.Row="1" ColumnDefinitions="*,*">
       <ContentControl Grid.Column="0" Content="{Binding SequenceA}"
                       ContentTemplate="{StaticResource SequenceCardTemplate}"

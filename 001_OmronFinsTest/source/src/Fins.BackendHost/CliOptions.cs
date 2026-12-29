@@ -5,7 +5,7 @@ namespace Fins.BackendHost;
 /// <summary>命令行参数。</summary>
 internal sealed class CliOptions
 {
-    public string Host { get; private set; } = "192.168.2.203";
+    public string Host { get; private set; } = "192.168.1.200";
 
     public int Port { get; private set; } = 9600;
 
@@ -94,13 +94,13 @@ internal sealed class CliOptions
         Console.WriteLine("欧姆龙 FINS 后台控制程序（Fins.BackendHost）");
         Console.WriteLine();
         Console.WriteLine("用法一（跑测试序列）：");
-        Console.WriteLine("  Fins.BackendHost --host 192.168.2.203 --node 1 --script config/test-sequence.json [--loop --interval 2000]");
+        Console.WriteLine("  Fins.BackendHost --host 192.168.1.200 --node 1 --script config/test-sequence.json [--loop --interval 2000]");
         Console.WriteLine();
         Console.WriteLine("用法二（交互命令行）：");
-        Console.WriteLine("  Fins.BackendHost --host 192.168.2.203 --node 1");
+        Console.WriteLine("  Fins.BackendHost --host 192.168.1.200 --node 1");
         Console.WriteLine();
         Console.WriteLine("参数：");
-        Console.WriteLine("  --host <IP>           PLC 地址，默认 192.168.2.203");
+        Console.WriteLine("  --host <IP>           PLC 地址，默认 192.168.1.200");
         Console.WriteLine("  --port <PORT>         FINS 端口，默认 9600");
         Console.WriteLine("  --protocol tcp|udp    传输方式，默认 tcp");
         Console.WriteLine("  --node <N>            目标节点号（DA1），一般取 IP 末位");

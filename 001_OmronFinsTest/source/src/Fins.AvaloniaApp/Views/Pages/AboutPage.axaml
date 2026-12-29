@@ -2,15 +2,17 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              x:Class="Fins.AvaloniaApp.Views.Pages.AboutPage">
   <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-    <StackPanel Margin="20" Spacing="20">
-      <TextBlock Text="关于" Classes="pageTitle" Margin="2,0,0,0" />
+    <StackPanel Margin="28,18,28,26" Spacing="16">
+      <TextBlock Text="关于" Classes="pageTitle" Margin="8,0,0,0" />
 
-      <!-- 顶部：软件信息主角卡 + 版本信息小卡 -->
-      <Grid ColumnDefinitions="1.55*,*">
-        <Border Grid.Column="0" Classes="card" VerticalAlignment="Top">
+      <!-- 顶部：软件信息主角卡 + 版本信息卡 -->
+      <Grid ColumnDefinitions="1.45*,*">
+        <Border Grid.Column="0" Classes="card" VerticalAlignment="Stretch">
           <Grid ColumnDefinitions="Auto,*">
-            <Border Grid.Column="0" Width="64" Height="64" CornerRadius="16"
-                    Background="{DynamicResource Brush.BadgeBg}" VerticalAlignment="Top" Margin="0,0,16,0">
+            <Border Grid.Column="0" Width="64" Height="64" CornerRadius="18"
+                    Background="{DynamicResource Brush.IconChipBg}"
+                    BorderBrush="{DynamicResource Brush.IconChipBorder}" BorderThickness="1"
+                    VerticalAlignment="Top" Margin="0,0,16,0">
               <Image Source="avares://OmronFinsTest/Assets/app.ico" Width="42" Height="42" />
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
@@ -24,9 +26,15 @@
           </Grid>
         </Border>
 
-        <Border Grid.Column="1" Classes="compact" VerticalAlignment="Top" Margin="20,0,0,0">
+        <Border Grid.Column="1" Classes="compact" VerticalAlignment="Stretch" Margin="20,0,0,0">
           <StackPanel Spacing="4">
-            <TextBlock Text="版本信息" Classes="sectionTitle" />
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+              <Border Classes="iconChip">
+                <TextBlock Text="ⓘ" FontSize="15" Foreground="{DynamicResource Brush.Accent}"
+                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <TextBlock Text="版本信息" Classes="sectionTitle" />
+            </StackPanel>
             <TextBlock Text="{Binding CurrentVersionText}" Foreground="{DynamicResource Brush.Accent}"
                        FontSize="26" FontWeight="Bold" />
             <TextBlock Text="{Binding CurrentReleaseDateText, StringFormat='发布日期：{0}'}"
@@ -54,14 +62,20 @@
 
       <!-- 功能说明 -->
       <Border Classes="card">
-        <StackPanel Spacing="8">
-          <TextBlock Text="功能说明" Classes="sectionTitle" />
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal">
+            <Border Classes="iconChip">
+              <TextBlock Text="≡" FontSize="15" Foreground="{DynamicResource Brush.Accent}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <TextBlock Text="功能说明" Classes="sectionTitle" />
+          </StackPanel>
           <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Sub}" LineHeight="22">
-            <Run Text="通过 FINS/TCP（默认端口 9600，可设目标节点 / 本机节点）连接欧姆龙 PLC；仅首次连接成功后异常断开才按设定间隔与次数自动重连。" />
+            <Run Text="通过 FINS/TCP（默认 192.168.1.200:9600，可设目标节点 / 本机节点）连接欧姆龙 PLC；仅首次连接成功后异常断开才按设定间隔与次数自动重连。" />
             <LineBreak />
             <Run Text="功能页：轴控制（A/B 双轴使能、停止、复位、设定位置、定位移动、齿轮同步，反馈表格实时显示位置/转矩/速度/状态字）、实时曲线（ScottPlot 2×2 子图：定位按钮回读 / 位置 / 反馈速度 / 轴状态，开始监控、停止监控、清空曲线与监控时间）、变量监视（周期轮询全部变量并支持写入、脉冲 200ms）、地址诊断（按区域读写字与协议自检）、测试序列（JSON 步骤 write / pulse / delay / waitUntil / assert / log，A/B 轴独立脚本可并行运行）。" />
             <LineBreak />
-            <Run Text="底部状态栏显示最新日志与连接状态汇总；支持深色 / 浅色 / 跟随系统三套主题；运行日志按等级着色、关键字高亮并落盘到软件目录或自定义目录。" />
+            <Run Text="底部状态栏显示最新日志与连接状态汇总；连接状态统一配色（绿=已连接、灰=未连接、黄=连接中、红=失败/参数错误）；支持深色 / 浅色 / 跟随系统三套主题；运行日志按等级着色、关键字高亮并落盘到软件目录或自定义目录。" />
           </TextBlock>
         </StackPanel>
       </Border>
@@ -69,7 +83,13 @@
       <!-- 更新记录 -->
       <Border Classes="card">
         <StackPanel Spacing="12">
-          <TextBlock Text="更新记录" Classes="sectionTitle" />
+          <StackPanel Orientation="Horizontal">
+            <Border Classes="iconChip">
+              <TextBlock Text="▤" FontSize="14" Foreground="{DynamicResource Brush.Accent}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <TextBlock Text="更新记录" Classes="sectionTitle" />
+          </StackPanel>
           <StackPanel x:Name="ChangelogPanel" Spacing="12" />
         </StackPanel>
       </Border>

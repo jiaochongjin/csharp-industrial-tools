@@ -8,18 +8,17 @@
       FontSize="13"
       UseLayoutRounding="True"
       Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
-    <Grid Margin="20">
+    <Grid Margin="28,18,28,26">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- 页面标题 + 一行说明 -->
-        <StackPanel Grid.Row="0" Margin="2,0,0,16">
+        <!-- 页面大标题 30 加粗 + 一行说明 13 -->
+        <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="轴控制" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Text="轴 A / 轴 B 独立控制：目标值与命令下发、反馈监视；使能与齿轮同步为切换开关（当前 1 写 0、当前 0 写 1），写入后自动回读校验"
-                       Style="{StaticResource PageSubtitleStyle}"
-                       Margin="0,6,0,0" />
+                       Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <!-- 两轴等宽双卡，界面结构完全一致 -->

@@ -8,73 +8,99 @@
         MinWidth="1120" MinHeight="720"
         WindowStartupLocation="CenterScreen">
   <Window.Resources>
-    <conv:BoolToBrushConverter x:Key="ConnLamp" TrueBrush="#30D158" FalseBrush="#8E8E93" />
+    <conv:ConnectionStateBrushConverter x:Key="ConnDot" Kind="Dot" />
+    <conv:ConnectionStateBrushConverter x:Key="ConnBorder" Kind="Border" />
+    <conv:ConnectionStateBrushConverter x:Key="ConnBg" Kind="Background" />
+    <conv:ConnectionStateBrushConverter x:Key="ConnText" Kind="Text" />
   </Window.Resources>
 
-  <Grid RowDefinitions="Auto,Auto,*,Auto">
-    <!-- ===== 标题栏：标题 + 主题选择 ===== -->
-    <Grid Grid.Row="0" Height="42" Margin="16,0">
-      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
-        <Image Source="/Assets/app.ico" Width="18" Height="18" />
-        <TextBlock Text="{Binding WindowTitle}" FontSize="13" VerticalAlignment="Center" />
-      </StackPanel>
-      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="6">
-        <TextBlock Text="主题" Classes="caption" />
-        <ComboBox ItemsSource="{Binding ThemeOptions}"
-                  SelectedItem="{Binding SelectedThemeOption, Mode=TwoWay}"
-                  Width="112" MinHeight="30"
-                  ToolTip.Tip="深色 / 浅色 / 跟随系统，选择后自动保存">
-          <ComboBox.ItemTemplate>
-            <DataTemplate>
-              <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource Brush.Text}" />
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-      </StackPanel>
+  <Grid RowDefinitions="Auto,Auto,*,Auto" Background="Transparent">
+    <!-- ===== 半透明材质柔和环境光层（径向渐变预着色，无实时模糊） ===== -->
+    <Grid Grid.RowSpan="4" IsHitTestVisible="False" ClipToBounds="True">
+      <Ellipse Width="700" Height="580" HorizontalAlignment="Right" VerticalAlignment="Top"
+               Margin="0,-240,-180,0" Fill="{DynamicResource Brush.GlowA}" />
+      <Ellipse Width="580" Height="520" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+               Margin="-220,0,0,-240" Fill="{DynamicResource Brush.GlowB}" />
     </Grid>
 
-    <!-- ===== 连接设置（所有功能页共用，Apple 风格主角卡） ===== -->
-    <Border Grid.Row="1" Classes="card" Margin="20,8,20,0" Padding="24,12">
+    <!-- ===== 标题栏：标题 + 主题选择 ===== -->
+    <Border Grid.Row="0" Background="{DynamicResource Brush.Chrome}">
+      <Grid Height="44" Margin="16,0">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+          <Image Source="/Assets/app.ico" Width="18" Height="18" />
+          <TextBlock Text="{Binding WindowTitle}" FontSize="13" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="6">
+          <TextBlock Text="主题" Classes="caption" />
+          <ComboBox ItemsSource="{Binding ThemeOptions}"
+                    SelectedItem="{Binding SelectedThemeOption, Mode=TwoWay}"
+                    Width="112" MinHeight="30"
+                    ToolTip.Tip="深色 / 浅色 / 跟随系统，选择后自动保存">
+            <ComboBox.ItemTemplate>
+              <DataTemplate>
+                <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource Brush.Text}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ===== 连接设置（所有功能页共用，最新 Apple 强化规范：28 圆角卡片 + 18 内嵌分组 + 胶囊状态） ===== -->
+    <Border Grid.Row="1" Classes="card" Margin="28,10,28,0" Padding="20,14">
       <StackPanel>
-        <Grid Margin="0,0,0,8">
-          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="10">
-            <TextBlock Text="连接设置" Foreground="{DynamicResource Brush.Text}" FontSize="16" FontWeight="SemiBold" />
-            <TextBlock Text="欧姆龙 PLC FINS/TCP 连接 · 所有功能页共用" Foreground="{DynamicResource Brush.Sub}" FontSize="12" VerticalAlignment="Center" />
+        <Grid Margin="0,0,0,10">
+          <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="0">
+            <Border Classes="iconChip">
+              <TextBlock Text="⚡" FontSize="15" Foreground="{DynamicResource Brush.Accent}"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <TextBlock Text="连接设置" Classes="sectionTitle" />
+            <TextBlock Text="欧姆龙 PLC FINS/TCP 连接 · 所有功能页共用" Foreground="{DynamicResource Brush.Sub}" FontSize="12"
+                       VerticalAlignment="Center" Margin="12,0,0,0" />
           </StackPanel>
-          <Border HorizontalAlignment="Right" VerticalAlignment="Center" Classes="badge">
+          <Border HorizontalAlignment="Right" VerticalAlignment="Center" Classes="pill" Padding="11,4"
+                  Background="{Binding ConnectionState, Converter={StaticResource ConnBg}}"
+                  BorderBrush="{Binding ConnectionState, Converter={StaticResource ConnBorder}}">
             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-              <Ellipse Width="9" Height="9" VerticalAlignment="Center" Fill="{Binding IsConnected, Converter={StaticResource ConnLamp}}" />
-              <TextBlock Text="{Binding StatusText}" Margin="7,0,0,0"
-                         Foreground="{DynamicResource Brush.Text}" FontSize="12" VerticalAlignment="Center" />
+              <Ellipse Width="9" Height="9" VerticalAlignment="Center"
+                       Fill="{Binding ConnectionState, Converter={StaticResource ConnDot}}" />
+              <TextBlock Text="{Binding StatusText}" Margin="7,0,0,0" FontSize="12" VerticalAlignment="Center"
+                         Foreground="{Binding ConnectionState, Converter={StaticResource ConnText}}" />
             </StackPanel>
           </Border>
         </Grid>
 
-        <WrapPanel Margin="0,0,0,6">
-          <TextBlock Text="服务器 IP" Classes="caption" />
-          <TextBox Text="{Binding Host, Mode=TwoWay}" Width="126" />
-          <TextBlock Text="端口" Classes="caption" Margin="8,0,6,0" />
-          <TextBox Text="{Binding PortText, Mode=TwoWay}" Width="62" />
-          <TextBlock Text="协议" Classes="caption" Margin="8,0,6,0" />
-          <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex, Mode=TwoWay}" Width="140" />
-          <TextBlock Text="目标节点" Classes="caption" Margin="8,0,6,0" />
-          <TextBox Text="{Binding DestinationNodeText, Mode=TwoWay}" Width="48" ToolTip.Tip="PLC 的 FINS 节点号，一般等于 IP 末位" />
-          <TextBlock Text="本机节点" Classes="caption" Margin="8,0,6,0" />
-          <TextBox Text="{Binding SourceNodeText, Mode=TwoWay}" Width="48" ToolTip.Tip="0 表示由 PLC 自动分配" />
-          <TextBlock Text="轮询(ms)" Classes="caption" Margin="8,0,6,0" />
-          <TextBox Text="{Binding PeriodText, Mode=TwoWay}" Width="62" Margin="0" />
-        </WrapPanel>
+        <Border Classes="inset" Padding="14,10" Margin="0,0,0,8">
+          <StackPanel>
+            <WrapPanel Margin="0,0,0,8">
+              <TextBlock Text="服务器 IP" Classes="caption" />
+              <TextBox Text="{Binding Host, Mode=TwoWay}" Width="160"
+                       ToolTip.Tip="PLC 的 IP 地址，默认 192.168.1.200" />
+              <TextBlock Text="端口" Classes="caption" Margin="12,0,6,0" />
+              <TextBox Text="{Binding PortText, Mode=TwoWay}" Width="76" />
+              <TextBlock Text="协议" Classes="caption" Margin="12,0,6,0" />
+              <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex, Mode=TwoWay}" Width="140" />
+              <TextBlock Text="目标节点" Classes="caption" Margin="12,0,6,0" />
+              <TextBox Text="{Binding DestinationNodeText, Mode=TwoWay}" Width="60" ToolTip.Tip="PLC 的 FINS 节点号，一般等于 IP 末位" />
+              <TextBlock Text="本机节点" Classes="caption" Margin="12,0,6,0" />
+              <TextBox Text="{Binding SourceNodeText, Mode=TwoWay}" Width="60" ToolTip.Tip="0 表示由 PLC 自动分配" />
+              <TextBlock Text="轮询(ms)" Classes="caption" Margin="12,0,6,0" />
+              <TextBox Text="{Binding PeriodText, Mode=TwoWay}" Width="76" Margin="0" />
+            </WrapPanel>
 
-        <WrapPanel Margin="0,0,0,8">
-          <CheckBox Content="自动重连" IsChecked="{Binding AutoReconnect, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0"
-                    ToolTip.Tip="通讯中断后按设定间隔自动重连" />
-          <TextBlock Text="重连间隔(s)" Classes="caption" />
-          <TextBox Text="{Binding ReconnectIntervalSeconds, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" Width="48"
-                   ToolTip.Tip="最小 5 秒，输入小于 5 会按 5 处理" />
-          <TextBlock Text="次数(0=一直尝试)" Classes="caption" Margin="10,0,6,0" />
-          <TextBox Text="{Binding ReconnectMaxAttempts, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" Width="48" Margin="0"
-                   ToolTip.Tip="0 表示一直尝试；负数按 0 处理" />
-        </WrapPanel>
+            <WrapPanel>
+              <CheckBox Content="自动重连" IsChecked="{Binding AutoReconnect, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0"
+                        ToolTip.Tip="通讯中断后按设定间隔自动重连" />
+              <TextBlock Text="重连间隔(s)" Classes="caption" />
+              <TextBox Text="{Binding ReconnectIntervalSeconds, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" Width="70"
+                       ToolTip.Tip="最小 5 秒，输入小于 5 会按 5 处理" />
+              <TextBlock Text="次数(0=一直尝试)" Classes="caption" Margin="12,0,6,0" />
+              <TextBox Text="{Binding ReconnectMaxAttempts, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" Width="70" Margin="0"
+                       ToolTip.Tip="0 表示一直尝试；负数按 0 处理" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
 
         <Grid>
           <WrapPanel VerticalAlignment="Center">
@@ -93,10 +119,10 @@
     </Border>
 
     <!-- ===== 侧边栏导航 + 页面 ===== -->
-    <Grid Grid.Row="2" ColumnDefinitions="200,*" Margin="0,10,0,0">
+    <Grid Grid.Row="2" ColumnDefinitions="208,*" Margin="0,10,0,0">
       <Border Grid.Column="0" Background="{DynamicResource Brush.SidebarBg}"
               BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1"
-              CornerRadius="16" Padding="10" Margin="20,0,0,0">
+              CornerRadius="20" Padding="10" Margin="28,0,0,0">
         <Grid RowDefinitions="Auto,Auto,*">
           <TextBox x:Name="NavSearchBox" PlaceholderText="搜索页面" MinHeight="34" Margin="0,0,0,6"
                    TextChanged="OnNavSearchTextChanged" KeyDown="OnNavSearchKeyDown"
@@ -109,12 +135,12 @@
         </Grid>
       </Border>
 
-      <ContentControl Grid.Column="1" x:Name="PageHost" Margin="14,0,20,0"
+      <ContentControl Grid.Column="1" x:Name="PageHost" Margin="14,0,28,0"
                       HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
     </Grid>
 
     <!-- ===== 状态栏：左侧最新日志（按等级着色），右侧状态汇总 ===== -->
-    <Border Grid.Row="3" Background="{DynamicResource Brush.Panel}"
+    <Border Grid.Row="3" Background="{DynamicResource Brush.Chrome}"
             BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0"
             Margin="0,10,0,0" Padding="20,7">
       <Grid ColumnDefinitions="*,Auto">

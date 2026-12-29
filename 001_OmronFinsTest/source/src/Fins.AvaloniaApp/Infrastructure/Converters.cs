@@ -39,6 +39,51 @@ public sealed class IntEqualsConverter : IValueConverter
         throw new NotSupportedException();
 }
 
+/// <summary>连接状态分类（已连接 / 连接中 / 连接失败 / 未连接）→ 统一语义画刷。</summary>
+public sealed class ConnectionStateBrushConverter : IValueConverter
+{
+    /// <summary>Text / Dot / Background / Border。</summary>
+    public string Kind { get; set; } = "Text";
+
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        string state = value as string ?? "未连接";
+        string key = Kind switch
+        {
+            "Background" => state switch
+            {
+                "已连接" => "#2630D158",
+                "连接中" => "#26FFD60A",
+                "连接失败" => "#26FF6B61",
+                _ => "Brush.PillBg"
+            },
+            "Border" => state switch
+            {
+                "已连接" => "Brush.Ok",
+                "连接中" => "Brush.Warn",
+                "连接失败" => "Brush.Err",
+                _ => "Brush.PillBorder"
+            },
+            _ => state switch
+            {
+                "已连接" => "Brush.Ok",
+                "连接中" => "Brush.Warn",
+                "连接失败" => "Brush.Err",
+                _ => "Brush.Sub"
+            }
+        };
+        if (key.StartsWith('#'))
+        {
+            return new SolidColorBrush(Color.Parse(key));
+        }
+
+        return Theme.ThemeManager.GetBrush(key);
+    }
+
+    public object? ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
 /// <summary>日志等级 → 文字颜色。</summary>
 public sealed class LogLevelToBrushConverter : IValueConverter
 {

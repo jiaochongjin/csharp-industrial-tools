@@ -66,7 +66,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly DispatcherTimer _reconnectTimer;
     private int _consecutivePollFailures;
 
-    private string _host = "192.168.2.203";
+    private string _host = "192.168.1.200";
     private string _portText = "9600";
     private int _protocolIndex;
     private string _destinationNodeText = "1";
@@ -501,6 +501,7 @@ public sealed class MainViewModel : ObservableObject
             if (SetProperty(ref _isConnected, value))
             {
                 OnPropertyChanged(nameof(FooterText));
+                OnPropertyChanged(nameof(ConnectionState));
                 if (!value && IsCurveMonitoring)
                 {
                     StopCurveMonitoringInternal("连接已断开，已停止监控（保留已采集曲线）", AppLogLevel.Warn);
@@ -532,7 +533,42 @@ public sealed class MainViewModel : ObservableObject
     public string StatusText
     {
         get => _statusText;
-        private set => SetProperty(ref _statusText, value);
+        private set
+        {
+            if (SetProperty(ref _statusText, value))
+            {
+                OnPropertyChanged(nameof(ConnectionState));
+            }
+        }
+    }
+
+    /// <summary>连接状态统一视觉分类：已连接（绿）/ 未连接（灰）/ 连接中（黄）/ 连接失败、参数错误（红）。</summary>
+    public string ConnectionState
+    {
+        get
+        {
+            if (IsConnected)
+            {
+                return "已连接";
+            }
+
+            if (_statusText.StartsWith("连接失败", StringComparison.Ordinal) ||
+                _statusText.StartsWith("参数错误", StringComparison.Ordinal) ||
+                _statusText.Contains("自动重连已停止", StringComparison.Ordinal))
+            {
+                return "连接失败";
+            }
+
+            if (_statusText.StartsWith("正在连接", StringComparison.Ordinal) ||
+                _statusText.StartsWith("连接中", StringComparison.Ordinal) ||
+                _statusText.Contains("自动重连", StringComparison.Ordinal) ||
+                _statusText.Contains("通讯中断", StringComparison.Ordinal))
+            {
+                return "连接中";
+            }
+
+            return "未连接";
+        }
     }
 
     /// <summary>轴 A 测试序列（独立脚本、独立运行/取消，可与轴 B 并行）。</summary>
@@ -712,6 +748,7 @@ public sealed class MainViewModel : ObservableObject
         _lastReconnectAttemptUtc = DateTime.MinValue;
         _consecutivePollFailures = 0;
         _connecting = true;
+        StatusText = "正在连接…";
 
         try
         {

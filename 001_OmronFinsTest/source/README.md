@@ -1,6 +1,6 @@
 # 欧姆龙 FINS 变量测试台（C# / WPF + Avalonia / MVVM）
 
-用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。当前版本 **v1.3.0.1**：Windows 版保留 WPF 界面（`Fins.TestApp`），新增 Linux 版 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两版本共用 `Fins.Core` 核心库与同一份更新记录。
+用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。当前版本 **v1.4.0.0**：Windows 版使用 WPF 界面（`Fins.TestApp`），Linux 版使用 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两版本共用 `Fins.Core` 核心库与同一份更新记录。本版按最新项目说明对齐 NetScan v1.2.1.0 Apple 强化界面基线（30px 页面大标题、28px 圆角主卡、32×32 图标胶囊、18px 内嵌分组、柔和阴影与径向渐变环境光），新增连接状态统一配色（已连接=绿、未连接=灰、连接中=黄、连接失败/参数错误=红），默认连接 IP 为 `192.168.1.200`。
 
 ![轴控制页](docs/wpfui-axis.png)
 

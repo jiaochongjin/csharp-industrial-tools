@@ -13,36 +13,48 @@
                 <ui:ControlsDictionary />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- ===== 颜色（默认深色 Apple 灰阶，运行时由 ThemeManager 按深/浅模式替换为对应画刷） ===== -->
-            <SolidColorBrush x:Key="Brush.Bg" Color="#18181B" />
-            <SolidColorBrush x:Key="Brush.Panel" Color="#232327" />
-            <SolidColorBrush x:Key="Brush.Panel2" Color="#2C2C31" />
-            <SolidColorBrush x:Key="Brush.Input" Color="#1E1E22" />
-            <SolidColorBrush x:Key="Brush.Line" Color="#34343A" />
-            <SolidColorBrush x:Key="Brush.Text" Color="#F2F2F4" />
-            <SolidColorBrush x:Key="Brush.Sub" Color="#A1A1AA" />
-            <SolidColorBrush x:Key="Brush.Accent" Color="#0A84FF" />
-            <SolidColorBrush x:Key="Brush.AccentBorder" Color="#409CFF" />
+            <!-- ===== 颜色（默认深色 Apple 材质，运行时由 ThemeManager 按深/浅模式替换为对应画刷） ===== -->
+            <SolidColorBrush x:Key="Brush.Bg" Color="#141418" />
+            <SolidColorBrush x:Key="Brush.WindowBg" Color="#C217171B" />
+            <SolidColorBrush x:Key="Brush.Chrome" Color="#991B1B20" />
+            <SolidColorBrush x:Key="Brush.Panel" Color="#F2232328" />
+            <SolidColorBrush x:Key="Brush.Panel2" Color="#2E2E35" />
+            <SolidColorBrush x:Key="Brush.Inset" Color="#A61E1E23" />
+            <SolidColorBrush x:Key="Brush.InsetBorder" Color="#464651" />
+            <SolidColorBrush x:Key="Brush.Input" Color="#1C1C21" />
+            <SolidColorBrush x:Key="Brush.Line" Color="#3F3F4A" />
+            <SolidColorBrush x:Key="Brush.Text" Color="#F5F5F7" />
+            <SolidColorBrush x:Key="Brush.Sub" Color="#AEAEB8" />
+            <SolidColorBrush x:Key="Brush.Accent" Color="#5AAEFF" />
+            <SolidColorBrush x:Key="Brush.AccentBorder" Color="#5AAEFF" />
+            <SolidColorBrush x:Key="Brush.AccentFill" Color="#0A6AD8" />
+            <SolidColorBrush x:Key="Brush.AccentFillBorder" Color="#2F8BF0" />
+            <SolidColorBrush x:Key="Brush.OnAccent" Color="#FFFFFF" />
             <SolidColorBrush x:Key="Brush.Ok" Color="#30D158" />
-            <SolidColorBrush x:Key="Brush.Err" Color="#FF453A" />
+            <SolidColorBrush x:Key="Brush.Err" Color="#FF6B61" />
             <SolidColorBrush x:Key="Brush.Warn" Color="#FFD60A" />
-            <SolidColorBrush x:Key="Brush.Row" Color="#232327" />
-            <SolidColorBrush x:Key="Brush.RowAlt" Color="#27272B" />
-            <SolidColorBrush x:Key="Brush.GridLine" Color="#34343A" />
-            <SolidColorBrush x:Key="Brush.HeaderBg" Color="#2C2C31" />
-            <SolidColorBrush x:Key="Brush.RowSelected" Color="#1F3A5F" />
-            <SolidColorBrush x:Key="Brush.TabSelected" Color="#1F3A5F" />
+            <SolidColorBrush x:Key="Brush.Row" Color="#00FFFFFF" />
+            <SolidColorBrush x:Key="Brush.RowAlt" Color="#0DFFFFFF" />
+            <SolidColorBrush x:Key="Brush.GridLine" Color="#3A3A44" />
+            <SolidColorBrush x:Key="Brush.HeaderBg" Color="#00000000" />
+            <SolidColorBrush x:Key="Brush.RowSelected" Color="#254B7A" />
+            <SolidColorBrush x:Key="Brush.RowSelectedText" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Brush.TabSelected" Color="#254B7A" />
             <SolidColorBrush x:Key="Brush.TabSelectedText" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="Brush.TabHover" Color="#2C2C31" />
-            <SolidColorBrush x:Key="Brush.LogHover" Color="#2C2C31" />
-            <SolidColorBrush x:Key="Brush.LogDebug" Color="#8E8E93" />
-            <SolidColorBrush x:Key="Brush.LogInfo" Color="#E5E5EA" />
+            <SolidColorBrush x:Key="Brush.TabHover" Color="#2E2E35" />
+            <SolidColorBrush x:Key="Brush.LogHover" Color="#33333B" />
+            <SolidColorBrush x:Key="Brush.LogDebug" Color="#AEAEB8" />
+            <SolidColorBrush x:Key="Brush.LogInfo" Color="#F0F0F3" />
             <SolidColorBrush x:Key="Brush.LogWarn" Color="#FFD60A" />
             <SolidColorBrush x:Key="Brush.LogError" Color="#FF6B61" />
             <SolidColorBrush x:Key="Brush.LogHighlightBg" Color="#5C4A0A" />
             <SolidColorBrush x:Key="Brush.LogHighlightFg" Color="#FFE45C" />
-            <SolidColorBrush x:Key="Brush.BadgeBg" Color="#2C2C31" />
-            <SolidColorBrush x:Key="Brush.FooterPath" Color="#8E8E93" />
+            <SolidColorBrush x:Key="Brush.BadgeBg" Color="#2F2F38" />
+            <SolidColorBrush x:Key="Brush.PillBg" Color="#32323C" />
+            <SolidColorBrush x:Key="Brush.PillBorder" Color="#50505D" />
+            <SolidColorBrush x:Key="Brush.IconChipBg" Color="#243B5A" />
+            <SolidColorBrush x:Key="Brush.IconChipBorder" Color="#3C628F" />
+            <SolidColorBrush x:Key="Brush.FooterPath" Color="#AEAEB8" />
             <SolidColorBrush x:Key="Brush.ChartBg" Color="#1E1E22" />
             <SolidColorBrush x:Key="Brush.ChartDataBg" Color="#232327" />
             <SolidColorBrush x:Key="Brush.ChartGrid" Color="#34343A" />
@@ -83,13 +95,13 @@
             <SolidColorBrush x:Key="Brush.DangerDisabledText" Color="#9A8A8C" />
 
             <!-- 卡片阴影：浅色 / 深色由 ApplePalette 同步替换 -->
-            <DropShadowEffect x:Key="CardShadowEffect"
-                              Color="#0A0A0C"
-                              BlurRadius="30"
-                              ShadowDepth="6"
+            <DropShadowEffect x:Key="Shadow.Card"
+                              Color="#000000"
+                              BlurRadius="18"
+                              ShadowDepth="4"
                               Direction="270"
-                              Opacity="0.34"
-                              RenderingBias="Quality" />
+                              Opacity="0.28"
+                              RenderingBias="Performance" />
             <!-- ===== 转换器 ===== -->
             <infra:BoolToBrushConverter x:Key="ConnLamp" TrueBrush="{StaticResource Brush.Ok}" FalseBrush="#5A6373" />
             <infra:BoolToBrushConverter x:Key="OkLamp" TrueBrush="{StaticResource Brush.Ok}" FalseBrush="#5A6373" />
@@ -105,7 +117,7 @@
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="4"
+                        CornerRadius="10"
                         SnapsToDevicePixels="True">
                     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -135,7 +147,7 @@
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="4"
+                        CornerRadius="10"
                         SnapsToDevicePixels="True">
                     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -160,8 +172,8 @@
             </ControlTemplate>
 
             <Style x:Key="{x:Type Button}" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
-                <Setter Property="Height" Value="26" />
-                <Setter Property="MinHeight" Value="26" />
+                <Setter Property="Height" Value="28" />
+                <Setter Property="MinHeight" Value="28" />
                 <Setter Property="Margin" Value="0,0,8,0" />
                 <Setter Property="MinWidth" Value="72" />
                 <Setter Property="Padding" Value="10,0" />
@@ -175,16 +187,16 @@
             </Style>
 
             <Style TargetType="TextBox" BasedOn="{StaticResource DefaultTextBoxStyle}">
-                <Setter Property="Height" Value="26" />
-                <Setter Property="MinHeight" Value="26" />
+                <Setter Property="Height" Value="30" />
+                <Setter Property="MinHeight" Value="30" />
                 <Setter Property="Margin" Value="0,0,12,0" />
-                <Setter Property="Padding" Value="8,0" />
+                <Setter Property="Padding" Value="8,4" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
             </Style>
 
             <Style TargetType="ComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}">
-                <Setter Property="Height" Value="26" />
-                <Setter Property="MinHeight" Value="26" />
+                <Setter Property="Height" Value="30" />
+                <Setter Property="MinHeight" Value="30" />
                 <Setter Property="Margin" Value="0,0,12,0" />
                 <Setter Property="Padding" Value="10,0,4,0" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
@@ -199,8 +211,8 @@
             </Style>
 
             <Style TargetType="CheckBox" BasedOn="{StaticResource DefaultCheckBoxStyle}">
-                <Setter Property="Height" Value="26" />
-                <Setter Property="MinHeight" Value="26" />
+                <Setter Property="Height" Value="28" />
+                <Setter Property="MinHeight" Value="28" />
                 <Setter Property="MinWidth" Value="0" />
                 <Setter Property="Margin" Value="0,0,12,0" />
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
@@ -224,48 +236,111 @@
                 <Setter Property="FontSize" Value="15" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="TextWrapping" Value="Wrap" />
-                <Setter Property="Margin" Value="0,0,0,10" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="0" />
             </Style>
 
             <Style x:Key="PageTitleStyle" TargetType="TextBlock">
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
-                <Setter Property="FontSize" Value="22" />
-                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="FontSize" Value="30" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="LineHeight" Value="38" />
                 <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
 
             <Style x:Key="PageSubtitleStyle" TargetType="TextBlock">
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Sub}" />
-                <Setter Property="FontSize" Value="12" />
-                <Setter Property="LineHeight" Value="19" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="LineHeight" Value="20" />
+                <Setter Property="Margin" Value="0,6,0,0" />
                 <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
 
+            <Style x:Key="SectionIconChipStyle" TargetType="Border">
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Background" Value="{DynamicResource Brush.IconChipBg}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.IconChipBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Margin" Value="0,0,12,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="PillBadgeStyle" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource Brush.PillBg}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.PillBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="999" />
+                <Setter Property="Padding" Value="11,4" />
+                <Setter Property="MinHeight" Value="26" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <!-- 连接状态统一配色：已连接=绿，未连接=灰，连接中/等待=黄，连接失败/参数错误=红；通过 Tag 传状态分类 -->
+            <Style x:Key="ConnectionStatePillStyle" TargetType="Border" BasedOn="{StaticResource PillBadgeStyle}">
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="已连接">
+                        <Setter Property="Background" Value="#2630D158" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Ok}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="连接中">
+                        <Setter Property="Background" Value="#26FFD60A" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Warn}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="连接失败">
+                        <Setter Property="Background" Value="#26FF6B61" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Err}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="ConnectionStateTextStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Sub}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="已连接">
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.Ok}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="连接中">
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.Warn}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="连接失败">
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.Err}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
             <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}" />
-                <Setter Property="Foreground" Value="White" />
+                <Setter Property="Background" Value="{DynamicResource Brush.AccentFill}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentFillBorder}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
                 <Setter Property="Template" Value="{StaticResource FluentAccentButtonTemplate}" />
             </Style>
 
-            <!-- ===== 卡片（Apple 官网高级风格：圆角 28、20px 间距、微弱灰度层次与柔和阴影） ===== -->
+            <!-- ===== 卡片（最新 Apple 强化基线：圆角 28、18px 内嵌分组、柔和阴影） ===== -->
             <Style x:Key="CardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
                 <Setter Property="BorderThickness" Value="1" />
                 <Setter Property="CornerRadius" Value="28" />
                 <Setter Property="Padding" Value="24" />
-                <Setter Property="Effect" Value="{DynamicResource CardShadowEffect}" />
+                <Setter Property="Effect" Value="{DynamicResource Shadow.Card}" />
             </Style>
 
             <Style x:Key="CompactCardStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
                 <Setter Property="Padding" Value="20" />
             </Style>
 
-            <Style x:Key="InfoStripStyle" TargetType="Border">
-                <Setter Property="Background" Value="{DynamicResource Brush.Panel2}" />
-                <Setter Property="CornerRadius" Value="16" />
-                <Setter Property="Padding" Value="16,12" />
+            <Style x:Key="InsetGroupStyle" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource Brush.Inset}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.InsetBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="18" />
+                <Setter Property="Padding" Value="16,14" />
+            </Style>
+
+            <Style x:Key="InfoStripStyle" TargetType="Border" BasedOn="{StaticResource InsetGroupStyle}">
+                <Setter Property="Padding" Value="14,12" />
             </Style>
 
             <!-- ===== 选项卡（Fluent 风格圆角页签） ===== -->

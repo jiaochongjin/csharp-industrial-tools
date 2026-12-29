@@ -9,7 +9,19 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.3.0.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.4.0.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面更新", Text = "按最新项目说明对齐 NetScan v1.2.1.0 Apple 强化界面基线（Windows WPF 与 Linux Avalonia 同步）：页面大标题 30px Bold（行高 38）、主内容卡片 28px 圆角与固定 20px 间距、32×32 图标胶囊 + 15px 半粗卡片标题、细描边胶囊标签、内嵌分组与信息条（18px 圆角）、柔和卡片阴影与径向渐变环境光，统一 Noto Sans CJK SC / Microsoft YaHei UI 字体与深浅色调色板；保留深色 / 浅色 / 跟随系统三套主题即时切换。" },
+                new ChangelogItem { Category = "界面优化", Text = "主界面连接设置区改为卡片 + 内嵌分组，重新分配 IP / 端口 / 协议 / 节点 / 轮询 / 重连输入框宽度避免挤压；状态栏与标题栏背景层次同步更新。" },
+                new ChangelogItem { Category = "连接状态", Text = "新增连接状态统一配色（与项目说明一致）：已连接 = 绿色、未连接 = 灰色、连接中 = 黄色、连接失败 / 参数错误 / 自动重连停止 = 红色；顶部状态胶囊圆点、状态文字与连接提示同含义同色，通过语义画刷集中维护。" },
+                new ChangelogItem { Category = "配置变更", Text = "默认连接 IP 由 192.168.1.50 调整为 192.168.1.200（配置默认值、启动参数默认值与帮助文本同步更新；已有用户配置保持不变）。" },
+                new ChangelogItem { Category = "跨平台", Text = "Windows 版（WPF）与 Linux 版（Avalonia）同步升级界面到 1.4.0.0，功能与更新记录保持一致。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.3.0.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "Bug 修复", Text = "修复全新目录仅拷贝 OmronFinsTest.exe 启动时测试序列页提示“找不到测试序列文件 / 缺少序列文件”：将默认测试序列脚本（test-sequence-A.json、test-sequence-B.json、test-sequence-axisA-once.json）作为内嵌资源编译进程序，首次运行且 config 目录下缺少脚本时自动生成默认文件并写入运行日志；已有脚本不被覆盖。" },

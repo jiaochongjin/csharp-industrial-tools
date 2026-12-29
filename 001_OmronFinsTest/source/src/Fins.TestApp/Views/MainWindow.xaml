@@ -7,19 +7,19 @@
         xmlns:logging="clr-namespace:Tools.Wpf.Common.Logging;assembly=Tools.Wpf.Common"
         Title="{Binding WindowTitle}"
         Icon="pack://application:,,,/Assets/app.ico"
-        Width="1340" Height="880"
+        Width="1360" Height="880"
         MinWidth="1120" MinHeight="720"
         WindowStartupLocation="CenterScreen"
         ExtendsContentIntoTitleBar="True"
         WindowBackdropType="Mica"
         WindowCornerPreference="Round"
-        Background="{DynamicResource Brush.Bg}"
+        Background="{DynamicResource Brush.WindowBg}"
         Foreground="{DynamicResource Brush.Text}"
         FontFamily="Microsoft YaHei UI"
         FontSize="13"
         UseLayoutRounding="True">
 
-    <Grid>
+    <Grid Background="Transparent">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -27,8 +27,21 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
+        <!-- ===== 半透明材质柔和环境光层（径向渐变预着色，无实时模糊） ===== -->
+        <Grid Grid.RowSpan="4" IsHitTestVisible="False" ClipToBounds="True">
+            <Ellipse Width="700" Height="580"
+                     HorizontalAlignment="Right" VerticalAlignment="Top"
+                     Margin="0,-240,-180,0"
+                     Fill="{DynamicResource Brush.GlowA}" />
+            <Ellipse Width="580" Height="520"
+                     HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                     Margin="-220,0,0,-240"
+                     Fill="{DynamicResource Brush.GlowB}" />
+        </Grid>
+
         <!-- ===== 标题栏：标题 + 主题选择 ===== -->
-        <ui:TitleBar Grid.Row="0" Title="{Binding WindowTitle}" Margin="6,0,0,0">
+        <ui:TitleBar Grid.Row="0" Title="{Binding WindowTitle}" Margin="6,0,0,0"
+                     Background="{DynamicResource Brush.Chrome}">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
             </ui:TitleBar.Icon>
@@ -45,65 +58,86 @@
             </ui:TitleBar.TrailingContent>
         </ui:TitleBar>
 
-        <!-- ===== 连接设置（所有功能页共用，Apple 风格主角卡） ===== -->
-        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="20,12,20,0" Padding="24,16">
+        <!-- ===== 连接设置（所有功能页共用，最新 Apple 强化规范：28 圆角卡片 + 18 内嵌分组 + 胶囊状态） ===== -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="28,10,28,0" Padding="20,14">
             <StackPanel>
-                <Grid Margin="0,0,0,12">
+                <Grid Margin="0,0,0,10">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="连接设置" Foreground="{DynamicResource Brush.Text}" FontSize="16" FontWeight="SemiBold" />
-                        <TextBlock Text="欧姆龙 PLC FINS/TCP 连接 · 所有功能页共用" Foreground="{DynamicResource Brush.Sub}" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        <Border Style="{StaticResource SectionIconChipStyle}">
+                            <ui:SymbolIcon Symbol="PlugConnected24" FontSize="16"
+                                           Foreground="{DynamicResource Brush.Accent}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="连接设置" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Text="欧姆龙 PLC FINS/TCP 连接 · 所有功能页共用" Foreground="{DynamicResource Brush.Sub}" FontSize="12"
+                                   VerticalAlignment="Center" Margin="12,0,0,0" />
                     </StackPanel>
                     <Border HorizontalAlignment="Right" VerticalAlignment="Center"
-                            Background="{DynamicResource Brush.BadgeBg}" CornerRadius="13" Padding="12,5">
+                            Style="{StaticResource ConnectionStatePillStyle}"
+                            Tag="{Binding ConnectionState}" Padding="11,4">
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                             <Ellipse Width="9" Height="9" VerticalAlignment="Center">
                                 <Ellipse.Style>
                                     <Style TargetType="Ellipse">
                                         <Setter Property="Fill" Value="{DynamicResource Brush.Sub}" />
                                         <Style.Triggers>
-                                            <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                            <DataTrigger Binding="{Binding ConnectionState}" Value="已连接">
                                                 <Setter Property="Fill" Value="{DynamicResource Brush.Ok}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ConnectionState}" Value="连接中">
+                                                <Setter Property="Fill" Value="{DynamicResource Brush.Warn}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding ConnectionState}" Value="连接失败">
+                                                <Setter Property="Fill" Value="{DynamicResource Brush.Err}" />
                                             </DataTrigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Ellipse.Style>
                             </Ellipse>
-                            <TextBlock Text="{Binding StatusText}" Margin="7,0,0,0"
-                                       Foreground="{DynamicResource Brush.Text}" FontSize="12" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding StatusText}" Margin="7,0,0,0" FontSize="12" VerticalAlignment="Center"
+                                       Style="{StaticResource ConnectionStateTextStyle}"
+                                       Tag="{Binding ConnectionState}" />
                         </StackPanel>
                     </Border>
                 </Grid>
 
-                <WrapPanel Margin="0,0,0,12">
-                    <TextBlock Text="服务器 IP" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="130" AutomationProperties.Name="服务器IP" />
+                <Border Style="{StaticResource InsetGroupStyle}" Padding="14,10" Margin="0,0,0,8">
+                    <StackPanel>
+                        <WrapPanel Margin="0,0,0,8">
+                            <TextBlock Text="服务器 IP" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="160" AutomationProperties.Name="服务器IP"
+                                     ToolTip="PLC 的 IP 地址，默认 192.168.1.200" />
 
-                    <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="62" AutomationProperties.Name="端口" />
+                            <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
+                            <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="76" AutomationProperties.Name="端口" />
 
-                    <TextBlock Text="协议" Style="{StaticResource CaptionStyle}" />
-                    <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex}" Width="148" />
+                            <TextBlock Text="协议" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
+                            <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex}" Width="150" />
 
-                    <TextBlock Text="目标节点" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Text="{Binding DestinationNodeText, UpdateSourceTrigger=PropertyChanged}" Width="48" ToolTip="PLC 的 FINS 节点号，一般等于 IP 末位" />
+                            <TextBlock Text="目标节点" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
+                            <TextBox Text="{Binding DestinationNodeText, UpdateSourceTrigger=PropertyChanged}" Width="64"
+                                     ToolTip="PLC 的 FINS 节点号，一般等于 IP 末位" />
 
-                    <TextBlock Text="本机节点" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Text="{Binding SourceNodeText, UpdateSourceTrigger=PropertyChanged}" Width="48" ToolTip="0 表示由 PLC 自动分配" />
+                            <TextBlock Text="本机节点" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
+                            <TextBox Text="{Binding SourceNodeText, UpdateSourceTrigger=PropertyChanged}" Width="64"
+                                     ToolTip="0 表示由 PLC 自动分配" />
 
-                    <TextBlock Text="轮询(ms)" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Text="{Binding PeriodText, UpdateSourceTrigger=PropertyChanged}" Width="62" Margin="0" />
-                </WrapPanel>
+                            <TextBlock Text="轮询(ms)" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
+                            <TextBox Text="{Binding PeriodText, UpdateSourceTrigger=PropertyChanged}" Width="80" Margin="0" />
+                        </WrapPanel>
 
-                <WrapPanel Margin="0,0,0,12">
-                    <CheckBox Content="自动重连" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center" Margin="0,0,12,0"
-                              ToolTip="通讯中断后按设定间隔自动重连" />
-                    <TextBlock Text="重连间隔(s)" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Text="{Binding ReconnectIntervalSeconds, UpdateSourceTrigger=LostFocus}" Width="48"
-                             ToolTip="最小 5 秒，输入小于 5 会按 5 处理" />
-                    <TextBlock Text="次数(0=一直尝试)" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Text="{Binding ReconnectMaxAttempts, UpdateSourceTrigger=LostFocus}" Width="48" Margin="0"
-                             ToolTip="0 表示一直尝试；负数按 0 处理" />
-                </WrapPanel>
+                        <WrapPanel>
+                            <CheckBox Content="自动重连" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center" Margin="0,0,12,0"
+                                      ToolTip="通讯中断后按设定间隔自动重连" />
+                            <TextBlock Text="重连间隔(s)" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding ReconnectIntervalSeconds, UpdateSourceTrigger=LostFocus}" Width="70"
+                                     ToolTip="最小 5 秒，输入小于 5 会按 5 处理" />
+                            <TextBlock Text="次数(0=一直尝试)" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
+                            <TextBox Text="{Binding ReconnectMaxAttempts, UpdateSourceTrigger=LostFocus}" Width="70" Margin="0"
+                                     ToolTip="0 表示一直尝试；负数按 0 处理" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
 
                 <Grid>
                     <WrapPanel VerticalAlignment="Center">
@@ -120,16 +154,19 @@
                 </Grid>
             </StackPanel>
         </Border>
+
         <!-- ===== 侧边栏导航 + 页面 ===== -->
         <ui:NavigationView Grid.Row="2"
                            x:Name="RootNavigation"
                            PaneDisplayMode="Left"
                            IsPaneOpen="True"
-                           OpenPaneLength="190"
+                           OpenPaneLength="208"
                            CompactPaneLength="48"
                            IsBackButtonVisible="Collapsed"
                            IsPaneToggleVisible="True"
                            AlwaysShowHeader="False"
+                           Transition="None"
+                           TransitionDuration="0"
                            Background="Transparent"
                            Foreground="{DynamicResource Brush.Text}">
             <!-- ===== 侧边栏搜索：按页面名称 / 关键词过滤导航项，命中文字高亮，回车跳转、Esc 清空 ===== -->
@@ -156,38 +193,31 @@
                 </StackPanel>
             </ui:NavigationView.PaneHeader>
             <ui:NavigationView.MenuItems>
-                <ui:NavigationViewItem
-                                       TargetPageType="{x:Type pages:AxisPage}"
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:AxisPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=PlugConnected24}">
                     <ctrl:HighlightTextBlock DisplayText="轴控制" Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
-                <ui:NavigationViewItem
-                                       TargetPageType="{x:Type pages:CurvePage}"
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:CurvePage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=ChartMultiple24}">
                     <ctrl:HighlightTextBlock DisplayText="实时曲线" Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
-                <ui:NavigationViewItem
-                                       TargetPageType="{x:Type pages:TagsPage}"
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:TagsPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=List24}">
                     <ctrl:HighlightTextBlock DisplayText="变量监视" Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
-                <ui:NavigationViewItem
-                                       TargetPageType="{x:Type pages:ProbePage}"
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:ProbePage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Search24}">
                     <ctrl:HighlightTextBlock DisplayText="地址诊断" Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
-                <ui:NavigationViewItem
-                                       TargetPageType="{x:Type pages:SequencePage}"
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:SequencePage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Play24}">
                     <ctrl:HighlightTextBlock DisplayText="测试序列" Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
-                <ui:NavigationViewItem
-                                       TargetPageType="{x:Type pages:LogPage}"
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:LogPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=DocumentText24}">
                     <ctrl:HighlightTextBlock DisplayText="运行日志" Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
-                <ui:NavigationViewItem
-                                       TargetPageType="{x:Type pages:AboutPage}"
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:AboutPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Info24}">
                     <ctrl:HighlightTextBlock DisplayText="关于" Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
@@ -196,10 +226,10 @@
 
         <!-- ===== 状态栏：左侧最新日志（按等级着色），右侧状态汇总 ===== -->
         <Border Grid.Row="3"
-                Background="{DynamicResource Brush.Panel}"
+                Background="{DynamicResource Brush.Chrome}"
                 BorderBrush="{DynamicResource Brush.Line}"
                 BorderThickness="0,1,0,0"
-                Margin="0,12,0,0"
+                Margin="0,10,0,0"
                 Padding="20,7">
             <Grid>
                 <Grid.ColumnDefinitions>

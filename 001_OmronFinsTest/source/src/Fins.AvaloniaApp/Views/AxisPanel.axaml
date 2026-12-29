@@ -3,17 +3,21 @@
              xmlns:conv="clr-namespace:Fins.AvaloniaApp.Infrastructure"
              x:Class="Fins.AvaloniaApp.Views.AxisPanel">
   <UserControl.Resources>
-    <conv:BoolToBrushConverter x:Key="OkLamp" TrueBrush="#30D158" FalseBrush="#4B505B" />
-    <conv:BoolToBrushConverter x:Key="ErrLamp" TrueBrush="#FF453A" FalseBrush="#4B505B" />
-    <conv:BoolToBrushConverter x:Key="GearLamp" TrueBrush="#FFD60A" FalseBrush="#4B505B" />
+    <conv:BoolToBrushConverter x:Key="OkLamp" TrueBrush="#30D158" FalseBrush="#5A6373" />
+    <conv:BoolToBrushConverter x:Key="ErrLamp" TrueBrush="#FF6B61" FalseBrush="#5A6373" />
+    <conv:BoolToBrushConverter x:Key="GearLamp" TrueBrush="#FFD60A" FalseBrush="#5A6373" />
   </UserControl.Resources>
 
   <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
     <!-- 标题与状态灯（A/B 结构一致：使能 / 故障 / 齿轮） -->
     <Grid Grid.Row="0" Margin="0,0,0,12">
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-        <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Brush.Text}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
-        <Border Classes="badge" Margin="10,0,0,0" VerticalAlignment="Center">
+        <Border Classes="iconChip">
+          <TextBlock Text="▶" FontSize="14" Foreground="{DynamicResource Brush.Accent}"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <TextBlock Text="{Binding Title}" Classes="sectionTitle" FontSize="16" />
+        <Border Classes="pill" Margin="10,0,0,0" Padding="9,2">
           <StackPanel Orientation="Horizontal">
             <TextBlock Text="RunStep" Foreground="{DynamicResource Brush.Sub}" FontSize="11" />
             <TextBlock Text="{Binding RunStepText}" Margin="6,0,0,0" FontSize="11" Foreground="{DynamicResource Brush.Text}" />
@@ -31,14 +35,16 @@
       </StackPanel>
     </Grid>
 
-    <!-- 目标值 -->
-    <WrapPanel Grid.Row="1" Margin="0,0,0,8">
-      <TextBlock Text="目标位置" Classes="caption" />
-      <TextBox Text="{Binding TargetPosition, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat='{}{0:0.###}'}" Width="96" />
-      <TextBlock Text="目标速度" Classes="caption" Margin="10,0,6,0" />
-      <TextBox Text="{Binding TargetVelocity, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat='{}{0:0.###}'}" Width="80" />
-      <Button Content="下发目标值" Command="{Binding ApplyTargetCommand}" Classes="accent" Margin="0" />
-    </WrapPanel>
+    <!-- 目标值（18px 内嵌分组） -->
+    <Border Grid.Row="1" Classes="inset" Padding="12,8" Margin="0,0,0,10">
+      <WrapPanel VerticalAlignment="Center">
+        <TextBlock Text="目标位置" Classes="caption" />
+        <TextBox Text="{Binding TargetPosition, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat='{}{0:0.###}'}" Width="100" />
+        <TextBlock Text="目标速度" Classes="caption" Margin="8,0,6,0" />
+        <TextBox Text="{Binding TargetVelocity, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat='{}{0:0.###}'}" Width="86" />
+        <Button Content="下发目标值" Command="{Binding ApplyTargetCommand}" Classes="accent" Margin="0" />
+      </WrapPanel>
+    </Border>
 
     <!-- 命令按钮：A/B 统一的 2 行 × 3 列等宽网格 -->
     <Grid Grid.Row="2" Margin="0,0,0,10" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto">
