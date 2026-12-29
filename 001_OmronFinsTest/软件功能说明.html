@@ -233,7 +233,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>测试序列中的定位、使能、同步等命令会直接驱动轴动作，请在设备安全状态下运行，确认急停与限位有效。</li>
     <li>日志文件与 <code>connection.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可。</li>
     <li>替换软件图标：用新的多尺寸 <code>app.ico</code> 覆盖 <code>source\src\Fins.TestApp\Assets\app.ico</code>（Linux 版同时覆盖 <code>source\src\Fins.AvaloniaApp\Assets\app.ico</code>）后重新编译发布即可，exe、标题栏、任务栏图标会同步更新。</li>
-    <li>Linux 版运行：将 <code>OmronFinsTest-v1.3.0.1-linux-x64\</code> 整个目录拷到目标机器，执行 <code>chmod +x OmronFinsTest &amp;&amp; ./OmronFinsTest</code>；需图形桌面环境（X11 / Wayland）与中文字体（如 Noto CJK）。</li>
+    <li>Linux 版运行：将 <code>OmronFinsTest-v1.3.0.1-linux-x64\</code>（或压缩包）拷到目标机器，压缩包已带可执行权限，图形文件管理器中解压后双击 <code>OmronFinsTest</code> 即可；若复制过程丢失执行权限，终端执行 <code>chmod +x OmronFinsTest &amp;&amp; ./OmronFinsTest</code>。需图形桌面环境（X11 / Wayland）与中文字体（如 Noto CJK）。</li>
   </ul>
 </div>
 <footer>AI生成软件 · 软件功能与程序框架说明</footer>

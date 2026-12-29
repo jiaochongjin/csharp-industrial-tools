@@ -36,6 +36,8 @@ OmronFinsTest-源码分发包/
 - **Windows（WPF）**：`OmronFinsTest-v1.3.0.1\OmronFinsTest.exe` 双击即用，无需安装 .NET 运行时；后台批处理用 `Fins.BackendHost.exe`。
 - **Linux（Avalonia）**：`OmronFinsTest-v1.3.0.1-linux-x64\` 目录内含可执行文件 `OmronFinsTest` 与默认 `config\`（A/B 轴测试序列），整个目录拷到目标机器后：
 
+压缩包已写入 `OmronFinsTest` 的可执行权限，在图形文件管理器中解压后双击即可运行；若通过 U 盘 / 共享目录等方式复制导致权限丢失，在终端执行：
+
 ```bash
 chmod +x OmronFinsTest
 ./OmronFinsTest
