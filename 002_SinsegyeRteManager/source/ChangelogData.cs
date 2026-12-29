@@ -9,7 +9,20 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.5.5.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.6.0.0", Date = "2026-12-29", Type = "框架更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "框架更新", Text = "按最新项目说明的 Apple Design Skill 强化规范整体升级界面框架：半透明材质窗口与预着色径向环境光（不使用实时模糊）、卡片小半径 Performance 阴影、Apple 灰阶色板与高对比度系统语义色；按钮 / 输入框 / 下拉框 / 复选框统一 26px 高度与圆角 10px，同一栏控件保留间距。" },
+                new ChangelogItem { Category = "界面更新", Text = "主窗口与各页面布局重构：标题栏、导航区与状态栏使用半透明 Chrome 层；页面统一 28px 边距、30px 粗体大标题与一行说明；卡片圆角 28px、分组内嵌容器 18px，分组标题配 32px 图标芯片，状态与摘要使用胶囊标签。" },
+                new ChangelogItem { Category = "界面更新", Text = "并排卡片统一等宽等高、底边对齐并保留 20px 固定间隙（RTE 服务操作、安装 DEB 包、资产信息写入、CPU 分配、性能监控）；日志页合并为一张主视觉卡片，目录、筛选与日志列表层级更清晰。" },
+                new ChangelogItem { Category = "界面更新", Text = "侧边栏导航强化：搜索框占位统一为“搜索”，折叠时显示搜索图标按钮；支持 Ctrl+F 聚焦搜索、回车进入第一个匹配页、Esc 清空、Ctrl+1..7 快捷切换页面；导航项启用缓存并关闭框架过渡，页面采用 0.30 秒淡入 + 6px 轻上移动效（系统关闭动画时自动禁用）。" },
+                new ChangelogItem { Category = "界面优化", Text = "无障碍与对比度优化：按钮、输入框、下拉框、复选框等统一 2px 强调色焦点环；正文与背景对比度按 WCAG AA 校准；Windows 开启高对比度时自动切换系统语义色并关闭 Mica 与卡片阴影。" },
+                new ChangelogItem { Category = "Bug 更新", Text = "“关于”页版本号改为读取程序集元数据动态显示，修复此前版本号显示滞后；发布日期统一读取版本发布日期属性；控制器硬件信息仍仅位于性能监控页，“关于”页保持软件关于与更新入口。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.5.5.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面优化", Text = "按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。" },

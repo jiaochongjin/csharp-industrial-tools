@@ -1,10 +1,11 @@
 # SinsegyeRteManager 控制器管理工具 · 源码分发包
 
-- 版本：v1.5.5.1
+- 版本：v1.6.0.0
 - 发布日期：2026-12-29
-- 本次更新（v1.5.5.1）：按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。
+- 本次更新（v1.6.0.0，框架更新）：按最新项目说明的 Apple Design Skill 强化规范整体升级界面——半透明材质窗口与预着色径向环境光（无实时 BlurEffect）、卡片 Performance 小半径阴影、Apple 灰阶色板与高对比度系统语义色；页面统一 28px 边距、30px 大标题 + 13px 说明、28px 圆角卡片、18px 内嵌分组、32px 图标芯片与胶囊标签；按钮 / 输入框 / 下拉框 / 复选框统一 26px 高度与圆角 10px，同一栏控件保留间距；并排卡片等宽等高、底边对齐并保留 20px 固定间隙；顶部 SSH 连接卡片合并为单行紧凑布局、底部终端高度压缩，7 个导航项在默认窗口完整可见；导航搜索占位“搜索”+ 折叠图标按钮、Ctrl+F 聚焦、回车进入、Esc 清空、Ctrl+1..7 快捷切页，导航项缓存 + Transition=None + 页面 0.30s 淡入上移动效；统一 2px 焦点环；修复“关于”页版本号显示滞后，改为动态读取程序集版本与发布日期。
+- v1.5.5.1 改动：按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。
 - v1.5.5.0 改动：性能监控页新增“控制器硬件信息”卡片——连接成功后自动通过 SSH 只读读取并显示 CPU 型号、架构、厂商、核心与线程、主频、缓存、操作系统、内核版本与内存容量，支持“重新读取”手动刷新及自动重连后刷新；性能监控页顶部控制卡与当前值卡改为并排等宽等高布局（中间 20px 间隙、底边对齐）；硬件信息卡片只放在性能监控页，“关于”页保持软件关于与更新入口。
-- 关于页与联网更新：侧边栏末项改为“关于”页（应用图标、软件名、当前版本与发布日期）；新增“应用更新”联网更新（公共库 Tools.Wpf.Common 统一提供：检查更新 / 后台下载安装 / 三个更新开关 / 更新内容，公开仓库匿名检查无需令牌，开关存 config\update-options.json）；新增侧边栏“搜索页面”过滤并高亮命中，回车进入第一个匹配页、Esc 清空；点击“更新内容”按钮弹出窗口，可在顶部下拉框选择不同版本查看各版本更新内容；三个更新开关折叠在“应用更新”卡片的“更新选项”中，默认收起。
+- 关于页与联网更新：侧边栏末项为“关于”页（应用图标、软件名、当前版本与发布日期动态读取）；“应用更新”联网更新由公共库 Tools.Wpf.Common 统一提供（检查更新 / 后台下载安装 / 三个更新开关 / 更新内容，公开仓库匿名检查无需令牌，开关存 config\update-options.json）；查看各版本更新内容可弹窗切换；三个更新开关折叠在“更新选项”中默认收起。
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
 - 第三方库：SSH.NET 2026.0.1（SSH 通道）、WPF-UI 4.3.0、CommunityToolkit.Mvvm 8.4.2、Serilog 4.4.2 + Serilog.Sinks.File 8.0.0、ScottPlot.WPF 5.1.59（性能曲线，MIT）
 
@@ -23,11 +24,12 @@ SinsegyeRteManager-源码分发包/
       ├─ Assets/app.ico, app.png      应用图标（同名覆盖即可替换）
       ├─ Resources/amidelnx_64        写入 SN 前自动上传到控制器的必要文件
       ├─ Views/Pages/                 RTE 服务、DEB 安装、资产信息写入、CPU 分配、性能监控、运行日志、关于
+      ├─ Views/Behaviors/             PageMotion（页面入场动效：0.30s 淡入 + 6px 上移，尊重系统动画设置）
       ├─ Views/Controls/              CPU / 内存总览曲线、各核心占用率曲线（ScottPlot）
       ├─ ViewModels/                  MainViewModel（连接、终端、各页命令）、PerformanceMonitorViewModel、CoreUsageChartViewModel
       ├─ Services/                    SSH、命令执行、脚本组装、主题、对话框、剪贴板、ICpuMonitorService、IHardwareInfoService
       ├─ Models/                      连接参数、CPU 核心选项、性能采样数据、ControllerHardwareInfo
-      ├─ Infrastructure/              设置持久化、Theme（ThemePalette + ApplePalette 深/浅灰阶色板与卡片阴影）、文件夹选择、Monitoring（CpuMonitorService 采样、/proc 与 Xenomai 解析；HardwareInfoService 读取 CPU / 系统 / 内存硬件信息）
+      ├─ Infrastructure/              设置持久化、Theme（ThemePalette + ApplePalette 强化色板 / 环境光 / Performance 阴影 + HighContrastPalette 高对比度语义色）、文件夹选择、Monitoring（CpuMonitorService 采样、/proc 与 Xenomai 解析；HardwareInfoService 读取 CPU / 系统 / 内存硬件信息）
       ├─ Behaviors/                   PasswordBox 绑定辅助
       └─ Converters/                  值转换器
 ```
@@ -36,7 +38,7 @@ SinsegyeRteManager-源码分发包/
 
 ## 二、直接运行（免安装）
 
-免安装程序位于软件目录下的 `SinsegyeRteManager-v1.5.5.1\` 文件夹：`SinsegyeRteManager.exe` 双击即用，无需安装 .NET 运行时。整个版本文件夹拷走即可运行。
+免安装程序位于软件目录下的 `SinsegyeRteManager-v1.6.0.0\` 文件夹：`SinsegyeRteManager.exe` 双击即用，无需安装 .NET 运行时。整个版本文件夹拷走即可运行。
 
 ## 三、源码编译
 
@@ -66,6 +68,6 @@ dotnet publish .\SinsegyeRteManager\source\SinsegyeRteManager.csproj -c Release 
 
 ## 六、功能说明
 
-界面（v1.5.4.2 起，v1.5.5.0 更新）：采用 Apple 官网高级卡片风格（深色 `#18181B` 背景 / `#232327` 卡片，浅色 `#F2F2F5` 背景 / `#FAFAFC` 卡片），卡片圆角 28px、卡片间距 20px、柔和阴影；每个页面以 1 张大主角卡为核心、其余小卡环绕排布（RTE 服务操作、安装 DEB 包、资产信息写入、CPU 分配、性能监控、运行日志、关于）。性能监控页顶部控制卡与右侧“当前值”卡并排等宽等高（中间 20px 间隙、底边对齐），当前值卡逐行显示各核心实时占用率；其下为控制器硬件信息卡片、各核心曲线卡片与 CPU / 内存总览曲线卡片；内存已用仍按控制器 `free -h` 口径计算，各核心占用率按 Xenomai 实时域 `/proc/xenomai/sched/stat` 统计；日志页上方为筛选与日志目录小卡、下方为实时日志主角卡；主题切换（深色 / 浅色 / 跟随系统）时卡片阴影与图表配色同步刷新。
+界面（v1.6.0.0 起，按最新 Apple Design Skill 强化规范）：FluentWindow 半透明材质窗口 + 半透明 Chrome 标题栏 / 状态栏，背景使用预着色径向渐变环境光（GlowA / GlowB，不使用实时 BlurEffect）；深 / 浅两套 Apple 灰阶色板（不使用纯黑 / 纯白），卡片圆角 28px、内边距 24px、内嵌分组圆角 18px、分组图标芯片 32px、胶囊标签、卡片阴影 BlurRadius 18 / ShadowDepth 4 / Performance；页面统一 28px 边距、30px 粗体大标题 + 13px 说明；按钮 / 输入框 / 密码框 / 下拉框 / 复选框统一 26px 高度与圆角 10px，同一栏控件保留间距；并排卡片统一等宽等高、底边对齐并保留 20px 固定间隙列；默认 1360×880 窗口下顶部 SSH 连接卡片为单行紧凑布局、底部终端高度 176px，7 个导航项完整可见；导航搜索框占位“搜索”并支持折叠图标按钮、Ctrl+F 聚焦、回车进入、Esc 清空、Ctrl+1..7 快捷切页；导航项缓存 + Transition=None + 页面 0.30s 淡入上移动效；统一 2px 强调色焦点环，Windows 高对比度时自动切换系统语义色并关闭 Mica 与卡片阴影；主题切换（深色 / 浅色 / 跟随系统，默认跟随系统）时色板、阴影与图表配色同步刷新。
 
-性能监控页顶部控制卡与“当前值”卡并排等宽等高、中间 20px 间隙；连接成功后自动通过 SSH 只读读取控制器硬件信息（CPU 型号、架构、厂商、核心与线程、主频、缓存、操作系统、内核版本、内存容量）并显示在独立“控制器硬件信息”卡片，支持“重新读取”手动刷新，自动重连成功后同步刷新，断开后重置；该卡片仅位于性能监控页，“关于”页保持软件关于与更新入口，不承载硬件信息功能。完整功能与框架说明见 `SinsegyeRteManager\软件功能说明.html`。
+各页面布局：RTE 服务操作为左右并排等宽等高的“服务操作”与“当前连接与安全提示”卡片；安装 DEB 包为上方选择安装包卡 + 下方并排的操作步骤 / 说明卡；资产信息写入为上方写入资产信息卡 + 下方并排的当前资产信息 / 写入说明卡；CPU 分配为上方 CPU 实时核分配卡 + 下方并排的参数预览 / 应用规则卡；性能监控页顶部为并排等宽等高的监控控制卡与当前值卡（当前值逐行显示各核心实时占用率），其下为控制器硬件信息卡、各核心曲线卡与 CPU / 内存总览曲线卡；运行日志为单张主视觉卡片（日志目录工具栏、当前日志文件信息、单行筛选栏、实时日志列表）；关于页为软件信息卡（当前版本 / 发布日期动态读取）+ 应用更新卡 + 功能说明卡（能力摘要 + 折叠的“使用说明与限制”）。控制器硬件信息卡片仅位于性能监控页，“关于”页保持软件关于与更新入口。内存已用按控制器 `free -h` 口径计算，各核心占用率按 Xenomai 实时域 `/proc/xenomai/sched/stat` 统计。完整功能与框架说明见 `SinsegyeRteManager\软件功能说明.html`。

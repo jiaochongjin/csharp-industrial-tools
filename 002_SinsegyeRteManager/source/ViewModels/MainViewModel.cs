@@ -106,6 +106,15 @@ public partial class MainViewModel : ObservableObject
         AppendLog("就绪。请确认控制器地址与账号后点击“连接”。", AppLogLevel.Info);
     }
 
+    // ---------------- 侧边栏与版本信息 ----------------
+
+    /// <summary>侧边栏搜索关键字：匹配页面名称与关键词，命中项保留并高亮，未命中项隐藏。</summary>
+    [ObservableProperty]
+    private string _navSearchText = string.Empty;
+
+    /// <summary>当前版本的发布日期（版本升级时同步修改）。</summary>
+    public string VersionDateText { get; } = "2026-12-29";
+
     // ---------------- 断线自动重连状态 ----------------
 
     private readonly DispatcherTimer _reconnectTimer;

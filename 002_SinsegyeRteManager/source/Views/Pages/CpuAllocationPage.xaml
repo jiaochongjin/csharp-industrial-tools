@@ -1,120 +1,166 @@
 <Page x:Class="SinsegyeRteManager.Views.Pages.CpuAllocationPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:beh="clr-namespace:Tools.Wpf.Common.Behaviors;assembly=Tools.Wpf.Common"
+      xmlns:pagebeh="clr-namespace:SinsegyeRteManager.Views.Behaviors"
       Background="Transparent"
       Foreground="{DynamicResource Brush.Text}"
       FontFamily="Microsoft YaHei UI"
       FontSize="13"
-      VerticalAlignment="Stretch"
-      Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}"
-      UseLayoutRounding="True">
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
-                  HorizontalScrollBarVisibility="Disabled"
-                  beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
-        <Grid Margin="20">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
+      UseLayoutRounding="True"
+      pagebeh:PageMotion.IsEnabled="True"
+      Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
+    <Grid Margin="28,18,28,26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-            <!-- 主角卡：读取核心、勾选实时核并应用 GRUB 参数 -->
-            <Border Grid.Row="0" Style="{StaticResource CardStyle}" VerticalAlignment="Top">
-                <StackPanel>
-                    <TextBlock Text="CPU 分配（GRUB）" Style="{StaticResource PageTitleStyle}" />
-                    <TextBlock Text="修改 /etc/default/grub 内核参数；勾选需要设为实时核的 CPU"
-                               Style="{StaticResource PageSubtitleStyle}"
-                               Margin="0,6,0,16" />
+        <!-- ===== 页面大标题 ===== -->
+        <StackPanel Grid.Row="0" Margin="8,0,0,16">
+            <TextBlock Text="CPU 分配（GRUB）" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="修改 /etc/default/grub 内核参数；勾选需要设为实时核的 CPU"
+                       Style="{StaticResource PageSubtitleStyle}" />
+        </StackPanel>
 
-                    <TextBlock Text="{Binding CpuCoreSummary}" Foreground="{DynamicResource Brush.Sub}"
-                               FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12" />
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                    <!-- 当前生效参数 -->
-                    <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,0,12">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="当前生效参数" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
-                                <TextBlock Text="{Binding CurrentCpuParams}" Style="{StaticResource MonoTextStyle}" />
+                <!-- 主卡：读取核心、勾选实时核并应用 GRUB 参数 -->
+                <Border Grid.Row="0" Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <Border Style="{StaticResource SectionIconChipStyle}">
+                                <ui:SymbolIcon Symbol="List24"
+                                               FontSize="16"
+                                               Foreground="{DynamicResource Brush.Accent}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="CPU 实时核分配" Style="{StaticResource SectionTitleStyle}" />
+                        </StackPanel>
+
+                        <TextBlock Text="{Binding CpuCoreSummary}" Foreground="{DynamicResource Brush.Sub}"
+                                   FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12" />
+
+                        <!-- 当前生效参数 -->
+                        <Border Style="{StaticResource InsetGroupStyle}" Margin="0,0,0,12">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                    <TextBlock Text="当前生效参数" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+                                    <TextBlock Text="{Binding CurrentCpuParams}" Style="{StaticResource MonoTextStyle}" />
+                                </StackPanel>
+                                <Button Grid.Column="1" Content="读取核心与当前配置" MinWidth="156" VerticalAlignment="Center" Margin="16,0,0,0"
+                                        ToolTip="读取 CPU 核心数量（nproc --all）、/etc/default/grub 与 /proc/cmdline，并按当前 isolcpus 预勾选"
+                                        Command="{Binding ReadCpuConfigCommand}" />
+                            </Grid>
+                        </Border>
+
+                        <!-- 实时核勾选 -->
+                        <Border Style="{StaticResource InsetGroupStyle}" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="勾选需要设为实时核的 CPU（isolcpus / nohz_full / rcu_nocbs）"
+                                           Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+                                <ItemsControl ItemsSource="{Binding CpuCores}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel Orientation="Horizontal" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <CheckBox Content="{Binding Label}" Margin="0,4,22,4"
+                                                      IsEnabled="{Binding DataContext.IsBusy, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={StaticResource InverseBoolean}}"
+                                                      IsChecked="{Binding IsRealtime, Mode=TwoWay}" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                             </StackPanel>
-                            <Button Grid.Column="1" Content="读取核心与当前配置" MinWidth="156" VerticalAlignment="Center" Margin="16,0,0,0"
-                                    ToolTip="读取 CPU 核心数量（nproc --all）、/etc/default/grub 与 /proc/cmdline，并按当前 isolcpus 预勾选"
-                                    Command="{Binding ReadCpuConfigCommand}" />
-                        </Grid>
-                    </Border>
+                        </Border>
 
-                    <!-- 实时核勾选 -->
-                    <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,0,16">
+                        <WrapPanel VerticalAlignment="Center">
+                            <Button Content="应用并更新 GRUB" Style="{StaticResource AccentButtonStyle}" Width="170"
+                                    Command="{Binding ApplyCpuProfileCommand}" />
+                            <TextBlock Text="应用流程：备份 /etc/default/grub → 替换旧参数 → sudo update-grub；修改后需断电重启生效。"
+                                       Foreground="{DynamicResource Brush.Sub}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 下方两张并排卡片：等宽、等高、底边对齐 -->
+                <Grid Grid.Row="1" Margin="0,20,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0" Style="{StaticResource CardStyle}" VerticalAlignment="Stretch">
                         <StackPanel>
-                            <TextBlock Text="勾选需要设为实时核的 CPU（isolcpus / nohz_full / rcu_nocbs）"
-                                       Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
-                            <ItemsControl ItemsSource="{Binding CpuCores}">
-                                <ItemsControl.ItemsPanel>
-                                    <ItemsPanelTemplate>
-                                        <WrapPanel Orientation="Horizontal" />
-                                    </ItemsPanelTemplate>
-                                </ItemsControl.ItemsPanel>
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <CheckBox Content="{Binding Label}" Margin="0,4,22,4"
-                                                  IsEnabled="{Binding DataContext.IsBusy, RelativeSource={RelativeSource AncestorType={x:Type Page}}, Converter={StaticResource InverseBoolean}}"
-                                                  IsChecked="{Binding IsRealtime, Mode=TwoWay}" />
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Style="{StaticResource SectionIconChipStyle}">
+                                    <ui:SymbolIcon Symbol="List24"
+                                                   FontSize="16"
+                                                   Foreground="{DynamicResource Brush.Accent}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="参数预览" Style="{StaticResource SectionTitleStyle}" />
+                            </StackPanel>
+                            <Border Style="{StaticResource InsetGroupStyle}">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="实时核（勾选）：" Style="{StaticResource CaptionStyle}" Margin="0,0,12,8" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding RealtimeCoresText}" Style="{StaticResource MonoTextStyle}" Margin="0,0,0,8" />
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="非实时核（irqaffinity）：" Style="{StaticResource CaptionStyle}" Margin="0,0,12,8" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding NonRealtimeCoresText}" Style="{StaticResource MonoTextStyle}" Margin="0,0,0,8" />
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="将写入参数：" Style="{StaticResource CaptionStyle}" Margin="0,0,12,0" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ComputedCpuParams}" Style="{StaticResource MonoTextStyle}" />
+                                </Grid>
+                            </Border>
                         </StackPanel>
                     </Border>
 
-                    <WrapPanel VerticalAlignment="Center">
-                        <Button Content="应用并更新 GRUB" Style="{StaticResource AccentButtonStyle}" Width="170"
-                                Command="{Binding ApplyCpuProfileCommand}" />
-                        <TextBlock Text="应用流程：备份 /etc/default/grub → 替换旧参数 → sudo update-grub；修改后需断电重启生效。"
-                                   Foreground="{DynamicResource Brush.Sub}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" />
-                    </WrapPanel>
-                </StackPanel>
-            </Border>
-
-            <!-- 下方两张小卡：参数预览 + 规则说明 -->
-            <Grid Grid.Row="1" Margin="0,20,0,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.35*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-
-                <Border Grid.Column="0" Style="{StaticResource CompactCardStyle}" VerticalAlignment="Top">
-                    <StackPanel>
-                        <TextBlock Text="参数预览" Style="{StaticResource SectionTitleStyle}" />
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                                <RowDefinition Height="Auto" />
-                            </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="实时核（勾选）：" Style="{StaticResource CaptionStyle}" Margin="0,0,12,8" />
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding RealtimeCoresText}" Style="{StaticResource MonoTextStyle}" Margin="0,0,0,8" />
-                            <TextBlock Grid.Row="1" Grid.Column="0" Text="非实时核（irqaffinity）：" Style="{StaticResource CaptionStyle}" Margin="0,0,12,8" />
-                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding NonRealtimeCoresText}" Style="{StaticResource MonoTextStyle}" Margin="0,0,0,8" />
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="将写入参数：" Style="{StaticResource CaptionStyle}" Margin="0,0,12,0" />
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ComputedCpuParams}" Style="{StaticResource MonoTextStyle}" />
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <Border Grid.Column="1" Style="{StaticResource CompactCardStyle}" VerticalAlignment="Top" Margin="20,0,0,0">
-                    <StackPanel>
-                        <TextBlock Text="应用规则" Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Foreground="{DynamicResource Brush.Sub}" FontSize="12" TextWrapping="Wrap" LineHeight="20"
-                                   Text="勾选的实时核写入 isolcpus / nohz_full / rcu_nocbs，未勾选的核写入 irqaffinity；至少勾 1 个实时核，且至少保留 1 个非实时核。修改后需给控制器断电重启才生效，重启后再点“读取核心与当前配置”核对。" />
-                    </StackPanel>
-                </Border>
+                    <Border Grid.Column="2" Style="{StaticResource CardStyle}" VerticalAlignment="Stretch">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Border Style="{StaticResource SectionIconChipStyle}">
+                                    <ui:SymbolIcon Symbol="Info24"
+                                                   FontSize="16"
+                                                   Foreground="{DynamicResource Brush.Accent}"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="应用规则" Style="{StaticResource SectionTitleStyle}" />
+                            </StackPanel>
+                            <Border Style="{StaticResource InsetGroupStyle}">
+                                <TextBlock Foreground="{DynamicResource Brush.Sub}" FontSize="12" TextWrapping="Wrap" LineHeight="20"
+                                           Text="勾选的实时核写入 isolcpus / nohz_full / rcu_nocbs，未勾选的核写入 irqaffinity；至少勾 1 个实时核，且至少保留 1 个非实时核。修改后需给控制器断电重启才生效，重启后再点“读取核心与当前配置”核对。" />
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </Grid>
             </Grid>
-        </Grid>
-    </ScrollViewer>
+        </ScrollViewer>
+    </Grid>
 </Page>

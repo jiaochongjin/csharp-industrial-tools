@@ -46,7 +46,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <header>
   <h1>C#项目 · 软件功能与程序框架说明</h1>
   <div class="sub">C# WPF MVVM 工业上位工具合集 · Windows 10/11 x64 · 各软件均含可执行程序、工程源码压缩包与本说明</div>
-  <div><span class="tag">001 OmronFinsTest v1.3.0.1</span><span class="tag">002 SinsegyeRteManager v1.5.5.0</span><span class="tag">003 BatchPrinter v1.7.3.3</span><span class="tag">004 NetScan v1.1.2.1</span><span class="tag">005 EcatTest v1.0.0.1</span></div>
+  <div><span class="tag">001 OmronFinsTest v1.3.0.1</span><span class="tag">002 SinsegyeRteManager v1.6.0.0</span><span class="tag">003 BatchPrinter v1.7.3.3</span><span class="tag">004 NetScan v1.1.2.1</span><span class="tag">005 EcatTest v1.0.0.1</span></div>
 </header>
 
 <h2>一、软件总览</h2>
@@ -69,7 +69,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <p><a href="001_OmronFinsTest/软件功能说明.html">查看 OmronFinsTest 详细说明与框架图 →</a></p>
   </div>
   <div class="card">
-    <h3 style="color:#2f6fed">002_SinsegyeRteManager · RTE 控制器管理 v1.5.5.0</h3>
+    <h3 style="color:#2f6fed">002_SinsegyeRteManager · RTE 控制器管理 v1.6.0.0</h3>
     <p class="note">目录：002_SinsegyeRteManager\ · 主程序：SinsegyeRteManager.exe</p>
     <ul>
       <li>SSH 连接控制器，支持异常断开自动重连</li>
@@ -81,7 +81,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <li><b>控制器硬件信息（v1.5.5.0 新增）：</b>性能监控页连接成功后自动通过 SSH 只读读取并显示 CPU 型号、架构、厂商、核心与线程、主频、缓存、操作系统、内核版本与内存容量，支持“重新读取”手动刷新与自动重连后刷新；顶部控制卡与当前值卡并排等宽等高（中间 20px 间隙、底边对齐）；“关于”页保持软件关于与更新入口，不承载硬件信息功能</li>
       <li>命令行终端、四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；最新在底部自动滚动）</li>
       <li>支持日志筛选（等级多选 / 快捷组合“全部 / 仅警告及以上 / 仅错误”/ 关键字包含匹配，条件持久化到 <code>config\settings.json</code>，不影响落盘与滚底）；Serilog 按天滚动落盘（保留 31 天），默认存软件目录，可在“运行日志”页设置单独目录并持久化到 <code>config\settings.json</code>；更新记录每个版本标注发布日期（<code>YYYY-MM-DD</code>）</li>
-      <li>按最新项目说明采用 Apple 官网高级卡片式界面（深 / 浅灰阶色板，不使用纯黑 / 纯白；圆角 28px、间距 20px、柔和阴影；网格以 1 张大主角卡为核心 + 小卡环绕，同一行并排卡片等宽等高）；FluentWindow 标题栏（标题绑定“软件名 · 英文名 · 版本号” + 主题下拉）+ 顶部共享连接设置卡片 + NavigationView 侧边栏（内置 Frame 导航到独立 Page：RTE 服务操作 / 安装 DEB 包 / 资产信息写入 / CPU 分配（GRUB）/ 性能监控 / 运行日志 / 关于）+ 底部固定命令终端卡片与状态栏；每页顶部“页面标题 + 一行说明”；深/浅/跟随系统三主题持久化到 <code>config\settings.json</code>；依赖注入、滚轮跟随鼠标；四段版本号 v1.5.5.0、关于页（含更新内容与版本记录）；全局母版样式统一 26px 控件并保留间距</li>
+      <li><b>界面框架（v1.6.0.0 按最新 Apple Design 强化规范升级）：</b>半透明材质窗口与预着色径向环境光（不使用实时 BlurEffect）、卡片 Performance 小半径阴影、深 / 浅 Apple 灰阶色板（不使用纯黑 / 纯白）与 Windows 高对比度语义色；页面统一 28px 边距、30px 大标题 + 13px 说明、28px 圆角卡片、18px 内嵌分组、32px 图标芯片与胶囊标签；按钮 / 输入框 / 密码框 / 下拉框 / 复选框统一 26px 高度、圆角 10px 并保留间距；并排卡片统一等宽等高、底边对齐并保留 20px 固定间隙；顶部 SSH 连接卡合并单行紧凑布局、底部终端高度 176px，7 个导航项默认窗口完整可见；导航搜索占位“搜索”、折叠时显示搜索图标按钮，支持 Ctrl+F / 回车进入 / Esc 清空 / Ctrl+1..7 快捷切页，导航项缓存 + Transition=None + 页面 0.30s 淡入上移动效；统一 2px 焦点环；“关于”页版本号与发布日期动态读取程序集元数据；深 / 浅 / 跟随系统主题（默认跟随系统）持久化到 <code>config\settings.json</code>，滚轮跟随鼠标</li>
     </ul>
     <p><a href="002_SinsegyeRteManager/软件功能说明.html">查看 SinsegyeRteManager 详细说明与框架图 →</a></p>
   </div>
@@ -215,7 +215,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 ├─ 软件功能说明.html
 ├─ 001_OmronFinsTest\        OmronFinsTest-v1.3.0.1\（Windows WPF exe）、OmronFinsTest-v1.3.0.1-linux-x64\（Linux Avalonia 可执行 + config）、OmronFinsTest-src-v1.3.0.1.zip、README.md、source\、软件功能说明.html
 ├─ 000_Shared\               Tools.Wpf.Common\（四款软件共用 WPF 类库源码：日志 / 关键字高亮 / 滚轮行为 / 主题色板）
-├─ 002_SinsegyeRteManager\   SinsegyeRteManager.exe、SinsegyeRteManager-src-v1.5.5.0.zip、README.md、source\、软件功能说明.html、运行日志
+├─ 002_SinsegyeRteManager\   SinsegyeRteManager.exe、SinsegyeRteManager-src-v1.6.0.0.zip、README.md、source\、软件功能说明.html、运行日志
 ├─ 003_BatchPrinter\         BatchPrinter-v1.7.3.3\（BatchPrinter.exe、PDFtoPrinter_m.exe、PDF-XChange Viewer Settings.dat）、BatchPrinter-src-v1.7.3.3.zip、README.md、source\、软件功能说明.html
 ├─ 004_NetScan\              NetScan.exe、NetScan-src.zip、source\、config\、软件功能说明.html、运行日志
 └─ 005_EcatTest\             EcatTest.exe、EcatTest-src-v1.0.0.1.zip、README.md、软件功能说明.html、soem_bridge.dll、source\、config\、esi\、运行日志</pre>

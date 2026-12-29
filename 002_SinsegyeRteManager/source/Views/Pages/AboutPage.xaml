@@ -1,72 +1,104 @@
 <Page x:Class="SinsegyeRteManager.Views.Pages.AboutPage"
       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:beh="clr-namespace:Tools.Wpf.Common.Behaviors;assembly=Tools.Wpf.Common"
       xmlns:upd="clr-namespace:Tools.Wpf.Common.Updates;assembly=Tools.Wpf.Common"
+      xmlns:pagebeh="clr-namespace:SinsegyeRteManager.Views.Behaviors"
       Background="Transparent"
       Foreground="{DynamicResource Brush.Text}"
       FontFamily="Microsoft YaHei UI"
       FontSize="13"
       VerticalAlignment="Stretch"
       UseLayoutRounding="True"
+      pagebeh:PageMotion.IsEnabled="True"
       Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
-    <Grid Margin="20">
-        <ScrollViewer VerticalScrollBarVisibility="Auto"
+    <Grid Margin="28,18,28,26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ===== 页面大标题 ===== -->
+        <StackPanel Grid.Row="0" Margin="8,0,0,16">
+            <TextBlock Text="关于" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="版本信息、应用更新与功能说明" Style="{StaticResource PageSubtitleStyle}" />
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled"
                       VerticalAlignment="Stretch"
                       beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
             <StackPanel>
 
-                <!-- ===== 页面标题 ===== -->
-                <TextBlock Text="关于"
-                           Style="{StaticResource PageTitleStyle}"
-                           Margin="2,0,0,16" />
+                <!-- ===== 软件信息 ===== -->
+                <Border Style="{StaticResource CardStyle}" VerticalAlignment="Top" Padding="24">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
 
-                <!-- ===== 顶部：软件信息主角卡 + 版本信息小卡 ===== -->
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.55*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0"
+                                Width="64" Height="64"
+                                CornerRadius="18"
+                                Background="{DynamicResource Brush.Inset}"
+                                BorderBrush="{DynamicResource Brush.InsetBorder}"
+                                BorderThickness="1"
+                                VerticalAlignment="Center">
+                            <Image Source="pack://application:,,,/Assets/app.ico"
+                                   Width="44" Height="44"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
 
-                    <Border Grid.Column="0" Style="{StaticResource CardStyle}" VerticalAlignment="Top">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Width="64" Height="64" CornerRadius="18"
-                                    Background="{DynamicResource Brush.BadgeBg}"
-                                    VerticalAlignment="Top" Margin="0,0,16,0">
-                                <Image Source="pack://application:,,,/Assets/app.ico" Width="42" Height="42"
-                                       RenderOptions.BitmapScalingMode="HighQuality" />
-                            </Border>
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="Sinsegye RTE 控制器管理工具" Foreground="{DynamicResource Brush.Text}"
-                                           FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <TextBlock Text="SinsegyeRteManager.exe · .NET 10 / WPF / MVVM · WPF-UI 4.3"
-                                           Foreground="{DynamicResource Brush.Sub}" FontSize="12"
-                                           TextWrapping="Wrap" Margin="0,5,0,0" />
-                                <TextBlock Text="通过 SSH 管理 Sinsegye RTE 控制器：RTE 服务、DEB 安装、资产信息、CPU 分配与性能监控。"
-                                           Foreground="{DynamicResource Brush.Sub}" FontSize="12"
-                                           TextWrapping="Wrap" LineHeight="19" Margin="0,8,0,0" />
-                            </StackPanel>
-                        </Grid>
-                    </Border>
-
-                    <Border Grid.Column="1" Style="{StaticResource CompactCardStyle}" VerticalAlignment="Top" Margin="20,0,0,0">
-                        <StackPanel>
-                            <TextBlock Text="版本信息" Style="{StaticResource SectionTitleStyle}" />
-                            <TextBlock Text="v1.5.5.0" Foreground="{DynamicResource Brush.Accent}"
-                                       FontSize="26" FontWeight="Bold" />
-                            <TextBlock Text="发布日期：2026-12-29" Foreground="{DynamicResource Brush.Sub}"
-                                       FontSize="12" Margin="0,4,0,0" />
-                            <TextBlock Text="版本号格式：主版本.框架更新.功能新增.Bug更新"
-                                       Foreground="{DynamicResource Brush.Sub}" FontSize="11"
-                                       TextWrapping="Wrap" Margin="0,12,0,0" />
+                        <StackPanel Grid.Column="1" Margin="20,0,12,0" VerticalAlignment="Center">
+                            <TextBlock Text="Sinsegye RTE 控制器管理工具"
+                                       Foreground="{DynamicResource Brush.Text}"
+                                       FontSize="20"
+                                       FontWeight="Bold" />
+                            <TextBlock Text="SinsegyeRteManager · SSH 远程管理控制器"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="12"
+                                       Margin="0,4,0,0" />
+                            <TextBlock Text=".NET 10 · WPF · MVVM · WPF-UI"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="12"
+                                       Margin="0,2,0,0" />
                         </StackPanel>
-                    </Border>
-                </Grid>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Style="{StaticResource PillBadgeStyle}"
+                                    Padding="14,8"
+                                    Margin="0,0,10,0">
+                                <StackPanel>
+                                    <TextBlock Text="当前版本"
+                                               Foreground="{DynamicResource Brush.Sub}"
+                                               FontSize="12" />
+                                    <TextBlock Text="{Binding AppVersion}"
+                                               Foreground="{DynamicResource Brush.Accent}"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource PillBadgeStyle}"
+                                    Padding="14,8">
+                                <StackPanel>
+                                    <TextBlock Text="发布日期"
+                                               Foreground="{DynamicResource Brush.Sub}"
+                                               FontSize="12" />
+                                    <TextBlock Text="{Binding VersionDateText}"
+                                               Foreground="{DynamicResource Brush.Text}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
 
                 <!-- ===== 应用更新（公共控件 Tools.Wpf.Common） ===== -->
                 <upd:AboutUpdatePanel x:Name="UpdatePanel"
@@ -76,23 +108,133 @@
                                       TagPrefix="SinsegyeRteManager"
                                       AssetFileName="SinsegyeRteManager.exe" />
 
-                <!-- ===== 功能说明 ===== -->
-                <Border Style="{StaticResource CardStyle}" Margin="0,20,0,0" VerticalAlignment="Top">
+                <!-- ===== 功能说明：关键能力摘要 + 折叠的详细说明与限制 ===== -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,20,0,0" VerticalAlignment="Top" Padding="24">
                     <StackPanel>
-                        <TextBlock Text="功能说明"
-                                   Foreground="{DynamicResource Brush.Text}"
-                                   FontSize="15"
-                                   FontWeight="SemiBold"
-                                   Margin="0,0,0,8" />
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Sub}" LineHeight="22">
-                            <Run Text="通过 SSH（默认 192.168.1.200:2224，用户 sinsegye）连接控制器；首次连接成功后如异常断开，可按设置的间隔与次数自动重连。" />
-                            <LineBreak />
-                            <Run Text="功能页：RTE 服务操作（systemctl 重启/停止、删除 Application.app）、安装 DEB 包（SFTP 上传后 sudo dpkg -i）、资产信息写入（BIOS/DMI 的 SN 与型号）、CPU 分配（GRUB 内核参数 isolcpus / nohz_full / rcu_nocbs / irqaffinity）、性能监控（CPU / 内存总览与各核心 Xenomai 实时占用率曲线）。" />
-                            <LineBreak />
-                            <Run Text="底部命令终端实时显示命令输出与退出码（仅退出码非 0 标红）；sudo 开头的命令自动使用连接密码提权，↑/↓ 翻历史命令。" />
-                            <LineBreak />
-                            <Run Text="日志文件与 config\settings.json 属于运行期产物，升级或移动软件时无需拷贝。" />
-                        </TextBlock>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <Border Style="{StaticResource SectionIconChipStyle}">
+                                <ui:SymbolIcon Symbol="Info24"
+                                               FontSize="16"
+                                               Foreground="{DynamicResource Brush.Accent}"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Text="功能说明" Style="{StaticResource SectionTitleStyle}" />
+                        </StackPanel>
+
+                        <Border Style="{StaticResource InsetGroupStyle}" Padding="0" Margin="0,0,0,14">
+                            <StackPanel>
+                                <Grid Margin="16,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource SectionIconChipStyle}">
+                                        <ui:SymbolIcon Symbol="PlugConnected24" FontSize="16"
+                                                       Foreground="{DynamicResource Brush.Accent}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="RTE 服务操作" Foreground="{DynamicResource Brush.Text}"
+                                                   FontSize="13" FontWeight="SemiBold" />
+                                        <TextBlock Text="通过 SSH 执行 systemctl 重启 / 停止 RTE 服务，或删除 Application.app（不可恢复）；需要先连接控制器。"
+                                                   Foreground="{DynamicResource Brush.Sub}" FontSize="12"
+                                                   TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border Height="1" Background="{DynamicResource Brush.InsetBorder}" Margin="16,0" />
+
+                                <Grid Margin="16,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource SectionIconChipStyle}">
+                                        <ui:SymbolIcon Symbol="ArrowDownload24" FontSize="16"
+                                                       Foreground="{DynamicResource Brush.Accent}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="DEB 安装 · 资产信息 · CPU 分配" Foreground="{DynamicResource Brush.Text}"
+                                                   FontSize="13" FontWeight="SemiBold" />
+                                        <TextBlock Text="上传本地 DEB 包并 sudo dpkg -i 安装；写入 BIOS / DMI 的 SN 与产品型号；修改 /etc/default/grub 的 isolcpus / nohz_full / rcu_nocbs / irqaffinity。"
+                                                   Foreground="{DynamicResource Brush.Sub}" FontSize="12"
+                                                   TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border Height="1" Background="{DynamicResource Brush.InsetBorder}" Margin="16,0" />
+
+                                <Grid Margin="16,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource SectionIconChipStyle}">
+                                        <ui:SymbolIcon Symbol="Pulse24" FontSize="16"
+                                                       Foreground="{DynamicResource Brush.Accent}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="性能监控 · 控制器硬件信息" Foreground="{DynamicResource Brush.Text}"
+                                                   FontSize="13" FontWeight="SemiBold" />
+                                        <TextBlock Text="CPU / 内存总览与各核心 Xenomai 实时占用率曲线；连接后自动读取 CPU 型号、架构、厂商、核心与线程、主频、缓存、操作系统、内核版本与内存容量，可点击“重新读取”。硬件信息卡片仅位于性能监控页。"
+                                                   Foreground="{DynamicResource Brush.Sub}" FontSize="12"
+                                                   TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border Height="1" Background="{DynamicResource Brush.InsetBorder}" Margin="16,0" />
+
+                                <Grid Margin="16,14">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource SectionIconChipStyle}">
+                                        <ui:SymbolIcon Symbol="DocumentText24" FontSize="16"
+                                                       Foreground="{DynamicResource Brush.Accent}"
+                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="命令终端与运行日志" Foreground="{DynamicResource Brush.Text}"
+                                                   FontSize="13" FontWeight="SemiBold" />
+                                        <TextBlock Text="底部命令终端实时显示命令输出与退出码，sudo 命令自动使用连接密码提权，↑/↓ 翻历史命令；日志按等级着色、自动滚动，支持等级多选 / 快捷组合 / 关键字筛选与日志目录设置。"
+                                                   Foreground="{DynamicResource Brush.Sub}" FontSize="12"
+                                                   TextWrapping="Wrap" Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource InsetGroupStyle}" Padding="16,10">
+                            <Expander Style="{StaticResource DisclosureExpanderStyle}" Margin="0">
+                                <Expander.Header>
+                                    <TextBlock Text="使用说明与限制"
+                                               Foreground="{DynamicResource Brush.Sub}"
+                                               FontSize="12"
+                                               FontWeight="SemiBold" />
+                                </Expander.Header>
+                                <Border BorderBrush="{DynamicResource Brush.Line}"
+                                        BorderThickness="0,1,0,0"
+                                        Margin="0,8,0,0"
+                                        Padding="0,12,0,0">
+                                    <TextBlock TextWrapping="Wrap"
+                                               Foreground="{DynamicResource Brush.Sub}"
+                                               FontSize="13"
+                                               LineHeight="22">
+                                        <Run Text="默认 SSH 目标为 192.168.1.200:2224、用户 sinsegye；首次连接成功后如异常断开，可按设置的间隔与次数自动重连，首次连接失败不自动重试。" />
+                                        <LineBreak />
+                                        <Run Text="控制器硬件信息读取依赖控制器 Linux 的 lscpu、/proc/cpuinfo、/etc/os-release、uname 与 /proc/meminfo（lscpu 缺失时回退 /proc/cpuinfo）。" />
+                                        <LineBreak />
+                                        <Run Text="日志文件与 config\settings.json、config\update-options.json 属于运行期产物，升级或移动软件时无需拷贝；如需保留个人主题与筛选偏好，可保留 config 目录。" />
+                                        <LineBreak />
+                                        <Run Text="检查更新匿名访问公开仓库的 GitHub Releases 接口即可，无需令牌。界面按钮、输入框、下拉框、复选框统一 26px 高度并保留间距，并排卡片保持等宽等高。" />
+                                    </TextBlock>
+                                </Border>
+                            </Expander>
+                        </Border>
                     </StackPanel>
                 </Border>
             </StackPanel>

@@ -13,49 +13,72 @@
                 <ui:ControlsDictionary />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- ===== 颜色（默认深色 Apple 灰阶，运行时由 ThemeService 按深/浅模式替换） ===== -->
-            <SolidColorBrush x:Key="Brush.Bg" Color="#18181B" />
-            <SolidColorBrush x:Key="Brush.Panel" Color="#232327" />
-            <SolidColorBrush x:Key="Brush.Panel2" Color="#2C2C31" />
-            <SolidColorBrush x:Key="Brush.Input" Color="#1E1E22" />
-            <SolidColorBrush x:Key="Brush.Line" Color="#34343A" />
-            <SolidColorBrush x:Key="Brush.Text" Color="#F2F2F4" />
-            <SolidColorBrush x:Key="Brush.Sub" Color="#A1A1AA" />
-            <SolidColorBrush x:Key="Brush.Accent" Color="#0A84FF" />
-            <SolidColorBrush x:Key="Brush.AccentBorder" Color="#409CFF" />
+            <!-- ===== 颜色（默认深色，运行时由 ThemeService 按深/浅模式替换） ===== -->
+            <SolidColorBrush x:Key="Brush.Bg" Color="#141418" />
+            <SolidColorBrush x:Key="Brush.WindowBg" Color="#C217171B" />
+            <SolidColorBrush x:Key="Brush.Chrome" Color="#991B1B20" />
+            <SolidColorBrush x:Key="Brush.Panel" Color="#F2232328" />
+            <SolidColorBrush x:Key="Brush.Panel2" Color="#2E2E35" />
+            <SolidColorBrush x:Key="Brush.Inset" Color="#A61E1E23" />
+            <SolidColorBrush x:Key="Brush.InsetBorder" Color="#464651" />
+            <SolidColorBrush x:Key="Brush.Input" Color="#1C1C21" />
+            <SolidColorBrush x:Key="Brush.Line" Color="#3F3F4A" />
+            <SolidColorBrush x:Key="Brush.Text" Color="#F5F5F7" />
+            <SolidColorBrush x:Key="Brush.Sub" Color="#AEAEB8" />
+            <SolidColorBrush x:Key="Brush.Accent" Color="#5AAEFF" />
+            <SolidColorBrush x:Key="Brush.AccentBorder" Color="#5AAEFF" />
+            <SolidColorBrush x:Key="Brush.AccentFill" Color="#0A6AD8" />
+            <SolidColorBrush x:Key="Brush.AccentFillBorder" Color="#2F8BF0" />
+            <SolidColorBrush x:Key="Brush.OnAccent" Color="#FFFFFF" />
             <SolidColorBrush x:Key="Brush.Ok" Color="#30D158" />
-            <SolidColorBrush x:Key="Brush.Err" Color="#FF453A" />
+            <SolidColorBrush x:Key="Brush.Err" Color="#FF6B61" />
             <SolidColorBrush x:Key="Brush.Warn" Color="#FFD60A" />
-            <SolidColorBrush x:Key="Brush.Row" Color="#232327" />
-            <SolidColorBrush x:Key="Brush.RowAlt" Color="#27272B" />
-            <SolidColorBrush x:Key="Brush.GridLine" Color="#34343A" />
-            <SolidColorBrush x:Key="Brush.HeaderBg" Color="#2C2C31" />
-            <SolidColorBrush x:Key="Brush.RowSelected" Color="#1F3A5F" />
-            <SolidColorBrush x:Key="Brush.LogHover" Color="#2C2C31" />
-            <SolidColorBrush x:Key="Brush.LogDebug" Color="#8E8E93" />
-            <SolidColorBrush x:Key="Brush.LogInfo" Color="#E5E5EA" />
+            <SolidColorBrush x:Key="Brush.Row" Color="#00FFFFFF" />
+            <SolidColorBrush x:Key="Brush.RowAlt" Color="#0DFFFFFF" />
+            <SolidColorBrush x:Key="Brush.GridLine" Color="#3A3A44" />
+            <SolidColorBrush x:Key="Brush.HeaderBg" Color="#00000000" />
+            <SolidColorBrush x:Key="Brush.RowSelected" Color="#254B7A" />
+            <SolidColorBrush x:Key="Brush.RowSelectedText" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="Brush.LogHover" Color="#33333B" />
+            <SolidColorBrush x:Key="Brush.LogDebug" Color="#AEAEB8" />
+            <SolidColorBrush x:Key="Brush.LogInfo" Color="#F0F0F3" />
             <SolidColorBrush x:Key="Brush.LogWarn" Color="#FFD60A" />
             <SolidColorBrush x:Key="Brush.LogError" Color="#FF6B61" />
             <SolidColorBrush x:Key="Brush.LogHighlightBg" Color="#5C4A0A" />
             <SolidColorBrush x:Key="Brush.LogHighlightFg" Color="#FFE45C" />
-            <SolidColorBrush x:Key="Brush.BadgeBg" Color="#2C2C31" />
-            <SolidColorBrush x:Key="Brush.BtnBg" Color="#2C2C31" />
-            <SolidColorBrush x:Key="Brush.BtnBorder" Color="#3E3E44" />
-            <SolidColorBrush x:Key="Brush.BtnText" Color="#F2F2F4" />
-            <SolidColorBrush x:Key="Brush.BtnHover" Color="#3A3A40" />
-            <SolidColorBrush x:Key="Brush.BtnHoverBorder" Color="#55555C" />
-            <SolidColorBrush x:Key="Brush.BtnPressed" Color="#1E1E22" />
-            <SolidColorBrush x:Key="Brush.BtnPressedBorder" Color="#34343A" />
-            <SolidColorBrush x:Key="Brush.BtnDisabledBg" Color="#232327" />
-            <SolidColorBrush x:Key="Brush.BtnDisabledBorder" Color="#303035" />
-            <SolidColorBrush x:Key="Brush.BtnDisabledText" Color="#7C7C84" />
-            <SolidColorBrush x:Key="Brush.AccentHover" Color="#409CFF" />
-            <SolidColorBrush x:Key="Brush.AccentHoverBorder" Color="#64B0FF" />
-            <SolidColorBrush x:Key="Brush.AccentPressed" Color="#0070E0" />
-            <SolidColorBrush x:Key="Brush.AccentPressedBorder" Color="#0062C4" />
-            <SolidColorBrush x:Key="Brush.AccentDisabledBg" Color="#1F3A5F" />
-            <SolidColorBrush x:Key="Brush.AccentDisabledBorder" Color="#274B78" />
-            <SolidColorBrush x:Key="Brush.AccentDisabledText" Color="#8AA6C8" />
+            <SolidColorBrush x:Key="Brush.BadgeBg" Color="#2F2F38" />
+            <SolidColorBrush x:Key="Brush.PillBg" Color="#32323C" />
+            <SolidColorBrush x:Key="Brush.PillBorder" Color="#50505D" />
+            <SolidColorBrush x:Key="Brush.IconChipBg" Color="#243B5A" />
+            <SolidColorBrush x:Key="Brush.IconChipBorder" Color="#3C628F" />
+            <RadialGradientBrush x:Key="Brush.GlowA" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                <GradientStop Color="#3A4C8CFF" Offset="0" />
+                <GradientStop Color="#1D4C8CFF" Offset="0.55" />
+                <GradientStop Color="#004C8CFF" Offset="1" />
+            </RadialGradientBrush>
+            <RadialGradientBrush x:Key="Brush.GlowB" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
+                <GradientStop Color="#2E4F7DFF" Offset="0" />
+                <GradientStop Color="#174F7DFF" Offset="0.55" />
+                <GradientStop Color="#004F7DFF" Offset="1" />
+            </RadialGradientBrush>
+            <SolidColorBrush x:Key="Brush.FooterPath" Color="#AEAEB8" />
+            <SolidColorBrush x:Key="Brush.BtnBg" Color="#30303A" />
+            <SolidColorBrush x:Key="Brush.BtnBorder" Color="#484854" />
+            <SolidColorBrush x:Key="Brush.BtnText" Color="#F5F5F7" />
+            <SolidColorBrush x:Key="Brush.BtnHover" Color="#3D3D48" />
+            <SolidColorBrush x:Key="Brush.BtnHoverBorder" Color="#62626F" />
+            <SolidColorBrush x:Key="Brush.BtnPressed" Color="#24242B" />
+            <SolidColorBrush x:Key="Brush.BtnPressedBorder" Color="#3A3A44" />
+            <SolidColorBrush x:Key="Brush.BtnDisabledBg" Color="#25252C" />
+            <SolidColorBrush x:Key="Brush.BtnDisabledBorder" Color="#34343D" />
+            <SolidColorBrush x:Key="Brush.BtnDisabledText" Color="#9898A3" />
+            <SolidColorBrush x:Key="Brush.AccentHover" Color="#0F72DE" />
+            <SolidColorBrush x:Key="Brush.AccentHoverBorder" Color="#55A5FF" />
+            <SolidColorBrush x:Key="Brush.AccentPressed" Color="#0058B8" />
+            <SolidColorBrush x:Key="Brush.AccentPressedBorder" Color="#004A9C" />
+            <SolidColorBrush x:Key="Brush.AccentDisabledBg" Color="#223A55" />
+            <SolidColorBrush x:Key="Brush.AccentDisabledBorder" Color="#2D4C70" />
+            <SolidColorBrush x:Key="Brush.AccentDisabledText" Color="#A8C2E2" />
             <SolidColorBrush x:Key="Brush.DangerBg" Color="#3A2427" />
             <SolidColorBrush x:Key="Brush.DangerBorder" Color="#7E3F45" />
             <SolidColorBrush x:Key="Brush.DangerText" Color="#FF9A92" />
@@ -79,27 +102,42 @@
             <SolidColorBrush x:Key="Brush.Chart4" Color="#BF5AF2" />
             <SolidColorBrush x:Key="Brush.Chart5" Color="#FF375F" />
 
-            <!-- 卡片阴影：浅色 / 深色由 ApplePalette 同步替换 -->
+            <!-- 卡片阴影：小半径 + Performance 模式；浅色 / 深色由 ApplePalette 同步替换 -->
             <DropShadowEffect x:Key="CardShadowEffect"
-                              Color="#0A0A0C"
-                              BlurRadius="30"
-                              ShadowDepth="6"
+                              Color="#000000"
+                              BlurRadius="18"
+                              ShadowDepth="4"
                               Direction="270"
-                              Opacity="0.34"
-                              RenderingBias="Quality" />
+                              Opacity="0.28"
+                              RenderingBias="Performance" />
 
             <!-- ===== 转换器 ===== -->
             <converters:InverseBooleanConverter x:Key="InverseBoolean" />
             <converters:EqualsConverter x:Key="StrEquals" />
             <BooleanToVisibilityConverter x:Key="BoolToVisibility" />
 
-            <!-- ===== 按钮全局样式：26px 高、悬停稍浅、按下更深、禁用态深浅模式都可读 ===== -->
+            <!-- ===== 键盘焦点环：统一可见的 2px 强调色焦点框（不依赖颜色表意，形状同时提示） ===== -->
+            <Style x:Key="AppFocusVisual">
+                <Setter Property="Control.Template">
+                    <Setter.Value>
+                        <ControlTemplate>
+                            <Border Margin="-3"
+                                    BorderBrush="{DynamicResource Brush.AccentBorder}"
+                                    BorderThickness="2"
+                                    CornerRadius="8"
+                                    SnapsToDevicePixels="True" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- ===== 按钮全局样式：26px 高、圆角 10、悬停稍浅、按下更深、禁用态深浅模式都可读 ===== -->
             <ControlTemplate x:Key="FluentButtonTemplate" TargetType="Button">
                 <Border x:Name="Bd"
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="4"
+                        CornerRadius="10"
                         SnapsToDevicePixels="True">
                     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -128,7 +166,7 @@
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="4"
+                        CornerRadius="10"
                         SnapsToDevicePixels="True">
                     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -157,7 +195,7 @@
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="4"
+                        CornerRadius="10"
                         SnapsToDevicePixels="True">
                     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
@@ -193,13 +231,51 @@
                 <Setter Property="Foreground" Value="{DynamicResource Brush.BtnText}" />
                 <Setter Property="HorizontalContentAlignment" Value="Center" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
                 <Setter Property="Template" Value="{StaticResource FluentButtonTemplate}" />
             </Style>
 
+            <ControlTemplate x:Key="FluentSubtleButtonTemplate" TargetType="Button">
+                <Border x:Name="Bd"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="10"
+                        SnapsToDevicePixels="True">
+                    <ContentPresenter HorizontalAlignment="Center"
+                                      VerticalAlignment="Center"
+                                      Margin="{TemplateBinding Padding}"
+                                      RecognizesAccessKey="True" />
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.BtnHover}" />
+                    </Trigger>
+                    <Trigger Property="IsPressed" Value="True">
+                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Brush.BtnPressed}" />
+                    </Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate>
+
+            <Style x:Key="SidebarIconButtonStyle" TargetType="Button">
+                <Setter Property="Width" Value="36" />
+                <Setter Property="Height" Value="36" />
+                <Setter Property="MinWidth" Value="0" />
+                <Setter Property="MinHeight" Value="0" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Sub}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
+                <Setter Property="Template" Value="{StaticResource FluentSubtleButtonTemplate}" />
+            </Style>
+
             <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-                <Setter Property="Background" Value="{DynamicResource Brush.Accent}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}" />
-                <Setter Property="Foreground" Value="White" />
+                <Setter Property="Background" Value="{DynamicResource Brush.AccentFill}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentFillBorder}" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
                 <Setter Property="Template" Value="{StaticResource FluentAccentButtonTemplate}" />
             </Style>
 
@@ -216,6 +292,7 @@
                 <Setter Property="Margin" Value="0,0,12,0" />
                 <Setter Property="Padding" Value="8,0" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
             </Style>
 
             <Style TargetType="PasswordBox" BasedOn="{StaticResource DefaultPasswordBoxStyle}">
@@ -224,6 +301,7 @@
                 <Setter Property="Margin" Value="0,0,12,0" />
                 <Setter Property="Padding" Value="8,0" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
             </Style>
 
             <Style TargetType="ComboBox" BasedOn="{StaticResource DefaultComboBoxStyle}">
@@ -232,6 +310,7 @@
                 <Setter Property="Margin" Value="0,0,12,0" />
                 <Setter Property="Padding" Value="10,0,4,0" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
                 <Setter Property="ItemContainerStyle">
                     <Setter.Value>
                         <Style TargetType="ComboBoxItem" BasedOn="{StaticResource DefaultComboBoxItemStyle}">
@@ -249,6 +328,7 @@
                 <Setter Property="Margin" Value="0,0,12,0" />
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
             </Style>
 
             <Style TargetType="RadioButton" BasedOn="{StaticResource DefaultRadioButtonStyle}">
@@ -257,11 +337,23 @@
                 <Setter Property="Margin" Value="0,0,12,0" />
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
             </Style>
 
-            <!-- ===== 文本样式 ===== -->
+            <!-- ===== 可展开说明区（渐进披露）：透明背景、标题弱化，交互内容留白对齐 8/12 阶梯 ===== -->
+            <Style x:Key="DisclosureExpanderStyle" TargetType="Expander" BasedOn="{StaticResource {x:Type Expander}}">
+                <Setter Property="IsExpanded" Value="False" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
+            </Style>
+
+            <!-- ===== 文本样式：大标题 30 加粗 / 卡片标题 15 / 正文 13 / 说明与标签 12 ===== -->
             <Style x:Key="CaptionStyle" TargetType="TextBlock">
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Sub}" />
+                <Setter Property="FontSize" Value="12" />
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="Margin" Value="0,0,6,0" />
             </Style>
@@ -283,15 +375,16 @@
 
             <Style x:Key="PageTitleStyle" TargetType="TextBlock">
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
-                <Setter Property="FontSize" Value="22" />
-                <Setter Property="FontWeight" Value="SemiBold" />
-                <Setter Property="TextWrapping" Value="Wrap" />
+                <Setter Property="FontSize" Value="30" />
+                <Setter Property="FontWeight" Value="Bold" />
+                <Setter Property="LineHeight" Value="38" />
             </Style>
 
             <Style x:Key="PageSubtitleStyle" TargetType="TextBlock">
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Sub}" />
-                <Setter Property="FontSize" Value="12" />
-                <Setter Property="LineHeight" Value="19" />
+                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Margin" Value="0,6,0,0" />
+                <Setter Property="LineHeight" Value="20" />
                 <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
 
@@ -311,10 +404,41 @@
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
                 <Setter Property="FontSize" Value="15" />
                 <Setter Property="FontWeight" Value="SemiBold" />
-                <Setter Property="Margin" Value="0,0,0,10" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="0" />
             </Style>
 
-            <!-- ===== 卡片（Apple 官网高级风格：圆角 28、20px 间距、微弱灰度层次与柔和阴影） ===== -->
+            <!-- ===== 图标卡片 / 胶囊标签 / 分组内嵌容器 ===== -->
+            <Style x:Key="SectionIconChipStyle" TargetType="Border">
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="CornerRadius" Value="10" />
+                <Setter Property="Background" Value="{DynamicResource Brush.IconChipBg}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.IconChipBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Margin" Value="0,0,12,0" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="PillBadgeStyle" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource Brush.PillBg}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.PillBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="999" />
+                <Setter Property="Padding" Value="11,4" />
+                <Setter Property="MinHeight" Value="26" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="InsetGroupStyle" TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource Brush.Inset}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.InsetBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="18" />
+                <Setter Property="Padding" Value="16,14" />
+            </Style>
+
+            <!-- ===== 卡片（Apple 高级卡片风格：圆角 28、20px 间距、半透明材质与柔和阴影） ===== -->
             <Style x:Key="CardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
@@ -329,13 +453,16 @@
             </Style>
 
             <Style x:Key="InfoStripStyle" TargetType="Border">
-                <Setter Property="Background" Value="{DynamicResource Brush.Panel2}" />
-                <Setter Property="CornerRadius" Value="16" />
-                <Setter Property="Padding" Value="16,12" />
+                <Setter Property="Background" Value="{DynamicResource Brush.Inset}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.InsetBorder}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="18" />
+                <Setter Property="Padding" Value="14,12" />
             </Style>
 
             <!-- ===== 列表（日志等） ===== -->
             <Style TargetType="ListBox">
+                <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
                 <Setter Property="beh:ScrollViewerHelper.IsWheelScrollEnabled" Value="True" />
                 <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
                 <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />

@@ -5,56 +5,69 @@ using System.Windows.Media.Effects;
 namespace SinsegyeRteManager.Infrastructure.Theme;
 
 /// <summary>
-/// Apple 风格灰阶色板（深 / 浅两套）。在公共色板之后覆盖 Brush.* 资源：
-/// 不使用纯黑 / 纯白，靠微弱灰度差区分窗口背景、卡片与内嵌条；同时切换卡片阴影。
+/// Apple 风格灰阶色板（深 / 浅两套），对齐最新项目说明的 Apple Design Skill 强化规范。
+/// 在公共色板之后覆盖 Brush.* 资源：不使用纯黑 / 纯白，靠半透明材质、微弱灰度差与柔和阴影区分
+/// 窗口背景、卡片与内嵌分组；文本与背景对比度按 WCAG AA 校准。
 /// </summary>
 internal static class ApplePalette
 {
     private static readonly IReadOnlyDictionary<string, string> Dark = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["Brush.Bg"] = "#18181B",
-        ["Brush.Panel"] = "#232327",
-        ["Brush.Panel2"] = "#2C2C31",
-        ["Brush.Input"] = "#1E1E22",
-        ["Brush.Line"] = "#34343A",
-        ["Brush.Text"] = "#F2F2F4",
-        ["Brush.Sub"] = "#A1A1AA",
-        ["Brush.Accent"] = "#0A84FF",
-        ["Brush.AccentBorder"] = "#409CFF",
+        ["Brush.Bg"] = "#141418",
+        ["Brush.WindowBg"] = "#C217171B",
+        ["Brush.Chrome"] = "#991B1B20",
+        ["Brush.Panel"] = "#F2232328",
+        ["Brush.Panel2"] = "#2E2E35",
+        ["Brush.Inset"] = "#A61E1E23",
+        ["Brush.InsetBorder"] = "#464651",
+        ["Brush.Input"] = "#1C1C21",
+        ["Brush.Line"] = "#3F3F4A",
+        ["Brush.Text"] = "#F5F5F7",
+        ["Brush.Sub"] = "#AEAEB8",
+        ["Brush.Accent"] = "#5AAEFF",
+        ["Brush.AccentBorder"] = "#5AAEFF",
+        ["Brush.AccentFill"] = "#0A6AD8",
+        ["Brush.AccentFillBorder"] = "#2F8BF0",
+        ["Brush.OnAccent"] = "#FFFFFF",
         ["Brush.Ok"] = "#30D158",
-        ["Brush.Err"] = "#FF453A",
+        ["Brush.Err"] = "#FF6B61",
         ["Brush.Warn"] = "#FFD60A",
-        ["Brush.Row"] = "#232327",
-        ["Brush.RowAlt"] = "#27272B",
-        ["Brush.GridLine"] = "#34343A",
-        ["Brush.HeaderBg"] = "#2C2C31",
-        ["Brush.RowSelected"] = "#1F3A5F",
-        ["Brush.LogHover"] = "#2C2C31",
-        ["Brush.LogDebug"] = "#8E8E93",
-        ["Brush.LogInfo"] = "#E5E5EA",
+        ["Brush.Row"] = "#00FFFFFF",
+        ["Brush.RowAlt"] = "#0DFFFFFF",
+        ["Brush.GridLine"] = "#3A3A44",
+        ["Brush.HeaderBg"] = "#00000000",
+        ["Brush.RowSelected"] = "#254B7A",
+        ["Brush.RowSelectedText"] = "#FFFFFF",
+        ["Brush.LogHover"] = "#33333B",
+        ["Brush.LogDebug"] = "#AEAEB8",
+        ["Brush.LogInfo"] = "#F0F0F3",
         ["Brush.LogWarn"] = "#FFD60A",
         ["Brush.LogError"] = "#FF6B61",
         ["Brush.LogHighlightBg"] = "#5C4A0A",
         ["Brush.LogHighlightFg"] = "#FFE45C",
-        ["Brush.BadgeBg"] = "#2C2C31",
-        ["Brush.FooterPath"] = "#8E8E93",
-        ["Brush.BtnBg"] = "#2C2C31",
-        ["Brush.BtnBorder"] = "#3E3E44",
-        ["Brush.BtnText"] = "#F2F2F4",
-        ["Brush.BtnHover"] = "#3A3A40",
-        ["Brush.BtnHoverBorder"] = "#55555C",
-        ["Brush.BtnPressed"] = "#1E1E22",
-        ["Brush.BtnPressedBorder"] = "#34343A",
-        ["Brush.BtnDisabledBg"] = "#232327",
-        ["Brush.BtnDisabledBorder"] = "#303035",
-        ["Brush.BtnDisabledText"] = "#7C7C84",
-        ["Brush.AccentHover"] = "#409CFF",
-        ["Brush.AccentHoverBorder"] = "#64B0FF",
-        ["Brush.AccentPressed"] = "#0070E0",
-        ["Brush.AccentPressedBorder"] = "#0062C4",
-        ["Brush.AccentDisabledBg"] = "#1F3A5F",
-        ["Brush.AccentDisabledBorder"] = "#274B78",
-        ["Brush.AccentDisabledText"] = "#8AA6C8",
+        ["Brush.BadgeBg"] = "#2F2F38",
+        ["Brush.PillBg"] = "#32323C",
+        ["Brush.PillBorder"] = "#50505D",
+        ["Brush.IconChipBg"] = "#243B5A",
+        ["Brush.IconChipBorder"] = "#3C628F",
+        ["Brush.FooterPath"] = "#AEAEB8",
+        ["Brush.BtnBg"] = "#30303A",
+        ["Brush.BtnBorder"] = "#484854",
+        ["Brush.BtnText"] = "#F5F5F7",
+        ["Brush.BtnHover"] = "#3D3D48",
+        ["Brush.BtnHoverBorder"] = "#62626F",
+        ["Brush.BtnPressed"] = "#24242B",
+        ["Brush.BtnPressedBorder"] = "#3A3A44",
+        ["Brush.BtnDisabledBg"] = "#25252C",
+        ["Brush.BtnDisabledBorder"] = "#34343D",
+        ["Brush.BtnDisabledText"] = "#9898A3",
+        ["Brush.AccentHover"] = "#0F72DE",
+        ["Brush.AccentHoverBorder"] = "#55A5FF",
+        ["Brush.AccentPressed"] = "#0058B8",
+        ["Brush.AccentPressedBorder"] = "#004A9C",
+        ["Brush.AccentDisabledBg"] = "#223A55",
+        ["Brush.AccentDisabledBorder"] = "#2D4C70",
+        ["Brush.AccentDisabledText"] = "#A8C2E2",
         ["Brush.DangerBg"] = "#3A2427",
         ["Brush.DangerBorder"] = "#7E3F45",
         ["Brush.DangerText"] = "#FF9A92",
@@ -80,49 +93,61 @@ internal static class ApplePalette
 
     private static readonly IReadOnlyDictionary<string, string> Light = new Dictionary<string, string>(StringComparer.Ordinal)
     {
-        ["Brush.Bg"] = "#F2F2F5",
-        ["Brush.Panel"] = "#FAFAFC",
-        ["Brush.Panel2"] = "#ECECF0",
-        ["Brush.Input"] = "#F4F4F6",
-        ["Brush.Line"] = "#DCDCE2",
+        ["Brush.Bg"] = "#EDF1F8",
+        ["Brush.WindowBg"] = "#C7F2F4F9",
+        ["Brush.Chrome"] = "#BFFFFFFF",
+        ["Brush.Panel"] = "#F2FFFFFF",
+        ["Brush.Panel2"] = "#ECEEF4",
+        ["Brush.Inset"] = "#F4F5F9",
+        ["Brush.InsetBorder"] = "#E0E3EC",
+        ["Brush.Input"] = "#F7F8FB",
+        ["Brush.Line"] = "#E0E3EC",
         ["Brush.Text"] = "#1C1C1E",
-        ["Brush.Sub"] = "#6B6B70",
-        ["Brush.Accent"] = "#007AFF",
+        ["Brush.Sub"] = "#595961",
+        ["Brush.Accent"] = "#0066D6",
         ["Brush.AccentBorder"] = "#0066D6",
-        ["Brush.Ok"] = "#34C759",
-        ["Brush.Err"] = "#FF3B30",
-        ["Brush.Warn"] = "#FF9500",
-        ["Brush.Row"] = "#FAFAFC",
-        ["Brush.RowAlt"] = "#F3F3F6",
-        ["Brush.GridLine"] = "#E4E4E9",
-        ["Brush.HeaderBg"] = "#ECECF0",
-        ["Brush.RowSelected"] = "#D8E9FF",
-        ["Brush.LogHover"] = "#ECECF0",
-        ["Brush.LogDebug"] = "#8E8E93",
+        ["Brush.AccentFill"] = "#0066D6",
+        ["Brush.AccentFillBorder"] = "#0056B3",
+        ["Brush.OnAccent"] = "#FFFFFF",
+        ["Brush.Ok"] = "#1B7F37",
+        ["Brush.Err"] = "#C4001A",
+        ["Brush.Warn"] = "#9A4600",
+        ["Brush.Row"] = "#00FFFFFF",
+        ["Brush.RowAlt"] = "#07000000",
+        ["Brush.GridLine"] = "#E4E7EE",
+        ["Brush.HeaderBg"] = "#00000000",
+        ["Brush.RowSelected"] = "#D2E4FF",
+        ["Brush.RowSelectedText"] = "#1C1C1E",
+        ["Brush.LogHover"] = "#EEF3FB",
+        ["Brush.LogDebug"] = "#66666C",
         ["Brush.LogInfo"] = "#1C1C1E",
-        ["Brush.LogWarn"] = "#B25000",
+        ["Brush.LogWarn"] = "#9A4600",
         ["Brush.LogError"] = "#D70015",
         ["Brush.LogHighlightBg"] = "#FFE066",
         ["Brush.LogHighlightFg"] = "#1F1A05",
-        ["Brush.BadgeBg"] = "#ECECF0",
-        ["Brush.FooterPath"] = "#8E8E93",
-        ["Brush.BtnBg"] = "#F5F5F7",
-        ["Brush.BtnBorder"] = "#D1D1D6",
+        ["Brush.BadgeBg"] = "#ECEEF4",
+        ["Brush.PillBg"] = "#F0F2F7",
+        ["Brush.PillBorder"] = "#D9DDE7",
+        ["Brush.IconChipBg"] = "#E6F0FF",
+        ["Brush.IconChipBorder"] = "#BED4F4",
+        ["Brush.FooterPath"] = "#66666C",
+        ["Brush.BtnBg"] = "#FFFFFF",
+        ["Brush.BtnBorder"] = "#D5D9E2",
         ["Brush.BtnText"] = "#1C1C1E",
-        ["Brush.BtnHover"] = "#FDFDFE",
-        ["Brush.BtnHoverBorder"] = "#A0A0A8",
-        ["Brush.BtnPressed"] = "#E5E5EA",
-        ["Brush.BtnPressedBorder"] = "#B8B8C0",
-        ["Brush.BtnDisabledBg"] = "#EFEFF2",
-        ["Brush.BtnDisabledBorder"] = "#E2E2E7",
-        ["Brush.BtnDisabledText"] = "#8E8E93",
-        ["Brush.AccentHover"] = "#3395FF",
-        ["Brush.AccentHoverBorder"] = "#5CA9FF",
-        ["Brush.AccentPressed"] = "#0062CC",
-        ["Brush.AccentPressedBorder"] = "#0055B3",
-        ["Brush.AccentDisabledBg"] = "#D4E6FF",
-        ["Brush.AccentDisabledBorder"] = "#BFD9FF",
-        ["Brush.AccentDisabledText"] = "#7DA5D6",
+        ["Brush.BtnHover"] = "#F8FAFE",
+        ["Brush.BtnHoverBorder"] = "#ABB4C4",
+        ["Brush.BtnPressed"] = "#E8ECF4",
+        ["Brush.BtnPressedBorder"] = "#B8C0CE",
+        ["Brush.BtnDisabledBg"] = "#EEF0F5",
+        ["Brush.BtnDisabledBorder"] = "#DDE1E9",
+        ["Brush.BtnDisabledText"] = "#6E6E78",
+        ["Brush.AccentHover"] = "#0F72DE",
+        ["Brush.AccentHoverBorder"] = "#0066D6",
+        ["Brush.AccentPressed"] = "#0052AD",
+        ["Brush.AccentPressedBorder"] = "#004A9C",
+        ["Brush.AccentDisabledBg"] = "#DFE6EF",
+        ["Brush.AccentDisabledBorder"] = "#C7D2E0",
+        ["Brush.AccentDisabledText"] = "#4F6478",
         ["Brush.DangerBg"] = "#FDECEC",
         ["Brush.DangerBorder"] = "#F0B4B4",
         ["Brush.DangerText"] = "#B42318",
@@ -132,7 +157,7 @@ internal static class ApplePalette
         ["Brush.DangerPressedBorder"] = "#DB8C8C",
         ["Brush.DangerDisabledBg"] = "#F7F1F1",
         ["Brush.DangerDisabledBorder"] = "#EAD5D5",
-        ["Brush.DangerDisabledText"] = "#A08F8F",
+        ["Brush.DangerDisabledText"] = "#8A7373",
         ["Brush.ChartBg"] = "#F4F4F6",
         ["Brush.ChartDataBg"] = "#FAFAFC",
         ["Brush.ChartGrid"] = "#E4E4E9",
@@ -161,16 +186,41 @@ internal static class ApplePalette
             app.Resources[key] = brush;
         }
 
+        // 环境光使用预着色的径向渐变（无实时 BlurEffect），静态渲染开销极低。
+        app.Resources["Brush.GlowA"] = CreateRadialGlow(
+            light ? Color.FromArgb(0x42, 0x4C, 0x8C, 0xFF) : Color.FromArgb(0x3A, 0x4C, 0x8C, 0xFF));
+        app.Resources["Brush.GlowB"] = CreateRadialGlow(
+            light ? Color.FromArgb(0x36, 0x4F, 0x7D, 0xFF) : Color.FromArgb(0x2E, 0x4F, 0x7D, 0xFF));
+
+        // 卡片阴影使用小半径 + Performance 模式，保留柔和层次，同时避免导航动画期间反复高开销重绘。
         var shadow = new DropShadowEffect
         {
-            Color = (Color)ColorConverter.ConvertFromString(light ? "#1C1C1E" : "#0A0A0C")!,
-            BlurRadius = light ? 24 : 30,
-            ShadowDepth = light ? 4 : 6,
+            Color = light ? Color.FromRgb(24, 38, 66) : Colors.Black,
             Direction = 270,
-            Opacity = light ? 0.12 : 0.34,
-            RenderingBias = RenderingBias.Quality
+            ShadowDepth = 4,
+            BlurRadius = 18,
+            Opacity = light ? 0.13 : 0.28,
+            RenderingBias = RenderingBias.Performance
         };
         shadow.Freeze();
         app.Resources["CardShadowEffect"] = shadow;
+    }
+
+    private static RadialGradientBrush CreateRadialGlow(Color center)
+    {
+        Color clear = Color.FromArgb(0x00, center.R, center.G, center.B);
+        Color mid = Color.FromArgb((byte)(center.A / 2), center.R, center.G, center.B);
+        var brush = new RadialGradientBrush
+        {
+            Center = new Point(0.5, 0.5),
+            GradientOrigin = new Point(0.5, 0.5),
+            RadiusX = 0.5,
+            RadiusY = 0.5
+        };
+        brush.GradientStops.Add(new GradientStop(center, 0));
+        brush.GradientStops.Add(new GradientStop(mid, 0.55));
+        brush.GradientStops.Add(new GradientStop(clear, 1));
+        brush.Freeze();
+        return brush;
     }
 }
