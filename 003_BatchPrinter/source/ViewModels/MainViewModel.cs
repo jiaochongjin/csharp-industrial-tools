@@ -339,6 +339,9 @@ public sealed class MainViewModel : ObservableObject
         set => SetProperty(ref _statusSummaryText, value);
     }
 
+    /// <summary>窗口标题：软件名 · 英文名 · 版本号（随程序集版本自动更新）。</summary>
+    public string WindowTitle => $"批量打印工具 · BatchPrinter · {AppVersion}";
+
     public string AppVersion
     {
         get

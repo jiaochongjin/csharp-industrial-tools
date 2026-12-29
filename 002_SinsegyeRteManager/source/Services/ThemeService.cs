@@ -9,7 +9,7 @@ namespace SinsegyeRteManager.Services;
 
 /// <summary>
 /// 主题服务：调用 WPF-UI 切换 Fluent 控件主题，同时刷新自定义画刷；
-/// 支持深色 / 浅色 / 跟随系统，选择持久化到 config/settings.json，首次启动默认深色。
+/// 支持深色 / 浅色 / 跟随系统，选择持久化到 config/settings.json，首次无配置默认跟随系统（ApplySystemTheme + SystemThemeWatcher）。
 /// </summary>
 public sealed class ThemeService : IThemeService
 {
@@ -23,7 +23,7 @@ public sealed class ThemeService : IThemeService
         _settings = settings;
     }
 
-    public AppThemeMode CurrentMode { get; private set; } = AppThemeMode.Dark;
+    public AppThemeMode CurrentMode { get; private set; } = AppThemeMode.System;
 
     public void Initialize()
     {
@@ -116,15 +116,19 @@ public sealed class ThemeService : IThemeService
 
     private void ApplyResolved(AppThemeMode mode)
     {
-        ApplicationTheme theme = mode switch
+        ApplicationTheme theme;
+        if (mode == AppThemeMode.System)
         {
-            AppThemeMode.Light => ApplicationTheme.Light,
-            AppThemeMode.Dark => ApplicationTheme.Dark,
-            AppThemeMode.System => ResolveSystemTheme(),
-            _ => ApplicationTheme.Dark
-        };
+            // 跟随系统（含首次无配置）：交给 WPF-UI 按系统主题应用，并由 SystemThemeWatcher 监听系统切换
+            ApplicationThemeManager.ApplySystemTheme();
+            theme = ApplicationThemeManager.GetAppTheme();
+        }
+        else
+        {
+            theme = mode == AppThemeMode.Light ? ApplicationTheme.Light : ApplicationTheme.Dark;
+            ApplicationThemeManager.Apply(theme, WindowBackdropType.Mica, true);
+        }
 
-        ApplicationThemeManager.Apply(theme, WindowBackdropType.Mica, true);
         ThemePalette.Apply(theme == ApplicationTheme.Light);
     }
 
@@ -133,14 +137,8 @@ public sealed class ThemeService : IThemeService
         ThemePalette.Apply(theme == ApplicationTheme.Light);
     }
 
-    private static ApplicationTheme ResolveSystemTheme()
-    {
-        SystemTheme system = ApplicationThemeManager.GetSystemTheme();
-        return system == SystemTheme.Light ? ApplicationTheme.Light : ApplicationTheme.Dark;
-    }
-
     private static AppThemeMode ParseMode(string? text)
     {
-        return Enum.TryParse(text, ignoreCase: true, out AppThemeMode mode) ? mode : AppThemeMode.Dark;
+        return Enum.TryParse(text, ignoreCase: true, out AppThemeMode mode) ? mode : AppThemeMode.System;
     }
 }

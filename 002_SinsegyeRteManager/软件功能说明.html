@@ -42,7 +42,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>SinsegyeRteManager RTE 控制器管理工具</h1>
-  <div class="sub">版本 v1.5.5.0 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
+  <div class="sub">版本 v1.5.5.1 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
   <div><span class="tag">SSH 连接</span><span class="tag">RTE 服务</span><span class="tag">DEB 安装</span><span class="tag">SN / 型号写入</span><span class="tag">CPU 分配</span><span class="tag">性能监控</span><span class="tag">控制器硬件信息</span><span class="tag">Xenomai 实时域核心占用</span><span class="tag">CPU / 内存曲线</span><span class="tag">终端</span><span class="tag">日志筛选</span><span class="tag">Apple 卡片风格界面</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -53,7 +53,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>SinsegyeRteManager.exe</code></td><td>主程序（win-x64 自包含单文件发布）；运行后在软件目录写入 <code>SinsegyeRte-yyyyMMdd.log</code> 日志</td></tr>
     <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择、日志筛选状态（等级勾选 / 快捷组合 / 关键字）、性能监控刷新间隔（200–60000 ms，默认 1000 ms）等应用设置</td></tr>
-    <tr><td><code>SinsegyeRteManager-src-v1.5.5.0.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
+    <tr><td><code>SinsegyeRteManager-src-v1.5.5.1.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标；内嵌 <code>amidelnx_64</code> 工具随发布打包；性能曲线使用 ScottPlot.WPF 5.1.59</td></tr>
   </table>
@@ -107,7 +107,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>每个功能页顶部为“页面标题（加粗）+ 一行说明”，正文采用 Apple 官网高级卡片式设计：以 1 张大主角卡为核心、其余小卡环绕排布，卡片圆角 28px、卡片间距 20px、内嵌信息条圆角 16px，微弱灰度差与柔和阴影区分层次；深色背景 <code>#18181B</code> / 卡片 <code>#232327</code>，浅色背景 <code>#F2F2F5</code> / 卡片 <code>#FAFAFC</code>，不使用纯黑 / 纯白</li>
     <li>各功能页采用网格布局：RTE 服务操作为左侧主角卡 + 当前连接 / 安全提示小卡；安装 DEB 包为上方主角卡 + 下方操作步骤 / 说明小卡；资产信息写入为上方主角卡 + 当前资产信息 / 写入说明小卡；CPU 分配为上方主角卡 + 参数预览 / 应用规则小卡；性能监控页顶部为并排等宽等高的控制卡与当前值卡（中间 20px 间隙、底边对齐），其下为控制器硬件信息卡、各核心曲线 / 总览曲线卡片；运行日志为上方筛选小卡 + 下方实时日志主角卡；关于页为软件信息主角卡 + 版本信息小卡 + 应用更新 / 功能说明卡片；底部终端卡片显示 stdout/stderr、退出码徽标与命令输入框（回车执行、↑↓ 翻历史、复制全部、清空）</li>
     <li>底部状态栏：左侧最新日志（<code>HH:mm:ss.fff [级别] 内容</code> 按等级着色），右侧显示连接状态 / 处理中提示 / 版本号汇总</li>
-    <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，全局即时生效并持久化到 <code>config\settings.json</code>；首次启动无配置时按深色显示；主题切换时卡片底色、描边、阴影与图表配色同步刷新</li>
+    <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，全局即时生效并持久化到 <code>config\settings.json</code>；<b>首次无配置默认“跟随系统”</b>（调用 ApplicationThemeManager.ApplySystemTheme() 按系统主题应用，并由 SystemThemeWatcher 监听系统主题切换），手动选择深色 / 浅色时应用所选主题并持久化；主题切换时卡片底色、描边、阴影与图表配色同步刷新</li>
     <li>同一行并排的卡片保持等宽等高、间隙一致；同一栏按钮、输入框、密码框、下拉框、复选框统一 26px 高度并保留间距；按钮悬停稍浅、按下更深，禁用态深浅模式可读；删除操作使用红色 Danger 按钮</li>
     <li>滚轮跟随鼠标：终端、日志列表、各功能页可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）；各功能页 Page 高度约束到导航视口高度，由页面自身 ScrollViewer 滚动；性能监控页的曲线图表不拦截滚轮缩放，鼠标停在曲线上也可滚动页面</li>
     <li>标题栏显示“软件名 · 英文名 · 版本号”（如 <code>Sinsegye RTE 控制器管理工具 · SinsegyeRteManager · v1.5.5.0</code>），版本号读取程序集版本自动更新</li>
@@ -135,7 +135,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-<tr><td><code>v1.5.5.0</code></td><td>2026-12-29</td><td>功能新增（当前版本）</td><td>性能监控页新增“控制器硬件信息”卡片：连接成功后自动通过 SSH 只读读取并显示 CPU 型号、架构、厂商、核心与线程、主频、缓存、操作系统、内核版本与内存容量；支持点击“重新读取”手动刷新，自动重连成功后同步刷新。性能监控页顶部控制卡与当前值卡改为并排等宽等高布局（中间保留 20px 间隙，底边对齐）；控制器硬件信息卡片置于性能监控页，“关于”页保持软件关于与更新入口，不承载硬件信息功能。</td></tr>
+<tr><td><code>v1.5.5.1</code></td><td>2026-12-29</td><td>Bug 更新（当前版本）</td><td>按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。</td></tr>
+<tr><td><code>v1.5.5.0</code></td><td>2026-12-29</td><td>功能新增</td><td>性能监控页新增“控制器硬件信息”卡片：连接成功后自动通过 SSH 只读读取并显示 CPU 型号、架构、厂商、核心与线程、主频、缓存、操作系统、内核版本与内存容量；支持点击“重新读取”手动刷新，自动重连成功后同步刷新。性能监控页顶部控制卡与当前值卡改为并排等宽等高布局（中间保留 20px 间隙，底边对齐）；控制器硬件信息卡片置于性能监控页，“关于”页保持软件关于与更新入口，不承载硬件信息功能。</td></tr>
 <tr><td><code>v1.5.4.2</code></td><td>2026-12-29</td><td>Bug 更新</td><td>按最新项目说明升级 Apple 官网高级卡片式界面：深 / 浅两套灰阶配色（不使用纯黑 / 纯白），卡片圆角 28px、卡片间距 20px、柔和阴影与清晰文字层次；各页面改为网格布局（1 张大主角卡 + 其余小卡环绕）：RTE 服务操作、安装 DEB 包、资产信息写入、CPU 分配、性能监控、运行日志、关于；性能监控页控制区与当前值汇总拆分为主角卡 + 当前值小卡，各核心占用率改为逐行显示，各核心曲线居中排布（4 核 2×2）；运行日志筛选行收为单行；深 / 浅主题切换时卡片阴影与图表配色同步刷新；标题栏改为绑定“软件名 · 英文名 · 版本号”，修复此前标题版本号停留在旧版的问题。</td></tr>
 <tr><td><code>v1.5.4.1</code></td><td>2026-12-28</td><td>Bug 更新</td><td>移除工具栏“基本系统信息”按钮及对应的命令脚本，界面与命令列表不再包含该项。</td></tr>
 <tr><td><code>v1.5.4.0</code></td><td>2026-12-28</td><td>功能新增</td><td>点击“更新内容”按钮改为弹出窗口：窗口顶部下拉框可选择不同版本，查看各版本的更新内容；三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）折叠到“应用更新”卡片内的“更新选项”中，默认收起。</td></tr>

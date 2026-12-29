@@ -5,8 +5,8 @@ namespace BatchPrinter.Infrastructure.Settings;
 /// <summary>持久化到 config/settings.json 的应用设置（主题选择与日志筛选状态）。</summary>
 public sealed class AppSettings
 {
-    /// <summary>主题模式：Dark / Light / System；首次启动无配置时为 Dark（默认深色）。</summary>
-    public string Theme { get; set; } = nameof(AppThemeMode.Dark);
+    /// <summary>主题模式：Dark / Light / System；首次启动无配置时为 System（默认跟随系统）。</summary>
+    public string Theme { get; set; } = nameof(AppThemeMode.System);
 
     /// <summary>日志筛选：是否显示 DEBUG 等级。</summary>
     public bool LogFilterDebug { get; set; } = true;

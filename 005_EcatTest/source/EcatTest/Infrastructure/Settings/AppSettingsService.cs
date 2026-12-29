@@ -68,7 +68,7 @@ public sealed class AppSettingsService : IAppSettingsService
     {
         if (!Enum.TryParse(s.Theme, ignoreCase: true, out AppThemeMode _))
         {
-            s.Theme = nameof(AppThemeMode.Dark);
+            s.Theme = nameof(AppThemeMode.System);
         }
 
         s.LogDirectory ??= "";

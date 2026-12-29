@@ -1,7 +1,8 @@
 # BatchPrinter 批量打印软件 · 源码分发包
 
-- 版本：v1.7.3.0
-- 发布日期：2026-12-28
+- 版本：v1.7.3.1
+- 发布日期：2026-12-29
+- 本次更新（v1.7.3.1）：按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。
 - 关于页与联网更新：侧边栏末项改为“关于”页（应用图标、软件名、当前版本与发布日期）；新增“应用更新”联网更新（公共库 Tools.Wpf.Common 统一提供：检查更新 / 后台下载安装 / 三个更新开关 / 更新内容，公开仓库匿名检查无需令牌，开关存 config\update-options.json）；新增侧边栏“搜索页面”过滤并高亮命中，回车进入第一个匹配页、Esc 清空；点击“更新内容”按钮弹出窗口，可在顶部下拉框选择不同版本查看各版本更新内容；三个更新开关折叠在“应用更新”卡片的“更新选项”中，默认收起。
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
 - 第三方库：PDFtoPrinter 1.5.6（PDF 直打）、PdfPig 0.1.16（PDF 文本识别）、PDFtoImage 6.1.0、WPF-UI 4.3.0、Serilog 4.4.2
@@ -31,7 +32,7 @@ BatchPrinter-源码分发包/
 
 ## 二、直接运行（免安装）
 
-免安装程序位于软件目录下的 `BatchPrinter-v1.7.3.0\` 文件夹：`BatchPrinter.exe` 与依赖程序 `PDFtoPrinter_m.exe`、`PDF-XChange Viewer Settings.dat` 同放，双击 exe 即用，无需安装 .NET 运行时。整个版本文件夹拷走即可运行。
+免安装程序位于软件目录下的 `BatchPrinter-v1.7.3.1\` 文件夹：`BatchPrinter.exe` 与依赖程序 `PDFtoPrinter_m.exe`、`PDF-XChange Viewer Settings.dat` 同放，双击 exe 即用，无需安装 .NET 运行时。整个版本文件夹拷走即可运行。
 
 ## 三、源码编译
 

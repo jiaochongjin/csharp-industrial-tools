@@ -40,7 +40,7 @@ public partial class App : Application
         var services = new ServiceCollection();
         services.AddSingleton<IFileLogService>(_ => _logService);
         services.AddSingleton<IFolderPickerService, FolderPickerService>();
-        services.AddSingleton<IThemeService>(_ => new ThemeService(AppThemeMode.Dark));
+        services.AddSingleton<IThemeService>(_ => new ThemeService(AppThemeMode.System));
         services.AddSingleton<OmronPlcChannel>(_ => new OmronPlcChannel(catalog, new FinsOptions()));
         services.AddSingleton(sp => new MainViewModel(
             sp.GetRequiredService<OmronPlcChannel>(),

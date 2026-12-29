@@ -1,7 +1,8 @@
 # EcatTest EtherCAT 测试工具 · 源码分发包
 
-- 版本：v1.0.2.0
-- 发布日期：2026-12-28
+- 版本：v1.0.2.1
+- 发布日期：2026-12-29
+- 本次更新（v1.0.2.1）：按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。
 - 关于页与联网更新：侧边栏末项改为“关于”页（应用图标、软件名、当前版本与发布日期）；新增“应用更新”联网更新（公共库 Tools.Wpf.Common 统一提供：检查更新 / 后台下载安装 / 三个更新开关 / 更新内容，公开仓库匿名检查无需令牌，开关存 config\update-options.json）；新增侧边栏“搜索页面”过滤并高亮命中，回车进入第一个匹配页、Esc 清空；点击“更新内容”按钮弹出窗口，可在顶部下拉框选择不同版本查看各版本更新内容；三个更新开关折叠在“应用更新”卡片的“更新选项”中，默认收起。
 - 目标框架：.NET 10（`net10.0-windows`，WPF，x64）
 - 界面库：WPF-UI 4.3.0　MVVM：CommunityToolkit.Mvvm 8.4.2　EtherCAT 主站：SOEM 1.4.0（原生 `soem_bridge.dll`）
@@ -39,7 +40,7 @@ EcatTest-源码分发包/
 
 ## 二、直接运行（免安装）
 
-免安装程序位于软件目录下的 `EcatTest-v1.0.2.0\` 文件夹：`EcatTest.exe`（自包含单文件）与运行依赖 `soem_bridge.dll` 同放，双击即用，无需安装 .NET 运行时。首次运行会在 exe 同目录（版本文件夹内）生成 `config\`、`esi\` 与 `EcatTest-yyyyMMdd.log`。整个版本文件夹拷走即可运行。
+免安装程序位于软件目录下的 `EcatTest-v1.0.2.1\` 文件夹：`EcatTest.exe`（自包含单文件）与运行依赖 `soem_bridge.dll` 同放，双击即用，无需安装 .NET 运行时。首次运行会在 exe 同目录（版本文件夹内）生成 `config\`、`esi\` 与 `EcatTest-yyyyMMdd.log`。整个版本文件夹拷走即可运行。
 
 运行前提：
 

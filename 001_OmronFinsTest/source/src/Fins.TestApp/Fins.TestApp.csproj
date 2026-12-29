@@ -10,10 +10,10 @@
     <RootNamespace>Fins.TestApp</RootNamespace>
     <AssemblyName>OmronFinsTest</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.2.5.0</Version>
-    <AssemblyVersion>1.2.5.0</AssemblyVersion>
-    <FileVersion>1.2.5.0</FileVersion>
-    <InformationalVersion>1.2.5.0</InformationalVersion>
+    <Version>1.2.5.1</Version>
+    <AssemblyVersion>1.2.5.1</AssemblyVersion>
+    <FileVersion>1.2.5.1</FileVersion>
+    <InformationalVersion>1.2.5.1</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>

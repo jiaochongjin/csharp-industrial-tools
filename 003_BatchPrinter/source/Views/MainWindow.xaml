@@ -5,7 +5,7 @@
         xmlns:ctrl="clr-namespace:Tools.Wpf.Common.Controls;assembly=Tools.Wpf.Common"
         xmlns:pages="clr-namespace:BatchPrinter.Views.Pages"
         xmlns:logging="clr-namespace:Tools.Wpf.Common.Logging;assembly=Tools.Wpf.Common"
-        Title="批量打印工具 · BatchPrinter · v1.7.2.0"
+        Title="{Binding WindowTitle}"
         Icon="pack://application:,,,/Assets/app.ico"
         Width="1360" Height="880"
         MinWidth="1160" MinHeight="720"
@@ -26,7 +26,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="批量打印工具 · BatchPrinter · v1.7.2.0" Margin="6,0,0,0">
+        <ui:TitleBar Grid.Row="0" Title="{Binding WindowTitle}" Margin="6,0,0,0">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
             </ui:TitleBar.Icon>

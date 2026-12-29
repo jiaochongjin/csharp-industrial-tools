@@ -9,7 +9,16 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.7.3.0", Date = "2026-12-28", Type = "功能新增", IsCurrent = true,
+            Version = "1.7.3.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面优化", Text = "按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。" },
+                new ChangelogItem { Category = "Bug 修复", Text = "修复窗口标题中的版本号硬编码为 v1.7.2.0 的问题：窗口标题与标题栏改为绑定程序集版本号，随版本自动更新。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.7.3.0", Date = "2026-12-28", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "功能新增", Text = "点击“应用更新”卡片里的“更新内容”按钮改为弹出窗口：窗口顶部下拉框可选择不同版本，查看各版本的更新内容。" },

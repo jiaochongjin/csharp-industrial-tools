@@ -18,11 +18,20 @@ public static class ThemeManager
 
     public static event EventHandler? ThemeChanged;
 
-    /// <summary>按三模式应用主题；跟随系统时解析当前系统深浅色。</summary>
+    /// <summary>
+    /// 按三模式应用主题；跟随系统时调用 WPF-UI 的 ApplySystemTheme 按系统主题应用（含首次无配置默认跟随系统），
+    /// 手动深色 / 浅色时直接应用所选主题。
+    /// </summary>
     public static void Apply(AppThemeMode mode)
     {
-        bool light = ResolveIsLight(mode);
-        ApplyResolved(light);
+        if (mode == AppThemeMode.System)
+        {
+            ApplicationThemeManager.ApplySystemTheme();
+            ApplyResolved(ApplicationThemeManager.GetAppTheme() == ApplicationTheme.Light);
+            return;
+        }
+
+        ApplyResolved(mode == AppThemeMode.Light);
     }
 
     /// <summary>兼容旧调用：直接按深色/浅色应用。</summary>

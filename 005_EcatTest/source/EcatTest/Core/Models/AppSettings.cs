@@ -27,7 +27,7 @@ public sealed record LogFilterPresetOption(string Name, bool Debug, bool Info, b
 /// <summary>持久化配置（config/settings.json）。</summary>
 public sealed class AppSettings
 {
-    public string Theme { get; set; } = nameof(AppThemeMode.Dark);
+    public string Theme { get; set; } = nameof(AppThemeMode.System);
 
     public string LogDirectory { get; set; } = "";
 

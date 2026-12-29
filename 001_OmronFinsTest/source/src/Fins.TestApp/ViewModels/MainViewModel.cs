@@ -1439,14 +1439,14 @@ public sealed class MainViewModel : ObservableObject
         {
             if (!File.Exists(_settingsPath))
             {
-                SelectedThemeOption = ThemeOptions.First(o => o.Mode == AppThemeMode.Dark);
+                SelectedThemeOption = ThemeOptions.First(o => o.Mode == AppThemeMode.System);
                 return;
             }
 
             var settings = JsonSerializer.Deserialize<ConnectionSettings>(File.ReadAllText(_settingsPath), SettingsJson);
             if (settings is null)
             {
-                SelectedThemeOption = ThemeOptions.First(o => o.Mode == AppThemeMode.Dark);
+                SelectedThemeOption = ThemeOptions.First(o => o.Mode == AppThemeMode.System);
                 return;
             }
 
@@ -1495,7 +1495,7 @@ public sealed class MainViewModel : ObservableObject
                 AutoReconnect = AutoReconnect,
                 ReconnectIntervalSeconds = ReconnectIntervalSeconds,
                 ReconnectMaxAttempts = ReconnectMaxAttempts,
-                Theme = SelectedThemeOption?.Mode.ToString() ?? nameof(AppThemeMode.Dark),
+                Theme = SelectedThemeOption?.Mode.ToString() ?? nameof(AppThemeMode.System),
                 LogDirectory = _configuredLogDirectory,
                 LogFilterDebug = LogFilterDebug,
                 LogFilterInfo = LogFilterInfo,
@@ -1780,8 +1780,8 @@ public sealed class MainViewModel : ObservableObject
 
         public int ReconnectMaxAttempts { get; set; } = 0;
 
-        /// <summary>主题模式（深色 / 浅色 / 跟随系统）。</summary>
-        public string Theme { get; set; } = nameof(AppThemeMode.Dark);
+        /// <summary>主题模式（深色 / 浅色 / 跟随系统）；首次无配置默认跟随系统。</summary>
+        public string Theme { get; set; } = nameof(AppThemeMode.System);
 
         /// <summary>旧版布尔主题字段，仅用于兼容历史设置文件，不再写入。</summary>
         public bool LightTheme { get; set; } = false;
