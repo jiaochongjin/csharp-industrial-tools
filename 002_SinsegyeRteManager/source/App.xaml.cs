@@ -45,6 +45,7 @@ public partial class App : Application
         services.AddSingleton<IFolderPickerService, FolderPickerService>();
         services.AddSingleton<IThemeService, ThemeService>();
         services.AddSingleton<ICpuMonitorService, CpuMonitorService>();
+        services.AddSingleton<IHardwareInfoService, HardwareInfoService>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<PerformanceMonitorViewModel>();
         services.AddSingleton<MainWindow>();

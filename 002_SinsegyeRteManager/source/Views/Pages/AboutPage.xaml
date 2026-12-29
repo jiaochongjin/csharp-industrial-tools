@@ -57,7 +57,7 @@
                     <Border Grid.Column="1" Style="{StaticResource CompactCardStyle}" VerticalAlignment="Top" Margin="20,0,0,0">
                         <StackPanel>
                             <TextBlock Text="版本信息" Style="{StaticResource SectionTitleStyle}" />
-                            <TextBlock Text="v1.5.4.2" Foreground="{DynamicResource Brush.Accent}"
+                            <TextBlock Text="v1.5.5.0" Foreground="{DynamicResource Brush.Accent}"
                                        FontSize="26" FontWeight="Bold" />
                             <TextBlock Text="发布日期：2026-12-29" Foreground="{DynamicResource Brush.Sub}"
                                        FontSize="12" Margin="0,4,0,0" />

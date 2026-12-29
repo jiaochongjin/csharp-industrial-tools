@@ -42,8 +42,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>SinsegyeRteManager RTE 控制器管理工具</h1>
-  <div class="sub">版本 v1.5.4.2 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
-  <div><span class="tag">SSH 连接</span><span class="tag">RTE 服务</span><span class="tag">DEB 安装</span><span class="tag">SN / 型号写入</span><span class="tag">CPU 分配</span><span class="tag">性能监控</span><span class="tag">Xenomai 实时域核心占用</span><span class="tag">CPU / 内存曲线</span><span class="tag">终端</span><span class="tag">日志筛选</span><span class="tag">Apple 卡片风格界面</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
+  <div class="sub">版本 v1.5.5.0 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
+  <div><span class="tag">SSH 连接</span><span class="tag">RTE 服务</span><span class="tag">DEB 安装</span><span class="tag">SN / 型号写入</span><span class="tag">CPU 分配</span><span class="tag">性能监控</span><span class="tag">控制器硬件信息</span><span class="tag">Xenomai 实时域核心占用</span><span class="tag">CPU / 内存曲线</span><span class="tag">终端</span><span class="tag">日志筛选</span><span class="tag">Apple 卡片风格界面</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
 
@@ -53,7 +53,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>SinsegyeRteManager.exe</code></td><td>主程序（win-x64 自包含单文件发布）；运行后在软件目录写入 <code>SinsegyeRte-yyyyMMdd.log</code> 日志</td></tr>
     <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择、日志筛选状态（等级勾选 / 快捷组合 / 关键字）、性能监控刷新间隔（200–60000 ms，默认 1000 ms）等应用设置</td></tr>
-    <tr><td><code>SinsegyeRteManager-src-v1.5.4.2.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
+    <tr><td><code>SinsegyeRteManager-src-v1.5.5.0.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标；内嵌 <code>amidelnx_64</code> 工具随发布打包；性能曲线使用 ScottPlot.WPF 5.1.59</td></tr>
   </table>
@@ -85,8 +85,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>备份 /etc/default/grub 后写入新参数并执行 <code>sudo update-grub</code>；需断电重启生效，重启后重新读取核对</li>
     <li>至少保留 1 个实时核与 1 个非实时核，校验通过后再应用</li>
   </ul></div>
-  <div class="card"><h3>性能监控（v1.5.2.0 新增，v1.5.4.2 更新）</h3><ul>
-    <li>位于左侧导航“CPU 分配（GRUB）”与“运行日志”之间；页面采用 Apple 风格卡片布局：顶部左侧为控制主角卡、右侧为“当前值”小卡，下方依次为各核心占用率曲线卡片、CPU / 内存总览曲线卡片（核心曲线在总览上方，页面滚动查看）</li>
+  <div class="card"><h3>性能监控（v1.5.2.0 新增，v1.5.4.2 / v1.5.5.0 更新）</h3><ul>
+    <li>位于左侧导航“CPU 分配（GRUB）”与“运行日志”之间；页面采用 Apple 风格卡片布局：顶部左侧为控制卡、右侧为“当前值”卡，两张卡片并排等宽等高（中间 20px 间隙、底边对齐）；其下为“控制器硬件信息”卡片，再往下依次为各核心占用率曲线卡片、CPU / 内存总览曲线卡片（核心曲线在总览上方，页面滚动查看）</li>
+    <li><b>控制器硬件信息：</b>连接成功后自动通过 SSH 只读读取并显示控制器 CPU 型号、架构（x86_64 等）、厂商、核心与线程（路数 × 核数 · 每核线程数）、主频、缓存（L1d / L1i / L2 / L3）、操作系统、内核版本与内存容量；卡片位于性能监控页（“关于”页仅保留软件关于与更新入口，不承载硬件信息功能）；支持“重新读取”手动刷新，自动重连成功后同步刷新，断开连接后重置为未连接状态；一次 SSH 脚本读取 lscpu、/proc/cpuinfo、/etc/os-release、uname 与 /proc/meminfo 并解析，读取结果同步写入运行日志</li>
     <li>先通过 SSH 读取 CPU 核心数量（<code>nproc --all</code>，不可用时回退 <code>grep -c '^processor' /proc/cpuinfo</code>），再按核心数量动态创建各核心曲线卡片；未读取前只显示提示，也可手动点击“读取核心数”</li>
     <li>每个采样周期通过 SSH 读取 <code>/proc/stat</code>、<code>/proc/meminfo</code> 与 <code>/proc/xenomai/sched/stat</code>：CPU 总占用率用两次 <code>/proc/stat</code> 差值计算（idle 含 iowait，输出 0–100%）；内存“已用”按控制器 <code>free -h</code> 口径计算：已用 = <code>MemTotal − MemFree − Buffers − Cached − SReclaimable</code>（与 <code>free -h</code> 的“已用”一致），占用率 = 已用 / 总内存；各核心占用率按 Xenomai 实时域统计：核心占用率 = 100% − <code>[ROOT/n]</code> 的 %CPU（无 ROOT 行时用该核心其余实时线程 / IRQ 的 %CPU 之和），读取不到 <code>/proc/xenomai/sched/stat</code> 时自动回退 <code>/proc/stat</code> 并在日志中提示来源；计数器回退 / 重置的采样点自动忽略</li>
     <li>右侧“当前值”小卡直接列出 CPU 总占用、内存占用（已用 / 总内存）、核心数，并逐行显示每个核心的实时占用率（核心 0 / 核心 1 …）；总览曲线同时显示 CPU 总占用率（蓝）与内存占用率（橙），固定 0–100% 纵轴、最近 60 秒滑动窗口；每张图显示已用 / 总内存、核心数与最近采样时间 / 次数 / 耗时</li>
@@ -104,12 +105,12 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>WPF-UI：FluentWindow 标题栏（标题 + 主题下拉 + 图标），NavigationView 侧边栏内置 Frame 导航到独立 Page，导航顺序“RTE 服务操作 → 安装 DEB 包 → 资产信息写入 → CPU 分配（GRUB）→ 性能监控 → 运行日志 → 关于”</li>
     <li>顶部共享连接设置卡片固定显示在所有页面上方（IP / 端口 / 用户名 / 密码 / 自动重连 / 连接按钮 / 状态灯与状态文字）；页面区域为 NavigationView；底部固定终端卡片与状态栏</li>
     <li>每个功能页顶部为“页面标题（加粗）+ 一行说明”，正文采用 Apple 官网高级卡片式设计：以 1 张大主角卡为核心、其余小卡环绕排布，卡片圆角 28px、卡片间距 20px、内嵌信息条圆角 16px，微弱灰度差与柔和阴影区分层次；深色背景 <code>#18181B</code> / 卡片 <code>#232327</code>，浅色背景 <code>#F2F2F5</code> / 卡片 <code>#FAFAFC</code>，不使用纯黑 / 纯白</li>
-    <li>各功能页采用网格布局：RTE 服务操作为左侧主角卡 + 当前连接 / 安全提示小卡；安装 DEB 包为上方主角卡 + 下方操作步骤 / 说明小卡；资产信息写入为上方主角卡 + 当前资产信息 / 写入说明小卡；CPU 分配为上方主角卡 + 参数预览 / 应用规则小卡；性能监控为控制主角卡 + 当前值小卡 + 各核心曲线 / 总览曲线卡片；运行日志为上方筛选小卡 + 下方实时日志主角卡；关于页为软件信息主角卡 + 版本信息小卡 + 应用更新 / 功能说明卡片；底部终端卡片显示 stdout/stderr、退出码徽标与命令输入框（回车执行、↑↓ 翻历史、复制全部、清空）</li>
+    <li>各功能页采用网格布局：RTE 服务操作为左侧主角卡 + 当前连接 / 安全提示小卡；安装 DEB 包为上方主角卡 + 下方操作步骤 / 说明小卡；资产信息写入为上方主角卡 + 当前资产信息 / 写入说明小卡；CPU 分配为上方主角卡 + 参数预览 / 应用规则小卡；性能监控页顶部为并排等宽等高的控制卡与当前值卡（中间 20px 间隙、底边对齐），其下为控制器硬件信息卡、各核心曲线 / 总览曲线卡片；运行日志为上方筛选小卡 + 下方实时日志主角卡；关于页为软件信息主角卡 + 版本信息小卡 + 应用更新 / 功能说明卡片；底部终端卡片显示 stdout/stderr、退出码徽标与命令输入框（回车执行、↑↓ 翻历史、复制全部、清空）</li>
     <li>底部状态栏：左侧最新日志（<code>HH:mm:ss.fff [级别] 内容</code> 按等级着色），右侧显示连接状态 / 处理中提示 / 版本号汇总</li>
     <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，全局即时生效并持久化到 <code>config\settings.json</code>；首次启动无配置时按深色显示；主题切换时卡片底色、描边、阴影与图表配色同步刷新</li>
-    <li>同一栏按钮、输入框、密码框、下拉框、复选框统一 26px 高度并保留间距；按钮悬停稍浅、按下更深，禁用态深浅模式可读；删除操作使用红色 Danger 按钮</li>
+    <li>同一行并排的卡片保持等宽等高、间隙一致；同一栏按钮、输入框、密码框、下拉框、复选框统一 26px 高度并保留间距；按钮悬停稍浅、按下更深，禁用态深浅模式可读；删除操作使用红色 Danger 按钮</li>
     <li>滚轮跟随鼠标：终端、日志列表、各功能页可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）；各功能页 Page 高度约束到导航视口高度，由页面自身 ScrollViewer 滚动；性能监控页的曲线图表不拦截滚轮缩放，鼠标停在曲线上也可滚动页面</li>
-    <li>标题栏显示“软件名 · 英文名 · 版本号”（如 <code>Sinsegye RTE 控制器管理工具 · SinsegyeRteManager · v1.5.4.2</code>），版本号读取程序集版本自动更新</li>
+    <li>标题栏显示“软件名 · 英文名 · 版本号”（如 <code>Sinsegye RTE 控制器管理工具 · SinsegyeRteManager · v1.5.5.0</code>），版本号读取程序集版本自动更新</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；同名覆盖即可替换</li>
   </ul></div>
   <div class="card"><h3>日志与版本</h3><ul>
@@ -134,7 +135,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-<tr><td><code>v1.5.4.2</code></td><td>2026-12-29</td><td>Bug 更新（当前版本）</td><td>按最新项目说明升级 Apple 官网高级卡片式界面：深 / 浅两套灰阶配色（不使用纯黑 / 纯白），卡片圆角 28px、卡片间距 20px、柔和阴影与清晰文字层次；各页面改为网格布局（1 张大主角卡 + 其余小卡环绕）：RTE 服务操作、安装 DEB 包、资产信息写入、CPU 分配、性能监控、运行日志、关于；性能监控页控制区与当前值汇总拆分为主角卡 + 当前值小卡，各核心占用率改为逐行显示，各核心曲线居中排布（4 核 2×2）；运行日志筛选行收为单行；深 / 浅主题切换时卡片阴影与图表配色同步刷新；标题栏改为绑定“软件名 · 英文名 · 版本号”，修复此前标题版本号停留在旧版的问题。</td></tr>
+<tr><td><code>v1.5.5.0</code></td><td>2026-12-29</td><td>功能新增（当前版本）</td><td>性能监控页新增“控制器硬件信息”卡片：连接成功后自动通过 SSH 只读读取并显示 CPU 型号、架构、厂商、核心与线程、主频、缓存、操作系统、内核版本与内存容量；支持点击“重新读取”手动刷新，自动重连成功后同步刷新。性能监控页顶部控制卡与当前值卡改为并排等宽等高布局（中间保留 20px 间隙，底边对齐）；控制器硬件信息卡片置于性能监控页，“关于”页保持软件关于与更新入口，不承载硬件信息功能。</td></tr>
+<tr><td><code>v1.5.4.2</code></td><td>2026-12-29</td><td>Bug 更新</td><td>按最新项目说明升级 Apple 官网高级卡片式界面：深 / 浅两套灰阶配色（不使用纯黑 / 纯白），卡片圆角 28px、卡片间距 20px、柔和阴影与清晰文字层次；各页面改为网格布局（1 张大主角卡 + 其余小卡环绕）：RTE 服务操作、安装 DEB 包、资产信息写入、CPU 分配、性能监控、运行日志、关于；性能监控页控制区与当前值汇总拆分为主角卡 + 当前值小卡，各核心占用率改为逐行显示，各核心曲线居中排布（4 核 2×2）；运行日志筛选行收为单行；深 / 浅主题切换时卡片阴影与图表配色同步刷新；标题栏改为绑定“软件名 · 英文名 · 版本号”，修复此前标题版本号停留在旧版的问题。</td></tr>
 <tr><td><code>v1.5.4.1</code></td><td>2026-12-28</td><td>Bug 更新</td><td>移除工具栏“基本系统信息”按钮及对应的命令脚本，界面与命令列表不再包含该项。</td></tr>
 <tr><td><code>v1.5.4.0</code></td><td>2026-12-28</td><td>功能新增</td><td>点击“更新内容”按钮改为弹出窗口：窗口顶部下拉框可选择不同版本，查看各版本的更新内容；三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）折叠到“应用更新”卡片内的“更新选项”中，默认收起。</td></tr>
 <tr><td><code>v1.5.3.0</code></td><td>2026-12-28</td><td>功能新增</td><td>侧边栏末项改为“关于”页（应用图标、软件名、当前版本与发布日期）；新增“应用更新”联网更新（公共库 Tools.Wpf.Common 统一提供：检查更新 / 后台下载安装 / 三个更新开关 / 更新内容，公开仓库匿名检查无需令牌，开关存 config\update-options.json）；新增侧边栏“搜索页面”过滤并高亮命中，回车进入第一个匹配页、Esc 清空。</td></tr>
@@ -164,7 +166,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="box"><b>Pages / DebInstallPage</b><span>安装 DEB 包页：选择本地 deb、上传并 dpkg 安装</span></div>
       <div class="box"><b>Pages / AssetInfoPage</b><span>资产信息写入页：读写 SN 与产品型号（DMI）</span></div>
       <div class="box"><b>Pages / CpuAllocationPage</b><span>CPU 分配（GRUB）页：读取核心、勾选实时核、写入并 update-grub</span></div>
-      <div class="box"><b>Pages / PerformanceMonitorPage</b><span>性能监控页：顶部控制主角卡（刷新间隔 / 开始停止清空） + 右侧当前值小卡（CPU / 内存 / 核心数 / 各核心占用逐行显示），按核心数动态创建的各核心曲线卡片（居中 WrapPanel）、CPU / 内存总览曲线卡片；页面高度约束到导航视口，页内 ScrollViewer 滚动</span></div>
+      <div class="box"><b>Pages / PerformanceMonitorPage</b><span>性能监控页：顶部控制卡与当前值卡并排等宽等高（刷新间隔 / 开始停止清空、CPU / 内存 / 核心数 / 各核心占用逐行显示），其下为“控制器硬件信息”卡片（CPU 型号大标题 + 架构 / 厂商 / 核心与线程 / 主频 / 缓存 / 内存容量 / 操作系统 / 内核版本 8 项信息条 + 重新读取按钮），再下为按核心数动态创建的各核心曲线卡片（居中 WrapPanel）、CPU / 内存总览曲线卡片；页面高度约束到导航视口，页内 ScrollViewer 滚动</span></div>
       <div class="box"><b>Controls / PerformanceOverviewChart · CoreUsageChart</b><span>ScottPlot 5 实时曲线控件：固定 0–100% 刻度、最近 60 秒滑动窗口，核心曲线纵轴底部留 2 个百分点显示 0% 曲线，深 / 浅主题同步配色</span></div>
       <div class="box"><b>Pages / LogPage</b><span>运行日志页：上方筛选与日志目录小卡（快捷筛选 / 等级多选 / 关键字 / 清空关键字 / 目录设置），下方实时日志主角卡（分级着色、自动滚底、复制全部、清空）</span></div>
       <div class="box"><b>Pages / AboutPage</b><span>关于页：软件信息主角卡 + 版本信息小卡 + 应用更新卡片 + 功能说明卡片（页面内 ScrollViewer、禁用横向滚动、自动换行）</span></div>
@@ -178,7 +180,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="lt">视图模型层 · ViewModels</div>
     <div class="row">
       <div class="box accent"><b>MainViewModel</b><span>连接与自动重连、RTE 操作、DEB 安装、SN/型号写入、CPU 分配（GRUB）、命令行终端、主题切换、日志集合与目录、日志筛选视图（ICollectionView）与筛选状态持久化、状态栏汇总、版本号；提供统一日志写入方法供性能监控页使用</span></div>
-      <div class="box accent"><b>PerformanceMonitorViewModel · CoreUsageChartViewModel</b><span>先读取核心数再动态创建各核心图表、PeriodicTimer 后台采样循环、刷新间隔校验/持久化/热更新、开始/停止/清空、断开重置与退出清理；汇总栏单行文本与当前值小卡逐行文本（CoreUsageDetailsText）；单核心曲线数据与当前占用率</span></div>
+      <div class="box accent"><b>PerformanceMonitorViewModel · CoreUsageChartViewModel</b><span>先读取核心数再动态创建各核心图表、PeriodicTimer 后台采样循环、刷新间隔校验/持久化/热更新、开始/停止/清空、断开重置与退出清理；汇总栏单行文本与当前值小卡逐行文本（CoreUsageDetailsText）；单核心曲线数据与当前占用率；控制器硬件信息自动读取（连接成功 / 自动重连 / 页面挂载）与“重新读取”命令、断开连接后重置为未连接状态</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>通过 Service 接口调用（构造函数依赖注入）</small></div>
@@ -187,6 +189,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="row">
       <div class="box accent"><b>ISshService / SshService</b><span>SSH.NET 封装：连接/断开、普通与 sudo 命令执行、文件上传、读取配置、实时输出</span></div>
       <div class="box"><b>ICpuMonitorService</b><span>性能监控采集接口：读取 CPU 核心数量、单次采样 CPU / 内存占用（内存已用按 free -h 口径）与各核心 Xenomai 占用率、重置采样基准</span></div>
+      <div class="box"><b>IHardwareInfoService</b><span>控制器硬件信息读取接口：ReadAsync 经 SSH 只读执行一次脚本，返回 ControllerHardwareInfo</span></div>
       <div class="box"><b>DmiScriptBuilder</b><span>生成读写 SN / 产品型号的 DMI 脚本</span></div>
       <div class="box"><b>IDialogService / MessageBoxDialogService</b><span>确认 / 提示对话框</span></div>
       <div class="box"><b>IClipboardService</b><span>剪贴板复制</span></div>
@@ -200,10 +203,11 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="box"><b>Logging / FileLogService</b><span>Serilog 4.4.2 + Serilog.Sinks.File 8.0.0：四级日志、按天滚动保留 31 天、默认软件目录、自定义目录持久化、目录可用性校验</span></div>
       <div class="box"><b>Theme / ThemePalette + ApplePalette + Settings</b><span>WPF-UI ApplicationThemeManager / SystemThemeWatcher 与自定义 Brush.* 调色板（含主题切换 Changed 事件）；ApplePalette 在公共色板之上覆盖为 Apple 灰阶深 / 浅两套色板（含图表配色）并同步切换卡片阴影 CardShadowEffect；AppSettingsService 持久化 config/settings.json（主题选择、日志筛选状态、性能监控刷新间隔）</span></div>
       <div class="box"><b>Monitoring / CpuMonitorService</b><span>经 SSH 读取核心数与 /proc/stat、/proc/meminfo、/proc/xenomai/sched/stat；解析总 CPU、内存已用 / 占用率（按 free -h 口径：MemTotal − MemFree − Buffers − Cached − SReclaimable）、Xenomai 实时域各核心占用率（核心占用率 = 100% − [ROOT/n] %CPU，读取失败回退 /proc/stat 并记录来源），异常采样忽略</span></div>
+      <div class="box"><b>Monitoring / HardwareInfoService</b><span>经 SSH 只读读取 lscpu、/proc/cpuinfo、/etc/os-release、uname 与 /proc/meminfo，解析 CPU 型号、架构、厂商、核心与线程、主频、缓存、操作系统、内核版本与内存容量；lscpu 缺失时回退 /proc/cpuinfo</span></div>
       <div class="box"><b>App / DI 容器</b><span>Microsoft.Extensions.DependencyInjection 10.0.8：注册 SSH、对话框、剪贴板、日志、设置、主题、MainViewModel、MainWindow 与各 Page（AddTransient）</span></div>
       <div class="box"><b>Behaviors / ScrollViewerHelper</b><span>附加行为：滚轮先滚鼠标下控件，到边界后冒泡外层</span></div>
       <div class="box"><b>FolderPickerService</b><span>OpenFolderDialog 选择日志目录</span></div>
-      <div class="box"><b>Models</b><span>ConnectionSettings（IP/端口/账号/重连）· CpuCoreOption（核心号与实时核）· PerformanceSample（TimeValuePoint / OverviewSeriesSnapshot / TimeSeriesSnapshot / CoreUsageSource 占用率来源）</span></div>
+      <div class="box"><b>Models</b><span>ConnectionSettings（IP/端口/账号/重连）· CpuCoreOption（核心号与实时核）· PerformanceSample（TimeValuePoint / OverviewSeriesSnapshot / TimeSeriesSnapshot / CoreUsageSource 占用率来源）· ControllerHardwareInfo（控制器硬件信息）</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>SSH 协议</small></div>
@@ -216,7 +220,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     </div>
   </div>
 </div>
-<div class="card note"><b>数据流：</b>界面按钮 → MainViewModel 命令 → ISshService 经 SSH.NET 在控制器执行/上传/读写 → 输出按等级追加到界面日志集合（按等级着色、自动滚底）并同步经 IFileLogService 落盘 → 界面异步刷新；耗时操作后台执行，异常转日志提示。性能监控页由 PerformanceMonitorViewModel 经 ICpuMonitorService，在 PeriodicTimer 后台循环中通过 SSH 采样 /proc/stat、/proc/meminfo 与 /proc/xenomai/sched/stat，解析结果（内存已用按 free -h 口径）由事件回送 UI，ScottPlot 图表按共享节拍刷新；断开连接时自动停止并重置。</div>
+<div class="card note"><b>数据流：</b>界面按钮 → MainViewModel 命令 → ISshService 经 SSH.NET 在控制器执行/上传/读写 → 输出按等级追加到界面日志集合（按等级着色、自动滚底）并同步经 IFileLogService 落盘 → 界面异步刷新；耗时操作后台执行，异常转日志提示。性能监控页由 PerformanceMonitorViewModel 经 ICpuMonitorService，在 PeriodicTimer 后台循环中通过 SSH 采样 /proc/stat、/proc/meminfo 与 /proc/xenomai/sched/stat，解析结果（内存已用按 free -h 口径）由事件回送 UI，ScottPlot 图表按共享节拍刷新；断开连接时自动停止并重置。控制器硬件信息由 PerformanceMonitorViewModel 经 IHardwareInfoService，在连接成功、自动重连或页面挂载时通过 SSH 只读执行一次脚本读取并解析显示，也可点击“重新读取”手动刷新；读取结果写入运行日志。</div>
 
 <h2>五、使用与注意事项</h2>
 <div class="card">
@@ -225,7 +229,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>CPU 分配与 GRUB 修改会影响控制器启动参数，应用前请确认实时核/非实时核划分，必要时备份 <code>/etc/default/grub</code>；修改后需断电重启生效。</li>
     <li>删除 Application.app、停止 RTE 服务为不可逆/中断性操作，请在控制器安全状态下执行。</li>
     <li>日志文件与 <code>config\*.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可。</li>
-    <li>性能监控通过 SSH 只读采样，需要 Linux 控制器提供 <code>/proc/stat</code>、<code>/proc/meminfo</code>、<code>/proc/xenomai/sched/stat</code> 与 <code>nproc</code>（缺失时回退 <code>/proc/cpuinfo</code>）；内存“已用”按 <code>free -h</code> 口径（<code>MemTotal − MemFree − Buffers − Cached − SReclaimable</code>）计算，与 <code>free -h</code> 的“已用”列一致；<code>/proc/xenomai/sched/stat</code> 不可读时各核心占用率自动回退 <code>/proc/stat</code> 并在日志中提示；刷新间隔建议不低于 200 ms，间隔过小会增加 SSH 登录与命令执行开销。</li>
+    <li>性能监控通过 SSH 只读采样，需要 Linux 控制器提供 <code>/proc/stat</code>、<code>/proc/meminfo</code>、<code>/proc/xenomai/sched/stat</code> 与 <code>nproc</code>（缺失时回退 <code>/proc/cpuinfo</code>）；内存“已用”按 <code>free -h</code> 口径（<code>MemTotal − MemFree − Buffers − Cached − SReclaimable</code>）计算，与 <code>free -h</code> 的“已用”列一致；<code>/proc/xenomai/sched/stat</code> 不可读时各核心占用率自动回退 <code>/proc/stat</code> 并在日志中提示；刷新间隔建议不低于 200 ms，间隔过小会增加 SSH 登录与命令执行开销；控制器硬件信息读取依赖控制器 Linux 的 lscpu、/proc/cpuinfo、/etc/os-release、uname 与 /proc/meminfo（lscpu 缺失时回退 /proc/cpuinfo）。</li>
     <li>替换软件图标：准备 256×256 的 PNG，执行项目根目录的 <code>tools\png2ico.ps1</code> 生成多尺寸 ico，覆盖到 <code>source\Assets\app.ico</code> 后重新编译发布。</li>
   </ul>
 </div>

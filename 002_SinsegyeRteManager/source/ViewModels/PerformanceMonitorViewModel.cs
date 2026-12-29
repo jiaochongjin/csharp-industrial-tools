@@ -31,6 +31,7 @@ public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
     private readonly ISshService _sshService;
     private readonly ICpuMonitorService _cpuMonitor;
     private readonly IAppSettingsService _appSettings;
+    private readonly IHardwareInfoService _hardwareInfoService;
 
     private readonly List<TimeValuePoint> _cpuPoints = new();
     private readonly List<TimeValuePoint> _memoryPoints = new();
@@ -46,17 +47,20 @@ public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
     private double _latestTime;
     private int _attachedPages;
     private CoreUsageSource _loggedCoreSource = CoreUsageSource.None;
+    private bool _hardwareInfoLoaded;
 
     public PerformanceMonitorViewModel(
         MainViewModel main,
         ISshService sshService,
         ICpuMonitorService cpuMonitor,
-        IAppSettingsService appSettings)
+        IAppSettingsService appSettings,
+        IHardwareInfoService hardwareInfoService)
     {
         _main = main;
         _sshService = sshService;
         _cpuMonitor = cpuMonitor;
         _appSettings = appSettings;
+        _hardwareInfoService = hardwareInfoService;
 
         int savedInterval = appSettings.Current.MonitorRefreshIntervalMs;
         if (savedInterval < MinIntervalMs || savedInterval > MaxIntervalMs)
@@ -70,6 +74,8 @@ public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
         _monitorStatusText = main.IsConnected ? "已连接：正在准备性能监控…" : "未连接：请先连接控制器";
         _coreCountText = "尚未读取";
         _lastSampleInfoText = "尚未采样";
+        _hardwareInfoStatusText = main.IsConnected ? "等待读取" : "未连接";
+        _hardwareModelText = main.IsConnected ? "尚未读取" : "未连接";
 
         main.PropertyChanged += OnMainPropertyChanged;
     }
@@ -125,9 +131,46 @@ private string _coreCountText;
     [ObservableProperty]
     private string _lastSampleInfoText;
 
+    // ---------------- 控制器硬件信息（性能监控页卡片） ----------------
+
+    [ObservableProperty]
+    private string _hardwareInfoStatusText;
+
+    [ObservableProperty]
+    private string _hardwareModelText;
+
+    [ObservableProperty]
+    private string _hardwareArchitectureText = "—";
+
+    [ObservableProperty]
+    private string _hardwareVendorText = "—";
+
+    [ObservableProperty]
+    private string _hardwareCoreSummaryText = "—";
+
+    [ObservableProperty]
+    private string _hardwareFrequencyText = "—";
+
+    [ObservableProperty]
+    private string _hardwareCacheText = "—";
+
+    [ObservableProperty]
+    private string _hardwareOperatingSystemText = "—";
+
+    [ObservableProperty]
+    private string _hardwareKernelText = "—";
+
+    [ObservableProperty]
+    private string _hardwareMemoryText = "—";
+
+    [ObservableProperty]
+    private bool _isLoadingHardwareInfo;
+
     partial void OnIsMonitoringChanged(bool value) => NotifyCommands();
 
     partial void OnIsReadingCoreCountChanged(bool value) => NotifyCommands();
+
+    partial void OnIsLoadingHardwareInfoChanged(bool value) => ReadHardwareInfoCommand.NotifyCanExecuteChanged();
 
     // ---------------- 页面生命周期 / 连接状态 ----------------
 
@@ -135,12 +178,26 @@ private string _coreCountText;
     public void AttachPage()
     {
         _attachedPages++;
-        if (_attachedPages == 1 && _main.IsConnected && CoreCount == 0 && !IsReadingCoreCount)
+        if (_attachedPages == 1 && _main.IsConnected)
         {
-            if (ReadCoreCountCommand.CanExecute(null))
+            TryLoadHardwareInfo();
+            if (CoreCount == 0 && !IsReadingCoreCount && ReadCoreCountCommand.CanExecute(null))
             {
                 ReadCoreCountCommand.Execute(null);
             }
+        }
+    }
+
+    private void TryLoadHardwareInfo()
+    {
+        if (_hardwareInfoLoaded || IsLoadingHardwareInfo || !_main.IsConnected)
+        {
+            return;
+        }
+
+        if (ReadHardwareInfoCommand.CanExecute(null))
+        {
+            ReadHardwareInfoCommand.Execute(null);
         }
     }
 
@@ -164,9 +221,10 @@ private string _coreCountText;
                 MonitorStatusText = "已连接：读取 CPU 核心数量后创建图表…";
             }
 
-            if (_attachedPages > 0 && CoreCount == 0 && !IsReadingCoreCount && !IsMonitoring)
+            if (_attachedPages > 0)
             {
-                if (ReadCoreCountCommand.CanExecute(null))
+                TryLoadHardwareInfo();
+                if (CoreCount == 0 && !IsReadingCoreCount && !IsMonitoring && ReadCoreCountCommand.CanExecute(null))
                 {
                     ReadCoreCountCommand.Execute(null);
                 }
@@ -206,6 +264,7 @@ private string _coreCountText;
         MemoryDetailText = "—";
         LastSampleInfoText = "尚未采样";
         MonitorStatusText = "未连接：请先连接控制器";
+        ResetHardwareInfo();
 
         _cpuMonitor.ResetBaseline();
         Updated?.Invoke();
@@ -223,6 +282,70 @@ private string _coreCountText;
     private bool CanReadCoreCount() =>
         _main.IsConnected && !IsReadingCoreCount && !IsMonitoring && !_isLoopActive;
 
+    private bool CanReadHardwareInfo() => _main.IsConnected && !IsLoadingHardwareInfo;
+
+    /// <summary>重新读取控制器硬件信息（CPU 型号、架构、核心、缓存、系统与内存）。</summary>
+    [RelayCommand(CanExecute = nameof(CanReadHardwareInfo))]
+    private async Task ReadHardwareInfoAsync()
+    {
+        if (IsLoadingHardwareInfo || !_main.IsConnected)
+        {
+            return;
+        }
+
+        IsLoadingHardwareInfo = true;
+        HardwareInfoStatusText = "读取中…";
+        try
+        {
+            ControllerHardwareInfo info = await _hardwareInfoService.ReadAsync();
+            if (!_main.IsConnected || _shutdown)
+            {
+                return;
+            }
+
+            HardwareModelText = info.CpuModel;
+            HardwareArchitectureText = info.Architecture;
+            HardwareVendorText = info.Vendor;
+            HardwareCoreSummaryText = info.CoreSummary;
+            HardwareFrequencyText = info.Frequency;
+            HardwareCacheText = info.Cache;
+            HardwareOperatingSystemText = info.OperatingSystem;
+            HardwareKernelText = info.Kernel;
+            HardwareMemoryText = info.MemoryTotal;
+            HardwareInfoStatusText = "已读取";
+            _hardwareInfoLoaded = true;
+            _main.ReportLog($"控制器硬件信息：{info.CpuModel}｜{info.CoreSummary}｜{info.OperatingSystem}｜内核 {info.Kernel}｜内存 {info.MemoryTotal}", AppLogLevel.Info);
+        }
+        catch (Exception ex)
+        {
+            if (_main.IsConnected && !_shutdown)
+            {
+                HardwareInfoStatusText = "读取失败";
+                _main.ReportLog("读取控制器硬件信息失败：" + Describe(ex), AppLogLevel.Warn);
+            }
+        }
+        finally
+        {
+            IsLoadingHardwareInfo = false;
+            ReadHardwareInfoCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    private void ResetHardwareInfo()
+    {
+        _hardwareInfoLoaded = false;
+        HardwareInfoStatusText = "未连接";
+        HardwareModelText = "未连接";
+        HardwareArchitectureText = "—";
+        HardwareVendorText = "—";
+        HardwareCoreSummaryText = "—";
+        HardwareFrequencyText = "—";
+        HardwareCacheText = "—";
+        HardwareOperatingSystemText = "—";
+        HardwareKernelText = "—";
+        HardwareMemoryText = "—";
+    }
+
     private bool CanStartMonitoring() =>
         _main.IsConnected && !IsReadingCoreCount && !IsMonitoring && !_isLoopActive;
 
@@ -233,6 +356,7 @@ private string _coreCountText;
         ReadCoreCountCommand.NotifyCanExecuteChanged();
         StartMonitoringCommand.NotifyCanExecuteChanged();
         StopMonitoringCommand.NotifyCanExecuteChanged();
+        ReadHardwareInfoCommand.NotifyCanExecuteChanged();
     }
 
     /// <summary>读取 CPU 核心数量，再按核心数量动态创建各核心占用率图表。</summary>

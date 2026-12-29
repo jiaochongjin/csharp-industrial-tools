@@ -9,7 +9,16 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.5.4.2", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.5.5.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "功能新增", Text = "性能监控页新增“控制器硬件信息”卡片：连接成功后自动通过 SSH 只读读取并显示 CPU 型号、架构、厂商、核心与线程、主频、缓存、操作系统、内核版本与内存容量；支持点击“重新读取”手动刷新，自动重连成功后同步刷新。" },
+                new ChangelogItem { Category = "界面优化", Text = "性能监控页顶部控制卡与当前值卡改为并排等宽等高布局（中间保留 20px 间隙，底边对齐）；控制器硬件信息卡片置于性能监控页，“关于”页保持软件关于与更新入口，不承载硬件信息功能。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.5.4.2", Date = "2026-12-29", Type = "Bug 更新",
             Items =
             [
                 new ChangelogItem { Category = "界面更新", Text = "按最新项目说明升级 Apple 官网高级卡片式界面：深 / 浅两套灰阶配色（不使用纯黑 / 纯白），卡片圆角 28px、卡片间距 20px、柔和阴影与清晰文字层次。" },

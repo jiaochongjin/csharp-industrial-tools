@@ -15,15 +15,16 @@
                   beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
         <Grid Margin="20">
             <StackPanel>
-                <!-- 顶部：主角控制卡 + 右侧当前值小卡 -->
+                <!-- 顶部：左侧控制卡 + 右侧当前值卡（并排等宽、等高） -->
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="1.6*" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="20" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <!-- 主角卡：性能监控控制区 -->
-                    <Border Grid.Column="0" Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+                    <!-- 左侧：性能监控控制区 -->
+                    <Border Grid.Column="0" Style="{StaticResource CardStyle}" VerticalAlignment="Stretch">
                         <StackPanel>
                             <TextBlock Text="性能监控" Style="{StaticResource PageTitleStyle}" />
                             <TextBlock Text="通过 SSH 读取 /proc/stat、/proc/meminfo 显示 CPU 与内存总览，读取 /proc/xenomai/sched/stat 显示各核心实时占用率（100% − [ROOT/n] %CPU）；先读取 CPU 核心数量，再按核心数量动态创建各核心图表。"
@@ -61,8 +62,8 @@
                         </StackPanel>
                     </Border>
 
-                    <!-- 小卡：当前值汇总 -->
-                    <Border Grid.Column="1" Style="{StaticResource CompactCardStyle}" VerticalAlignment="Top" Margin="20,0,0,0">
+                    <!-- 右侧：当前值汇总（与控制卡并排等宽、等高） -->
+                    <Border Grid.Column="2" Style="{StaticResource CardStyle}" VerticalAlignment="Stretch">
                         <StackPanel>
                             <TextBlock Text="当前值" Style="{StaticResource SectionTitleStyle}" />
 
@@ -99,6 +100,101 @@
                         </StackPanel>
                     </Border>
                 </Grid>
+
+                <!-- 控制器硬件信息：连接后自动读取，可手动重新读取 -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,20,0,0" VerticalAlignment="Top">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="控制器硬件信息" Style="{StaticResource SectionTitleStyle}" Margin="0" />
+                                <TextBlock Text="{Binding HardwareInfoStatusText}"
+                                           Foreground="{DynamicResource Brush.Sub}"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Margin="10,0,0,0" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <TextBlock Text="CPU · 系统 · 内存（SSH 只读读取）"
+                                           Foreground="{DynamicResource Brush.Sub}"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,12,0" />
+                                <Button Content="重新读取" Height="26" Padding="14,0"
+                                        Command="{Binding ReadHardwareInfoCommand}"
+                                        ToolTip="重新通过 SSH 读取控制器的 CPU 型号、架构、核心、缓存、系统与内存信息" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="{Binding HardwareModelText}"
+                                   Foreground="{DynamicResource Brush.Text}"
+                                   FontSize="22"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap" />
+
+                        <UniformGrid Columns="4" Margin="0,16,-12,-12">
+                            <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,12,12">
+                                <StackPanel>
+                                    <TextBlock Text="架构" Foreground="{DynamicResource Brush.Sub}" FontSize="11" />
+                                    <TextBlock Text="{Binding HardwareArchitectureText}" Foreground="{DynamicResource Brush.Text}"
+                                               FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,12,12">
+                                <StackPanel>
+                                    <TextBlock Text="厂商" Foreground="{DynamicResource Brush.Sub}" FontSize="11" />
+                                    <TextBlock Text="{Binding HardwareVendorText}" Foreground="{DynamicResource Brush.Text}"
+                                               FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,12,12">
+                                <StackPanel>
+                                    <TextBlock Text="核心与线程" Foreground="{DynamicResource Brush.Sub}" FontSize="11" />
+                                    <TextBlock Text="{Binding HardwareCoreSummaryText}" Foreground="{DynamicResource Brush.Text}"
+                                               FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,12,12">
+                                <StackPanel>
+                                    <TextBlock Text="主频" Foreground="{DynamicResource Brush.Sub}" FontSize="11" />
+                                    <TextBlock Text="{Binding HardwareFrequencyText}" Foreground="{DynamicResource Brush.Text}"
+                                               FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,12,12">
+                                <StackPanel>
+                                    <TextBlock Text="缓存" Foreground="{DynamicResource Brush.Sub}" FontSize="11" />
+                                    <TextBlock Text="{Binding HardwareCacheText}" Foreground="{DynamicResource Brush.Text}"
+                                               FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,12,12">
+                                <StackPanel>
+                                    <TextBlock Text="内存容量" Foreground="{DynamicResource Brush.Sub}" FontSize="11" />
+                                    <TextBlock Text="{Binding HardwareMemoryText}" Foreground="{DynamicResource Brush.Text}"
+                                               FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,12,12">
+                                <StackPanel>
+                                    <TextBlock Text="操作系统" Foreground="{DynamicResource Brush.Sub}" FontSize="11" />
+                                    <TextBlock Text="{Binding HardwareOperatingSystemText}" Foreground="{DynamicResource Brush.Text}"
+                                               FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,12,12">
+                                <StackPanel>
+                                    <TextBlock Text="内核版本" Foreground="{DynamicResource Brush.Sub}" FontSize="11" />
+                                    <TextBlock Text="{Binding HardwareKernelText}" Foreground="{DynamicResource Brush.Text}"
+                                               FontSize="13" FontWeight="SemiBold" TextWrapping="Wrap" LineHeight="19" Margin="0,4,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
 
                 <!-- 各核心曲线：核心数量读取后由 ItemsControl 按数量动态创建（放在总览上方，首屏可见） -->
                 <Border Style="{StaticResource CardStyle}" Margin="0,20,0,0">
