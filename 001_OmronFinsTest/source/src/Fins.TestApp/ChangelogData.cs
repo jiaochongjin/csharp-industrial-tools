@@ -9,7 +9,17 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.2.5.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.3.0.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "跨平台", Text = "新增 Linux 版本（Avalonia 跨平台图形界面工程 Fins.AvaloniaApp，复用 Fins.Core 通讯 / 轮询 / 轴控制 / 测试序列核心）；Windows 版仍为 WPF 界面，两平台共用 1.3.0.0 版本号与同一份更新记录。" },
+                new ChangelogItem { Category = "功能对齐", Text = "Linux 版功能与 Windows 版对齐：侧边栏导航、A/B 双轴控制、测试序列 A/B 独立脚本并行运行、断线取消不自动恢复、ScottPlot 2×2 实时曲线（开始 / 停止监控、监控时间、清空曲线、自动跟随、峰值保留降采样）、变量读写 / 脉冲、地址诊断、日志筛选与关键字高亮、深 / 浅 / 跟随系统主题、关于页与更新记录。" },
+                new ChangelogItem { Category = "界面更新", Text = "Windows 版保持现有 Apple 卡片式 WPF 界面不变，仅同步版本号与更新记录。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.5.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面优化", Text = "按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。" },

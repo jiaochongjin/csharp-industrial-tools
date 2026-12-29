@@ -1,0 +1,72 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:conv="clr-namespace:Fins.AvaloniaApp.Infrastructure"
+             x:Class="Fins.AvaloniaApp.Views.AxisPanel">
+  <UserControl.Resources>
+    <conv:BoolToBrushConverter x:Key="OkLamp" TrueBrush="#30D158" FalseBrush="#4B505B" />
+    <conv:BoolToBrushConverter x:Key="ErrLamp" TrueBrush="#FF453A" FalseBrush="#4B505B" />
+    <conv:BoolToBrushConverter x:Key="GearLamp" TrueBrush="#FFD60A" FalseBrush="#4B505B" />
+  </UserControl.Resources>
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+    <!-- 标题与状态灯（A/B 结构一致：使能 / 故障 / 齿轮） -->
+    <Grid Grid.Row="0" Margin="0,0,0,12">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock Text="{Binding Title}" Foreground="{DynamicResource Brush.Text}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" />
+        <Border Classes="badge" Margin="10,0,0,0" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="RunStep" Foreground="{DynamicResource Brush.Sub}" FontSize="11" />
+            <TextBlock Text="{Binding RunStepText}" Margin="6,0,0,0" FontSize="11" Foreground="{DynamicResource Brush.Text}" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <Ellipse Width="9" Height="9" Margin="0,0,4,0" VerticalAlignment="Center" Fill="{Binding IsPowerOn, Converter={StaticResource OkLamp}}" />
+        <TextBlock Text="使能" Foreground="{DynamicResource Brush.Sub}" FontSize="11" Margin="0,0,10,0" />
+        <Ellipse Width="9" Height="9" Margin="0,0,4,0" VerticalAlignment="Center" Fill="{Binding IsError, Converter={StaticResource ErrLamp}}" />
+        <TextBlock Text="故障" Foreground="{DynamicResource Brush.Sub}" FontSize="11" Margin="0,0,10,0" />
+        <Ellipse Width="9" Height="9" Margin="0,0,4,0" VerticalAlignment="Center" Fill="{Binding IsInGear, Converter={StaticResource GearLamp}}" />
+        <TextBlock Text="齿轮" Foreground="{DynamicResource Brush.Sub}" FontSize="11" />
+      </StackPanel>
+    </Grid>
+
+    <!-- 目标值 -->
+    <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+      <TextBlock Text="目标位置" Classes="caption" />
+      <TextBox Text="{Binding TargetPosition, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat='{}{0:0.###}'}" Width="96" />
+      <TextBlock Text="目标速度" Classes="caption" Margin="10,0,6,0" />
+      <TextBox Text="{Binding TargetVelocity, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat='{}{0:0.###}'}" Width="80" />
+      <Button Content="下发目标值" Command="{Binding ApplyTargetCommand}" Classes="accent" Margin="0" />
+    </WrapPanel>
+
+    <!-- 命令按钮：A/B 统一的 2 行 × 3 列等宽网格 -->
+    <Grid Grid.Row="2" Margin="0,0,0,10" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto">
+      <Button Grid.Row="0" Grid.Column="0" Content="使能" Command="{Binding PowerCommand}" HorizontalAlignment="Stretch" Margin="0,0,6,6" />
+      <Button Grid.Row="0" Grid.Column="1" Content="停止" Command="{Binding StopCommand}" HorizontalAlignment="Stretch" Margin="0,0,6,6" />
+      <Button Grid.Row="0" Grid.Column="2" Content="复位" Command="{Binding ResetCommand}" HorizontalAlignment="Stretch" Margin="0,0,0,6" />
+
+      <Button Grid.Row="1" Grid.Column="0" Content="设定位置" Command="{Binding SetPositionCommand}" HorizontalAlignment="Stretch" Margin="0,0,6,0" />
+      <Button Grid.Row="1" Grid.Column="1" Content="移动到位置" Command="{Binding MoveCommand}" HorizontalAlignment="Stretch" Margin="0,0,6,0" />
+      <Button Grid.Row="1" Grid.Column="2" Content="齿轮同步" Command="{Binding GearCommand}"
+              IsEnabled="{Binding HasInGear}" ToolTip.Tip="{Binding GearHint}"
+              HorizontalAlignment="Stretch" Margin="0" />
+    </Grid>
+
+    <!-- 反馈 -->
+    <DataGrid Grid.Row="3" ItemsSource="{Binding Feedback}" AutoGenerateColumns="False"
+              MinHeight="170" VerticalAlignment="Stretch"
+              RowHeight="30" ColumnHeaderHeight="32">
+      <DataGrid.Columns>
+        <DataGridTextColumn Header="轴号" Binding="{Binding Index}" Width="50" />
+        <DataGridTextColumn Header="位置" Binding="{Binding Position, StringFormat='{}{0:0.###}'}" Width="*" />
+        <DataGridTextColumn Header="转矩" Binding="{Binding Torque, StringFormat='{}{0:0.###}'}" Width="*" />
+        <DataGridTextColumn Header="速度" Binding="{Binding Velocity, StringFormat='{}{0:0.###}'}" Width="*" />
+        <DataGridTextColumn Header="状态字" Binding="{Binding State}" Width="70" />
+      </DataGrid.Columns>
+    </DataGrid>
+
+    <TextBlock Grid.Row="4" Text="{Binding ReplyText}" Margin="0,8,0,0"
+               Foreground="{DynamicResource Brush.Sub}" FontSize="11" TextTrimming="CharacterEllipsis" />
+  </Grid>
+</UserControl>

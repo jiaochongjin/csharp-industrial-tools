@@ -1,0 +1,349 @@
+using Fins.AvaloniaApp.Infrastructure.Updates;
+
+namespace Fins.AvaloniaApp;
+
+/// <summary>各版本更新内容（关于页“更新内容”弹窗使用，最新版本在上）。</summary>
+public static class ChangelogData
+{
+    public static IReadOnlyList<ChangelogEntry> Entries { get; } =
+    [
+        new ChangelogEntry
+        {
+            Version = "1.3.0.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "跨平台", Text = "软件新增 Linux 版本（Avalonia 跨平台图形界面工程 Fins.AvaloniaApp），复用 Fins.Core 通讯 / 轮询 / 轴控制 / 测试序列核心，支持 Linux 桌面环境运行；Windows 版继续使用原有 WPF 界面，两平台共用 1.3.0.0 版本号与同一份更新记录。" },
+                new ChangelogItem { Category = "界面更新", Text = "按项目说明实现侧边栏导航（轴控制、实时曲线、变量监视、地址诊断、测试序列、运行日志、关于）、页面搜索与命中高亮、顶部连接设置卡、底部最新日志状态栏；深 / 浅色 / 跟随系统三套主题。" },
+                new ChangelogItem { Category = "功能对齐", Text = "对齐 WPF 版功能：A/B 双轴控制与反馈表、测试序列 A/B 独立脚本并行运行、断线取消不自动恢复、ScottPlot 2×2 实时曲线（开始/停止监控、监控时间、清空曲线、自动跟随、峰值保留降采样）、变量读写/脉冲、诊断与协议自检、日志筛选与关键字换色高亮、日志目录切换与落盘。" },
+                new ChangelogItem { Category = "关于", Text = "关于页提供版本号、发布日期、完整更新记录与 GitHub Release 检查更新入口（跨平台版不自动覆盖安装）。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.5.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
+            Items =
+            [
+                new ChangelogItem { Category = "界面优化", Text = "按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.5.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = false,
+            Items =
+            [
+                new ChangelogItem { Category = "界面更新", Text = "轴控制页 A/B 两轴改为等宽双卡布局，界面结构完全一致：标题与使能 / 故障 / 齿轮状态灯、目标位置 / 目标速度 / 下发目标值、2 行 × 3 列等宽命令按钮（使能、停止、复位、设定位置、移动到位置、齿轮同步）、反馈表格。" },
+                new ChangelogItem { Category = "功能优化", Text = "齿轮同步按钮两轴都固定显示：当前变量表未配置该轴 InGear 变量（如 A 轴）时按钮置灰禁用并给出提示，不再隐藏导致两侧界面不一致。" },
+                new ChangelogItem { Category = "功能新增", Text = "测试序列按轴拆分为轴 A / 轴 B 两张等宽卡片，各自使用独立脚本 config/test-sequence-A.json 与 config/test-sequence-B.json，各自拥有运行序列、取消、轮数与状态，两个轴的运行按钮互不锁定，可同时启动并行运行。" },
+                new ChangelogItem { Category = "功能优化", Text = "任一轴启动序列即恢复曲线监控；A/B 两轴序列全部停止后才开始曲线自动停止倒计时并刷新一次变量。连接断开（自动重连或手动断开）会同时取消两轴正在运行的序列，重连后不自动重启，需手动再次点击运行。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.4.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
+            Items =
+            [
+                new ChangelogItem { Category = "界面更新", Text = "按最新项目说明升级 Apple 官网高级卡片式界面：深 / 浅两套灰阶配色（不使用纯黑 / 纯白），卡片圆角 28px、卡片间距 20px、柔和阴影与清晰文字层次。" },
+                new ChangelogItem { Category = "界面更新", Text = "各页面改为网格布局：以 1 张大主角卡为核心、其余小卡环绕排布，统一各页标题、留白与控件间距（轴控制、实时曲线、变量监视、地址诊断、测试序列、运行日志、关于）。" },
+                new ChangelogItem { Category = "界面更新", Text = "实时曲线页改为左侧监控操作小卡 + 右侧 2×2 曲线主角卡，子图圆角与间距同步调整；深 / 浅主题切换时卡片阴影与图表配色同步刷新。" },
+                new ChangelogItem { Category = "Bug 更新", Text = "标题栏改为绑定“软件名 · 英文名 · 版本号”，随程序集版本号自动更新；关于页当前版本号与发布日期改为读取程序集 / 更新记录，修复此前标题版本号停留在旧版的问题。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.4.0", Date = "2026-12-28", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Category = "功能新增", Text = "点击“应用更新”卡片里的“更新内容”按钮改为弹出窗口：窗口顶部下拉框可选择不同版本，查看各版本的更新内容。" },
+                new ChangelogItem { Category = "功能优化", Text = "“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关折叠到“应用更新”卡片内的“更新选项”中，默认收起。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.3.0", Date = "2026-12-28", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 侧边栏末项由“更新记录”改为“关于”：页面顶部显示“关于”标题、应用图标、软件名、当前版本号与发布日期。" },
+                new ChangelogItem { Text = "· 新增“应用更新”（联网更新）：读取 GitHub Releases 上本软件的最新发布版本（公开仓库匿名检查，无需令牌），支持检查更新、后台下载 / 安装新版本、显示检查结果并写入运行日志；发布附带 exe 资产时可后台下载，流量计费网络不自动下载。" },
+                new ChangelogItem { Text = "· 新增三个更新开关（自动检查 / 自动下载更新 / 显示更新通知），持久化到 config\\update-options.json；发现新版本时用系统通知提醒，同一版本只提醒一次。" },
+                new ChangelogItem { Text = "· 新增侧边栏“搜索页面”输入框：按页面名称或关键词过滤左侧导航项并高亮命中文字，无匹配时提示“没有匹配的页面”，回车进入第一个匹配页，Esc 清空。" },
+                new ChangelogItem { Text = "· 联网更新与侧边栏搜索抽取到公共库 000_Shared\\Tools.Wpf.Common（UpdateManager、AboutUpdatePanel、NavSearchHelper），多款软件共用同一套实现。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.2.3", Date = "2026-12-25", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 测试序列运行期间连接断开（通讯中断自动重连或手动断开）时，直接取消正在运行的测试序列，状态显示“连接已断开，已取消序列（完成 N 轮）”。" },
+                new ChangelogItem { Text = "· 重连成功后不自动重新启动序列，需手动再次点击运行测试序列；序列脚本与执行器逻辑保持不变。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.2.2", Date = "2026-12-25", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 修复断线后不触发自动重连：变量读取异常会被转换为失败快照而不抛异常，原逻辑只把异常当作轮询失败，导致通讯中断后仍被判定为读取成功，通讯错误不累计、重连不触发。" },
+                new ChangelogItem { Text = "· 现在按本轮失败快照判断：全部变量读取失败才累计通讯失败次数，连续 3 次判定通讯中断并触发自动重连；恢复后自动重连并重启轮询；个别变量地址/类型错误不会误判断线。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.2.1", Date = "2026-12-25", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 实时曲线工具栏改为与 002 一致的监控操作：开始监控 / 停止监控 / 清空曲线 / 监控时间 HH:mm:ss（去掉“开始曲线”“暂停曲线”按钮与记录时间）。" },
+                new ChangelogItem { Text = "· 开始监控：清空旧曲线并从 00:00:00 重新计时，需先连接 PLC；停止监控：停止采集并保留已采集曲线与监控时间；清空曲线：清空数据并归零监控时间（监控中重新计时并继续采集）。" },
+                new ChangelogItem { Text = "· 断开连接自动停止监控并保留曲线；测试序列停止后继续监控 10 秒再自动停止、序列再次开始时恢复；监控时间暂停/停止时冻结。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.2.0", Date = "2026-12-25", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 实时曲线页新增“开始曲线”按钮与记录时间显示：点击开始后清空旧曲线、记录时间从 00:00:00 重新计时，并恢复自动跟随。" },
+                new ChangelogItem { Text = "· 位置子图改为同图显示命令位置 + 全部反馈位置，反馈速度子图同图显示全部反馈速度（移除命令速度），轴状态子图同图显示全部状态字；每张子图可多变量曲线同图显示，图例按变量显示颜色与当前值。" },
+                new ChangelogItem { Text = "· 按轴变量数组长度绘制（轴 A 3 路、轴 B 4 路），单图总点数仍控制在约 1 万点自动降采样。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.1.1", Date = "2026-12-24", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 更换为对应应用图标：exe 文件、主窗口标题栏与任务栏图标同步更新。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.1.0", Date = "2026-12-24", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 运行日志关键字筛选命中高亮：命中的文字使用浅色模式黄底深字、深色模式暗黄底亮黄字，一条日志内多处命中全部高亮，按关键字切段渲染（TextBlock + Run），不破坏日志等级配色；关键字变化时重新着色，新进日志按当前关键字高亮。" },
+                new ChangelogItem { Text = "· 四款上位工具抽出公共 WPF 类库 000_Shared\\Tools.Wpf.Common：日志条目、Serilog 文件日志服务、日志关键字高亮控件、滚轮优先滚动行为、深/浅主题色板统一由公共库提供，同类功能只维护一处。" },
+                new ChangelogItem { Text = "· 关键字过滤统一去除首尾空格后再匹配，与高亮逻辑保持一致。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.0.0", Date = "2026-12-24", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 运行日志新增筛选：DEBUG / INFO / WARN / ERROR 四个等级复选框可多选组合，勾选即生效；快捷筛选提供“全部 / 仅警告及以上 / 仅错误”一键切换（默认全部），另支持关键字即时过滤（不区分大小写）与一键清空。" },
+                new ChangelogItem { Text = "· 筛选基于 ICollectionView.Filter 配合日志列表虚拟化（回收模式），只影响界面显示，不删除日志、不影响文件落盘与自动滚动（筛选状态下新增日志仍自动滚到底部）。" },
+                new ChangelogItem { Text = "· 筛选状态（等级勾选、快捷组合、关键字）持久化保存到 config\\connection.json，重启后保持上次选择。" },
+                new ChangelogItem { Text = "· 更新记录每个版本补充实际发布日期（YYYY-MM-DD），当前版本标注“当前版本”并显示发布日期。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.0.0", Date = "2026-12-24", Type = "框架更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 界面框架按项目说明统一：WPF-UI FluentWindow + 左侧 NavigationView 侧边栏，侧边栏内置 Frame 导航到独立 Page（轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 更新记录）。" },
+                new ChangelogItem { Text = "· 每个功能页顶部为“页面标题 + 一行说明”，正文用统一圆角卡片分区；全局母版样式统一按钮、输入框、下拉框、复选框（26px 控件高度）与表格、日志列表模板。" },
+                new ChangelogItem { Text = "· 底部固定状态栏：左侧最新日志按等级着色（HH:mm:ss.fff [级别] 内容），右侧显示连接 / 轮询 / 周期 / 通讯错误 / 变量数 / 端点等状态汇总；标题栏仅保留主题选择。" },
+                new ChangelogItem { Text = "· 主题支持深色 / 浅色 / 跟随系统，选择持久化到 config/settings.json，首次启动默认深色；运行日志与更新记录独立成页，更新记录页禁用横向滚动、长文本自动换行。" },
+                new ChangelogItem { Text = "· 通讯连接、轮询、轴控制、变量监视、实时曲线、测试序列等业务功能保持不变。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.0.2.1", Date = "2026-12-24", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 按项目说明统一控件间距：输入框与下拉框右侧统一留 12px 间隙，修复连接区、轴控制目标值行、实时曲线及测试序列栏控件贴靠问题；所有按钮、输入框、下拉框、复选框仍保持 26px 统一高度。" },
+                new ChangelogItem { Text = "· 更新软件功能说明文档（版本号、26px 控件、日志分级着色与文件落盘、可配置日志目录、当前程序框架图）。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.0.2.0", Date = "2026-12-24", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 日志功能按项目说明完善：日志分 DEBUG / INFO / WARN / ERROR 四个等级，界面按等级着色（灰 / 浅 / 黄 / 红），深色与浅色模式各自适配可读颜色。" },
+                new ChangelogItem { Text = "· 日志自动写入文件（采用 Serilog + Serilog.Sinks.File）：按天滚动生成 FinsTest-yyyyMMdd.log，保留最近 31 天；默认存软件所在目录，可在“运行日志”页选择/应用/恢复默认日志目录，并记住设置。" },
+                new ChangelogItem { Text = "· 日志仍保持最新一条在底部、新增或切换到日志页自动滚动到底部；界面最多保留最近 1000 条，文件完整记录。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.0.1.1", Date = "2026-12-24", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 版本号改用四段格式：主版本.框架更新.功能新增.Bug更新（本版为 Bug 更新）。" },
+                new ChangelogItem { Text = "· 输入框、下拉框、按钮、复选框高度由 32px 降为 26px，更贴近文字高度。" },
+                new ChangelogItem { Text = "· 修复下拉框文字显示不全：文字垂直居中、内边距重设，协议与轴选择下拉框适当加宽；下拉列表项同步紧凑居中。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.7.3", Date = "2026-12-24", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 按钮状态配色：悬停（鼠标进入）颜色稍浅、按下颜色更深，两者明显区分；主按钮悬停浅蓝、按下深蓝。" },
+                new ChangelogItem { Text = "· 修复浅色模式下禁用按钮文字接近白色看不见的问题，禁用文字改为清晰的中灰/浅灰蓝；深色模式同步优化。" },
+                new ChangelogItem { Text = "· 修复显示不完整：测试序列内容改为自动换行不再右侧截断；变量监视列宽重新分配，“说明”列完整显示。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.7.2", Date = "2026-12-24", Type = "框架更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 控件高度由 36px 调整为 32px（按钮、输入框、下拉框、复选框仍保持统一高度与间距），界面更紧凑。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.7.1", Date = "2026-12-24", Type = "框架更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 统一控件高度：按钮、输入框、下拉框、复选框全部为 36px，连接配置行与轴控制输入行对齐一致。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.7.0", Date = "2026-12-24", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 按钮间距调整：统一为所有按钮增加右间距（8px）和最小宽度，连接按钮行与轴控制命令按钮不再紧贴。" },
+                new ChangelogItem { Text = "· 新增深色 / 浅色模式切换：标题栏右侧提供切换开关，切换后 WPF-UI 控件与自定义卡片、页签、表格、实时曲线配色同步变化，并记住上次选择。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.6.0", Date = "2026-12-24", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 实时曲线时间轴改为动态计时：从 0s 开始，按实际经过时间持续增长，满 5 分钟后窗口向前滑动；清空曲线后重新从 0s 计时；刻度和缩放范围均可正常使用。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.5.5", Date = "2026-12-24", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 实时曲线增加自适应降采样：每张子图最多绘制 10000 个点，超出时按时间分桶保留每桶最小/最大值（尖峰不丢）；放大后只取可视范围并恢复原始采样点，时间刻度随缩放自动细化。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.5.4", Date = "2026-12-24", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 修复实时曲线无法缩放的问题：原因是不停刷新时每 100ms 重新 SetLimits 覆盖了用户缩放；现增加“自动跟随”开关，滚轮缩放/拖拽平移自动转入手动查看并保留缩放，重新勾选恢复 5 分钟全览与 Y 轴自适应。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.5.3", Date = "2026-12-24", Type = "框架更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 实时曲线改用开源绘图库 ScottPlot 5（MIT）：四张独立子图 2×2 排布，带坐标刻度、网格、当前值显示，支持滚轮缩放、拖拽平移、右键菜单自适应/导出图片。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.5.2", Date = "2026-12-24", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 测试序列 waitUntil / assert 未显式配置 timeoutMs 时的默认超时由 10 秒改为 100 秒（100000 ms）。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.5.1", Date = "2026-12-24", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 实时曲线时间窗口由 30 秒改为 5 分钟（最近 300 秒），保留更长的往返运动过程方便排查问题。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.5.0", Date = "2026-12-24", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 新增“实时曲线”页签：按 A/B 轴分条带显示定位按钮回读（1/0）、写入的命令位置、命令速度、轴状态，30 秒滑动窗口，自动缩放，支持暂停/清空。" },
+                new ChangelogItem { Text = "· 测试序列停止后曲线继续采集 10 秒再自动暂停，保留停止前后的波形方便排查问题；再次运行序列自动恢复采集。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.4", Date = "2026-12-23", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 写入后增加回读校验：测试序列 write 步骤写后立即回读并输出实际值（不一致直接报错停止）；变量监视写入/脉冲立即回读刷新；使能/齿轮同步切换后回读校验。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.3", Date = "2026-12-23", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 修复重连不上的问题：连接失败/超时时真正关闭底层 socket，避免后台残留连接占满 PLC 连接数；读写与连接串行化，防止同时收发打乱 FINS 报文；重连后先验证读数据成功才判定重连成功。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.2", Date = "2026-12-23", Type = "Bug 更新",
+            Items =
+            [
+                new ChangelogItem { Text = "· 修复重连问题：重连前先完全停止轮询并等待轮询循环退出，重连期间不再循环读取数据，忽略残留的轮询结果。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.1", Date = "2026-12-23", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 使能按钮、齿轮同步按钮改为切换开关：读当前值后取反写入（当前 1 写 0，当前 0 写 1）。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.0", Date = "2026-12-23", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 自动重连可配置：勾选开关，设置重连间隔（最小 5 秒）和次数（0 = 一直尝试）。" },
+                new ChangelogItem { Text = "· 仅首次连接成功后异常断开才自动重连；首次连接失败不重连，手动断开不重连。" },
+                new ChangelogItem { Text = "· 新增底部常驻“运行日志”面板（可勾选“显示日志”开关），日志最新在下自动滚动。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.3.0", Date = "2026-12-22", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 使能按钮改为只写 1 并保持，不再写 1 后写 0。" },
+                new ChangelogItem { Text = "· 变量监视轮询回读全部带 FINS 地址的变量（含写方向命令变量），方向列显示“写 / 回读”。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.0", Date = "2026-12-22", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 增加通讯中断自动重连初版（轮询连续失败判定断线，重连后恢复轮询）。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.0", Date = "2026-12-21", Type = "功能新增",
+            Items =
+            [
+                new ChangelogItem { Text = "· 增加轴控制、变量监视、地址诊断、测试序列、运行日志页签，支持 GUI 与后台命令行共用协议栈。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.0.0", Date = "2026-12-21", Type = "初版发布",
+            Items =
+            [
+                new ChangelogItem { Text = "· 初版 FINS/TCP 测试台（引入开源库 POmronFinsTCP.Net）。" },
+            ]
+        },
+    ];
+}
+

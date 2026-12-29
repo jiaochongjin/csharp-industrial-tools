@@ -42,8 +42,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>OmronFinsTest 欧姆龙 FINS 变量测试台</h1>
-  <div class="sub">版本 v1.2.5.1 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / POmronFinsTCP.Net 3.4.1 / ScottPlot 5.1.59 / Serilog 4.4.2</div>
-  <div><span class="tag">FINS/TCP</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">多变量同图</span><span class="tag">变量轮询</span><span class="tag">地址诊断</span><span class="tag">测试序列</span><span class="tag">自动重连</span><span class="tag">四级日志落盘</span><span class="tag">日志筛选</span><span class="tag">关键字高亮</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
+  <div class="sub">版本 v1.3.0.0 · Windows：C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0；Linux：C# / .NET 10 / Avalonia 12.1.2 / MVVM / ScottPlot.Avalonia 5.1.59 · POmronFinsTCP.Net 3.4.1 · Serilog 4.4.2</div>
+  <div><span class="tag">FINS/TCP</span><span class="tag">Windows WPF</span><span class="tag">Linux Avalonia</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">多变量同图</span><span class="tag">变量轮询</span><span class="tag">地址诊断</span><span class="tag">测试序列</span><span class="tag">自动重连</span><span class="tag">四级日志落盘</span><span class="tag">日志筛选</span><span class="tag">关键字高亮</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
 
@@ -51,13 +51,14 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
-    <tr><td><code>OmronFinsTest.exe</code></td><td>主程序（win-x64 自包含单文件发布，WPF 测试界面），运行后写入软件目录日志并生成 <code>config\</code> 运行期配置</td></tr>
-    <tr><td><code>config\connection.json</code></td><td>连接参数、主题选择（Theme）、日志目录、日志筛选状态（等级勾选 / 快捷组合 / 关键字）等；界面配置与命令行配置互不影响</td></tr>
+    <tr><td><code>OmronFinsTest-v1.3.0.0\OmronFinsTest.exe</code></td><td>Windows 主程序（win-x64 自包含单文件发布，WPF 测试界面），运行后写入软件目录日志并生成 <code>config\</code> 运行期配置</td></tr>
+    <tr><td><code>OmronFinsTest-v1.3.0.0-linux-x64\</code></td><td>Linux 版目录：自包含单文件可执行程序 <code>OmronFinsTest</code>（Avalonia 跨平台测试界面）与默认 <code>config/</code>（A/B 轴测试序列）；需图形桌面环境（X11 / Wayland）与中文字体</td></tr>
+    <tr><td><code>config\connection.json</code>（Linux 为 <code>config/connection.json</code>）</td><td>连接参数、主题选择、日志目录、日志筛选状态（等级勾选 / 快捷组合 / 关键字）等；界面配置与命令行配置互不影响</td></tr>
     <tr><td><code>config\tags.json</code>、<code>test-sequence*.json</code></td><td>变量表与测试序列定义（首次运行自动生成默认变量表；序列文件随包提供，可直接编辑后重启生效）</td></tr>
-    <tr><td><code>FinsTest-yyyyMMdd.log</code></td><td>界面运行日志，按天滚动保留 31 天；默认写入软件（exe）所在目录，可在“运行日志”页单独设置存储目录</td></tr>
-    <tr><td><code>OmronFinsTest-src-v1.2.5.1.zip</code></td><td>完整工程源码分发包：含 <code>README.md</code>、<code>OmronFinsTest\source\</code> 与同级的 <code>000_Shared\Tools.Wpf.Common\</code> 公共库（排除 bin/obj），解压后可独立编译</td></tr>
+    <tr><td><code>FinsTest-yyyyMMdd.log</code></td><td>界面运行日志，按天滚动保留 31 天；默认写入程序所在目录，可在“运行日志”页单独设置存储目录</td></tr>
+    <tr><td><code>OmronFinsTest-src-v1.3.0.0.zip</code></td><td>完整工程源码分发包：含 <code>README.md</code>、<code>OmronFinsTest\source\</code>（WPF + Avalonia + 核心库 + 后台程序）与同级的 <code>000_Shared\Tools.Wpf.Common\</code> 公共库（排除 bin/obj），解压后可独立编译</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
-    <tr><td><code>source\</code></td><td>完整工程源码（解决方案 <code>OmronFinsTest.sln</code>，含界面 <code>Fins.TestApp</code>、命令行 <code>Fins.BackendHost</code> 与核心库 <code>Fins.Core</code>）；<code>src\Fins.TestApp\Assets\app.ico</code> 为正式应用图标（蓝底 FINS 设备，含 16~256 多尺寸）</td></tr>
+    <tr><td><code>source\</code></td><td>完整工程源码（解决方案 <code>OmronFinsTest.sln</code>，含 Windows 界面 <code>Fins.TestApp</code>、Linux 界面 <code>Fins.AvaloniaApp</code>、命令行 <code>Fins.BackendHost</code> 与核心库 <code>Fins.Core</code>）；<code>src\Fins.TestApp\Assets\app.ico</code> 与 <code>src\Fins.AvaloniaApp\Assets\app.ico</code> 为正式应用图标（蓝底 FINS 设备，含 16~256 多尺寸）</td></tr>
     <tr><td><code>000_Shared\Tools.Wpf.Common\</code>（源码包同级目录）</td><td>公共 WPF 类库：LogEntry、FileLogService（Serilog 按天滚动）、HighlightTextBlock（日志关键字命中高亮）、ScrollViewerHelper、CommonThemePalette（深浅色板）；<code>Fins.TestApp.csproj</code> 通过相对路径引用，<code>000_Shared</code> 与 <code>OmronFinsTest</code> 需保持同级</td></tr>
   </table>
 </div>
@@ -109,6 +110,12 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>滚轮跟随鼠标：曲线、变量表、诊断结果、测试序列、日志、关于等可滚动区域先滚动自身，到边界后再冒泡外层（统一使用公共库 <code>000_Shared\Tools.Wpf.Common</code> 的 <code>ScrollViewerHelper</code>）</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 正式图标（蓝底 FINS 设备，7 个尺寸 16~256），已接入 exe、任务栏、标题栏与 Alt+Tab；更换时用同名 <code>app.ico</code> 覆盖后重新编译发布即可</li>
   </ul></div>
+  <div class="card"><h3>Linux 跨平台版（Avalonia，v1.3.0.0 新增）</h3><ul>
+    <li>Windows 版保留原有 WPF 界面（<code>Fins.TestApp</code>），Linux 版使用 Avalonia 12.1.2 跨平台界面（<code>Fins.AvaloniaApp</code>），两者共用 <code>Fins.Core</code> 协议 / 轮询 / 轴控制 / 测试序列核心与同一份更新记录</li>
+    <li>界面与 Windows 版一致：左侧侧边栏导航（轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 关于，顶部页面搜索与命中高亮）、顶部连接设置卡、底部最新日志状态栏；深 / 浅 / 跟随系统主题</li>
+    <li>功能与 Windows 版对齐：A/B 双轴控制与反馈表、A/B 独立脚本测试序列并行运行（断线取消、重连不自动恢复）、ScottPlot.Avalonia 2×2 实时曲线（开始 / 停止监控、监控时间、清空曲线、自动跟随、峰值保留降采样）、变量读写 / 脉冲、地址诊断、四级日志、筛选与关键字高亮、日志目录切换</li>
+    <li>发布为 linux-x64 自包含单文件 <code>OmronFinsTest</code>，无需安装 .NET 运行时；需要图形桌面环境（X11 / Wayland）和中文字体；关于页提供 GitHub Release 检查更新入口（不自动覆盖安装）</li>
+  </ul></div>
   <div class="card"><h3>日志与版本</h3><ul>
     <li><b>日志分级与着色：</b>DEBUG（灰）/ INFO（浅色）/ WARN（黄）/ ERROR（红）；协议异常、连接失败、超时、重连、输入校验等按关键字自动归类</li>
     <li><b>日志界面：</b>“运行日志”独立成页，按时间从旧到新排列，最新一条在最下面；打开软件、切换日志页或新增日志时自动滚动到底部；界面最多保留最近 1000 条，文件保留完整记录；底部状态栏显示最新一条日志（<code>HH:mm:ss.fff [级别] 内容</code>）</li>
@@ -133,7 +140,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-<tr><td><code>v1.2.5.1</code></td><td>2026-12-29</td><td>Bug 更新（当前版本）</td><td>按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。</td></tr>
+<tr><td><code>v1.3.0.0</code></td><td>2026-12-29</td><td>功能新增（当前版本）</td><td>新增 Linux 版本（Avalonia 跨平台图形界面工程 Fins.AvaloniaApp，复用 Fins.Core 通讯 / 轮询 / 轴控制 / 测试序列核心），支持 Linux 桌面环境运行；Windows 版保留原有 WPF 界面，两平台共用 1.3.0.0 版本号与同一份更新记录，功能与界面规范对齐（侧边栏导航、A/B 双轴控制、测试序列 A/B 独立并行、断线取消重连不自动恢复、ScottPlot 2×2 实时曲线、变量读写、地址诊断、四级日志与关键字高亮、深 / 浅 / 跟随系统主题、关于页）。</td></tr>
+<tr><td><code>v1.2.5.1</code></td><td>2026-12-29</td><td>Bug 更新</td><td>按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。</td></tr>
 <tr><td><code>v1.2.5.0</code></td><td>2026-12-29</td><td>功能新增</td><td>轴控制页 A/B 两轴改为等宽双卡布局，界面结构完全一致（使能/故障/齿轮状态灯、目标位置/目标速度/下发目标值、2 行 × 3 列等宽命令按钮、反馈表）；齿轮同步按钮两轴固定显示，未配置 InGear 变量的轴置灰并提示原因。测试序列按轴拆分为轴 A/轴 B 两张等宽卡片，各自独立脚本 config\test-sequence-A.json / test-sequence-B.json、独立运行/取消/轮数/状态，两个运行按钮互不锁定可同时并行运行；任一轴启动恢复曲线监控，两轴全停后才开始曲线自动停止倒计时并刷新变量；断开连接同时取消两轴序列，重连后不自动重启。</td></tr>
 <tr><td><code>v1.2.4.1</code></td><td>2026-12-29</td><td>界面更新</td><td>按最新项目说明升级 Apple 官网高级卡片式界面：深/浅两套灰阶配色（不使用纯黑/纯白）、卡片圆角 28px、卡片间距 20px、柔和阴影；各页面改为“主角卡 + 小卡”网格布局（轴控制、实时曲线、变量监视、地址诊断、测试序列、运行日志、关于）；实时曲线页改为左侧监控操作小卡 + 右侧 2×2 曲线主角卡；标题栏版本号与关于页当前版本号/发布日期改为读取程序集/更新记录自动更新；修复主状态栏左右文字重叠、曲线监控时间前缀重复、变量表说明列被截断等问题。</td></tr>
 <tr><td><code>v1.2.4.0</code></td><td>2026-12-28</td><td>功能新增</td><td>点击“更新内容”按钮改为弹出窗口：窗口顶部下拉框可选择不同版本，查看各版本的更新内容；三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）折叠到“应用更新”卡片内的“更新选项”中，默认收起。</td></tr>
@@ -153,7 +161,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <h2>四、程序框架图</h2>
 <div class="diagram">
   <div class="layer">
-    <div class="lt">界面层 · Views（Fins.TestApp · WPF MVVM）</div>
+    <div class="lt">界面层 · Views（Windows：Fins.TestApp · WPF MVVM；Linux：Fins.AvaloniaApp · Avalonia MVVM）</div>
     <div class="row">
       <div class="box accent"><b>MainWindow</b><span>FluentWindow 标题栏（标题 + 主题下拉）、顶部共享连接设置卡片（含连接状态灯与状态文字）、NavigationView 侧边栏（内置 Frame 导航到独立 Page）、底部固定状态栏（最新日志着色 + 状态汇总）</span></div>
       <div class="box"><b>Pages / AxisPage</b><span>页面标题+说明；A/B 等宽双卡 AxisPanel：使能/故障/齿轮状态灯、目标值下发、2×3 等宽命令按钮与反馈表</span></div>
@@ -164,6 +172,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="box"><b>Pages / LogPage</b><span>运行日志页（整页卡片）：筛选栏（快捷筛选 / 等级多选 / 关键字 / 清空关键字）、分级着色列表、自动滚底、日志目录设置与清空</span></div>
       <div class="box"><b>Pages / AboutPage</b><span>关于页（页面内 ScrollViewer、禁用横向滚动、自动换行）</span></div>
       <div class="box"><b>Controls / TrendChart</b><span>ScottPlot 5 2×2 实时曲线控件：多变量曲线同图、图例当前值、降采样、峰值保留</span></div>
+      <div class="box accent"><b>Fins.AvaloniaApp（Linux）</b><span>Avalonia 12 界面：MainWindow + 7 个独立 Page、TrendChart（ScottPlot.Avalonia）、ThemeManager 深浅色板、FileLogService 日志落盘、AboutPage 更新记录与 Release 检查；仅依赖 Fins.Core</span></div>
     </div>
   </div>
   <div class="arrow">⬇<small>数据绑定 · Mvvm 属性 / 命令</small></div>
@@ -214,7 +223,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     </div>
   </div>
 </div>
-<div class="card note"><b>线程与并发：</b>WPF Dispatcher 负责 UI 更新；轮询运行在后台 Task + PeriodicTimer；所有 FINS 连接/读写经 FinsClient 内部 SemaphoreSlim 串行；重连与轮询通过取消令牌和状态标志协同。<b>命令行宿主 Fins.BackendHost</b> 复用 Fins.Core，提供交互命令与 <code>--script</code> 序列、watch、read/write/axis/probe 等能力。</div>
+<div class="card note"><b>线程与并发：</b>Windows 版由 WPF Dispatcher 负责 UI 更新，Linux 版由 Avalonia Dispatcher.UIThread 负责 UI 更新；轮询运行在后台 Task + PeriodicTimer；所有 FINS 连接/读写经 FinsClient 内部 SemaphoreSlim 串行；重连与轮询通过取消令牌和状态标志协同。<b>命令行宿主 Fins.BackendHost</b> 复用 Fins.Core，提供交互命令与 <code>--script</code> 序列、watch、read/write/axis/probe 等能力。</div>
 
 <h2>五、使用与注意事项</h2>
 <div class="card">
@@ -222,7 +231,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>请在已接入 PLC 的内网环境使用；连接参数（IP、端口、节点号）须与目标 PLC 一致。</li>
     <li>测试序列中的定位、使能、同步等命令会直接驱动轴动作，请在设备安全状态下运行，确认急停与限位有效。</li>
     <li>日志文件与 <code>connection.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可。</li>
-    <li>替换软件图标：用新的多尺寸 <code>app.ico</code> 覆盖 <code>source\src\Fins.TestApp\Assets\app.ico</code> 后重新编译发布即可，exe、标题栏、任务栏图标会同步更新。</li>
+    <li>替换软件图标：用新的多尺寸 <code>app.ico</code> 覆盖 <code>source\src\Fins.TestApp\Assets\app.ico</code>（Linux 版同时覆盖 <code>source\src\Fins.AvaloniaApp\Assets\app.ico</code>）后重新编译发布即可，exe、标题栏、任务栏图标会同步更新。</li>
+    <li>Linux 版运行：将 <code>OmronFinsTest-v1.3.0.0-linux-x64\</code> 整个目录拷到目标机器，执行 <code>chmod +x OmronFinsTest &amp;&amp; ./OmronFinsTest</code>；需图形桌面环境（X11 / Wayland）与中文字体（如 Noto CJK）。</li>
   </ul>
 </div>
 <footer>AI生成软件 · 软件功能与程序框架说明</footer>

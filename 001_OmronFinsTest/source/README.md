@@ -1,6 +1,6 @@
-# 欧姆龙 FINS 变量测试台（C# / WPF / MVVM）
+# 欧姆龙 FINS 变量测试台（C# / WPF + Avalonia / MVVM）
 
-用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。
+用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。当前版本 **v1.3.0.0**：Windows 版保留 WPF 界面（`Fins.TestApp`），新增 Linux 版 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两版本共用 `Fins.Core` 核心库与同一份更新记录。
 
 ![轴控制页](docs/wpfui-axis.png)
 
@@ -21,6 +21,12 @@ src/Fins.TestApp         WPF MVVM 测试界面（net10.0-windows）
                          ThemeManager（深浅主题） / Logging（LogEntry、FileLogService · Serilog）
                          FolderPickerService（日志目录选择）
 src/Fins.BackendHost     控制台后台程序（net10.0），脚本模式 + 交互命令行
+src/Fins.AvaloniaApp     Linux / 跨平台 Avalonia MVVM 测试界面（net10.0，输出 OmronFinsTest）
+    ViewModels/          Main / Axis / TagRow / Curve / AxisSequence（复用 Fins.Core）
+    Views/               MainWindow + Pages（Axis / Curve / Tags / Probe / Sequence / Log / About）
+    Controls/            TrendChart（ScottPlot.Avalonia 2×2 子图）
+    Infrastructure/      Mvvm / Converters / ThemeManager / Logging / FolderPickerService / Updates
+    Assets/app.ico、config/*.json
 docs/                    界面截图
 ```
 
@@ -45,7 +51,24 @@ src\Fins.TestApp\bin\Debug\net10.0-windows\Fins.TestApp.exe
 src\Fins.BackendHost\bin\Debug\net10.0\Fins.BackendHost.exe --host 192.168.250.1 --node 1
 ```
 
-首次运行会在 exe 同级 `config\` 下生成 `tags.json`（变量表）与 `connection.json`（界面连接参数记忆）。
+首次运行会在程序同级 `config/` 下生成 `tags.json`（变量表）与 `connection.json`（界面连接参数记忆）。
+
+### Linux 版本（Avalonia）
+
+```bash
+# 编译（.NET 10 SDK）
+dotnet build src/Fins.AvaloniaApp/Fins.AvaloniaApp.csproj -c Release -r linux-x64
+
+# 发布 linux-x64 自包含单文件（无需安装 .NET 运行时）
+dotnet publish src/Fins.AvaloniaApp/Fins.AvaloniaApp.csproj -c Release -r linux-x64 \
+  --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true \
+  -p:EnableCompressionInSingleFile=true -p:DebugType=None -p:DebugSymbols=false -o dist/linux-x64
+
+# 运行（需图形桌面 X11 / Wayland 与中文字体，如 Noto CJK）
+cd dist/linux-x64 && chmod +x OmronFinsTest && ./OmronFinsTest
+```
+
+发布目录需保留同级的 `config/`（内含 `test-sequence-A.json`、`test-sequence-B.json`、`test-sequence-axisA-once.json`）；生成的 `tags.json`、`connection.json` 与 `FinsTest-yyyyMMdd.log` 也写入程序目录。界面技术栈：Avalonia 12.1.2 + ScottPlot.Avalonia 5.1.59 + Avalonia.Controls.DataGrid + Microsoft.Extensions.DependencyInjection + Serilog；主题配色、日志落盘、曲线与序列逻辑与 WPF 版一致。
 
 ## 3. 界面
 
@@ -225,6 +248,7 @@ runner.Register(new CompareArrayStep());   // 之后 JSON 里 Kind 写 compareAr
 ## 9. 已验证内容
 
 - 三个工程编译通过（0 错误 0 警告），.NET 10 / Windows 桌面运行时。
+- Linux 版（Avalonia，新增 `Fins.AvaloniaApp`）编译 0 错误 0 警告，发布 linux-x64 自包含单文件；在 Ubuntu 22.04 图形桌面实测连接模拟 FINS/TCP 服务、200 ms 轮询、实时曲线 2×2 子图绘制、页面切换后曲线继续刷新、运行日志落盘与四级着色均正常。
 - 协议层改为开源库 **POmronFinsTCP.Net 3.4.1**（MIT，github.com/ping9719/OmronFinsTCP.Net），自建模拟 FINS/TCP 服务器验证 16 项：握手与节点分配、D/W 区字读写、位读写（读字取位）、LREAL 与 INT 数组字序、EM 区拒绝提示、轴命令时序（使能锁存、移动写反馈、齿轮联动）、测试序列全流程通过。
 - 界面端到端联调：连接 → 轮询（周期 2 ms）→ 使能 → 下发目标位置 50/速度 25 → 移动到位置 → 反馈表刷新（见上方截图），后台程序同脚本 15 步全部通过、用时 0.62 s。
 - 循环能力：`--repeat 3` 跑 A/B 0-100 往返 3 轮（每轮 1.22 s，26 步）全部通过；`--loop` 无限循环连续跑到第 3 轮仍在继续；界面内「轮数=0」运行 9 轮后点「取消」，状态显示 `已取消（完成 9 轮）`，轮次计数与停止均正常。

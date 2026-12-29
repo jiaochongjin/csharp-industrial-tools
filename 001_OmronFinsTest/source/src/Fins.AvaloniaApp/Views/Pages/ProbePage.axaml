@@ -1,0 +1,78 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Fins.AvaloniaApp.Views.Pages.ProbePage">
+  <Grid Margin="20" ColumnDefinitions="1.65*,*">
+    <!-- 主角卡：地址读取 / 写入与诊断结果 -->
+    <Border Grid.Column="0" Classes="card">
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,*">
+        <TextBlock Grid.Row="0" Text="地址诊断" Classes="pageTitle" />
+        <TextBlock Grid.Row="1" Classes="pageSubtitle" Margin="0,6,0,14"
+                   Text="用于核对 CODESYS %M 地址到 FINS 区域/字地址的映射：例如变量表里 fAAxisTargetPosition(%ML1001) 换算为 D 区 4004 字，可在下方直接读 D4004 校验是否同值。若整段数据错位，优先检查 PLC 侧 %M 内存映射到哪个区域（D/W/CIO）。" />
+
+        <Border Grid.Row="2" Classes="info" Margin="0,0,0,10">
+          <WrapPanel VerticalAlignment="Center">
+            <TextBlock Text="区域" Classes="caption" />
+            <ComboBox ItemsSource="{Binding Areas}" SelectedItem="{Binding ProbeArea, Mode=TwoWay}" Width="128" />
+            <TextBlock Text="字地址" Classes="caption" Margin="10,0,6,0" />
+            <TextBox Text="{Binding ProbeWord, Mode=TwoWay}" Width="90" />
+            <TextBlock Text="字数" Classes="caption" Margin="10,0,6,0" />
+            <TextBox Text="{Binding ProbeCount, Mode=TwoWay}" Width="70" />
+            <Button Content="读取" Command="{Binding ProbeReadCommand}" Classes="accent" Margin="0" />
+          </WrapPanel>
+        </Border>
+
+        <Border Grid.Row="3" Classes="info" Margin="0,0,0,14">
+          <WrapPanel VerticalAlignment="Center">
+            <TextBlock Text="写一个字(HEX)" Classes="caption" />
+            <TextBox Text="{Binding ProbeWriteValue, Mode=TwoWay}" Width="100" />
+            <Button Content="写入" Command="{Binding ProbeWriteCommand}" Margin="0" />
+          </WrapPanel>
+        </Border>
+
+        <TextBlock Grid.Row="4" Text="诊断结果" Classes="sectionTitle" Margin="0,0,0,6" />
+        <TextBox Grid.Row="5"
+                 Text="{Binding ProbeResult, Mode=OneWay}"
+                 IsReadOnly="True"
+                 MinHeight="140"
+                 VerticalAlignment="Stretch"
+                 VerticalContentAlignment="Top"
+                 AcceptsReturn="True"
+                 TextWrapping="Wrap"
+                 Padding="10,8"
+                 Margin="0"
+                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                 FontFamily="Consolas,DejaVu Sans Mono,monospace" FontSize="12" />
+      </Grid>
+    </Border>
+
+    <!-- 右侧小卡：协议自检与区域说明 -->
+    <StackPanel Grid.Column="1" Margin="20,0,0,0">
+      <Border Classes="compact">
+        <StackPanel>
+          <TextBlock Text="协议自检" Classes="sectionTitle" />
+          <TextBlock Classes="pageSubtitle" Margin="0,4,0,12"
+                     Text="当读写返回异常或数据错位时，可自动尝试“目标节点 × 源节点 × 区域代码”组合，找到能通讯的参数并回填后重连。" />
+          <Button Content="协议自检（自动试节点/区域）" Command="{Binding ProbeProtocolCommand}"
+                  Classes="accent" HorizontalAlignment="Stretch" Margin="0,0,0,12"
+                  ToolTip.Tip="逐个尝试 目标节点 × 源节点 × 区域代码 组合，找到能通的就回填参数并重连" />
+          <Border Classes="info" Padding="12,10">
+            <TextBlock Text="只读诊断不会修改 PLC 数据；写入命令按输入框的 HEX 原样写入当前区域/字地址。"
+                       Foreground="{DynamicResource Brush.Sub}" FontSize="12" TextWrapping="Wrap" LineHeight="18" />
+          </Border>
+        </StackPanel>
+      </Border>
+      <Border Classes="compact" Margin="0,20,0,0">
+        <StackPanel>
+          <TextBlock Text="区域代码" Classes="sectionTitle" Margin="0,0,0,8" />
+          <TextBlock Foreground="{DynamicResource Brush.Sub}" FontSize="12" LineHeight="20" TextWrapping="Wrap">
+            <Run Text="· D：数据存储区（DM）" /><LineBreak />
+            <Run Text="· W：内部辅助区（WR）" /><LineBreak />
+            <Run Text="· CIO：核心 IO 区" /><LineBreak />
+            <Run Text="· H：保持区（HR）" /><LineBreak />
+            <Run Text="· A：辅助区（AR）" />
+          </TextBlock>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </Grid>
+</UserControl>

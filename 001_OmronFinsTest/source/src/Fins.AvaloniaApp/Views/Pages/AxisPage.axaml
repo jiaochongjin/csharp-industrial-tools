@@ -1,0 +1,21 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:Fins.AvaloniaApp.Views"
+             x:Class="Fins.AvaloniaApp.Views.Pages.AxisPage">
+  <Grid Margin="20" RowDefinitions="Auto,*">
+    <StackPanel Grid.Row="0" Margin="2,0,0,16">
+      <TextBlock Text="轴控制" Classes="pageTitle" />
+      <TextBlock Text="轴 A / 轴 B 独立控制：目标值与命令下发、反馈监视；使能与齿轮同步为切换开关（当前 1 写 0、当前 0 写 1），写入后自动回读校验"
+                 Classes="pageSubtitle" Margin="0,6,0,0" />
+    </StackPanel>
+
+    <Grid Grid.Row="1" ColumnDefinitions="*,*">
+      <Border Grid.Column="0" Classes="card">
+        <views:AxisPanel DataContext="{Binding AxisA}" />
+      </Border>
+      <Border Grid.Column="1" Classes="card" Margin="20,0,0,0">
+        <views:AxisPanel DataContext="{Binding AxisB}" />
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

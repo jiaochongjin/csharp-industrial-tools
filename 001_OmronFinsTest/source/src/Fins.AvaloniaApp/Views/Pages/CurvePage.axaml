@@ -1,0 +1,52 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Fins.AvaloniaApp.Controls"
+             x:Class="Fins.AvaloniaApp.Views.Pages.CurvePage">
+  <Grid Margin="20" ColumnDefinitions="320,*">
+    <!-- 左侧小卡：曲线监控操作与监控时间 -->
+    <Border Grid.Column="0" Classes="card">
+      <StackPanel>
+        <TextBlock Text="实时曲线" Classes="pageTitle" />
+        <TextBlock Text="按 A / B 轴显示定位按钮回读、位置（命令位置 + 各反馈位置）、各反馈速度与各轴状态；点击“开始监控”开始采集（ScottPlot 2×2 子图，5 分钟滑动窗口）"
+                   Classes="pageSubtitle" Margin="0,6,0,18" />
+
+        <TextBlock Text="显示轴" Classes="caption" Margin="0,0,0,6" />
+        <ComboBox ItemsSource="{Binding CurveAxes}" SelectedIndex="{Binding CurveAxisIndex}"
+                  HorizontalAlignment="Stretch" Margin="0,0,0,12" />
+
+        <Grid Margin="0,0,0,10" ColumnDefinitions="*,*">
+          <Button Grid.Column="0" Content="开始监控" Command="{Binding StartCurveMonitorCommand}"
+                  Classes="accent" HorizontalAlignment="Stretch" Margin="0,0,8,0"
+                  ToolTip.Tip="清空旧曲线并从 00:00:00 开始监控（需先连接 PLC）" />
+          <Button Grid.Column="1" Content="停止监控" Command="{Binding StopCurveMonitorCommand}"
+                  HorizontalAlignment="Stretch" Margin="0"
+                  ToolTip.Tip="停止采集并保留已采集曲线与监控时间" />
+        </Grid>
+        <Button Content="清空曲线" Command="{Binding ClearCurveCommand}"
+                HorizontalAlignment="Stretch" Margin="0,0,0,12"
+                ToolTip.Tip="清空曲线数据，监控中会重新从 00:00:00 计时，停止状态下监控时间归零" />
+        <CheckBox Content="自动跟随" IsChecked="{Binding SelectedCurve.AutoFollow, Mode=TwoWay}"
+                  Margin="0,0,0,14"
+                  ToolTip.Tip="勾选时 5 分钟窗口随最新数据滚动并自动缩放；滚轮缩放/拖拽平移会自动取消，重新勾选恢复全览" />
+
+        <Border Classes="info">
+          <StackPanel>
+            <TextBlock Text="监控时间" Foreground="{DynamicResource Brush.Sub}" FontSize="12" />
+            <TextBlock Text="{Binding CurveMonitorTimeValueText}" Foreground="{DynamicResource Brush.Accent}"
+                       FontSize="26" FontWeight="SemiBold" Margin="0,4,0,0" />
+            <TextBlock Text="{Binding CurveStatusText}" Foreground="{DynamicResource Brush.Accent}"
+                       FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
+          </StackPanel>
+        </Border>
+
+        <TextBlock Text="监控时间从 00:00:00 开始计时，停止监控后保留曲线与时长，清空曲线后时间归零 · 时间轴从 0s 开始动态计时，满 5 分钟后滑动 · 单图最多约 1 万点自动降采样，放大回原始精度 · 滚轮缩放/拖拽后自动进入手动查看"
+                   Classes="pageSubtitle" FontSize="11" Margin="0,14,0,0" />
+      </StackPanel>
+    </Border>
+
+    <!-- 主角卡：2×2 实时曲线 -->
+    <Border Grid.Column="1" Classes="card" Padding="16" Margin="20,0,0,0">
+      <controls:TrendChart DataContext="{Binding SelectedCurve}" />
+    </Border>
+  </Grid>
+</UserControl>
