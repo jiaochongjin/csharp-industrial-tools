@@ -1,8 +1,9 @@
+using System.Windows;
 using Tools.Wpf.Common.Themes;
 
 namespace NetScan.Infrastructure.Theme;
 
-/// <summary>主题画刷门面：色板数据与替换逻辑统一由公共库提供，界面通过 DynamicResource 引用。</summary>
+/// <summary>主题画刷门面：深/浅两套 Apple 灰阶色板；系统开启高对比度时改用系统语义色。</summary>
 public static class ThemePalette
 {
     public static bool IsLight => CommonThemePalette.IsLight;
@@ -10,6 +11,12 @@ public static class ThemePalette
     public static void Apply(bool light)
     {
         CommonThemePalette.Apply(light);
+        if (SystemParameters.HighContrast)
+        {
+            HighContrastPalette.Apply();
+            return;
+        }
+
         ApplePalette.Apply(light);
     }
 }

@@ -18,6 +18,7 @@ public sealed class ThemeService : IThemeService
     private Window? _window;
     private bool _initialized;
     private bool _isWatchingSystemTheme;
+    private bool _highContrastActive;
 
     public ThemeService(IAppSettingsService settings)
     {
@@ -35,6 +36,7 @@ public sealed class ThemeService : IThemeService
 
         _initialized = true;
         ApplicationThemeManager.Changed += OnWpfThemeChanged;
+        SystemParameters.StaticPropertyChanged += OnSystemParametersChanged;
         CurrentMode = ParseMode(_settings.Current.Theme);
         ApplyResolved(CurrentMode, persist: false);
     }
@@ -118,16 +120,33 @@ public sealed class ThemeService : IThemeService
     private void ApplyResolved(AppThemeMode mode, bool persist)
     {
         ApplicationTheme resolved;
-        if (mode == AppThemeMode.System)
+        if (SystemParameters.HighContrast)
         {
-            // 跟随系统（含首次无配置）：交给 WPF-UI 按系统主题应用，并由 SystemThemeWatcher 监听系统切换
-            ApplicationThemeManager.ApplySystemTheme();
-            resolved = ApplicationThemeManager.GetAppTheme();
+            // Windows 高对比度（增强对比度）：交给 WPF-UI 高对比主题 + 系统语义色画刷，并关闭 Mica 半透明背景
+            _highContrastActive = true;
+            ApplicationThemeManager.Apply(ApplicationTheme.HighContrast, WindowBackdropType.None, true);
+            resolved = ApplicationTheme.HighContrast;
+            SetWindowBackdrop(WindowBackdropType.None);
         }
         else
         {
-            resolved = mode == AppThemeMode.Light ? ApplicationTheme.Light : ApplicationTheme.Dark;
-            ApplicationThemeManager.Apply(resolved, WindowBackdropType.Mica, true);
+            if (_highContrastActive)
+            {
+                _highContrastActive = false;
+                SetWindowBackdrop(WindowBackdropType.Mica);
+            }
+
+            if (mode == AppThemeMode.System)
+            {
+                // 跟随系统（含首次无配置）：交给 WPF-UI 按系统主题应用，并由 SystemThemeWatcher 监听系统切换
+                ApplicationThemeManager.ApplySystemTheme();
+                resolved = ApplicationThemeManager.GetAppTheme();
+            }
+            else
+            {
+                resolved = mode == AppThemeMode.Light ? ApplicationTheme.Light : ApplicationTheme.Dark;
+                ApplicationThemeManager.Apply(resolved, WindowBackdropType.Mica, true);
+            }
         }
 
         ThemePalette.Apply(resolved == ApplicationTheme.Light);
@@ -136,6 +155,28 @@ public sealed class ThemeService : IThemeService
         {
             _settings.Current.Theme = mode.ToString();
             _settings.Save();
+        }
+    }
+
+    private void SetWindowBackdrop(WindowBackdropType backdrop)
+    {
+        if (_window is FluentWindow fluent)
+        {
+            fluent.WindowBackdropType = backdrop;
+        }
+    }
+
+    private void OnSystemParametersChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(SystemParameters.HighContrast))
+        {
+            ApplyResolved(CurrentMode, persist: false);
+            return;
+        }
+
+        if (_highContrastActive || SystemParameters.HighContrast)
+        {
+            ApplyResolved(CurrentMode, persist: false);
         }
     }
 

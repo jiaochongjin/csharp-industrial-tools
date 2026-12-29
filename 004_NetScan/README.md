@@ -1,6 +1,6 @@
 # NetScan 局域网扫描工具 · 源码分发包
 
-- 版本：v1.1.7.2
+- 版本：v1.2.0.0
 - 发布日期：2026-12-29
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
 - 界面库：WPF-UI 4.3.0　MVVM：CommunityToolkit.Mvvm 8.4.2　日志：Serilog 4.4.2
@@ -30,14 +30,15 @@ NetScan-源码分发包/
       ├─ Services/                   服务接口定义（日志等服务）
       ├─ Core/                       模型、子网计算、端口目录与端口表达式解析
       └─ Infrastructure/             扫描、端口探测、网卡枚举、配置、主题等实现
-                                      （联网更新 / 托盘通知由公共库 000_Shared\Tools.Wpf.Common 提供）
+                                      （主题：ApplePalette / HighContrastPalette 跟随系统高对比度；
+                                      联网更新 / 托盘通知由公共库 000_Shared\Tools.Wpf.Common 提供）
 ```
 
 > `NetScan/source/NetScan.csproj` 通过相对路径 `..\..\000_Shared\Tools.Wpf.Common\Tools.Wpf.Common.csproj` 引用公共库，因此 **`000_Shared` 与 `NetScan` 必须保持在同一级目录**，单独拷走 `NetScan` 会编译失败。
 
 ## 二、直接运行（免安装）
 
-免安装程序位于软件目录下的 `NetScan-v1.1.7.2\` 文件夹：`NetScan.exe`（自包含单文件，约 75 MB）双击即用，无需安装 .NET 运行时；首次运行会在 exe 同目录（版本文件夹内）生成 `config\` 与日志文件。整个版本文件夹拷走即可运行。
+免安装程序位于软件目录下的 `NetScan-v1.2.0.0\` 文件夹：`NetScan.exe`（自包含单文件，约 75 MB）双击即用，无需安装 .NET 运行时；首次运行会在 exe 同目录（版本文件夹内）生成 `config\` 与日志文件。整个版本文件夹拷走即可运行。
 
 > **不知道对方网段时**：网卡为 DHCP 自动获取时，直接选择“本机网卡网段”扫描自动获取到的网段；若对方是其它网段的静态 IP，把“扫描范围”切到“自定义网段 / IP 范围”，输入候选网段（如 `192.168.1.0/24`、`192.168.1.1-192.168.1.254`、`192.168.1.*` 或单个 IP）扫描（跨网段需经网关路由可达，仅 Ping 探测）；本机未获取到 DHCP 时网卡会显示 169.254 自动地址。
 

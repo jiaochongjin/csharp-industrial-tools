@@ -40,6 +40,8 @@ public sealed partial class MainViewModel : ObservableObject
     private int _portScanGeneration;
     private string _customPortText = "80,443,8000-8100";
     private bool _suppressLogFilter;
+    private List<LogEntry>? _clearedLogsSnapshot;
+    private List<PortScanResult>? _clearedPortsSnapshot;
 
     public MainViewModel(
         INetworkAdapterService adapterService,
@@ -147,7 +149,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public RangeObservableCollection<PortScanResult> OpenPorts { get; } = new();
 
-    public ObservableCollection<LogEntry> Logs { get; } = new();
+    public RangeObservableCollection<LogEntry> Logs { get; } = new();
 
     /// <summary>按当前日志筛选条件过滤后的日志列表（绑定到运行日志页）。</summary>
     public RangeObservableCollection<LogEntry> VisibleLogs { get; } = new();
@@ -245,6 +247,12 @@ public sealed partial class MainViewModel : ObservableObject
     [ObservableProperty]
     private string _portEmptyHint = DefaultPortEmptyHint;
 
+    [ObservableProperty]
+    private string _portClearNotice = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasPortClearNotice;
+
     // ===== 日志 / 主题 / 状态栏 =====
 
     [ObservableProperty]
@@ -290,6 +298,21 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private string _logFilterSummaryText = "显示 0 / 0 条";
+
+    [ObservableProperty]
+    private string _logClearNotice = string.Empty;
+
+    [ObservableProperty]
+    private bool _hasLogClearNotice;
+
+    /// <summary>高级探测参数折叠时的摘要，让用户不展开也能确认当前设置。</summary>
+    public string HostAdvancedSummary =>
+        $"Ping {PingTimeoutText} ms · 并发 {HostConcurrencyText} · ARP 补充{(UseArpFallback ? "开" : "关")} · 主机名解析{(ResolveHostName ? "开" : "关")}";
+
+    /// <summary>端口扫描高级参数折叠时的摘要。</summary>
+    public string PortAdvancedSummary =>
+        $"超时 {PortTimeoutText} ms · 并发 {PortConcurrencyText}"
+        + (IsUdpProtocol ? $" · 开放或过滤{(ShowOpenOrFiltered ? "显示" : "仅统计")}" : string.Empty);
 
     public bool CanEditAdapter => !IsHostScanning;
 
@@ -771,6 +794,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         OpenPorts.Clear();
+        DismissPortClearNotice();
         PortEmptyHint = ResetPortEmptyHintValue();
         PortScanProgress = 0;
         PortScanProgressText = string.Empty;
@@ -838,6 +862,7 @@ public sealed partial class MainViewModel : ObservableObject
         PortPresets = presets;
         SelectedPortPreset = presets[Math.Clamp(selectedIndex, 0, presets.Count - 1)];
         OnPropertyChanged(nameof(PortResultHint));
+        OnPropertyChanged(nameof(PortAdvancedSummary));
         OnPropertyChanged(nameof(IsUdpProtocol));
         OnPropertyChanged(nameof(CanShowOpenOrFiltered));
         UpdatePortCountPreview();
@@ -979,6 +1004,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         IsPortScanning = true;
         OpenPorts.Clear();
+        DismissPortClearNotice();
         PortEmptyHint = "正在扫描端口，开放端口会逐条显示在这里。";
         PortScanProgress = 0;
         PortScanProgressText = $"0 / {ports.Count:N0}";
@@ -1142,21 +1168,51 @@ public sealed partial class MainViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(CanClearPorts))]
     private void ClearPorts()
     {
-        if (IsPortScanning)
+        if (IsPortScanning || OpenPorts.Count == 0)
         {
             return;
         }
 
+        int clearedCount = OpenPorts.Count;
+        _clearedPortsSnapshot = OpenPorts.ToList();
         OpenPorts.Clear();
         PortEmptyHint = ResetPortEmptyHintValue();
-        PortScanProgress = 0;
-        PortScanProgressText = string.Empty;
+        PortClearNotice = $"已清空 {clearedCount:N0} 条扫描结果，可撤销。";
+        HasPortClearNotice = true;
         PortScanStatusText = SelectedDevice is null
             ? "就绪：请先选择活跃设备"
-            : $"就绪：目标 {SelectedDevice.IPAddress}（{SelectedDevice.HostNameText}），点击“开始扫描端口”";
+            : "扫描结果已清空：可点击「撤销」恢复，或重新扫描。";
+        ClearPortsCommand.NotifyCanExecuteChanged();
     }
 
     private bool CanClearPorts() => !IsPortScanning && OpenPorts.Count > 0;
+
+    [RelayCommand]
+    private void UndoClearPorts()
+    {
+        if (_clearedPortsSnapshot is null || _clearedPortsSnapshot.Count == 0)
+        {
+            DismissPortClearNotice();
+            return;
+        }
+
+        List<PortScanResult> restored = _clearedPortsSnapshot;
+        OpenPorts.ReplaceAll(restored);
+        PortEmptyHint = ResetPortEmptyHintValue();
+        PortScanStatusText = SelectedDevice is null
+            ? "就绪：请先选择活跃设备"
+            : $"已恢复 {restored.Count:N0} 条扫描结果（目标 {SelectedDevice.IPAddress}）。";
+        DismissPortClearNotice();
+        ClearPortsCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand]
+    private void DismissPortClearNotice()
+    {
+        _clearedPortsSnapshot = null;
+        HasPortClearNotice = false;
+        PortClearNotice = string.Empty;
+    }
 
     // ===== 主题 =====
 
@@ -1187,6 +1243,20 @@ public sealed partial class MainViewModel : ObservableObject
         OnPropertyChanged(nameof(PortScanButtonText));
         UpdateCommandStates();
     }
+
+    partial void OnPingTimeoutTextChanged(string value) => OnPropertyChanged(nameof(HostAdvancedSummary));
+
+    partial void OnHostConcurrencyTextChanged(string value) => OnPropertyChanged(nameof(HostAdvancedSummary));
+
+    partial void OnUseArpFallbackChanged(bool value) => OnPropertyChanged(nameof(HostAdvancedSummary));
+
+    partial void OnResolveHostNameChanged(bool value) => OnPropertyChanged(nameof(HostAdvancedSummary));
+
+    partial void OnPortTimeoutTextChanged(string value) => OnPropertyChanged(nameof(PortAdvancedSummary));
+
+    partial void OnPortConcurrencyTextChanged(string value) => OnPropertyChanged(nameof(PortAdvancedSummary));
+
+    partial void OnShowOpenOrFilteredChanged(bool value) => OnPropertyChanged(nameof(PortAdvancedSummary));
 
     private void AppendLog(AppLogLevel level, string message)
     {
@@ -1221,16 +1291,64 @@ public sealed partial class MainViewModel : ObservableObject
         UpdateLogFilterSummary();
         LatestLogLevel = entry.Level;
         LatestLogText = entry.DisplayText;
+        ClearLogsCommand.NotifyCanExecuteChanged();
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanClearLogs))]
     private void ClearLogs()
     {
-        Logs.Clear();
-        VisibleLogs.Clear();
+        int clearedCount = Logs.Count;
+        if (clearedCount == 0)
+        {
+            return;
+        }
+
+        _clearedLogsSnapshot = Logs.ToList();
+        Logs.ReplaceAll(Array.Empty<LogEntry>());
+        VisibleLogs.ReplaceAll(Array.Empty<LogEntry>());
         UpdateLogFilterSummary();
         LatestLogText = string.Empty;
         LatestLogLevel = AppLogLevel.Info;
+        LogClearNotice = $"已清空当前显示的 {clearedCount:N0} 条日志（日志文件不受影响），可撤销。";
+        HasLogClearNotice = true;
+        ClearLogsCommand.NotifyCanExecuteChanged();
+    }
+
+    private bool CanClearLogs() => Logs.Count > 0;
+
+    [RelayCommand]
+    private void UndoClearLogs()
+    {
+        if (_clearedLogsSnapshot is null || _clearedLogsSnapshot.Count == 0)
+        {
+            DismissLogClearNotice();
+            return;
+        }
+
+        List<LogEntry> merged = _clearedLogsSnapshot
+            .Concat(Logs)
+            .OrderBy(e => e.Timestamp)
+            .ToList();
+        if (merged.Count > MaxLogEntries)
+        {
+            merged = merged.Skip(merged.Count - MaxLogEntries).ToList();
+        }
+
+        Logs.ReplaceAll(merged);
+        RefreshVisibleLogs();
+        LogEntry? latest = Logs.LastOrDefault();
+        LatestLogText = latest?.DisplayText ?? string.Empty;
+        LatestLogLevel = latest?.Level ?? AppLogLevel.Info;
+        DismissLogClearNotice();
+        ClearLogsCommand.NotifyCanExecuteChanged();
+    }
+
+    [RelayCommand]
+    private void DismissLogClearNotice()
+    {
+        _clearedLogsSnapshot = null;
+        HasLogClearNotice = false;
+        LogClearNotice = string.Empty;
     }
 
     // ===== 日志筛选（等级多选 / 快捷组合 / 关键字，持久化） =====

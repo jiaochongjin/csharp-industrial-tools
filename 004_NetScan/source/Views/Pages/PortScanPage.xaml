@@ -14,76 +14,85 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
         <!-- ===== 页面标题 ===== -->
-        <StackPanel Grid.Row="0" Margin="4,0,0,14">
+        <StackPanel Grid.Row="0" Margin="4,0,0,16">
             <TextBlock Text="端口扫描" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Text="选择目标设备后，按预设或自定义端口范围探测开放 TCP / UDP 端口"
                        Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
-        <!-- ===== 扫描目标 ===== -->
-        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="20,16">
-            <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0">
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="目标 IP" Style="{StaticResource CaptionStyle}" />
-                        <TextBlock Text="{Binding TargetIpText}"
-                                   Foreground="{DynamicResource Brush.Text}"
-                                   FontSize="16"
-                                   FontWeight="SemiBold"
-                                   VerticalAlignment="Center" />
-                    </StackPanel>
-                    <TextBlock Text="{Binding TargetSummaryText}"
-                               Foreground="{DynamicResource Brush.Sub}"
-                               FontSize="12"
-                               TextWrapping="Wrap"
-                               Margin="0,5,0,0" />
-                </StackPanel>
-                <Button Grid.Column="1" Content="去设备发现页选择"
-                        Command="{Binding GoDiscoveryCommand}"
-                        VerticalAlignment="Center"
-                        Margin="16,0,0,0"
-                        AutomationProperties.Name="去设备发现页选择" />
-            </Grid>
-        </Border>
-
-        <!-- ===== 扫描设置 ===== -->
-        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="22" Margin="0,20,0,0">
+        <!-- ===== 扫描设置卡：目标摘要 + 主流程 + 折叠的高级参数 ===== -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="24">
             <StackPanel>
                 <TextBlock Text="扫描设置" Style="{StaticResource SectionTitleStyle}" />
 
-                <Grid Margin="0,0,0,10">
+                <!-- 扫描目标摘要：就地显示目标来源与切换入口 -->
+                <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,0,16" Padding="14,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="目标 IP" Style="{StaticResource CaptionStyle}" />
+                                <TextBlock Text="{Binding TargetIpText}"
+                                           Foreground="{DynamicResource Brush.Text}"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding TargetSummaryText}"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"
+                                       Margin="0,5,0,0" />
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Content="去设备发现页选择"
+                                Command="{Binding GoDiscoveryCommand}"
+                                VerticalAlignment="Center"
+                                Margin="16,0,0,0"
+                                AutomationProperties.Name="去设备发现页选择" />
+                    </Grid>
+                </Border>
+
+                <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="84" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="端口范围" Style="{StaticResource CaptionStyle}" />
+                    <TextBlock Grid.Column="0" Text="协议与预设" Style="{StaticResource CaptionStyle}" />
                     <WrapPanel Grid.Column="1">
                         <TextBlock Text="协议" Style="{StaticResource CaptionStyle}" />
                         <ComboBox ItemsSource="{Binding PortProtocols}"
                                   SelectedItem="{Binding SelectedPortProtocol, Mode=TwoWay}"
                                   DisplayMemberPath="DisplayName"
-                                  Width="160"
+                                  Width="170"
                                   IsEnabled="{Binding CanEditPortSettings}"
                                   AutomationProperties.Name="扫描协议" />
                         <TextBlock Text="预设" Style="{StaticResource CaptionStyle}" />
                         <ComboBox ItemsSource="{Binding PortPresets}"
                                   SelectedItem="{Binding SelectedPortPreset, Mode=TwoWay}"
                                   DisplayMemberPath="Name"
-                                  Width="230"
+                                  Width="240"
                                   IsEnabled="{Binding CanEditPortSettings}"
                                   AutomationProperties.Name="端口预设" />
-                        <TextBlock Text="范围" Style="{StaticResource CaptionStyle}" />
+                    </WrapPanel>
+                </Grid>
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="84" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="端口范围" Style="{StaticResource CaptionStyle}" />
+                    <WrapPanel Grid.Column="1">
                         <TextBox Text="{Binding PortRangeText, UpdateSourceTrigger=PropertyChanged}"
-                                 Width="210"
+                                 Width="220"
                                  IsEnabled="{Binding IsCustomPorts}"
                                  ToolTip="{Binding SelectedPortPreset.ToolTipText}"
                                  AutomationProperties.Name="端口范围" />
@@ -94,32 +103,45 @@
                     </WrapPanel>
                 </Grid>
 
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="84" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="探测参数" Style="{StaticResource CaptionStyle}" />
-                    <WrapPanel Grid.Column="1">
-                        <TextBlock Text="超时(ms)" Style="{StaticResource CaptionStyle}" />
-                        <TextBox Text="{Binding PortTimeoutText, UpdateSourceTrigger=PropertyChanged}"
-                                 Width="56"
-                                 IsEnabled="{Binding CanEditPortSettings}"
-                                 AutomationProperties.Name="端口连接超时" />
-                        <TextBlock Text="并发数" Style="{StaticResource CaptionStyle}" />
-                        <TextBox Text="{Binding PortConcurrencyText, UpdateSourceTrigger=PropertyChanged}"
-                                 Width="52"
-                                 IsEnabled="{Binding CanEditPortSettings}"
-                                 AutomationProperties.Name="端口扫描并发数" />
-                        <CheckBox Content="显示开放或过滤"
-                                  IsChecked="{Binding ShowOpenOrFiltered, Mode=TwoWay}"
-                                  IsEnabled="{Binding CanShowOpenOrFiltered}"
-                                  ToolTip="UDP 超时无应答端口数量可能很多，默认不列出只统计数量；勾选后最多列出前 2000 个"
-                                  AutomationProperties.Name="显示开放或过滤" />
-                    </WrapPanel>
-                </Grid>
+                <!-- 高级探测参数默认折叠 -->
+                <Expander Style="{StaticResource DisclosureExpanderStyle}" Margin="0,0,0,12">
+                    <Expander.Header>
+                        <StackPanel>
+                            <TextBlock Text="高级探测参数"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding PortAdvancedSummary}"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="12"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+                    </Expander.Header>
+                    <Border BorderBrush="{DynamicResource Brush.Line}"
+                            BorderThickness="0,1,0,0"
+                            Margin="0,8,0,0"
+                            Padding="0,12,0,0">
+                        <WrapPanel>
+                            <TextBlock Text="超时(ms)" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding PortTimeoutText, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="56"
+                                     IsEnabled="{Binding CanEditPortSettings}"
+                                     AutomationProperties.Name="端口连接超时" />
+                            <TextBlock Text="并发数" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding PortConcurrencyText, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="52"
+                                     IsEnabled="{Binding CanEditPortSettings}"
+                                     AutomationProperties.Name="端口扫描并发数" />
+                            <CheckBox Content="UDP 显示开放或过滤"
+                                      IsChecked="{Binding ShowOpenOrFiltered, Mode=TwoWay}"
+                                      IsEnabled="{Binding CanShowOpenOrFiltered}"
+                                      ToolTip="UDP 超时无应答端口数量可能很多，默认只统计不列出；勾选后最多列出前 2000 个"
+                                      AutomationProperties.Name="UDP 显示开放或过滤" />
+                        </WrapPanel>
+                    </Border>
+                </Expander>
 
-                <WrapPanel Margin="0,14,0,10">
+                <WrapPanel Margin="0,0,0,12">
                     <Button Content="{Binding PortScanButtonText}"
                             Command="{Binding StartPortScanCommand}"
                             Style="{StaticResource AccentButtonStyle}"
@@ -160,10 +182,11 @@
             </StackPanel>
         </Border>
 
-        <!-- ===== 主视觉：扫描结果 ===== -->
-        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Margin="0,20,0,0" Padding="22">
+        <!-- ===== 唯一主视觉：扫描结果 ===== -->
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Margin="0,20,0,0" Padding="24">
             <Grid>
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -186,6 +209,8 @@
                             Command="{Binding ClearPortsCommand}"
                             HorizontalAlignment="Right"
                             Margin="0"
+                            ToolTip="清空后可在本卡片内点击「撤销」恢复"
+                            ToolTipService.ShowOnDisabled="True"
                             AutomationProperties.Name="清空结果" />
                 </Grid>
 
@@ -196,51 +221,81 @@
                            TextWrapping="Wrap"
                            Margin="0,6,0,12" />
 
-                <DataGrid Grid.Row="2"
-                          ItemsSource="{Binding OpenPorts}"
-                          AutomationProperties.Name="扫描结果列表">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="端口" Binding="{Binding Port}" Width="80" />
-                        <DataGridTextColumn Header="服务" Binding="{Binding Service}" Width="200" />
-                        <DataGridTextColumn Header="协议" Binding="{Binding Protocol}" Width="70" />
-                        <DataGridTextColumn Header="状态" Binding="{Binding State}" Width="110" />
-                        <DataGridTextColumn Header="耗时" Binding="{Binding ConnectTimeText}" Width="90" />
-                        <DataGridTextColumn Header="说明" Binding="{Binding Description}" Width="*" />
-                    </DataGrid.Columns>
-                </DataGrid>
-
-                <!-- 空状态：图标 + 标题 + 下一步说明 -->
-                <StackPanel Grid.Row="2"
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            IsHitTestVisible="False">
-                    <StackPanel.Style>
-                        <Style TargetType="StackPanel">
-                            <Setter Property="Visibility" Value="Collapsed" />
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding OpenPorts.Count}" Value="0">
-                                    <Setter Property="Visibility" Value="Visible" />
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </StackPanel.Style>
-                    <ui:SymbolIcon Symbol="PlugConnected24" FontSize="28"
+                <!-- 清空后就地反馈并提供撤销，不弹阻塞式确认框 -->
+                <Border Grid.Row="2"
+                        Style="{StaticResource InfoStripStyle}"
+                        Margin="0,0,0,12"
+                        Padding="14,8"
+                        Visibility="{Binding HasPortClearNotice, Converter={StaticResource BoolToVisibility}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding PortClearNotice}"
                                    Foreground="{DynamicResource Brush.Sub}"
-                                   HorizontalAlignment="Center"
-                                   Margin="0,0,0,10" />
-                    <TextBlock Text="暂无扫描结果"
-                               Foreground="{DynamicResource Brush.Text}"
-                               FontSize="14"
-                               FontWeight="SemiBold"
-                               HorizontalAlignment="Center" />
-                    <TextBlock Text="{Binding PortEmptyHint}"
-                               Foreground="{DynamicResource Brush.Sub}"
-                               FontSize="12"
-                               TextWrapping="Wrap"
-                               TextAlignment="Center"
-                               Margin="0,6,0,0"
-                               MaxWidth="520" />
-                </StackPanel>
+                                   FontSize="12"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Content="撤销"
+                                Command="{Binding UndoClearPortsCommand}"
+                                Margin="12,0,8,0"
+                                AutomationProperties.Name="撤销清空扫描结果" />
+                        <Button Grid.Column="2"
+                                Content="关闭"
+                                Command="{Binding DismissPortClearNoticeCommand}"
+                                Margin="0"
+                                AutomationProperties.Name="关闭清空提示" />
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="3">
+                    <DataGrid ItemsSource="{Binding OpenPorts}"
+                              AutomationProperties.Name="扫描结果列表">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="端口" Binding="{Binding Port}" Width="80" />
+                            <DataGridTextColumn Header="服务" Binding="{Binding Service}" Width="200" />
+                            <DataGridTextColumn Header="协议" Binding="{Binding Protocol}" Width="70" />
+                            <DataGridTextColumn Header="状态" Binding="{Binding State}" Width="110" />
+                            <DataGridTextColumn Header="耗时" Binding="{Binding ConnectTimeText}" Width="90" />
+                            <DataGridTextColumn Header="说明" Binding="{Binding Description}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- 空状态：图标 + 标题 + 下一步说明 -->
+                    <StackPanel HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                IsHitTestVisible="False">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding OpenPorts.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <ui:SymbolIcon Symbol="PlugConnected24" FontSize="28"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,10" />
+                        <TextBlock Text="暂无扫描结果"
+                                   Foreground="{DynamicResource Brush.Text}"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" />
+                        <TextBlock Text="{Binding PortEmptyHint}"
+                                   Foreground="{DynamicResource Brush.Sub}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   Margin="0,6,0,0"
+                                   MaxWidth="520" />
+                    </StackPanel>
+                </Grid>
             </Grid>
         </Border>
     </Grid>

@@ -49,6 +49,7 @@ public partial class MainWindow : FluentWindow
         }
 
         viewModel.NavigationRequested += OnNavigationRequested;
+        PreviewKeyDown += OnWindowPreviewKeyDown;
         SourceInitialized += (_, _) => _themeService.AttachWindow(this);
         Loaded += (_, _) =>
         {
@@ -64,6 +65,52 @@ public partial class MainWindow : FluentWindow
             viewModel.NavigationRequested -= OnNavigationRequested;
             _themeService.DetachWindow();
         };
+    }
+
+    /// <summary>桌面标准快捷键：Ctrl+F 聚焦页面搜索，Ctrl+1..4 切换四个功能页。</summary>
+    private void OnWindowPreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if ((Keyboard.Modifiers & ModifierKeys.Control) == 0)
+        {
+            return;
+        }
+
+        if (e.Key == Key.F)
+        {
+            if (!RootNavigation.IsPaneOpen)
+            {
+                RootNavigation.IsPaneOpen = true;
+            }
+
+            NavSearchBox.Focus();
+            NavSearchBox.SelectAll();
+            e.Handled = true;
+            return;
+        }
+
+        int index = e.Key switch
+        {
+            Key.D1 or Key.NumPad1 => 0,
+            Key.D2 or Key.NumPad2 => 1,
+            Key.D3 or Key.NumPad3 => 2,
+            Key.D4 or Key.NumPad4 => 3,
+            _ => -1
+        };
+
+        if (index >= 0 && index < NavEntries.Length)
+        {
+            NavigateTo(NavEntries[index]);
+            e.Handled = true;
+        }
+    }
+
+    private void NavigateTo(NavSearchEntry entry)
+    {
+        RootNavigation.Navigate(entry.PageType);
+        if (entry.Item is not null)
+        {
+            entry.Item.IsActive = true;
+        }
     }
 
     private void OnNavigationRequested(AppPage page)
@@ -110,12 +157,7 @@ public partial class MainWindow : FluentWindow
             return;
         }
 
-        RootNavigation.Navigate(firstMatch.PageType);
-        if (firstMatch.Item is not null)
-        {
-            firstMatch.Item.IsActive = true;
-        }
-
+        NavigateTo(firstMatch);
         e.Handled = true;
     }
 
