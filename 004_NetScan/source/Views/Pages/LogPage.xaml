@@ -7,7 +7,7 @@
       FontSize="13"
       UseLayoutRounding="True"
       Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
-    <Grid Margin="16,10,16,12">
+    <Grid Margin="20">
         <Border Style="{StaticResource CardStyle}">
             <Grid>
                 <Grid.RowDefinitions>

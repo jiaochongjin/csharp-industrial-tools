@@ -9,7 +9,26 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.1.6.0", Date = "2026-12-28", Type = "功能新增", IsCurrent = true,
+            Version = "1.1.7.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "Bug 修复", Text = "修正扫描活跃 IP 时“已发现 N 台活跃设备”已计数但下方活跃设备列表始终为空的问题：改为每发现一台设备（Ping 应答或 ARP 补充探测返回 MAC）立即解析 MAC 与主机名并当场上报，列表逐台实时显示、日志同步记录，不再等整个 Ping / ARP 阶段结束后才出现；扫描结束只做核对与按 IP 排序，不清空重建列表，避免闪烁与已选设备丢失。" },
+                new ChangelogItem { Category = "界面优化", Text = "按最新项目说明调整默认主题：首次无配置时默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.7.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = false,
+            Items =
+            [
+                new ChangelogItem { Category = "功能新增", Text = "新增“自定义网段 / IP 范围”扫描：支持 CIDR（192.168.1.0/24）、起止范围（192.168.1.1-192.168.1.254）、通配（192.168.1.*）和单个 IP，最大 /16；可扫描非本机网卡所在网段（跨网段经网关路由，仅做 Ping 探测；ARP 补充探测仅对同网段有效）。" },
+                new ChangelogItem { Category = "功能优化", Text = "网卡枚举保留 DHCP 未获取地址时 Windows 分配的 169.254.x.x 自动地址，并显示地址来源（DHCP 自动获取 / 静态配置 / 未获取 DHCP）；选择 DHCP 网卡时直接扫描其自动获取到的网段，刷新网卡可重新获取 DHCP 地址。" },
+                new ChangelogItem { Category = "界面优化", Text = "按 Apple 官网高级卡片式风格重构界面：卡片圆角统一 28px、卡片间距固定 20px、采用微弱灰度差营造悬浮感，以 1 张主卡为核心、小卡环绕排布；同步输出亮色、暗色两套界面。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.6.0", Date = "2026-12-28", Type = "功能新增",
             Items =
             [
                 new ChangelogItem { Category = "功能新增", Text = "公共库 Tools.Wpf.Common 的 AboutUpdatePanel 同步更新：点击“更新内容”改为弹出窗口，窗口顶部下拉框可选择不同版本查看各版本更新内容。" },

@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Net;
 using System.Net.NetworkInformation;
 using NetScan.Core.Models;
@@ -12,6 +11,7 @@ namespace NetScan.Infrastructure.Network;
 /// 1) 高并发异步 ICMP Ping（快速发现常规在线设备）；
 /// 2) 对 Ping 无响应的地址，用独立工作线程并发调用 Windows SendARP 补充探测（发现禁 ping 设备）。
 /// ARP 是同步阻塞调用，无响应地址单次约 3~4 秒，因此单独用固定数量的专用线程并发处理，避免阻塞线程池。
+/// 每发现一台设备（Ping 应答或 ARP 返回 MAC）立即解析其 MAC/主机名，并当场上报 NewDevice，界面随即显示该行。
 /// </summary>
 public sealed class HostScanService : IHostScanService
 {
@@ -20,32 +20,32 @@ public sealed class HostScanService : IHostScanService
 
     public async Task<IReadOnlyList<ActiveDevice>> ScanAsync(
         NetworkAdapterInfo adapter,
+        ScanTargetInfo target,
         HostScanOptions options,
         IProgress<HostScanProgress>? progress,
         CancellationToken cancellationToken)
     {
-        if (adapter.UsableHostCount <= 0)
+        if (target.HostCount <= 0)
         {
-            throw new InvalidOperationException("所选网卡没有可扫描的主机地址");
+            throw new InvalidOperationException("目标范围没有可扫描的主机地址");
         }
 
-        if (adapter.UsableHostCount > MaxHostCount)
+        if (target.HostCount > MaxHostCount)
         {
             throw new InvalidOperationException(
-                $"网段过大（{adapter.UsableHostCount:N0} 个地址，仅支持不超过 /16 的网段），请选择掩码更大的网卡或缩小网段");
+                $"目标范围过大（{target.HostCount:N0} 个地址，仅支持不超过 /16 的网段），请缩小目标范围");
         }
 
         int timeoutMs = Math.Clamp(options.PingTimeoutMs, 100, 5000);
         int concurrency = Math.Clamp(options.Concurrency, 1, 512);
         int hostNameTimeoutMs = Math.Clamp(options.HostNameTimeoutMs, 100, 3000);
 
-        IPAddress[] hosts = EnumerateHosts(adapter).ToArray();
+        IPAddress[] hosts = EnumerateHosts(target).ToArray();
         int total = hosts.Length;
         bool arpEnabled = options.UseArpFallback;
         int overallTotal = arpEnabled ? total * 2 : total;
 
         var pingAlive = new bool[total];
-        var latency = new long?[total];
         var macs = new string?[total];
         var devices = new ActiveDevice?[total];
 
@@ -83,55 +83,26 @@ public sealed class HostScanService : IHostScanService
             if (alive)
             {
                 pingAlive[i] = true;
-                latency[i] = rtt;
-                Interlocked.Increment(ref activeCount);
             }
 
             int current = Interlocked.Increment(ref pingDone);
-            if (current == total)
+            if (alive)
             {
-                ReportThrottled(
-                    () => new HostScanProgress(total, overallTotal, "ICMP", total, total, Volatile.Read(ref activeCount), null),
-                    force: true);
+                // 一旦 Ping 应答立即解析该设备的 MAC/主机名并当场上报，界面发现一台显示一台（不再等整个 Ping 阶段结束）
+                ActiveDevice device = await BuildDeviceAsync(
+                    i, hosts[i], adapter, "ICMP", rtt, macs, options.ResolveHostName, hostNameTimeoutMs, token).ConfigureAwait(false);
+                devices[i] = device;
+                int active = Interlocked.Increment(ref activeCount);
+                int shown = Volatile.Read(ref pingDone);
+                progress?.Report(new HostScanProgress(shown, overallTotal, "ICMP", shown, total, active, device));
             }
             else
             {
                 ReportThrottled(
-                    () => new HostScanProgress(current, overallTotal, "ICMP", current, total, Volatile.Read(ref activeCount), null));
+                    () => new HostScanProgress(current, overallTotal, "ICMP", current, total, Volatile.Read(ref activeCount), null),
+                    force: current == total);
             }
         }).ConfigureAwait(false);
-
-        // ===== 解析 Ping 活跃设备的 MAC 与主机名（并发，边解析边上报） =====
-        List<int> pingAliveIndices = new();
-        for (int i = 0; i < total; i++)
-        {
-            if (pingAlive[i])
-            {
-                pingAliveIndices.Add(i);
-            }
-        }
-
-        int pingAliveCount = pingAliveIndices.Count;
-        if (pingAliveCount > 0)
-        {
-            ReportThrottled(
-                () => new HostScanProgress(total, overallTotal, "RESOLVE", pingAliveCount, pingAliveCount, pingAliveCount, null),
-                force: true);
-
-            var resolveOptions = new ParallelOptions
-            {
-                MaxDegreeOfParallelism = Math.Min(concurrency, 256),
-                CancellationToken = cancellationToken
-            };
-
-            await Parallel.ForEachAsync(pingAliveIndices, resolveOptions, async (i, token) =>
-            {
-                ActiveDevice device = await BuildDeviceAsync(
-                    i, hosts[i], adapter, "ICMP", latency[i], macs, options.ResolveHostName, hostNameTimeoutMs, token).ConfigureAwait(false);
-                devices[i] = device;
-                progress?.Report(new HostScanProgress(total, overallTotal, "RESOLVE", pingAliveCount, pingAliveCount, pingAliveCount, device));
-            }).ConfigureAwait(false);
-        }
 
         // ===== 阶段 2：ARP 补充探测（仅处理 Ping 无响应的地址） =====
         if (arpEnabled)
@@ -139,7 +110,8 @@ public sealed class HostScanService : IHostScanService
             List<int> arpTargets = new();
             for (int i = 0; i < total; i++)
             {
-                if (!pingAlive[i])
+                // ARP 只能解析本机网卡同网段（同一广播域）的地址；跨网段自定义目标只做 Ping 探测
+                if (!pingAlive[i] && IsOnLink(adapter, hosts[i]))
                 {
                     arpTargets.Add(i);
                 }
@@ -155,7 +127,6 @@ public sealed class HostScanService : IHostScanService
                     () => new HostScanProgress(arpOverallBase, overallTotal, "ARP", 0, arpTargetCount, Volatile.Read(ref activeCount), null),
                     force: true);
 
-                var arpAliveIndices = new ConcurrentBag<int>();
                 int arpProcessed = 0;
                 int cursor = -1;
                 int workerCount = Math.Min(arpTargetCount, Math.Min(MaxArpWorkers, Math.Max(32, concurrency * 2)));
@@ -180,9 +151,15 @@ public sealed class HostScanService : IHostScanService
                                 string? resolvedMac = ArpHelper.ResolveMac(hosts[index]);
                                 if (!string.IsNullOrEmpty(resolvedMac))
                                 {
+                                    // 禁 ping 设备一旦 ARP 返回 MAC 即当场上报（专用线程内同步解析主机名，超时自动跳过）
                                     macs[index] = resolvedMac;
-                                    arpAliveIndices.Add(index);
-                                    Interlocked.Increment(ref activeCount);
+                                    ActiveDevice device = BuildDeviceAsync(
+                                        index, hosts[index], adapter, "ARP", null, macs, options.ResolveHostName, hostNameTimeoutMs, cancellationToken)
+                                        .GetAwaiter().GetResult();
+                                    devices[index] = device;
+                                    int active = Interlocked.Increment(ref activeCount);
+                                    int shown = Volatile.Read(ref arpProcessed);
+                                    progress?.Report(new HostScanProgress(arpOverallBase + shown, overallTotal, "ARP", shown, arpTargetCount, active, device));
                                 }
 
                                 int processed = Interlocked.Increment(ref arpProcessed);
@@ -205,29 +182,6 @@ public sealed class HostScanService : IHostScanService
                 }
 
                 await Task.WhenAll(workers).ConfigureAwait(false);
-
-                // 对 ARP 新发现的禁 ping 设备解析主机名并上报
-                if (!arpAliveIndices.IsEmpty)
-                {
-                    int arpAliveCount = arpAliveIndices.Count;
-                    ReportThrottled(
-                        () => new HostScanProgress(overallTotal, overallTotal, "RESOLVE", arpAliveCount, arpAliveCount, Volatile.Read(ref activeCount), null),
-                        force: true);
-
-                    var resolveOptions = new ParallelOptions
-                    {
-                        MaxDegreeOfParallelism = Math.Min(concurrency, 128),
-                        CancellationToken = cancellationToken
-                    };
-
-                    await Parallel.ForEachAsync(arpAliveIndices, resolveOptions, async (i, token) =>
-                    {
-                        ActiveDevice device = await BuildDeviceAsync(
-                            i, hosts[i], adapter, "ARP", null, macs, options.ResolveHostName, hostNameTimeoutMs, token).ConfigureAwait(false);
-                        devices[i] = device;
-                        progress?.Report(new HostScanProgress(overallTotal, overallTotal, "RESOLVE", arpAliveCount, arpAliveCount, Volatile.Read(ref activeCount), device));
-                    }).ConfigureAwait(false);
-                }
             }
         }
 
@@ -252,9 +206,10 @@ public sealed class HostScanService : IHostScanService
         CancellationToken cancellationToken)
     {
         bool isLocal = ip.Equals(adapter.IPv4Address);
+        bool isOnLink = IsOnLink(adapter, ip);
 
         string? mac = macs[index];
-        if (string.IsNullOrEmpty(mac))
+        if (string.IsNullOrEmpty(mac) && isOnLink)
         {
             mac = await ArpHelper.ResolveMacAsync(ip, cancellationToken).ConfigureAwait(false);
             if (!string.IsNullOrEmpty(mac))
@@ -313,14 +268,16 @@ public sealed class HostScanService : IHostScanService
         return (false, null);
     }
 
-    private static IEnumerable<IPAddress> EnumerateHosts(NetworkAdapterInfo adapter)
+    private static bool IsOnLink(NetworkAdapterInfo adapter, IPAddress ip)
     {
-        uint start = adapter.PrefixLength >= 31
-            ? adapter.NetworkAddressValue
-            : adapter.NetworkAddressValue + 1;
-        uint end = adapter.PrefixLength >= 31
-            ? adapter.BroadcastAddressValue
-            : adapter.BroadcastAddressValue - 1;
+        uint mask = SubnetCalculator.ToUInt32(adapter.SubnetMask);
+        return (SubnetCalculator.ToUInt32(ip) & mask) == adapter.NetworkAddressValue;
+    }
+
+    private static IEnumerable<IPAddress> EnumerateHosts(ScanTargetInfo target)
+    {
+        uint start = target.StartValue;
+        uint end = target.EndValue;
 
         for (uint value = start; ; value++)
         {

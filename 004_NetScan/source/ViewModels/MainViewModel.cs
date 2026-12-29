@@ -60,6 +60,13 @@ public sealed partial class MainViewModel : ObservableObject
         ThemeOptions = new[] { new ThemeOption("深色", AppThemeMode.Dark), new ThemeOption("浅色", AppThemeMode.Light), new ThemeOption("跟随系统", AppThemeMode.System) };
         _selectedThemeOption = ThemeOptions.FirstOrDefault(t => t.Mode == _themeService.CurrentMode) ?? ThemeOptions[0];
 
+        ScanModes = new[]
+        {
+            new ScanModeOption("本机网卡网段", HostScanMode.AdapterSubnet, "扫描所选网卡 IPv4 地址所在网段（DHCP 自动获取同样适用）"),
+            new ScanModeOption("自定义网段 / IP 范围", HostScanMode.CustomRange, "扫描任意候选网段：如 192.168.1.0/24、192.168.1.1-192.168.1.254、192.168.1.* 或单个 IP")
+        };
+        _selectedScanMode = ScanModes[0];
+
         PortProtocols = new[]
         {
             new PortProtocolOption("TCP 连接探测", "TCP", PortScanProtocol.Tcp),
@@ -120,7 +127,7 @@ public sealed partial class MainViewModel : ObservableObject
     public string VersionText { get; } = ReadAppVersion();
 
     /// <summary>当前版本的发布日期（版本升级时同步修改）。</summary>
-    public string VersionDateText { get; } = "2026-12-28";
+    public string VersionDateText { get; } = "2026-12-29";
 
     /// <summary>带前缀的版本号，如 v1.1.4.0。</summary>
     public string VersionDisplayText => $"v{VersionText}";
@@ -146,6 +153,23 @@ public sealed partial class MainViewModel : ObservableObject
     public RangeObservableCollection<LogEntry> VisibleLogs { get; } = new();
 
     // ===== 网卡与活跃 IP 扫描 =====
+
+    public IReadOnlyList<ScanModeOption> ScanModes { get; }
+
+    [ObservableProperty]
+    private ScanModeOption _selectedScanMode;
+
+    [ObservableProperty]
+    private string _customTargetText = "192.168.1.0/24";
+
+    [ObservableProperty]
+    private string _targetPreviewText = "—";
+
+    [ObservableProperty]
+    private string _targetRelationText = string.Empty;
+
+    [ObservableProperty]
+    private bool _targetRelationIsWarning;
 
     [ObservableProperty]
     private NetworkAdapterInfo? _selectedAdapter;
@@ -269,6 +293,8 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool CanEditAdapter => !IsHostScanning;
 
+    public bool IsCustomScanMode => SelectedScanMode?.Mode == HostScanMode.CustomRange;
+
     public bool CanEditPortSettings => !IsPortScanning;
 
     public bool IsUdpProtocol => SelectedPortProtocol?.Protocol == PortScanProtocol.Udp;
@@ -325,10 +351,14 @@ public sealed partial class MainViewModel : ObservableObject
             }
             else
             {
-                AppendLog(AppLogLevel.Info, $"已加载 {Adapters.Count} 个网络适配器，当前选择：{selected.DisplayText}（可用主机 {selected.UsableHostCount:N0} 个）");
+                AppendLog(AppLogLevel.Info, $"已加载 {Adapters.Count} 个网络适配器，当前选择：{selected.DisplayText}（{selected.AddressModeText}，可用主机 {selected.UsableHostCount:N0} 个）");
+                if (selected.IsApipa)
+                {
+                    AppendLog(AppLogLevel.Warn, "所选网卡为 169.254 自动专用地址（未从 DHCP 获取到 IPv4 地址）：可扫描本链路 169.254 设备，或切换到“自定义网段 / IP 范围”探测候选网段");
+                }
                 if (selected.UsableHostCount > 65534)
                 {
-                    AppendLog(AppLogLevel.Warn, $"所选网段可用主机数为 {selected.UsableHostCount:N0}，超过 65534 上限，请选择掩码更大的网卡");
+                    AppendLog(AppLogLevel.Warn, $"所选网段可用主机数为 {selected.UsableHostCount:N0}，超过 65534 上限，请选择掩码更大的网卡或改用自定义范围");
                 }
             }
         }
@@ -338,6 +368,7 @@ public sealed partial class MainViewModel : ObservableObject
             AppendLog(AppLogLevel.Error, "枚举网络适配器失败：" + ex.Message);
         }
 
+        UpdateTargetPreview();
         UpdateCommandStates();
         UpdateStatusSummary();
     }
@@ -349,23 +380,152 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
+        ResetHostScanResults();
+        HostScanStatusText = value is null
+            ? "就绪：未选择网卡"
+            : $"就绪：{value.RangeText}（可用主机 {value.UsableHostCount:N0} 个，{value.AddressModeText}），点击“开始扫描活跃 IP”";
+
+        if (value is not null)
+        {
+            AppendLog(AppLogLevel.Debug, $"网卡切换为：{value.DisplayText}，{value.AddressModeText}，可用范围 {value.RangeText}，共 {value.UsableHostCount:N0} 个地址");
+        }
+
+        UpdateTargetPreview();
+        UpdateCommandStates();
+        UpdateStatusSummary();
+    }
+
+    partial void OnSelectedScanModeChanged(ScanModeOption value)
+    {
+        OnPropertyChanged(nameof(IsCustomScanMode));
+        if (!IsHostScanning)
+        {
+            ResetHostScanResults();
+            UpdateHostScanReadyStatus();
+        }
+
+        UpdateTargetPreview();
+    }
+
+    partial void OnCustomTargetTextChanged(string value)
+    {
+        if (IsHostScanning)
+        {
+            return;
+        }
+
+        ResetHostScanResults();
+        UpdateHostScanReadyStatus();
+        UpdateTargetPreview();
+    }
+
+    private void ResetHostScanResults()
+    {
         ActiveDevices.Clear();
         SelectedDevice = null;
         OpenPorts.Clear();
         PortEmptyHint = DefaultPortEmptyHint;
         HostScanProgress = 0;
         HostScanProgressText = string.Empty;
-        HostScanStatusText = value is null
-            ? "就绪：未选择网卡"
-            : $"就绪：{value.RangeText}（可用主机 {value.UsableHostCount:N0} 个），点击“开始扫描活跃 IP”";
+    }
 
-        if (value is not null)
+    private void UpdateHostScanReadyStatus()
+    {
+        if (SelectedAdapter is null)
         {
-            AppendLog(AppLogLevel.Debug, $"网卡切换为：{value.DisplayText}，可用范围 {value.RangeText}，共 {value.UsableHostCount:N0} 个地址");
+            HostScanStatusText = "就绪：未选择网卡";
+            return;
         }
 
-        UpdateCommandStates();
-        UpdateStatusSummary();
+        if (TryBuildCurrentTarget(out ScanTargetInfo? target, out string error) && target is not null)
+        {
+            HostScanStatusText = $"就绪：{target.DisplayName} {target.RangeText}（共 {target.HostCount:N0} 个地址），点击“开始扫描活跃 IP”";
+        }
+        else
+        {
+            HostScanStatusText = "目标范围待修正：" + error;
+        }
+    }
+
+    private bool TryBuildCurrentTarget(out ScanTargetInfo? target, out string error)
+    {
+        target = null;
+        error = string.Empty;
+        NetworkAdapterInfo? adapter = SelectedAdapter;
+        if (adapter is null)
+        {
+            error = "未检测到可用的 IPv4 网络适配器";
+            return false;
+        }
+
+        if (IsCustomScanMode)
+        {
+            return ScanTargetParser.TryParse(CustomTargetText, out target, out error);
+        }
+
+        target = ScanTargetInfo.FromAdapter(adapter);
+        if (target.HostCount <= 0)
+        {
+            error = "所选网卡没有可扫描的主机地址";
+            return false;
+        }
+
+        return true;
+    }
+
+    private void UpdateTargetPreview()
+    {
+        NetworkAdapterInfo? adapter = SelectedAdapter;
+        if (adapter is null)
+        {
+            TargetPreviewText = "—";
+            TargetRelationText = "未检测到可用的 IPv4 网络适配器";
+            TargetRelationIsWarning = true;
+            return;
+        }
+
+        if (!IsCustomScanMode)
+        {
+            ScanTargetInfo adapterTarget = ScanTargetInfo.FromAdapter(adapter);
+            TargetPreviewText = adapterTarget.SummaryText;
+            TargetRelationText = adapter.IsApipa
+                ? "本机网卡网段 · 169.254 自动地址（未获取 DHCP）；同链路自动地址设备可被扫到，其它网段请用自定义范围并保证路由可达"
+                : $"本机网卡网段 · {adapter.AddressModeText}（{adapter.IPv4Text}/{adapter.PrefixLength}）";
+            TargetRelationIsWarning = adapter.IsApipa || adapterTarget.HostCount > ScanTargetParser.MaxHostCount;
+            return;
+        }
+
+        if (!ScanTargetParser.TryParse(CustomTargetText, out ScanTargetInfo? target, out string error) || target is null)
+        {
+            TargetPreviewText = "—";
+            TargetRelationText = "目标格式错误：" + error;
+            TargetRelationIsWarning = true;
+            return;
+        }
+
+        TargetPreviewText = target.SummaryText;
+        if (IsRangeInsideAdapterSubnet(target, adapter))
+        {
+            TargetRelationText = $"与所选网卡同网段（{adapter.AddressModeText}），可使用 Ping + ARP 探测";
+            TargetRelationIsWarning = false;
+        }
+        else if (adapter.Gateway is not null)
+        {
+            TargetRelationText = "跨网段目标：经本机网关/路由探测，仅执行 Ping（ARP 不适用），需网关能路由到目标网段";
+            TargetRelationIsWarning = true;
+        }
+        else
+        {
+            TargetRelationText = "与所选网卡不同网段且本机无网关：通常无法到达；直连设备请把网卡改到目标网段，或连接能分配该网段的 DHCP";
+            TargetRelationIsWarning = true;
+        }
+    }
+
+    private static bool IsRangeInsideAdapterSubnet(ScanTargetInfo target, NetworkAdapterInfo adapter)
+    {
+        uint mask = SubnetCalculator.ToUInt32(adapter.SubnetMask);
+        return (target.StartValue & mask) == adapter.NetworkAddressValue
+            && (target.EndValue & mask) == adapter.NetworkAddressValue;
     }
 
     // ===== 活跃 IP 扫描 =====
@@ -378,6 +538,16 @@ public sealed partial class MainViewModel : ObservableObject
         {
             return;
         }
+
+        if (!TryBuildCurrentTarget(out ScanTargetInfo? target, out string targetError) || target is null)
+        {
+            HostScanStatusText = "扫描目标错误：" + targetError;
+            AppendLog(AppLogLevel.Error, "活跃 IP 扫描目标错误：" + targetError);
+            return;
+        }
+
+        bool rangeOnLink = IsRangeInsideAdapterSubnet(target, adapter);
+        bool hasGateway = adapter.Gateway is not null;
 
         if (!TryReadInt(PingTimeoutText, 100, 5000, "Ping 超时", out int timeoutMs, out string? timeoutError))
         {
@@ -404,15 +574,30 @@ public sealed partial class MainViewModel : ObservableObject
         OpenPorts.Clear();
         PortEmptyHint = DefaultPortEmptyHint;
         HostScanProgress = 0;
-        HostScanProgressText = $"0 / {adapter.UsableHostCount:N0}";
-        HostScanStatusText = $"正在扫描 {adapter.RangeText}（共 {adapter.UsableHostCount:N0} 个地址）...";
+        HostScanProgressText = $"0 / {target.HostCount:N0}";
+        HostScanStatusText = $"正在扫描 {target.DisplayName} {target.RangeText}（共 {target.HostCount:N0} 个地址）...";
 
         AppendLog(AppLogLevel.Info,
-            $"开始扫描活跃 IP：{adapter.DisplayText}，范围 {adapter.RangeText}，共 {adapter.UsableHostCount:N0} 个地址，Ping 超时 {timeoutMs} ms，并发 {concurrency}，ARP 补充探测={(UseArpFallback ? "开" : "关")}，解析主机名={(ResolveHostName ? "开" : "关")}");
-        if (UseArpFallback && adapter.UsableHostCount > 1024)
+            $"开始扫描活跃 IP：{target.DisplayName} {target.RangeText}，共 {target.HostCount:N0} 个地址；所选网卡 {adapter.DisplayText}（{adapter.AddressModeText}）；Ping 超时 {timeoutMs} ms，并发 {concurrency}，ARP 补充探测={(UseArpFallback ? "开" : "关")}，解析主机名={(ResolveHostName ? "开" : "关")}");
+        if (UseArpFallback && target.HostCount > 1024)
         {
             AppendLog(AppLogLevel.Warn,
-                $"当前网段共 {adapter.UsableHostCount:N0} 个地址，ARP 补充探测对每个 Ping 无响应地址约需 3~4 秒（已并发处理），耗时较长；如只需快速发现常规在线设备，可关闭“ARP 补充探测”");
+                $"当前目标共 {target.HostCount:N0} 个地址，ARP 补充探测对每个 Ping 无响应地址约需 3~4 秒（已并发处理），耗时较长；如只需快速发现常规在线设备，可关闭“ARP 补充探测”");
+        }
+        if (UseArpFallback && !rangeOnLink)
+        {
+            AppendLog(AppLogLevel.Warn,
+                "目标范围与所选网卡不在同一网段：ARP 补充探测只对同网段地址生效，跨网段地址仅执行 Ping 探测，需要网关/路由可达目标网段");
+        }
+        if (adapter.IsApipa)
+        {
+            AppendLog(AppLogLevel.Warn,
+                "所选网卡为 169.254 自动地址（未从 DHCP 获取 IPv4 地址）：只能扫描本链路 169.254 地址；如对方为静态私网 IP，请改用“自定义网段 / IP 范围”输入候选网段并确认路由可达，或让本机网卡加入目标网段");
+        }
+        if (target.IsCustom && !rangeOnLink && !hasGateway)
+        {
+            AppendLog(AppLogLevel.Warn,
+                "当前网卡未配置网关，跨网段目标通常无法到达；直连设备请把本机网卡改到目标网段，或连接可分配该网段的 DHCP");
         }
 
         var progress = new Progress<HostScanProgress>(p =>
@@ -427,7 +612,6 @@ public sealed partial class MainViewModel : ObservableObject
             HostScanStatusText = p.Phase switch
             {
                 "ARP" => $"正在 ARP 补充探测：已处理 {p.PhaseScanned:N0} / {p.PhaseTotal:N0} 个 Ping 无响应地址，发现 {p.ActiveCount} 台活跃设备",
-                "RESOLVE" => $"正在解析主机名与 MAC：已发现 {p.ActiveCount} 台活跃设备，请稍候...",
                 "DONE" => $"扫描完成：发现 {p.ActiveCount} 台活跃设备",
                 _ => $"正在 Ping 探测：已处理 {p.PhaseScanned:N0} / {p.PhaseTotal:N0} 个地址，发现 {p.ActiveCount} 台活跃设备"
             };
@@ -435,7 +619,11 @@ public sealed partial class MainViewModel : ObservableObject
             if (p.NewDevice is not null && IsHostScanning
                 && !ActiveDevices.Any(d => d.IPAddress == p.NewDevice.IPAddress))
             {
-                ActiveDevices.Add(p.NewDevice);
+                // 发现一台立即加入列表：扫描中即可看到设备逐台出现，无需等扫描结束
+                ActiveDevice device = p.NewDevice;
+                ActiveDevices.Add(device);
+                AppendLog(AppLogLevel.Info,
+                    $"  发现设备 {device.IPAddress} · MAC {device.MacText} · 主机名 {device.HostNameText} · {device.LatencyText} · {device.DetectionMethod}{(device.IsLocal ? " · 本机" : string.Empty)}");
             }
         });
 
@@ -450,21 +638,18 @@ public sealed partial class MainViewModel : ObservableObject
                 ResolveHostName = ResolveHostName
             };
 
-            IReadOnlyList<ActiveDevice> results = await _hostScanService.ScanAsync(adapter, options, progress, cts.Token);
+            IReadOnlyList<ActiveDevice> results = await _hostScanService.ScanAsync(adapter, target, options, progress, cts.Token);
             if (generation != _hostScanGeneration)
             {
                 return;
             }
 
             stopwatch.Stop();
-            ActiveDevices.Clear();
-            foreach (ActiveDevice device in results)
-            {
-                ActiveDevices.Add(device);
-            }
+            // 扫描过程中设备已逐台加入列表，这里只做核对补齐与按 IP 排序，不清空重建，避免列表闪烁与已选设备丢失
+            SyncActiveDevices(results);
 
             HostScanProgress = 100;
-            HostScanProgressText = $"{adapter.UsableHostCount:N0} / {adapter.UsableHostCount:N0}";
+            HostScanProgressText = $"{target.HostCount:N0} / {target.HostCount:N0}";
 
             if (results.Count == 0)
             {
@@ -475,13 +660,10 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 HostScanStatusText = $"扫描完成：发现 {results.Count} 台活跃设备（用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒），请选择设备后扫描端口";
                 AppendLog(AppLogLevel.Info, $"活跃 IP 扫描完成：发现 {results.Count} 台活跃设备，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒");
-                foreach (ActiveDevice device in results)
+                if (SelectedDevice is null || !ActiveDevices.Contains(SelectedDevice))
                 {
-                    AppendLog(AppLogLevel.Info,
-                        $"  发现设备 {device.IPAddress} · MAC {device.MacText} · 主机名 {device.HostNameText} · {device.LatencyText} · {device.DetectionMethod}{(device.IsLocal ? " · 本机" : string.Empty)}");
+                    SelectedDevice = ActiveDevices.FirstOrDefault(d => !d.IsLocal) ?? ActiveDevices.FirstOrDefault();
                 }
-
-                SelectedDevice = ActiveDevices.FirstOrDefault(d => !d.IsLocal) ?? ActiveDevices[0];
             }
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
@@ -514,6 +696,44 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     private bool CanStartHostScan() => !IsHostScanning && SelectedAdapter is not null;
+
+    /// <summary>
+    /// 扫描结束后把列表与最终结果（按 IP 升序）核对一致：移除多余项、补齐遗漏项，并通过 Move 排序，不整体清空重建。
+    /// </summary>
+    private void SyncActiveDevices(IReadOnlyList<ActiveDevice> results)
+    {
+        var resultIps = new HashSet<string>(results.Select(d => d.IPAddress));
+        for (int i = ActiveDevices.Count - 1; i >= 0; i--)
+        {
+            if (!resultIps.Contains(ActiveDevices[i].IPAddress))
+            {
+                ActiveDevices.RemoveAt(i);
+            }
+        }
+
+        for (int targetIndex = 0; targetIndex < results.Count; targetIndex++)
+        {
+            string ip = results[targetIndex].IPAddress;
+            int existingIndex = -1;
+            for (int j = targetIndex; j < ActiveDevices.Count; j++)
+            {
+                if (ActiveDevices[j].IPAddress == ip)
+                {
+                    existingIndex = j;
+                    break;
+                }
+            }
+
+            if (existingIndex < 0)
+            {
+                ActiveDevices.Insert(targetIndex, results[targetIndex]);
+            }
+            else if (existingIndex != targetIndex)
+            {
+                ActiveDevices.Move(existingIndex, targetIndex);
+            }
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(CanCancelHostScan))]
     private void CancelHostScan()

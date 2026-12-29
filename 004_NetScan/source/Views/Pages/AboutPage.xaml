@@ -11,7 +11,7 @@
       VerticalAlignment="Stretch"
       UseLayoutRounding="True"
       Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
-    <Grid Margin="16,10,16,12">
+    <Grid Margin="20">
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
                   VerticalAlignment="Stretch"
@@ -95,7 +95,7 @@
 
             <!-- ===== 应用更新（公共控件 Tools.Wpf.Common，各软件共用） ===== -->
             <upd:AboutUpdatePanel x:Name="UpdatePanel"
-                                  Margin="0,10,0,0"
+                                  Margin="0,20,0,0"
                                   AppName="NetScan"
                                   DisplayName="局域网扫描工具"
                                   TagPrefix="NetScan"
@@ -104,7 +104,7 @@
 
 
             <!-- ===== 功能说明 ===== -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,10,0,0" VerticalAlignment="Top">
+            <Border Style="{StaticResource CardStyle}" Margin="0,20,0,0" VerticalAlignment="Top">
                 <StackPanel>
                     <TextBlock Text="功能说明"
                                Foreground="{DynamicResource Brush.Text}"
@@ -114,7 +114,9 @@
                     <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Sub}" LineHeight="22">
                         <Run Text="本软件仅用于已获授权的本地网络巡检：TCP 端口扫描采用连接探测（connect scan），UDP 端口扫描仅发送空数据报，不发送任何应用层数据，不进行漏洞利用或弱口令尝试。" />
                         <LineBreak />
-                        <Run Text="ICMP 被防火墙拦截的设备可能漏报，可勾选“ARP 补充探测”（仅对本网段有效）；扫描范围为所选网卡 IPv4 子网的可用主机地址，最大支持 /16（65534 个地址）。" />
+                        <Run Text="ICMP 被防火墙拦截的设备可能漏报，可勾选“ARP 补充探测”（仅对本机网卡同网段有效）；扫描范围支持本机网卡 IPv4 子网（含 DHCP 自动获取）或自定义目标网段 / IP 范围，最大支持 /16（65534 个地址）。" />
+                        <LineBreak />
+                        <Run Text="本机网卡为 DHCP 自动获取时：自动扫描获取到的网段；DHCP 获取失败显示 169.254 自动地址；对方为其它网段静态 IP 时，请切换“自定义网段 / IP 范围”并确保网关路由可达。" />
                         <LineBreak />
                         <Run Text="检查更新匿名访问公开仓库的 GitHub Releases 接口即可，无需令牌。" />
                     </TextBlock>

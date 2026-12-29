@@ -16,6 +16,12 @@ public sealed class NetworkAdapterInfo
 
     public bool IsVirtual { get; init; }
 
+    /// <summary>是否为 169.254.0.0/16 自动专用地址（DHCP 未获取到地址时 Windows 自动分配）。</summary>
+    public bool IsApipa { get; init; }
+
+    /// <summary>该 IPv4 地址是否由 DHCP 自动获取。</summary>
+    public bool IsDhcpEnabled { get; init; }
+
     public IPAddress IPv4Address { get; init; } = IPAddress.None;
 
     public IPAddress SubnetMask { get; init; } = IPAddress.Any;
@@ -32,7 +38,18 @@ public sealed class NetworkAdapterInfo
 
     public long UsableHostCount { get; init; }
 
-    public string DisplayText => $"{(IsVirtual ? "[虚拟] " : string.Empty)}{Name} · {IPv4Address}/{PrefixLength}";
+    public string DisplayText
+    {
+        get
+        {
+            string prefix = IsApipa ? "[未获取 DHCP]" : IsVirtual ? "[虚拟]" : string.Empty;
+            return $"{(prefix.Length > 0 ? prefix + " " : string.Empty)}{Name} · {IPv4Address}/{PrefixLength}";
+        }
+    }
+
+    public string AddressModeText => IsApipa
+        ? "169.254 自动地址（未获取 DHCP）"
+        : IsDhcpEnabled ? "DHCP 自动获取" : "静态配置";
 
     public string IPv4Text => IPv4Address.ToString();
 
@@ -47,5 +64,5 @@ public sealed class NetworkAdapterInfo
     public string HostCountText => $"{UsableHostCount:N0} 个";
 
     public string SummaryText =>
-        $"IP {IPv4Text} · 掩码 {SubnetMask}（/{PrefixLength}） · 网关 {GatewayText} · MAC {MacText}";
+        $"IP {IPv4Text} · 掩码 {SubnetMask}（/{PrefixLength}） · 地址来源 {AddressModeText} · 网关 {GatewayText} · MAC {MacText}";
 }

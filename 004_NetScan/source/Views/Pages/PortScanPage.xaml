@@ -7,7 +7,7 @@
       FontSize="13"
       UseLayoutRounding="True"
       Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
-    <Grid Margin="16,10,16,12">
+    <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -15,7 +15,7 @@
         </Grid.RowDefinitions>
 
         <!-- 扫描目标 -->
-        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="0,0,0,20">
             <StackPanel>
                 <Grid>
                     <StackPanel>
@@ -49,7 +49,7 @@
         </Border>
 
         <!-- 扫描设置 -->
-        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,0,0,20">
             <StackPanel>
                 <TextBlock Text="端口扫描设置（TCP connect / UDP 探测）" Style="{StaticResource SectionTitleStyle}" />
 

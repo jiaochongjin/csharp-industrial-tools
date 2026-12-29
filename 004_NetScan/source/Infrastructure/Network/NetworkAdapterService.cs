@@ -58,11 +58,19 @@ public sealed class NetworkAdapterService : INetworkAdapterService
                     continue;
                 }
 
-                // 忽略 169.254.0.0/16 自动专用地址（APIPA），避免把未获取到 DHCP 的地址当作可扫描网段
+                // 169.254.0.0/16 是 DHCP 未获取到地址时 Windows 自动分配的 APIPA 地址：
+                // 保留该适配器，便于在“自动获取但没拿到 DHCP”时扫描本链路，并在界面标明地址来源。
                 byte[] addressBytes = unicast.Address.GetAddressBytes();
-                if (addressBytes[0] == 169 && addressBytes[1] == 254)
+                bool isApipa = addressBytes[0] == 169 && addressBytes[1] == 254;
+
+                bool isDhcpEnabled = false;
+                try
                 {
-                    continue;
+                    isDhcpEnabled = properties.GetIPv4Properties()?.IsDhcpEnabled ?? false;
+                }
+                catch
+                {
+                    // 个别网卡不提供 IPv4 属性，按未知/静态处理
                 }
 
                 IPAddress? mask = unicast.IPv4Mask;
@@ -88,6 +96,8 @@ public sealed class NetworkAdapterService : INetworkAdapterService
                     Description = nic.Description,
                     InterfaceType = nic.NetworkInterfaceType,
                     IsVirtual = isVirtual,
+                    IsApipa = isApipa,
+                    IsDhcpEnabled = isDhcpEnabled,
                     IPv4Address = unicast.Address,
                     SubnetMask = mask,
                     PrefixLength = prefixLength,
@@ -105,6 +115,7 @@ public sealed class NetworkAdapterService : INetworkAdapterService
         return result
             .OrderByDescending(a => a.Gateway is not null)
             .ThenBy(a => a.IsVirtual)
+            .ThenBy(a => a.IsApipa)
             .ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(a => a.IPv4Address.ToString(), StringComparer.Ordinal)
             .ToList();

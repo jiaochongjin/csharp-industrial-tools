@@ -81,6 +81,13 @@ public static class SubnetCalculator
         return true;
     }
 
+    public static IPAddress GetMaskFromPrefix(int prefixLength)
+    {
+        prefixLength = Math.Clamp(prefixLength, 0, 32);
+        uint mask = prefixLength == 0 ? 0u : uint.MaxValue << (32 - prefixLength);
+        return FromUInt32(mask);
+    }
+
     public static uint ToUInt32(IPAddress address)
     {
         byte[] bytes = address.GetAddressBytes();

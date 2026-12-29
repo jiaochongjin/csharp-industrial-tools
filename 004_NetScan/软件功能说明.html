@@ -44,7 +44,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>NetScan 局域网扫描工具</h1>
-  <div class="sub">版本 v1.1.6.0 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
+  <div class="sub">版本 v1.1.7.1 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
   <div><span class="tag">网卡选择</span><span class="tag">活跃 IP 扫描</span><span class="tag">ICMP + ARP 双阶段</span><span class="tag">TCP / UDP 端口扫描</span><span class="tag">日志分级与筛选</span><span class="tag">日志落盘与目录设置</span><span class="tag">侧边栏搜索</span><span class="tag">深色 / 浅色 / 跟随系统</span><span class="tag">关于页与联网更新</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -54,7 +54,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>NetScan.exe</code></td><td>主程序（自包含单文件，约 75 MB，免安装、无需预装 .NET 运行时）；运行时在软件目录写入 <code>NetScan-yyyyMMdd.log</code> 日志</td></tr>
-    <tr><td><code>NetScan-src-v1.1.6.0.zip</code></td><td>源码分发包（单层根 <code>NetScan-源码分发包/</code>，含 <code>source\</code>、<code>000_Shared</code>、README、本说明；不含 bin / obj / 日志 / 可执行产物）</td></tr>
+    <tr><td><code>NetScan-src-v1.1.7.1.zip</code></td><td>源码分发包（单层根 <code>NetScan-源码分发包/</code>，含 <code>source\</code>、<code>000_Shared</code>、README、本说明；不含 bin / obj / 日志 / 可执行产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择（深色 / 浅色 / 跟随系统）、自定义日志目录、日志筛选条件（等级多选 / 关键字）</td></tr>
 <tr><td><code>config\update-options.json</code></td><td>应用更新选项（自动检查 / 自动下载更新 / 显示更新通知，默认全部开启），由公共库 <code>Tools.Wpf.Common</code> 的 <code>UpdateOptionsStore</code> 读写，首次保存时生成</td></tr>
@@ -65,17 +65,17 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <h2>二、主要功能</h2>
 <div class="grid">
   <div class="card"><h3>网卡识别与网段计算</h3><ul>
-    <li>枚举本机已启用、非回环的 IPv4 网卡，过滤 169.254 自动专用地址</li>
+    <li>枚举本机已启用、非回环的 IPv4 网卡，显示地址来源（DHCP 自动获取 / 静态配置 / 未获取 DHCP 的 169.254 自动地址）</li>
     <li>自动计算网络地址、广播地址、子网掩码、可用主机范围与主机数量</li>
     <li>默认优先选择带网关的物理网卡；支持“刷新网卡”，切换网卡自动清空旧结果</li>
-    <li>信息条展示 IPv4、掩码、网关、MAC、可用主机范围与主机数量</li>
+    <li>“本机网络”卡片展示 IP、掩码、网关、MAC、可用范围与主机数量；DHCP 获取失败时保留 169.254 自动地址并给出提示</li>
   </ul></div>
   <div class="card"><h3>活跃 IP 扫描（两阶段并发）</h3><ul>
     <li>阶段一：高并发异步 ICMP Ping（默认超时 300 ms、并发 128）快速发现在线设备</li>
     <li>阶段二：仅对 Ping 无响应地址，用独立工作线程并发执行 Windows <code>SendARP</code>（最多 256 个线程），可发现禁 ping 设备且不阻塞线程池</li>
     <li>对活跃设备反向解析主机名（超时 500 ms）并获取 MAC、延迟、探测方式（ICMP / ARP）、是否本机</li>
-    <li>实时进度条与阶段状态：Ping 探测 → 解析主机名/MAC → ARP 补充探测 → 解析新设备；支持随时停止</li>
-    <li>扫描范围为所选网卡 IPv4 子网可用主机，最大支持 /16（65,534 个地址）；大网段开启 ARP 时日志给出耗时提示</li>
+    <li>实时进度条与阶段状态：Ping 探测（每收到应答立即解析 MAC / 主机名并当场上报）→ ARP 补充探测（每解析到 MAC 立即上报）；发现一台列表即显示一台，支持随时停止</li>
+    <li>扫描范围支持“本机网卡网段”（DHCP 自动获取同样适用）和“自定义网段 / IP 范围”（CIDR、起止范围、通配、单个 IP），最大支持 /16（65,534 个地址）；自定义跨网段目标经网关路由仅执行 Ping，ARP 仅对同网段有效</li>
   </ul></div>
   <div class="card"><h3>活跃设备列表</h3><ul>
     <li>扫描过程中边发现边显示，完成后按 IP 排序</li>
@@ -104,7 +104,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="card"><h3>界面 / 主题 / 图标</h3><ul>
     <li>WPF-UI：FluentWindow + 左侧 NavigationView 侧边栏，导航顺序“设备发现 → 端口扫描 → 运行日志 → 关于”</li>
     <li>侧边栏顶部“搜索页面”搜索框（放大镜图标 + 清空按钮，侧边栏收起时自动隐藏）：按页面名称或关键词（如 ping、tcp、日志、版本）过滤左侧导航项，未匹配的导航项隐藏，命中的文字高亮；无匹配时显示“没有匹配的页面”，回车进入第一个匹配页，Esc 清空；搜索框不写死过小高度（MinHeight 34、内容垂直居中），占位文字与输入内容完整显示不被裁切</li>
-    <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，即时生效并持久化；<b>首次启动默认深色</b>（无配置时直接按深色启动），只有用户主动选择“跟随系统”才监听系统主题变化</li>
+    <li>界面按 Apple 官网高级卡片式风格设计：卡片圆角统一 28px、间距固定 20px、微弱灰度差层次、1 张主卡 + 小卡环绕，同时输出亮色 / 暗色两套界面</li>
+    <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，即时生效并持久化；<b>首次无配置默认“跟随系统”</b>（ApplySystemTheme 按系统主题应用，并由 SystemThemeWatcher 监听系统主题变化），手动选择深色 / 浅色时应用所选主题并持久化</li>
     <li>同一栏按钮、输入框、下拉框、复选框统一 26 px 高度并保留间距；按钮悬停稍浅、按下更深，禁用文字深浅模式均可读</li>
     <li>滚轮跟随鼠标：设备列表、端口列表、运行日志、关于页等可滚动区域优先滚动鼠标下控件，到达顶部 / 底部边界后再交给外层；各页面高度贴合内容视口，内层控件独立滚动</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；用同名 <code>app.ico</code> 直接覆盖即可替换</li>
@@ -119,9 +120,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>检查更新、下载均在后台异步执行（HttpClient + 取消令牌），不阻塞界面；支持页面底部功能边界说明</li>
   </ul></div>
   <div class="card"><h3>版本号</h3><ul>
-    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.1.6.0</code>（发布日期 2026-12-28）</li>
+    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.1.7.1</code>（发布日期 2026-12-29）</li>
     <li>标题栏、底部状态栏与“关于”页均显示版本；每个版本均标注发布日期（<code>YYYY-MM-DD</code>），并标注当前版本 / 初版发布</li>
-    <li>每次版本变更后在 GitHub 仓库发布对应 Release（tag 形如 <code>NetScan-v1.1.6.0</code>，附 <code>NetScan.exe</code> 资产与更新内容），软件内“检查更新”即可发现新版本</li>
+    <li>每次版本变更后在 GitHub 仓库发布对应 Release（tag 形如 <code>NetScan-v1.1.7.1</code>，附 <code>NetScan.exe</code> 资产与更新内容），软件内“检查更新”即可发现新版本</li>
   </ul></div>
 </div>
 
@@ -138,7 +139,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>类型</th><th>发布日期</th><th>更新内容</th></tr>
-<tr><td><code>v1.1.6.0</code></td><td>功能新增（当前版本）</td><td>2026-12-28</td><td>公共库 Tools.Wpf.Common 的 AboutUpdatePanel 同步更新：点击“更新内容”按钮改为弹出窗口，窗口顶部下拉框可选择不同版本查看各版本更新内容；三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）折叠到“应用更新”卡片内的“更新选项”中，默认收起。</td></tr>
+<tr><td><code>v1.1.7.1</code></td><td>Bug 更新（当前版本）</td><td>2026-12-29</td><td>修正扫描活跃 IP 时“已发现 N 台活跃设备”已计数但下方活跃设备列表始终为空的问题：每发现一台设备（Ping 应答或 ARP 返回 MAC）立即解析 MAC 与主机名并当场上报，列表逐台实时显示、日志同步记录，扫描结束只做核对与按 IP 排序，不清空重建列表；按最新项目说明调整默认主题：首次无配置默认“跟随系统”（ApplySystemTheme + SystemThemeWatcher 监听系统切换），手动选择深色 / 浅色时应用所选主题并持久化。</td></tr>
+<tr><td><code>v1.1.7.0</code></td><td>功能新增</td><td>2026-12-29</td><td>新增“自定义网段 / IP 范围”扫描（CIDR / 起止范围 / 通配 / 单个 IP，支持跨网段经网关 Ping 探测）；网卡枚举保留 DHCP 未获取地址时的 169.254 自动地址并显示地址来源（DHCP 自动获取 / 静态配置 / 未获取 DHCP）；界面按 Apple 官网高级卡片式风格重构（28px 圆角、20px 间距、灰阶层次、1 张主卡 + 小卡环绕，亮 / 暗两套）。</td></tr>
+<tr><td><code>v1.1.6.0</code></td><td>功能新增</td><td>2026-12-28</td><td>公共库 Tools.Wpf.Common 的 AboutUpdatePanel 同步更新：点击“更新内容”按钮改为弹出窗口，窗口顶部下拉框可选择不同版本查看各版本更新内容；三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）折叠到“应用更新”卡片内的“更新选项”中，默认收起。</td></tr>
 <tr><td><code>v1.1.5.0</code></td><td>功能新增</td><td>2026-12-28</td><td>“应用更新”切换为公共库 000_Shared\Tools.Wpf.Common 的统一实现（AboutUpdatePanel + UpdateManager），删除原 NetScan 自带更新代码；更新开关改存 config\update-options.json，检查 / 下载 / 通知日志经 UpdateLogHub 写入运行日志，界面与交互保持不变。</td></tr>
     <tr><td><code>v1.1.4.1</code></td><td>Bug 更新</td><td>2026-12-28</td><td>修正侧边栏“搜索页面”输入框文字显示不全：去掉固定高度，占位文字与输入内容按控件自身高度完整显示，不再被裁切；仓库已设为公开，检查更新直接匿名访问 GitHub Releases，无需任何访问令牌：移除“关于”页的 GitHub 访问令牌输入框，更新源说明改为“公开仓库匿名检查，无需令牌”，404、401/403、匿名访问限额分别给出明确失败原因。</td></tr>
     <tr><td><code>v1.1.4.0</code></td><td>功能新增</td><td>2026-12-28</td><td>侧边栏末项由“更新记录”改为“关于”：显示应用图标、软件名、当前版本与发布日期；新增“应用更新”（检查更新、下载 / 安装新版本、检查结果）、三个更新开关（自动检查 / 自动下载更新 / 显示更新通知，持久化到 <code>config\settings.json</code>）与“更新内容”（可展开收起、版本倒序、标注发布日期）；侧边栏新增“搜索页面”输入框（过滤导航项、命中高亮、回车进入、Esc 清空）；检查更新在后台异步执行并写日志。</td></tr>

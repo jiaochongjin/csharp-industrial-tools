@@ -117,16 +117,20 @@ public sealed class ThemeService : IThemeService
 
     private void ApplyResolved(AppThemeMode mode, bool persist)
     {
-        ApplicationTheme theme = mode switch
+        ApplicationTheme resolved;
+        if (mode == AppThemeMode.System)
         {
-            AppThemeMode.Light => ApplicationTheme.Light,
-            AppThemeMode.Dark => ApplicationTheme.Dark,
-            AppThemeMode.System => ResolveSystemTheme(),
-            _ => ApplicationTheme.Dark
-        };
+            // 跟随系统（含首次无配置）：交给 WPF-UI 按系统主题应用，并由 SystemThemeWatcher 监听系统切换
+            ApplicationThemeManager.ApplySystemTheme();
+            resolved = ApplicationThemeManager.GetAppTheme();
+        }
+        else
+        {
+            resolved = mode == AppThemeMode.Light ? ApplicationTheme.Light : ApplicationTheme.Dark;
+            ApplicationThemeManager.Apply(resolved, WindowBackdropType.Mica, true);
+        }
 
-        ApplicationThemeManager.Apply(theme, WindowBackdropType.Mica, true);
-        ThemePalette.Apply(theme == ApplicationTheme.Light);
+        ThemePalette.Apply(resolved == ApplicationTheme.Light);
 
         if (persist)
         {
@@ -138,12 +142,6 @@ public sealed class ThemeService : IThemeService
     private void OnWpfThemeChanged(ApplicationTheme theme, Color accent)
     {
         ThemePalette.Apply(theme == ApplicationTheme.Light);
-    }
-
-    private static ApplicationTheme ResolveSystemTheme()
-    {
-        SystemTheme system = ApplicationThemeManager.GetSystemTheme();
-        return system == SystemTheme.Light ? ApplicationTheme.Light : ApplicationTheme.Dark;
     }
 
     private static AppThemeMode ParseMode(string? text)

@@ -8,116 +8,232 @@
       FontSize="13"
       UseLayoutRounding="True"
       Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
-    <Grid Margin="16,10,16,12">
+    <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- 网卡与扫描设置 -->
-        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
-            <StackPanel>
-                <TextBlock Text="设备发现" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,2" />
-                <TextBlock Text="选择网卡后扫描该网段内的活跃 IP，支持 ICMP Ping 与 ARP 补充探测"
-                           Foreground="{DynamicResource Brush.Sub}"
-                           FontSize="12"
-                           Margin="0,0,0,10" />
+        <!-- ===== 顶部：1 张大主角卡 + 2 张小卡 ===== -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.65*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-                <WrapPanel Margin="0,0,0,8">
-                    <TextBlock Text="网络适配器" Style="{StaticResource CaptionStyle}" />
-                    <ComboBox ItemsSource="{Binding Adapters}"
-                              SelectedItem="{Binding SelectedAdapter, Mode=TwoWay}"
-                              DisplayMemberPath="DisplayText"
-                              Width="430"
-                              IsEnabled="{Binding CanEditAdapter}"
-                              ToolTip="{Binding SelectedAdapter.SummaryText}"
-                              AutomationProperties.Name="网络适配器" />
-                    <Button Content="刷新网卡" Command="{Binding RefreshAdaptersCommand}" Margin="0" />
-                </WrapPanel>
+            <!-- 主角卡：设备发现与扫描目标 -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Text="设备发现"
+                               Foreground="{DynamicResource Brush.Text}"
+                               FontSize="22"
+                               FontWeight="SemiBold" />
+                    <TextBlock Text="自动识别本机网卡网段（含 DHCP 自动获取），也可手动输入未知网段进行扫描"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               FontSize="12"
+                               Margin="0,6,0,18" />
 
-                <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,0,10">
+                    <WrapPanel Margin="0,0,0,12">
+                        <TextBlock Text="网络适配器" Style="{StaticResource CaptionStyle}" />
+                        <ComboBox ItemsSource="{Binding Adapters}"
+                                  SelectedItem="{Binding SelectedAdapter, Mode=TwoWay}"
+                                  DisplayMemberPath="DisplayText"
+                                  Width="360"
+                                  IsEnabled="{Binding CanEditAdapter}"
+                                  ToolTip="{Binding SelectedAdapter.SummaryText}"
+                                  AutomationProperties.Name="网络适配器" />
+                        <Button Content="刷新网卡" Command="{Binding RefreshAdaptersCommand}" Margin="0"
+                                ToolTip="DHCP 重新获取地址或网线插拔后，点击刷新当前网卡与网段" />
+                    </WrapPanel>
+
+                    <WrapPanel Margin="0,0,0,12">
+                        <TextBlock Text="扫描范围" Style="{StaticResource CaptionStyle}" />
+                        <ComboBox ItemsSource="{Binding ScanModes}"
+                                  SelectedItem="{Binding SelectedScanMode, Mode=TwoWay}"
+                                  DisplayMemberPath="DisplayName"
+                                  Width="180"
+                                  IsEnabled="{Binding CanEditAdapter}"
+                                  ToolTip="{Binding SelectedScanMode.Hint}"
+                                  AutomationProperties.Name="扫描范围" />
+                        <StackPanel Orientation="Horizontal"
+                                    Visibility="{Binding IsCustomScanMode, Converter={StaticResource BoolToVisibility}}">
+                            <TextBlock Text="目标网段 / IP 范围" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding CustomTargetText, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="200"
+                                     IsEnabled="{Binding CanEditAdapter}"
+                                     ToolTip="支持 CIDR：192.168.1.0/24；起止范围：192.168.1.1-192.168.1.254；通配：192.168.1.*；单个 IP；最大 /16"
+                                     AutomationProperties.Name="目标网段或IP范围" />
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,0,14" Padding="16,12">
+                        <StackPanel>
+                            <WrapPanel>
+                                <TextBlock Text="扫描目标：" Style="{StaticResource CaptionStyle}" />
+                                <TextBlock Text="{Binding TargetPreviewText}"
+                                           Foreground="{DynamicResource Brush.Text}"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding TargetRelationText}"
+                                       FontSize="12"
+                                       TextWrapping="Wrap"
+                                       Margin="0,6,0,0">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Sub}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding TargetRelationIsWarning}" Value="True">
+                                                <Setter Property="Foreground" Value="{DynamicResource Brush.Warn}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                    <WrapPanel Margin="0,0,0,12">
+                        <TextBlock Text="Ping 超时(ms)" Style="{StaticResource CaptionStyle}" />
+                        <TextBox Text="{Binding PingTimeoutText, UpdateSourceTrigger=PropertyChanged}"
+                                 Width="56" IsEnabled="{Binding CanEditAdapter}"
+                                 AutomationProperties.Name="Ping超时" />
+                        <TextBlock Text="并发数" Style="{StaticResource CaptionStyle}" />
+                        <TextBox Text="{Binding HostConcurrencyText, UpdateSourceTrigger=PropertyChanged}"
+                                 Width="48" IsEnabled="{Binding CanEditAdapter}"
+                                 AutomationProperties.Name="扫描并发数" />
+                        <CheckBox Content="ARP 补充探测"
+                                  IsChecked="{Binding UseArpFallback}"
+                                  IsEnabled="{Binding CanEditAdapter}"
+                                  ToolTip="ICMP 无响应时用 Windows ARP 补充探测（仅本机网卡同网段有效，可发现禁 ping 设备）" />
+                        <CheckBox Content="解析主机名"
+                                  IsChecked="{Binding ResolveHostName}"
+                                  IsEnabled="{Binding CanEditAdapter}"
+                                  ToolTip="对发现的设备反向解析主机名，超时自动跳过" />
+                    </WrapPanel>
+
+                    <WrapPanel Margin="0,0,0,12">
+                        <Button Content="开始扫描活跃 IP"
+                                Command="{Binding StartHostScanCommand}"
+                                Style="{StaticResource AccentButtonStyle}"
+                                MinWidth="140"
+                                AutomationProperties.Name="开始扫描活跃IP" />
+                        <Button Content="停止扫描" Command="{Binding CancelHostScanCommand}" Margin="0" />
+                    </WrapPanel>
+
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ProgressBar Grid.Row="0" Grid.ColumnSpan="2"
+                                     Style="{StaticResource ThinProgressBarStyle}"
+                                     Value="{Binding HostScanProgress}"
+                                     Margin="0,0,0,8" />
+                        <TextBlock Grid.Row="1" Grid.Column="0"
+                                   Text="{Binding HostScanStatusText}"
+                                   Foreground="{DynamicResource Brush.Sub}"
+                                   TextWrapping="Wrap"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Grid.Row="1" Grid.Column="1"
+                                   Text="{Binding HostScanProgressText}"
+                                   Foreground="{DynamicResource Brush.Sub}"
+                                   VerticalAlignment="Center"
+                                   Margin="12,0,0,0" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- 右侧小卡：本机网络 + 扫描概览 -->
+            <StackPanel Grid.Column="1" Margin="20,0,0,0">
+                <Border Style="{StaticResource CardStyle}" Padding="20">
                     <StackPanel>
-                        <WrapPanel>
-                            <TextBlock Text="IPv4：" Style="{StaticResource CaptionStyle}" />
-                            <TextBlock Text="{Binding SelectedAdapter.IPv4Text, FallbackValue=—}" Style="{StaticResource ValueTextStyle}" />
-                            <TextBlock Text="子网掩码：" Style="{StaticResource CaptionStyle}" />
-                            <TextBlock Text="{Binding SelectedAdapter.MaskText, FallbackValue=—}" Style="{StaticResource ValueTextStyle}" />
-                            <TextBlock Text="网关：" Style="{StaticResource CaptionStyle}" />
-                            <TextBlock Text="{Binding SelectedAdapter.GatewayText, FallbackValue=—}" Style="{StaticResource ValueTextStyle}" />
-                            <TextBlock Text="MAC：" Style="{StaticResource CaptionStyle}" />
-                            <TextBlock Text="{Binding SelectedAdapter.MacText, FallbackValue=—}" Style="{StaticResource ValueTextStyle}" />
-                        </WrapPanel>
-                        <WrapPanel Margin="0,4,0,0">
-                            <TextBlock Text="可用主机范围：" Style="{StaticResource CaptionStyle}" />
-                            <TextBlock Text="{Binding SelectedAdapter.RangeText, FallbackValue=—}" Style="{StaticResource ValueTextStyle}" />
-                            <TextBlock Text="主机数量：" Style="{StaticResource CaptionStyle}" />
-                            <TextBlock Text="{Binding SelectedAdapter.HostCountText, FallbackValue=—}" Style="{StaticResource ValueTextStyle}" />
-                        </WrapPanel>
+                        <Grid>
+                            <TextBlock Text="本机网络" Style="{StaticResource SectionTitleStyle}" Margin="0" />
+                            <Border Background="{DynamicResource Brush.BadgeBg}"
+                                    CornerRadius="12"
+                                    Padding="10,4"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="{Binding SelectedAdapter.AddressModeText, FallbackValue=—}"
+                                           Foreground="{DynamicResource Brush.Sub}"
+                                           FontSize="11" />
+                            </Border>
+                        </Grid>
+
+                        <TextBlock Text="{Binding SelectedAdapter.IPv4Text, FallbackValue=—}"
+                                   Foreground="{DynamicResource Brush.Text}"
+                                   FontSize="24"
+                                   FontWeight="SemiBold"
+                                   Margin="0,12,0,2" />
+                        <TextBlock Text="{Binding SelectedAdapter.MaskText, StringFormat='子网掩码 {0}', FallbackValue=—}"
+                                   Foreground="{DynamicResource Brush.Sub}"
+                                   FontSize="12"
+                                   Margin="0,0,0,12" />
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="72" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="网关" Style="{StaticResource CaptionStyle}" Margin="0,0,0,6" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding SelectedAdapter.GatewayText, FallbackValue=—}"
+                                       Foreground="{DynamicResource Brush.Text}" FontSize="12" Margin="0,0,0,6" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="MAC" Style="{StaticResource CaptionStyle}" Margin="0,0,0,6" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding SelectedAdapter.MacText, FallbackValue=—}"
+                                       Foreground="{DynamicResource Brush.Text}" FontSize="12" Margin="0,0,0,6" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="可用范围" Style="{StaticResource CaptionStyle}" Margin="0,0,0,6" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SelectedAdapter.RangeText, FallbackValue=—}"
+                                       Foreground="{DynamicResource Brush.Text}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6" />
+                            <TextBlock Grid.Row="3" Grid.Column="0" Text="主机数量" Style="{StaticResource CaptionStyle}" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding SelectedAdapter.HostCountText, FallbackValue=—}"
+                                       Foreground="{DynamicResource Brush.Text}" FontSize="12" />
+                        </Grid>
                     </StackPanel>
                 </Border>
 
-                <WrapPanel Margin="0,0,0,8">
-                    <TextBlock Text="Ping 超时(ms)" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Text="{Binding PingTimeoutText, UpdateSourceTrigger=PropertyChanged}"
-                             Width="56" IsEnabled="{Binding CanEditAdapter}"
-                             AutomationProperties.Name="Ping超时" />
-                    <TextBlock Text="并发数" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Text="{Binding HostConcurrencyText, UpdateSourceTrigger=PropertyChanged}"
-                             Width="48" IsEnabled="{Binding CanEditAdapter}"
-                             AutomationProperties.Name="扫描并发数" />
-                    <CheckBox Content="ARP 补充探测"
-                              IsChecked="{Binding UseArpFallback}"
-                              IsEnabled="{Binding CanEditAdapter}"
-                              ToolTip="ICMP 无响应时用 Windows ARP 补充探测（仅本网段，可发现禁 ping 设备）" />
-                    <CheckBox Content="解析主机名"
-                              IsChecked="{Binding ResolveHostName}"
-                              IsEnabled="{Binding CanEditAdapter}"
-                              ToolTip="对发现的设备反向解析主机名，超时自动跳过" />
-                    <Button Content="开始扫描活跃 IP"
-                            Command="{Binding StartHostScanCommand}"
-                            Style="{StaticResource AccentButtonStyle}"
-                            MinWidth="124"
-                            AutomationProperties.Name="开始扫描活跃IP" />
-                    <Button Content="停止扫描" Command="{Binding CancelHostScanCommand}" Margin="0" />
-                </WrapPanel>
-
-                <Grid Margin="0,2,0,0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <ProgressBar Grid.Row="0" Grid.ColumnSpan="2"
-                                 Style="{StaticResource ThinProgressBarStyle}"
-                                 Value="{Binding HostScanProgress}"
-                                 Margin="0,0,0,6" />
-                    <TextBlock Grid.Row="1" Grid.Column="0"
-                               Text="{Binding HostScanStatusText}"
-                               Foreground="{DynamicResource Brush.Sub}"
-                               TextWrapping="Wrap"
-                               VerticalAlignment="Center" />
-                    <TextBlock Grid.Row="1" Grid.Column="1"
-                               Text="{Binding HostScanProgressText}"
-                               Foreground="{DynamicResource Brush.Sub}"
-                               VerticalAlignment="Center"
-                               Margin="12,0,0,0" />
-                </Grid>
+                <Border Style="{StaticResource CardStyle}" Padding="20" Margin="0,20,0,0">
+                    <StackPanel>
+                        <TextBlock Text="扫描概览" Style="{StaticResource SectionTitleStyle}" Margin="0" />
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom" Margin="0,12,0,6">
+                            <TextBlock Text="{Binding ActiveDevices.Count}"
+                                       Foreground="{DynamicResource Brush.Text}"
+                                       FontSize="30"
+                                       FontWeight="SemiBold" />
+                            <TextBlock Text="台活跃设备"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       VerticalAlignment="Bottom"
+                                       Margin="8,0,0,4" />
+                        </StackPanel>
+                        <TextBlock TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Brush.Sub}"
+                                   FontSize="12"
+                                   LineHeight="19"
+                                   Text="不知道对方网段时：本机为 DHCP 自动获取，会先扫描自动获取到的网段；若对方是其它网段的静态 IP，可切换“自定义网段 / IP 范围”尝试常见私网网段（如 192.168.1.0/24、192.168.0.0/24、10.0.0.0/24），跨网段需经网关路由可达；直连且未获取 DHCP 时会显示 169.254 自动地址。" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
-        </Border>
+        </Grid>
 
-        <!-- 活跃设备列表 -->
-        <Border Grid.Row="1" Style="{StaticResource CardStyle}">
+        <!-- ===== 底部主角卡：活跃设备列表 ===== -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,20,0,0">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Margin="0,0,0,8">
+                <Grid Grid.Row="0" Margin="0,0,0,14">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="活跃设备" Style="{StaticResource SectionTitleStyle}" Margin="0" />
                         <TextBlock Text="{Binding ActiveDevices.Count, StringFormat='共 {0} 台'}"
@@ -132,7 +248,7 @@
                     <Button Content="端口扫描选中设备 →"
                             Command="{Binding GoPortScanCommand}"
                             Style="{StaticResource AccentButtonStyle}"
-                            MinWidth="150"
+                            MinWidth="160"
                             HorizontalAlignment="Right"
                             Margin="0"
                             AutomationProperties.Name="端口扫描选中设备" />
@@ -153,7 +269,7 @@
                 </DataGrid>
 
                 <TextBlock Grid.Row="1"
-                           Text="暂无活跃设备。请选择网卡后点击“开始扫描活跃 IP”。"
+                           Text="暂无活跃设备。请选择网卡或输入目标范围后点击“开始扫描活跃 IP”。"
                            Foreground="{DynamicResource Brush.Sub}"
                            HorizontalAlignment="Center"
                            VerticalAlignment="Center"
