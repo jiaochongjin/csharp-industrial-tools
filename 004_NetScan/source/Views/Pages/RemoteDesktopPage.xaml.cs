@@ -20,6 +20,7 @@ namespace NetScan.Views.Pages;
 public partial class RemoteDesktopPage : Page
 {
     private const string DefaultHint = "在端口扫描结果中点击 VNC 端口的“远程桌面”，或在上方输入目标 IP、端口和 VNC 密码后连接。";
+    private const string DefaultSftpHint = "填写 SSH 端口、用户名、密码与远端目录后点击“连接”，连接成功后可上传文件或文件夹。";
 
     /// <summary>VncLib 2.0.0 只公开增量刷新；首帧必须发送非增量请求，这里复用其内部请求方法并带公开方法兜底。</summary>
     private static readonly MethodInfo? FramebufferUpdateRequestMethod =
@@ -44,6 +45,12 @@ public partial class RemoteDesktopPage : Page
     private bool _hasFrame;
     private bool _isFullscreen;
     private bool _sftpBusy;
+    private bool _sftpConnecting;
+    private SftpClient? _sftpClient;
+    private string _sftpSessionKey = string.Empty;
+    private string _sftpSessionHost = string.Empty;
+    private int _sftpSessionPort;
+    private string _sftpSessionUser = string.Empty;
     private double _zoomFactor = 1.0;
     private const double MinZoomFactor = 0.5;
     private const double MaxZoomFactor = 6.0;
@@ -120,19 +127,27 @@ public partial class RemoteDesktopPage : Page
             try
             {
                 AppSettings saved = _settings.Current;
-                HostInput.Text = string.IsNullOrWhiteSpace(_viewModel.RemoteDesktopHost)
+                string host = string.IsNullOrWhiteSpace(_viewModel.RemoteDesktopHost)
                     ? saved.RemoteDesktopHost
                     : _viewModel.RemoteDesktopHost;
+                HostInput.Text = string.IsNullOrWhiteSpace(host) ? AppSettings.DefaultRemoteDesktopHost : host.Trim();
                 int port = _viewModel.RemoteDesktopHost.Length > 0
                     ? _viewModel.RemoteDesktopPort
                     : saved.RemoteDesktopPort;
-                PortInput.Text = (port is > 0 and <= 65535 ? port : 5900).ToString();
-                PasswordInput.Password = saved.RemoteDesktopPassword;
-                SftpPortInput.Text = (saved.SftpPort is > 0 and <= 65535 ? saved.SftpPort : 2224).ToString();
-                SftpUserInput.Text = saved.SftpUsername;
-                SftpPasswordInput.Password = saved.SftpPassword;
+                PortInput.Text = (port is > 0 and <= 65535 ? port : AppSettings.DefaultRemoteDesktopPort).ToString();
+                PasswordInput.Password = string.IsNullOrEmpty(saved.RemoteDesktopPassword)
+                    ? AppSettings.DefaultRemoteDesktopPassword
+                    : saved.RemoteDesktopPassword;
+                SftpPortInput.Text = (saved.SftpPort is > 0 and <= 65535 ? saved.SftpPort : AppSettings.DefaultSftpPort).ToString();
+                string sftpUser = string.IsNullOrWhiteSpace(saved.SftpUsername)
+                    ? AppSettings.DefaultSftpUsername
+                    : saved.SftpUsername.Trim();
+                SftpUserInput.Text = sftpUser;
+                SftpPasswordInput.Password = string.IsNullOrEmpty(saved.SftpPassword)
+                    ? AppSettings.DefaultSftpPassword
+                    : saved.SftpPassword;
                 string dir = saved.SftpRemoteDirectory;
-                string userName = saved.SftpUsername.Trim();
+                string userName = sftpUser;
                 if (string.IsNullOrWhiteSpace(dir))
                 {
                     dir = string.IsNullOrWhiteSpace(userName) ? "/home/" : $"/home/{userName}/Downloads";
@@ -151,6 +166,7 @@ public partial class RemoteDesktopPage : Page
 
             // 从端口扫描跳转带来的目标，以及自动修正后的远端目录，都写入配置。
             SaveRemoteSettings();
+            UpdateSftpIdleState();
             if (!string.IsNullOrWhiteSpace(_viewModel.RemoteDesktopHost))
             {
                 _viewModel.RemoteDesktopHost = string.Empty;
@@ -160,7 +176,101 @@ public partial class RemoteDesktopPage : Page
 
     private void OnSettingsFieldChanged(object sender, RoutedEventArgs e)
     {
+        if (_isLoadingSettings)
+        {
+            return;
+        }
+
         SaveRemoteSettings();
+        UpdateSftpIdleState();
+    }
+
+    /// <summary>SFTP 有独立的连接 / 断开状态，不再跟随 VNC 连接状态；参数变化时自动断开旧会话。</summary>
+    private void UpdateSftpIdleState()
+    {
+        if (_sftpBusy || _sftpConnecting)
+        {
+            return;
+        }
+
+        if (_sftpClient is { IsConnected: true })
+        {
+            string? currentKey = TryBuildSftpSessionKey();
+            if (currentKey is not null && currentKey == _sftpSessionKey)
+            {
+                ShowSftpConnectedState();
+                return;
+            }
+
+            // 目标 IP、端口、用户名或密码已修改，旧会话不再对应当前参数，先断开再提示重新连接。
+            DisposeSftpClient();
+            UpdateSftpActionButtons();
+            SetSftpState("未连接", "SFTP 参数已修改，请重新点击“连接”。");
+            _viewModel.ReportRemoteDesktopLog(AppLogLevel.Info, "SFTP 连接参数已修改，已断开原 SFTP 连接");
+            return;
+        }
+
+        DisposeSftpClient();
+        UpdateSftpActionButtons();
+        SetSftpState("未连接", DefaultSftpHint);
+    }
+
+    private static string BuildSftpSessionKey(string host, int port, string user, string password)
+        => $"{host}\u001f{port}\u001f{user}\u001f{password}";
+
+    private string? TryBuildSftpSessionKey()
+    {
+        string host = HostInput.Text.Trim();
+        string user = SftpUserInput.Text.Trim();
+        string password = SftpPasswordInput.Password;
+        if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(user) || string.IsNullOrEmpty(password))
+        {
+            return null;
+        }
+
+        if (!int.TryParse(SftpPortInput.Text.Trim(), out int port) || port is < 1 or > 65535)
+        {
+            return null;
+        }
+
+        return BuildSftpSessionKey(host, port, user, password);
+    }
+
+    private bool IsSftpConnected => _sftpClient is { IsConnected: true };
+
+    private void UpdateSftpActionButtons()
+    {
+        bool busy = _sftpBusy || _sftpConnecting;
+        bool connected = IsSftpConnected;
+        SftpConnectButton.IsEnabled = !busy && !connected;
+        SftpDisconnectButton.IsEnabled = !busy && connected;
+        SftpUploadButton.IsEnabled = !busy && connected;
+        SftpUploadFolderButton.IsEnabled = !busy && connected;
+        SftpPortInput.IsEnabled = !busy;
+        SftpUserInput.IsEnabled = !busy;
+        SftpPasswordInput.IsEnabled = !busy;
+        RemoteDirInput.IsEnabled = !busy;
+    }
+
+    private void ShowSftpConnectedState()
+    {
+        SetSftpState("已连接",
+            $"SFTP 已连接 {_sftpSessionUser}@{_sftpSessionHost}:{_sftpSessionPort}，选择文件或文件夹即可上传（同名文件会覆盖）。");
+    }
+
+    private void DisposeSftpClient()
+    {
+        SftpClient? client = _sftpClient;
+        _sftpClient = null;
+        _sftpSessionKey = string.Empty;
+        _sftpSessionHost = string.Empty;
+        _sftpSessionPort = 0;
+        _sftpSessionUser = string.Empty;
+        if (client is not null)
+        {
+            try { client.Disconnect(); } catch { /* 忽略已关闭连接的异常 */ }
+            try { client.Dispose(); } catch { /* 忽略释放异常 */ }
+        }
     }
 
     /// <summary>把远程桌面与 SFTP 页面上已填写的连接参数保存到 config/settings.json。</summary>
@@ -213,6 +323,7 @@ public partial class RemoteDesktopPage : Page
     {
         SaveRemoteSettings();
         ReleaseAllKeys();
+        DisposeSftpClient();
     }
 
     private void OnHostWindowDeactivated(object? sender, EventArgs e)
@@ -293,6 +404,7 @@ public partial class RemoteDesktopPage : Page
             {
                 ConnectionStateBadge.Text = "等待画面";
                 StatusText.Text = $"已完成 VNC 认证（{host}:{port}），正在请求远程画面…";
+                UpdateSftpIdleState();
                 _viewModel.ReportRemoteDesktopLog(AppLogLevel.Info, $"VNC 身份认证通过：{host}:{port}，正在请求全量首帧");
                 RequestFullFrame(client);
             }
@@ -377,6 +489,7 @@ public partial class RemoteDesktopPage : Page
         ConnectButton.IsEnabled = true;
         DisconnectButton.IsEnabled = false;
         CtrlAltDelButton.IsEnabled = false;
+        UpdateSftpIdleState();
         _viewModel.ReportRemoteDesktopLog(AppLogLevel.Warn, $"VNC 连接失败（{host}:{port}）：{message}");
     }
 
@@ -628,9 +741,138 @@ public partial class RemoteDesktopPage : Page
 
     // ===== 文件传输（SFTP） =====
 
+    private async void OnSftpConnectClick(object sender, RoutedEventArgs e)
+    {
+        await ConnectSftpAsync();
+    }
+
+    private async Task ConnectSftpAsync()
+    {
+        if (_sftpBusy || _sftpConnecting || IsSftpConnected)
+        {
+            return;
+        }
+
+        if (!TryPrepareSftpInputs(out string host, out int sftpPort, out string user, out string password, out string remoteDir))
+        {
+            return;
+        }
+
+        DisposeSftpClient();
+        string sessionKey = BuildSftpSessionKey(host, sftpPort, user, password);
+        _sftpConnecting = true;
+        UpdateSftpActionButtons();
+        SftpProgress.Visibility = Visibility.Visible;
+        SftpProgress.IsIndeterminate = true;
+        SftpProgress.Value = 0;
+        SetSftpState("连接中", $"正在连接 SFTP {user}@{host}:{sftpPort} …");
+        _viewModel.ReportRemoteDesktopLog(AppLogLevel.Info, $"开始连接 SFTP：{user}@{host}:{sftpPort}，目录 {remoteDir}");
+
+        SftpClient? client = null;
+        try
+        {
+            (client, string resolvedDir) = await Task.Run(() =>
+            {
+                var c = new SftpClient(host, sftpPort, user, password);
+                try
+                {
+                    c.Connect();
+                    string rd = ResolveRemoteDirectory(c, remoteDir);
+                    if (!c.Exists(rd))
+                    {
+                        throw new DirectoryNotFoundException($"远端目录不存在：{rd}（请先在远端创建，或改用 /home/{user}/Downloads）");
+                    }
+                    return (c, rd);
+                }
+                catch
+                {
+                    try { c.Disconnect(); } catch { /* 忽略已关闭连接的异常 */ }
+                    try { c.Dispose(); } catch { /* 忽略释放异常 */ }
+                    throw;
+                }
+            });
+
+            if (_sftpConnecting && TryBuildSftpSessionKey() == sessionKey)
+            {
+                _sftpClient = client;
+                client = null;
+                _sftpSessionKey = sessionKey;
+                _sftpSessionHost = host;
+                _sftpSessionPort = sftpPort;
+                _sftpSessionUser = user;
+                SftpProgress.Visibility = Visibility.Collapsed;
+                ShowSftpConnectedState();
+                _viewModel.ReportRemoteDesktopLog(AppLogLevel.Info,
+                    $"SFTP 已连接：{user}@{host}:{sftpPort}，默认上传目录 {resolvedDir}");
+            }
+            else
+            {
+                DisposeSftpClient();
+                SetSftpState("未连接", "SFTP 参数已修改，请重新点击“连接”。");
+            }
+        }
+        catch (Exception ex)
+        {
+            string message = FormatSftpError(ex, remoteDir, user);
+            SetSftpState("连接失败", $"连接失败：{message}");
+            _viewModel.ReportRemoteDesktopLog(AppLogLevel.Warn,
+                $"SFTP 连接失败（{user}@{host}:{sftpPort}）：{message}");
+        }
+        finally
+        {
+            if (client is not null)
+            {
+                try { client.Disconnect(); } catch { /* 忽略已关闭连接的异常 */ }
+                try { client.Dispose(); } catch { /* 忽略释放异常 */ }
+            }
+
+            _sftpConnecting = false;
+            SftpProgress.IsIndeterminate = false;
+            if (!IsSftpConnected)
+            {
+                SftpProgress.Visibility = Visibility.Collapsed;
+            }
+            UpdateSftpActionButtons();
+        }
+    }
+
+    private void OnSftpDisconnectClick(object sender, RoutedEventArgs e)
+    {
+        if (_sftpBusy || _sftpConnecting || _sftpClient is null)
+        {
+            return;
+        }
+
+        DisposeSftpClient();
+        SftpProgress.Visibility = Visibility.Collapsed;
+        SftpProgress.IsIndeterminate = false;
+        UpdateSftpActionButtons();
+        SetSftpState("未连接", "已断开 SFTP 连接。");
+        _viewModel.ReportRemoteDesktopLog(AppLogLevel.Info, "已断开 SFTP 连接");
+    }
+
+    private static string FormatSftpError(Exception ex, string remoteDir, string user)
+    {
+        string message = ex.GetBaseException().Message;
+        if (message.Contains("permission denied", StringComparison.OrdinalIgnoreCase))
+        {
+            message += $"（远端目录 {remoteDir} 无写入权限，请改为 /home/{user}/Downloads 后重试）";
+        }
+        return message;
+    }
+
     private async void OnSftpUploadClick(object sender, RoutedEventArgs e)
     {
-        if (_sftpBusy || !TryPrepareSftpInputs(out string host, out int sftpPort, out string user, out string password, out string remoteDir))
+        if (_sftpBusy || _sftpConnecting || !IsSftpConnected)
+        {
+            if (!_sftpBusy && !_sftpConnecting)
+            {
+                SetSftpState("未连接", "请先点击“连接”建立 SFTP 连接，再选择文件或文件夹上传。");
+            }
+            return;
+        }
+
+        if (!TryPrepareSftpInputs(out string host, out int sftpPort, out string user, out string password, out string remoteDir))
         {
             return;
         }
@@ -653,7 +895,7 @@ public partial class RemoteDesktopPage : Page
         }
 
         var entries = files.Select(f => (f, Path.GetFileName(f))).ToList();
-        await RunSftpTransferAsync(host, sftpPort, user, password, remoteDir,
+        await RunSftpTransferAsync(host, sftpPort, user, remoteDir,
             $"开始上传 {files.Length} 个文件到远端：{user}@{host}:{sftpPort}，目录 {remoteDir}",
             (client, resolvedDir, report) =>
             {
@@ -664,7 +906,16 @@ public partial class RemoteDesktopPage : Page
 
     private async void OnSftpUploadFolderClick(object sender, RoutedEventArgs e)
     {
-        if (_sftpBusy || !TryPrepareSftpInputs(out string host, out int sftpPort, out string user, out string password, out string remoteDir))
+        if (_sftpBusy || _sftpConnecting || !IsSftpConnected)
+        {
+            if (!_sftpBusy && !_sftpConnecting)
+            {
+                SetSftpState("未连接", "请先点击“连接”建立 SFTP 连接，再选择文件或文件夹上传。");
+            }
+            return;
+        }
+
+        if (!TryPrepareSftpInputs(out string host, out int sftpPort, out string user, out string password, out string remoteDir))
         {
             return;
         }
@@ -706,11 +957,11 @@ public partial class RemoteDesktopPage : Page
 
         if (entries.Count == 0)
         {
-            SetSftpState("未连接", $"文件夹 {folderName} 为空，没有可上传的文件。");
+            SetSftpState("已连接", $"文件夹 {folderName} 为空，没有可上传的文件。");
             return;
         }
 
-        await RunSftpTransferAsync(host, sftpPort, user, password, remoteDir,
+        await RunSftpTransferAsync(host, sftpPort, user, remoteDir,
             $"开始上传文件夹 {folderName}（{entries.Count} 个文件）到远端：{user}@{host}:{sftpPort}，目录 {remoteDir}",
             (client, resolvedDir, report) =>
             {
@@ -760,28 +1011,33 @@ public partial class RemoteDesktopPage : Page
         string host,
         int sftpPort,
         string user,
-        string password,
         string remoteDir,
         string startLog,
         Func<SftpClient, string, Action<string, int?>, string> transfer)
     {
+        SftpClient? session = _sftpClient;
+        if (session is null || !session.IsConnected)
+        {
+            DisposeSftpClient();
+            UpdateSftpActionButtons();
+            SetSftpState("未连接", "SFTP 连接已断开，请重新点击“连接”后再上传。");
+            return;
+        }
+
         _sftpBusy = true;
-        SftpUploadButton.IsEnabled = false;
-        SftpUploadFolderButton.IsEnabled = false;
+        UpdateSftpActionButtons();
         SftpProgress.Visibility = Visibility.Visible;
         SftpProgress.IsIndeterminate = true;
         SftpProgress.Value = 0;
-        SetSftpState("连接中", $"正在连接 SFTP {user}@{host}:{sftpPort} …");
+        SetSftpState("上传中", $"正在准备上传到 {user}@{host}:{sftpPort} …");
         _viewModel.ReportRemoteDesktopLog(AppLogLevel.Info, startLog);
 
         try
         {
             string completion = await Task.Run(() =>
             {
-                using var client = new SftpClient(host, sftpPort, user, password);
-                client.Connect();
-                string resolvedDir = ResolveRemoteDirectory(client, remoteDir);
-                if (!client.Exists(resolvedDir))
+                string resolvedDir = ResolveRemoteDirectory(session, remoteDir);
+                if (!session.Exists(resolvedDir))
                 {
                     throw new DirectoryNotFoundException($"远端目录不存在：{resolvedDir}（请先在远端创建，或改用 /home/{user}/Downloads）");
                 }
@@ -802,23 +1058,28 @@ public partial class RemoteDesktopPage : Page
                     });
                 }
 
-                string completionText = transfer(client, resolvedDir, Report);
-                client.Disconnect();
-                return completionText;
+                return transfer(session, resolvedDir, Report);
             });
 
             SftpProgress.IsIndeterminate = false;
             SftpProgress.Value = 100;
-            SetSftpState("上传成功", completion);
+            SetSftpState("已连接", completion);
             _viewModel.ReportRemoteDesktopLog(AppLogLevel.Info, completion);
         }
         catch (Exception ex)
         {
-            string message = ex.GetBaseException().Message;
-            if (message.Contains("permission denied", StringComparison.OrdinalIgnoreCase))
+            string message = FormatSftpError(ex, remoteDir, user);
+            bool stillConnected = false;
+            try { stillConnected = session.IsConnected; } catch { /* 连接对象可能已释放 */ }
+            if (!stillConnected)
             {
-                message += $"（远端目录 {remoteDir} 无写入权限，请改为 /home/{user}/Downloads 后重试）";
+                if (ReferenceEquals(_sftpClient, session))
+                {
+                    DisposeSftpClient();
+                }
+                message += "（SFTP 连接已断开，请重新点击“连接”）";
             }
+
             SetSftpState("上传失败", $"上传失败：{message}");
             _viewModel.ReportRemoteDesktopLog(AppLogLevel.Warn,
                 $"SFTP 上传失败（{user}@{host}:{sftpPort}）：{message}");
@@ -826,9 +1087,8 @@ public partial class RemoteDesktopPage : Page
         finally
         {
             _sftpBusy = false;
-            SftpUploadButton.IsEnabled = true;
-            SftpUploadFolderButton.IsEnabled = true;
             SftpProgress.IsIndeterminate = false;
+            UpdateSftpActionButtons();
         }
     }
 
@@ -955,6 +1215,7 @@ public partial class RemoteDesktopPage : Page
         ConnectButton.IsEnabled = true;
         DisconnectButton.IsEnabled = false;
         CtrlAltDelButton.IsEnabled = false;
+        UpdateSftpIdleState();
 
         if (log)
         {

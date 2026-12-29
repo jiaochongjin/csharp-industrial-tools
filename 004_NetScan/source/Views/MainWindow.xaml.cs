@@ -39,6 +39,10 @@ public partial class MainWindow : FluentWindow
     private ResizeMode _previousResizeMode;
     private GridLength _previousTitleBarHeight;
     private GridLength _previousStatusBarHeight;
+    private bool _previousIsPaneOpen;
+    private bool _previousIsPaneVisible;
+    private double _previousCompactPaneLength;
+    private double _previousOpenPaneLength;
 
     public MainWindow(MainViewModel viewModel, IServiceProvider serviceProvider, IThemeService themeService)
     {
@@ -100,7 +104,14 @@ public partial class MainWindow : FluentWindow
 
             WindowTitleBar.Visibility = Visibility.Collapsed;
             StatusBarBorder.Visibility = Visibility.Collapsed;
+            _previousIsPaneOpen = RootNavigation.IsPaneOpen;
+            _previousIsPaneVisible = RootNavigation.IsPaneVisible;
+            _previousCompactPaneLength = RootNavigation.CompactPaneLength;
+            _previousOpenPaneLength = RootNavigation.OpenPaneLength;
             RootNavigation.IsPaneVisible = false;
+            RootNavigation.IsPaneOpen = false;
+            RootNavigation.CompactPaneLength = 0;
+            RootNavigation.OpenPaneLength = 0;
 
             WindowState = WindowState.Normal;
             WindowStyle = WindowStyle.None;
@@ -122,7 +133,10 @@ public partial class MainWindow : FluentWindow
 
             WindowTitleBar.Visibility = Visibility.Visible;
             StatusBarBorder.Visibility = Visibility.Visible;
-            RootNavigation.IsPaneVisible = true;
+            RootNavigation.CompactPaneLength = _previousCompactPaneLength;
+            RootNavigation.OpenPaneLength = _previousOpenPaneLength;
+            RootNavigation.IsPaneVisible = _previousIsPaneVisible;
+            RootNavigation.IsPaneOpen = _previousIsPaneOpen;
         }
     }
 

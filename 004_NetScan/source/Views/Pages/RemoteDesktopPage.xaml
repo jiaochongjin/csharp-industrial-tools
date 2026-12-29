@@ -173,11 +173,13 @@
                                 <TextBox x:Name="RemoteDirInput" Width="240" Height="30" MinHeight="30" Margin="0,0,12,0" Padding="8,0" VerticalContentAlignment="Center" AutomationProperties.Name="SFTP 远端目录" ToolTip="远端可写目录，例如 /home/用户名/Downloads 或 ~/Downloads；/ 和 /home/ 本身无写入权限" />
                             </WrapPanel>
                             <WrapPanel Margin="0,10,0,0">
-                                <Button x:Name="SftpUploadButton" Content="选择文件并上传" Click="OnSftpUploadClick" Style="{StaticResource AccentButtonStyle}" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,8,0" />
-                                <Button x:Name="SftpUploadFolderButton" Content="选择文件夹并上传" Click="OnSftpUploadFolderClick" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,10,0" ToolTip="递归上传整个文件夹到远端目录，保留原有子目录结构并自动创建子目录" />
+                                <Button x:Name="SftpConnectButton" Content="连接" Click="OnSftpConnectClick" Style="{StaticResource AccentButtonStyle}" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,8,0" AutomationProperties.Name="连接 SFTP" ToolTip="使用上方目标 IP 与当前 SFTP 参数建立 SSH/SFTP 连接" />
+                                <Button x:Name="SftpDisconnectButton" Content="断开" Click="OnSftpDisconnectClick" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,14,0" IsEnabled="False" AutomationProperties.Name="断开 SFTP" ToolTip="断开当前 SFTP 连接" />
+                                <Button x:Name="SftpUploadButton" Content="选择文件并上传" Click="OnSftpUploadClick" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,8,0" IsEnabled="False" ToolTip="先点击“连接”建立 SFTP 连接，再选择文件上传" />
+                                <Button x:Name="SftpUploadFolderButton" Content="选择文件夹并上传" Click="OnSftpUploadFolderClick" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,10,0" IsEnabled="False" ToolTip="先点击“连接”建立 SFTP 连接，再递归上传整个文件夹到远端目录，保留原有子目录结构并自动创建子目录" />
                                 <ProgressBar x:Name="SftpProgress" Width="160" Height="6" Minimum="0" Maximum="100" VerticalAlignment="Center" IsIndeterminate="False" Visibility="Collapsed" />
-                                <TextBlock x:Name="SftpStatusText" Text="填写远端用户名、密码与目录，选择本地文件或文件夹后上传（同名文件会覆盖）。" Style="{StaticResource ConnectionStateTextStyle}" Tag="未连接" FontSize="12" Margin="8,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="620" />
                             </WrapPanel>
+                            <TextBlock x:Name="SftpStatusText" Text="填写 SSH 端口、用户名、密码与远端目录后点击“连接”，连接成功后可上传文件或文件夹。" Style="{StaticResource ConnectionStateTextStyle}" Tag="未连接" FontSize="12" Margin="0,10,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
                 </Expander>
@@ -253,7 +255,8 @@
                                            Stretch="Fill"
                                            IsHitTestVisible="False"
                                            RenderOptions.BitmapScalingMode="HighQuality" />
-                                    <!-- 透明输入接收器：负责文本输入与中文输入法组字，键盘事件由外层 ViewerSurface 统一转发到远端 -->
+                                    <!-- 透明输入接收器：负责文本输入与中文输入法组字，键盘事件由外层 ViewerSurface 统一转发到远端；
+                                         Opacity=0 避免控件模板背景遮挡远程画面 -->
                                     <TextBox x:Name="InputSink"
                                              Background="Transparent"
                                              BorderThickness="0"
@@ -261,6 +264,7 @@
                                              CaretBrush="Transparent"
                                              SelectionBrush="Transparent"
                                              SelectionOpacity="0"
+                                             Opacity="0"
                                              IsUndoEnabled="False"
                                              AcceptsReturn="False"
                                              AcceptsTab="False"

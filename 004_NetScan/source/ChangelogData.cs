@@ -9,7 +9,17 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.2.1.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Version = "1.2.1.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "Bug 更新", Text = "优化远程桌面页“传文件到远程桌面（SFTP）”连接交互：新增“连接”和“断开”按钮及独立 SFTP 会话，点击“连接”后状态胶囊显示绿色“已连接”并禁用连接按钮、启用文件与文件夹上传；点击“断开”或连接失败后恢复对应按钮与灰色“未连接”提示；修改目标 IP、SSH 端口、用户名或密码时自动断开旧会话并提示重新连接；未连接时上传按钮禁用并提示先连接。" },
+                new ChangelogItem { Category = "Bug 更新", Text = "修复远程桌面全屏时左侧导航栏未隐藏的问题；透明输入接收控件设置 Opacity=0，避免控件模板背景遮挡远程画面。" },
+                new ChangelogItem { Category = "默认配置", Text = "调整远程桌面与 SFTP 默认连接参数：目标 IP 192.168.1.200、VNC 端口 5900、VNC 密码 1；SFTP SSH 端口 2224、用户名 sinsegye、密码 1、远端目录 /home/sinsegye/Downloads。配置文件不存在或对应字段为空时自动回填并保存，仍可在界面修改并持久化。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.1.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "视觉强化", Text = "强化 Apple 风格：页面标题升级为 30px 粗体大标题，页面边距、卡片内边距、标题与分区留白同步拉大；卡片增加柔和投影，窗口背景、侧边栏与状态栏改用半透明材质并叠加柔和环境光。" },
