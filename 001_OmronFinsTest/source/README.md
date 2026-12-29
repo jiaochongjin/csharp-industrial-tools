@@ -51,10 +51,10 @@ src\Fins.BackendHost\bin\Debug\net10.0\Fins.BackendHost.exe --host 192.168.250.1
 
 | 页签 | 用途 |
 | --- | --- |
-| 轴控制 | 轴 A / 轴 B 面板：使能、齿轮同步（切换开关：当前 0 写 1、当前 1 写 0）、停止、复位、设定位置、移动，目标位置/速度下发，三轴反馈表（位置/转矩/速度/状态字）实时刷新 |
+| 轴控制 | 轴 A / 轴 B 两张等宽卡片，界面结构一致：使能 / 故障 / 齿轮状态灯、目标位置 / 目标速度 / 下发目标值、2 行 × 3 列等宽按钮（使能、停止、复位、设定位置、移动到位置、齿轮同步）、反馈表（位置/转矩/速度/状态字）实时刷新；齿轮同步为切换开关（当前 0 写 1、当前 1 写 0），未配置该轴 InGear 变量（如 A 轴）时按钮置灰并提示原因 |
 | 变量监视 | 30 个变量的 CODESYS 地址 → FINS 地址对照、方向、当前值、更新时间；轮询会回读所有带 FINS 地址的变量（含写方向命令变量），写入后能看到实际值；可选中写入或脉冲 |
 | 地址诊断 | 任意区域 + 字地址读/写原始字，用于核对 PLC 实际内存映射 |
-| 测试序列 | 运行 `test-sequence.json`：可设「轮数」（1=一遍，0=一直循环），状态栏显示当前轮次，支持取消 |
+| 测试序列 | 轴 A / 轴 B 两张等宽卡片，分别运行 `test-sequence-A.json` / `test-sequence-B.json`：各设「轮数」（1=一遍，0=一直循环，N=N 轮），各自运行 / 取消、状态显示当前轮次，两个轴的运行按钮互不锁定，可同时启动并行运行 |
 | 运行日志 | 通讯与操作日志（后台线程日志统一封送到 UI 线程），分 DEBUG/INFO/WARN/ERROR 分级着色、最新在底部并自动滚动；可配置日志存储目录（默认软件目录，按天滚动保留 31 天） |
 | 更新记录 | 按四段版本号展示每次功能新增、框架更新与 Bug 修复原因 |
 
@@ -115,7 +115,7 @@ src\Fins.BackendHost\bin\Debug\net10.0\Fins.BackendHost.exe --host 192.168.250.1
 - 地址与现场不一致时，可用 `WordAddressOverride` / `BitPositionOverride` 直接写死 FINS 字地址与位号，不必改 CODESYS 地址文本。
 - 界面上"保存变量表"会把当前表写回 `config\tags.json`；改完重启界面或点"刷新"生效。
 
-## 6. test-sequence.json
+## 6. 测试序列脚本（test-sequence-A.json / test-sequence-B.json）
 
 序列由步骤数组描述，内置 6 种步骤：
 
@@ -137,12 +137,15 @@ src\Fins.BackendHost\bin\Debug\net10.0\Fins.BackendHost.exe --host 192.168.250.1
 | `repeat` | 1 = 只跑一遍（默认）；0 = 无限循环，点「取消」/Ctrl+C 停止；N = 跑 N 轮 |
 | `repeatDelayMs` | 每轮之间的间隔，默认 0 |
 
-自带两个脚本：
+界面自带三个脚本（放在 `config\` 下，界面启动时读取）：
 
-- `config/test-sequence.json`——**A/B 双轴 0 ↔ 100 往返循环**（`repeat: 0`，26 步/轮）：两轴同时使能 → 同时下发 100 并触发移动 → 等两轴都到位（公差 0.5、超时 30 s）→ 同时回 0 → 等到位 → 判定无故障。耐久/跑合测试直接跑它就一直在 0-100 之间来回，点「取消」停止。
-- `config/test-sequence-axisA-once.json`——原来的轴 A 单次点位往返（50 → 0），`repeat: 1`，留作单轴点检参考。
+- `config/test-sequence-A.json`——**轴 A 0 ↔ 100 往返循环**（`repeat: 0`）：写速度 10 → 设定目标位置 100 并触发定位 → 等 `fAAxisFeedbackPosition` 到位（公差 0.5）→ 定位按钮写 0 → 延时 1 s → 回 0 位并到位 → 判定 `xAAxisError` 无故障。使用 `xAAxis* / fAAxis*` 变量。
+- `config/test-sequence-B.json`——**轴 B 0 ↔ 100 往返循环**（`repeat: 0`）：步骤与轴 A 相同，使用 `xBAxis* / fBAxis*` 变量。
+- `config/test-sequence-axisA-once.json`——轴 A 单次点位往返（50 → 0），`repeat: 1`，留作单轴点检参考。
 
-界面上的「轮数」输入框会覆盖脚本里的 `repeat`：填 0 就是一直往返，填 20 就跑 20 轮后自动结束，状态栏实时显示第几轮。
+界面「测试序列」页为轴 A / 轴 B 各提供独立的「运行序列」「取消」按钮与「轮数」输入框，两个独立的 `TestSequenceRunner` 同时运行、互不锁定；底层 `FinsClient` 内部使用信号量把 FINS 读写串行化，因此两轴并行安全，日志按 `[轴 A]` / `[轴 B]` 前缀区分。任一轴启动会恢复曲线监控，两轴全部停止后才开始曲线自动停止倒计时并刷新一次变量；连接断开（自动重连或手动断开）会同时取消两轴序列，重连后不自动重启，需手动再次点击运行。
+
+界面上的「轮数」输入框会覆盖本轴脚本里的 `repeat`：填 0 就是一直往返，填 1 只跑一遍，填 20 就跑 20 轮后自动结束，状态栏实时显示第几轮。脚本内容在程序启动时读取展示，直接编辑 JSON 文件后重启软件生效。
 
 步骤写成数组，`value` 一律用字符串、数组变量用 `index` 指定元素：
 
@@ -153,7 +156,7 @@ src\Fins.BackendHost\bin\Debug\net10.0\Fins.BackendHost.exe --host 192.168.250.1
   "value": "100", "tolerance": 0.5, "timeoutMs": 30000, "pollMs": 50 }
 ```
 
-想让两轴错开跑（不用同时），把 B 轴那一组步骤整体往后挪几步即可，序列是顺序执行的。
+测试序列页面（`SequencePage` + `AxisSequenceViewModel`）为每个轴各持有一份独立脚本和独立执行器（轴 A 的脚本文件内的步骤只操作 A 轴变量即可），两个轴可单独或同时运行。
 
 ## 7. 后台程序
 

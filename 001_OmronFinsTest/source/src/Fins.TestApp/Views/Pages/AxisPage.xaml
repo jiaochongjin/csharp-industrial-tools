@@ -8,27 +8,34 @@
       FontSize="13"
       UseLayoutRounding="True"
       Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
-    <Grid Margin="16,10,16,12">
+    <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="0,0,0,10">
-            <StackPanel>
-                <TextBlock Text="轴控制" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,2" />
-                <TextBlock Text="A / B 两轴目标值与命令下发、反馈监视；使能与齿轮同步为切换开关（当前 1 写 0、当前 0 写 1），写入后自动回读校验"
-                           Foreground="{DynamicResource Brush.Sub}" FontSize="12" TextWrapping="Wrap" />
-            </StackPanel>
-        </Border>
+        <!-- 页面标题 + 一行说明 -->
+        <StackPanel Grid.Row="0" Margin="2,0,0,16">
+            <TextBlock Text="轴控制" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="轴 A / 轴 B 独立控制：目标值与命令下发、反馈监视；使能与齿轮同步为切换开关（当前 1 写 0、当前 0 写 1），写入后自动回读校验"
+                       Style="{StaticResource PageSubtitleStyle}"
+                       Margin="0,6,0,0" />
+        </StackPanel>
 
+        <!-- 两轴等宽双卡，界面结构完全一致 -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <views:AxisPanel DataContext="{Binding AxisA}" Margin="0,0,5,0" />
-            <views:AxisPanel Grid.Column="1" DataContext="{Binding AxisB}" Margin="5,0,0,0" />
+
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}">
+                <views:AxisPanel DataContext="{Binding AxisA}" />
+            </Border>
+
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}" Margin="20,0,0,0">
+                <views:AxisPanel DataContext="{Binding AxisB}" />
+            </Border>
         </Grid>
     </Grid>
 </Page>

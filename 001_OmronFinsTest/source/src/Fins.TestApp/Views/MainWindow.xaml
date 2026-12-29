@@ -5,7 +5,7 @@
         xmlns:ctrl="clr-namespace:Tools.Wpf.Common.Controls;assembly=Tools.Wpf.Common"
         xmlns:pages="clr-namespace:Fins.TestApp.Views.Pages"
         xmlns:logging="clr-namespace:Tools.Wpf.Common.Logging;assembly=Tools.Wpf.Common"
-        Title="欧姆龙 FINS 变量测试台 · OmronFinsTest · v1.2.3.0"
+        Title="{Binding WindowTitle}"
         Icon="pack://application:,,,/Assets/app.ico"
         Width="1340" Height="880"
         MinWidth="1120" MinHeight="720"
@@ -28,7 +28,7 @@
         </Grid.RowDefinitions>
 
         <!-- ===== 标题栏：标题 + 主题选择 ===== -->
-        <ui:TitleBar Grid.Row="0" Title="欧姆龙 FINS 变量测试台 · OmronFinsTest · v1.2.3.0" Margin="6,0,0,0">
+        <ui:TitleBar Grid.Row="0" Title="{Binding WindowTitle}" Margin="6,0,0,0">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
             </ui:TitleBar.Icon>
@@ -45,17 +45,38 @@
             </ui:TitleBar.TrailingContent>
         </ui:TitleBar>
 
-        <!-- ===== 连接设置（所有功能页共用） ===== -->
-        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="14,6,14,0">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
+        <!-- ===== 连接设置（所有功能页共用，Apple 风格主角卡） ===== -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="20,12,20,0" Padding="24,16">
+            <StackPanel>
+                <Grid Margin="0,0,0,12">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="连接设置" Foreground="{DynamicResource Brush.Text}" FontSize="16" FontWeight="SemiBold" />
+                        <TextBlock Text="欧姆龙 PLC FINS/TCP 连接 · 所有功能页共用" Foreground="{DynamicResource Brush.Sub}" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" />
+                    </StackPanel>
+                    <Border HorizontalAlignment="Right" VerticalAlignment="Center"
+                            Background="{DynamicResource Brush.BadgeBg}" CornerRadius="13" Padding="12,5">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Ellipse Width="9" Height="9" VerticalAlignment="Center">
+                                <Ellipse.Style>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Fill" Value="{DynamicResource Brush.Sub}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                <Setter Property="Fill" Value="{DynamicResource Brush.Ok}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Ellipse.Style>
+                            </Ellipse>
+                            <TextBlock Text="{Binding StatusText}" Margin="7,0,0,0"
+                                       Foreground="{DynamicResource Brush.Text}" FontSize="12" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
 
-                <WrapPanel Grid.Row="0" Margin="0,0,0,4">
+                <WrapPanel Margin="0,0,0,12">
                     <TextBlock Text="服务器 IP" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="120" AutomationProperties.Name="服务器IP" />
+                    <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="130" AutomationProperties.Name="服务器IP" />
 
                     <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
                     <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="62" AutomationProperties.Name="端口" />
@@ -71,18 +92,20 @@
 
                     <TextBlock Text="轮询(ms)" Style="{StaticResource CaptionStyle}" />
                     <TextBox Text="{Binding PeriodText, UpdateSourceTrigger=PropertyChanged}" Width="62" Margin="0" />
+                </WrapPanel>
 
-                    <CheckBox Content="自动重连" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center" Margin="14,0,12,0"
+                <WrapPanel Margin="0,0,0,12">
+                    <CheckBox Content="自动重连" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center" Margin="0,0,12,0"
                               ToolTip="通讯中断后按设定间隔自动重连" />
                     <TextBlock Text="重连间隔(s)" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Text="{Binding ReconnectIntervalSeconds, UpdateSourceTrigger=LostFocus}" Width="44"
+                    <TextBox Text="{Binding ReconnectIntervalSeconds, UpdateSourceTrigger=LostFocus}" Width="48"
                              ToolTip="最小 5 秒，输入小于 5 会按 5 处理" />
                     <TextBlock Text="次数(0=一直尝试)" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Text="{Binding ReconnectMaxAttempts, UpdateSourceTrigger=LostFocus}" Width="44" Margin="0"
+                    <TextBox Text="{Binding ReconnectMaxAttempts, UpdateSourceTrigger=LostFocus}" Width="48" Margin="0"
                              ToolTip="0 表示一直尝试；负数按 0 处理" />
                 </WrapPanel>
 
-                <Grid Grid.Row="1">
+                <Grid>
                     <WrapPanel VerticalAlignment="Center">
                         <Button Content="连接" Command="{Binding ConnectCommand}" Style="{StaticResource AccentButtonStyle}" />
                         <Button Content="断开" Command="{Binding DisconnectCommand}" />
@@ -91,26 +114,12 @@
                         <Button Content="读一次" Command="{Binding ReadOnceCommand}" />
                         <Button Content="保存变量表" Command="{Binding SaveTagsCommand}" Margin="0" />
                     </WrapPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Ellipse Width="9" Height="9" VerticalAlignment="Center">
-                            <Ellipse.Style>
-                                <Style TargetType="Ellipse">
-                                    <Setter Property="Fill" Value="{DynamicResource Brush.Sub}" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsConnected}" Value="True">
-                                            <Setter Property="Fill" Value="{DynamicResource Brush.Ok}" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Ellipse.Style>
-                        </Ellipse>
-                        <TextBlock Text="{Binding StatusText}" Margin="7,0,0,0"
-                                   Foreground="{DynamicResource Brush.Sub}" VerticalAlignment="Center" />
-                    </StackPanel>
+                    <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
+                               Text="连接成功后可在左侧各功能页进行轴控制、曲线监控、变量读写与测试序列"
+                               Foreground="{DynamicResource Brush.Sub}" FontSize="12" />
                 </Grid>
-            </Grid>
+            </StackPanel>
         </Border>
-
         <!-- ===== 侧边栏导航 + 页面 ===== -->
         <ui:NavigationView Grid.Row="2"
                            x:Name="RootNavigation"
@@ -190,12 +199,17 @@
                 Background="{DynamicResource Brush.Panel}"
                 BorderBrush="{DynamicResource Brush.Line}"
                 BorderThickness="0,1,0,0"
-                Padding="14,5">
+                Margin="0,12,0,0"
+                Padding="20,7">
             <Grid>
-                <TextBlock Text="{Binding LatestLogText}"
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding LatestLogText}"
                            FontSize="12"
                            TextTrimming="CharacterEllipsis"
-                           Margin="0,0,320,0"
+                           Margin="0,0,16,0"
                            ToolTip="{Binding LatestLogText}">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
@@ -215,9 +229,11 @@
                         </Style>
                     </TextBlock.Style>
                 </TextBlock>
-                <TextBlock Text="{Binding FooterText}"
+                <TextBlock Grid.Column="1" Text="{Binding FooterText}"
                            Foreground="{DynamicResource Brush.Sub}"
                            FontSize="12"
+                           VerticalAlignment="Center"
+                           Margin="16,0,0,0"
                            HorizontalAlignment="Right" />
             </Grid>
         </Border>

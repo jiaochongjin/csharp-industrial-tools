@@ -46,22 +46,22 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <header>
   <h1>C#项目 · 软件功能与程序框架说明</h1>
   <div class="sub">C# WPF MVVM 工业上位工具合集 · Windows 10/11 x64 · 各软件均含可执行程序、工程源码压缩包与本说明</div>
-  <div><span class="tag">001 OmronFinsTest v1.2.2.3</span><span class="tag">002 SinsegyeRteManager v1.5.2.0</span><span class="tag">003 BatchPrinter v1.7.0.0</span><span class="tag">004 NetScan v1.1.2.1</span><span class="tag">005 EcatTest v1.0.0.1</span></div>
+  <div><span class="tag">001 OmronFinsTest v1.2.5.0</span><span class="tag">002 SinsegyeRteManager v1.5.2.0</span><span class="tag">003 BatchPrinter v1.7.0.0</span><span class="tag">004 NetScan v1.1.2.1</span><span class="tag">005 EcatTest v1.0.0.1</span></div>
 </header>
 
 <h2>一、软件总览</h2>
 <div class="grid">
   <div class="card">
-    <h3 style="color:#4fc1ff">001_OmronFinsTest · 欧姆龙 FINS 测试台 v1.2.2.3</h3>
+    <h3 style="color:#4fc1ff">001_OmronFinsTest · 欧姆龙 FINS 测试台 v1.2.5.0</h3>
     <p class="note">目录：001_OmronFinsTest\ · 主程序：OmronFinsTest.exe（win-x64 自包含单文件）；source\ 内含界面（Fins.TestApp）、命令行（Fins.BackendHost）与核心库（Fins.Core）工程源码</p>
     <ul>
       <li>FINS/TCP 连接与自动重连（间隔最小 5s，次数 0 = 一直尝试，仅异常断开重连；按本轮全部变量读取失败累计，连续 3 次判定通讯中断，个别变量失败不误判）</li>
       <li>后台周期轮询、变量监视/写入/脉冲</li>
-      <li>A/B 双轴控制（使能、齿轮同步为切换开关）</li>
+      <li>A/B 双轴等宽双卡控制（界面结构完全一致：使能/故障/齿轮状态灯、目标值下发、2×3 等宽命令按钮、反馈表；使能、齿轮同步为切换开关，未配置 InGear 变量的轴齿轮同步置灰并提示）</li>
       <li>地址诊断与区域自检</li>
-      <li>JSON 测试序列（write/pulse/delay/waitUntil/assert/log；运行期间连接断开直接取消序列，重连成功后不自动重启，需手动再次点击运行）</li>
+      <li>A/B 两轴独立 JSON 测试序列（write/pulse/delay/waitUntil/assert/log）：独立脚本 <code>config\test-sequence-A.json</code> / <code>test-sequence-B.json</code>、独立运行/取消/轮数/状态，两个运行按钮互不锁定可同时并行运行；运行期间连接断开同时取消两轴序列，重连成功后不自动重启，需手动再次点击运行</li>
       <li>ScottPlot 实时曲线（与 002 一致的“开始监控 / 停止监控 / 清空曲线”+ 监控时间 HH:mm:ss；2×2 多变量同图：定位按钮回读 / 位置（命令位置 + 多路反馈位置）/ 反馈速度（多路反馈速度，无命令速度）/ 轴状态（多路状态字），图例显示当前值；时间轴从 0s 开始动态计时，满 5 分钟后滑动；单图最多约 1 万点自适应降采样，放大恢复原始精度，滚轮缩放/拖拽，自动跟随；断开自动停止监控并保留曲线，序列停止 10 秒后自动停止）</li>
-      <li>WPF-UI 4.3.0 FluentWindow 标题栏（仅标题 + 主题下拉）+ 左侧 NavigationView 侧边栏（内置 Frame 导航到独立 Page：轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 更新记录）；每页顶部“页面标题 + 一行说明”，正文统一圆角卡片分区；顶部共享连接设置卡片含连接状态灯与状态文字；底部固定状态栏显示最新日志（<code>HH:mm:ss.fff [级别] 内容</code> 按等级着色）与连接/轮询/周期/变量数汇总；深色 / 浅色 / 跟随系统三主题切换并持久化（<code>config\connection.json</code>）；依赖注入组装服务、视图模型与页面；全局母版样式统一 26px 控件与间距，按钮悬停稍浅、按下更深，禁用文字深浅模式均清晰可见</li>
+      <li>WPF-UI 4.3.0 FluentWindow 标题栏（仅标题 + 主题下拉）+ 左侧 NavigationView 侧边栏（内置 Frame 导航到独立 Page：轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 关于）；按最新项目说明采用 Apple 官网高级卡片式界面（深 / 浅灰阶色板，不使用纯黑 / 纯白；圆角 28px、间距 20px、柔和阴影）；每页顶部“页面标题 + 一行说明”，正文统一圆角卡片分区；顶部共享连接设置卡片含连接状态灯与状态文字；底部固定状态栏显示最新日志（<code>HH:mm:ss.fff [级别] 内容</code> 按等级着色）与连接/轮询/周期/变量数汇总；深色 / 浅色 / 跟随系统三主题切换并持久化（<code>config\connection.json</code>）；依赖注入组装服务、视图模型与页面；全局母版样式统一 26px 控件与间距，按钮悬停稍浅、按下更深，禁用文字深浅模式均清晰可见</li>
       <li>四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红），最新在底部并自动滚动；支持日志筛选（等级多选 / 快捷组合“全部 / 仅警告及以上 / 仅错误”/ 关键字包含匹配，命中关键字换色 + 底色高亮，条件持久化到 <code>config\connection.json</code>，不影响落盘与滚底）；Serilog 按天滚动写入 <code>FinsTest-yyyyMMdd.log</code>（保留 31 天），默认存软件目录并可在“运行日志”页单独设置存储目录；更新记录每个版本标注发布日期（<code>YYYY-MM-DD</code>）</li>
       <li>四段版本号（主.框架.功能.Bug）、更新记录页</li>
     </ul>
@@ -209,7 +209,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
 <pre style="margin:0;color:#a9bad2;font-family:Consolas,monospace;font-size:13px;line-height:1.8">C#项目\
 ├─ 软件功能说明.html
-├─ 001_OmronFinsTest\        OmronFinsTest.exe、OmronFinsTest-src-v1.2.2.3.zip、README.md、config\（测试序列等运行配置）、source\、软件功能说明.html、运行日志
+├─ 001_OmronFinsTest\        OmronFinsTest.exe、OmronFinsTest-src-v1.2.5.0.zip、README.md、config\（测试序列等运行配置）、source\、软件功能说明.html、运行日志
 ├─ 000_Shared\               Tools.Wpf.Common\（四款软件共用 WPF 类库源码：日志 / 关键字高亮 / 滚轮行为 / 主题色板）
 ├─ 002_SinsegyeRteManager\   SinsegyeRteManager.exe、SinsegyeRteManager-src-v1.5.2.0.zip、README.md、source\、软件功能说明.html、运行日志
 ├─ 003_BatchPrinter\         BatchPrinter.exe、PDFtoPrinter_m.exe、PDF-XChange Viewer Settings.dat、BatchPrinter-src.zip、source\、软件功能说明.html、运行日志

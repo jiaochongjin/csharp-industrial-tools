@@ -13,65 +13,83 @@
                 <ui:ControlsDictionary />
             </ResourceDictionary.MergedDictionaries>
 
-            <!-- ===== 颜色（默认深色，运行时由 ThemeManager 按深/浅模式替换为对应画刷） ===== -->
-            <SolidColorBrush x:Key="Brush.Bg" Color="#14171C" />
-            <SolidColorBrush x:Key="Brush.Panel" Color="#1E232B" />
-            <SolidColorBrush x:Key="Brush.Panel2" Color="#2A313D" />
-            <SolidColorBrush x:Key="Brush.Input" Color="#181D24" />
-            <SolidColorBrush x:Key="Brush.Line" Color="#2D3541" />
-            <SolidColorBrush x:Key="Brush.Text" Color="#E8ECF2" />
-            <SolidColorBrush x:Key="Brush.Sub" Color="#97A2B2" />
-            <SolidColorBrush x:Key="Brush.Accent" Color="#3D7DF6" />
-            <SolidColorBrush x:Key="Brush.AccentBorder" Color="#5C93FF" />
-            <SolidColorBrush x:Key="Brush.Ok" Color="#31C46B" />
-            <SolidColorBrush x:Key="Brush.Err" Color="#E5534B" />
-            <SolidColorBrush x:Key="Brush.Warn" Color="#F2C14E" />
-            <SolidColorBrush x:Key="Brush.Row" Color="#1B2028" />
-            <SolidColorBrush x:Key="Brush.RowAlt" Color="#212832" />
-            <SolidColorBrush x:Key="Brush.GridLine" Color="#2A323D" />
-            <SolidColorBrush x:Key="Brush.HeaderBg" Color="#252C37" />
-            <SolidColorBrush x:Key="Brush.RowSelected" Color="#2D4166" />
-            <SolidColorBrush x:Key="Brush.TabSelected" Color="#26334A" />
+            <!-- ===== 颜色（默认深色 Apple 灰阶，运行时由 ThemeManager 按深/浅模式替换为对应画刷） ===== -->
+            <SolidColorBrush x:Key="Brush.Bg" Color="#18181B" />
+            <SolidColorBrush x:Key="Brush.Panel" Color="#232327" />
+            <SolidColorBrush x:Key="Brush.Panel2" Color="#2C2C31" />
+            <SolidColorBrush x:Key="Brush.Input" Color="#1E1E22" />
+            <SolidColorBrush x:Key="Brush.Line" Color="#34343A" />
+            <SolidColorBrush x:Key="Brush.Text" Color="#F2F2F4" />
+            <SolidColorBrush x:Key="Brush.Sub" Color="#A1A1AA" />
+            <SolidColorBrush x:Key="Brush.Accent" Color="#0A84FF" />
+            <SolidColorBrush x:Key="Brush.AccentBorder" Color="#409CFF" />
+            <SolidColorBrush x:Key="Brush.Ok" Color="#30D158" />
+            <SolidColorBrush x:Key="Brush.Err" Color="#FF453A" />
+            <SolidColorBrush x:Key="Brush.Warn" Color="#FFD60A" />
+            <SolidColorBrush x:Key="Brush.Row" Color="#232327" />
+            <SolidColorBrush x:Key="Brush.RowAlt" Color="#27272B" />
+            <SolidColorBrush x:Key="Brush.GridLine" Color="#34343A" />
+            <SolidColorBrush x:Key="Brush.HeaderBg" Color="#2C2C31" />
+            <SolidColorBrush x:Key="Brush.RowSelected" Color="#1F3A5F" />
+            <SolidColorBrush x:Key="Brush.TabSelected" Color="#1F3A5F" />
             <SolidColorBrush x:Key="Brush.TabSelectedText" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="Brush.TabHover" Color="#1B2230" />
-            <SolidColorBrush x:Key="Brush.LogHover" Color="#242B35" />
-            <SolidColorBrush x:Key="Brush.LogDebug" Color="#7C8798" />
-            <SolidColorBrush x:Key="Brush.LogInfo" Color="#DCE3EE" />
-            <SolidColorBrush x:Key="Brush.LogWarn" Color="#F2C14E" />
-            <SolidColorBrush x:Key="Brush.LogError" Color="#FF6B63" />
+            <SolidColorBrush x:Key="Brush.TabHover" Color="#2C2C31" />
+            <SolidColorBrush x:Key="Brush.LogHover" Color="#2C2C31" />
+            <SolidColorBrush x:Key="Brush.LogDebug" Color="#8E8E93" />
+            <SolidColorBrush x:Key="Brush.LogInfo" Color="#E5E5EA" />
+            <SolidColorBrush x:Key="Brush.LogWarn" Color="#FFD60A" />
+            <SolidColorBrush x:Key="Brush.LogError" Color="#FF6B61" />
             <SolidColorBrush x:Key="Brush.LogHighlightBg" Color="#5C4A0A" />
             <SolidColorBrush x:Key="Brush.LogHighlightFg" Color="#FFE45C" />
-            <SolidColorBrush x:Key="Brush.BadgeBg" Color="#2A313C" />
-            <SolidColorBrush x:Key="Brush.FooterPath" Color="#6C7686" />
-            <SolidColorBrush x:Key="Brush.ChartBg" Color="#141920" />
-            <SolidColorBrush x:Key="Brush.ChartDataBg" Color="#1A1F26" />
-            <SolidColorBrush x:Key="Brush.ChartGrid" Color="#2A3340" />
-            <SolidColorBrush x:Key="Brush.ChartGridMinor" Color="#1F2732" />
-            <SolidColorBrush x:Key="Brush.ChartFrame" Color="#333A45" />
-            <SolidColorBrush x:Key="Brush.ChartAxis" Color="#333A45" />
-            <SolidColorBrush x:Key="Brush.Chart1" Color="#4FC1FF" />
-            <SolidColorBrush x:Key="Brush.Chart2" Color="#F97316" />
-            <SolidColorBrush x:Key="Brush.Chart3" Color="#22C55E" />
-            <SolidColorBrush x:Key="Brush.Chart4" Color="#C084FC" />
-            <SolidColorBrush x:Key="Brush.Chart5" Color="#F472B6" />
-            <SolidColorBrush x:Key="Brush.BtnBg" Color="#262C36" />
-            <SolidColorBrush x:Key="Brush.BtnBorder" Color="#394250" />
-            <SolidColorBrush x:Key="Brush.BtnText" Color="#E8ECF2" />
-            <SolidColorBrush x:Key="Brush.BtnHover" Color="#3A4555" />
-            <SolidColorBrush x:Key="Brush.BtnHoverBorder" Color="#56687F" />
-            <SolidColorBrush x:Key="Brush.BtnPressed" Color="#13171D" />
-            <SolidColorBrush x:Key="Brush.BtnPressedBorder" Color="#262D38" />
-            <SolidColorBrush x:Key="Brush.BtnDisabledBg" Color="#1E232A" />
-            <SolidColorBrush x:Key="Brush.BtnDisabledBorder" Color="#2A303A" />
-            <SolidColorBrush x:Key="Brush.BtnDisabledText" Color="#6F7A8A" />
-            <SolidColorBrush x:Key="Brush.AccentHover" Color="#4F8DF7" />
-            <SolidColorBrush x:Key="Brush.AccentHoverBorder" Color="#6EA6FF" />
-            <SolidColorBrush x:Key="Brush.AccentPressed" Color="#2B63D9" />
-            <SolidColorBrush x:Key="Brush.AccentPressedBorder" Color="#2153BD" />
-            <SolidColorBrush x:Key="Brush.AccentDisabledBg" Color="#2B3B57" />
-            <SolidColorBrush x:Key="Brush.AccentDisabledBorder" Color="#334766" />
-            <SolidColorBrush x:Key="Brush.AccentDisabledText" Color="#8FA3C4" />
+            <SolidColorBrush x:Key="Brush.BadgeBg" Color="#2C2C31" />
+            <SolidColorBrush x:Key="Brush.FooterPath" Color="#8E8E93" />
+            <SolidColorBrush x:Key="Brush.ChartBg" Color="#1E1E22" />
+            <SolidColorBrush x:Key="Brush.ChartDataBg" Color="#232327" />
+            <SolidColorBrush x:Key="Brush.ChartGrid" Color="#34343A" />
+            <SolidColorBrush x:Key="Brush.ChartGridMinor" Color="#2A2A2F" />
+            <SolidColorBrush x:Key="Brush.ChartFrame" Color="#3E3E44" />
+            <SolidColorBrush x:Key="Brush.ChartAxis" Color="#3E3E44" />
+            <SolidColorBrush x:Key="Brush.Chart1" Color="#0A84FF" />
+            <SolidColorBrush x:Key="Brush.Chart2" Color="#FF9F0A" />
+            <SolidColorBrush x:Key="Brush.Chart3" Color="#30D158" />
+            <SolidColorBrush x:Key="Brush.Chart4" Color="#BF5AF2" />
+            <SolidColorBrush x:Key="Brush.Chart5" Color="#FF375F" />
+            <SolidColorBrush x:Key="Brush.BtnBg" Color="#2C2C31" />
+            <SolidColorBrush x:Key="Brush.BtnBorder" Color="#3E3E44" />
+            <SolidColorBrush x:Key="Brush.BtnText" Color="#F2F2F4" />
+            <SolidColorBrush x:Key="Brush.BtnHover" Color="#3A3A40" />
+            <SolidColorBrush x:Key="Brush.BtnHoverBorder" Color="#55555C" />
+            <SolidColorBrush x:Key="Brush.BtnPressed" Color="#1E1E22" />
+            <SolidColorBrush x:Key="Brush.BtnPressedBorder" Color="#34343A" />
+            <SolidColorBrush x:Key="Brush.BtnDisabledBg" Color="#232327" />
+            <SolidColorBrush x:Key="Brush.BtnDisabledBorder" Color="#303035" />
+            <SolidColorBrush x:Key="Brush.BtnDisabledText" Color="#7C7C84" />
+            <SolidColorBrush x:Key="Brush.AccentHover" Color="#409CFF" />
+            <SolidColorBrush x:Key="Brush.AccentHoverBorder" Color="#64B0FF" />
+            <SolidColorBrush x:Key="Brush.AccentPressed" Color="#0070E0" />
+            <SolidColorBrush x:Key="Brush.AccentPressedBorder" Color="#0062C4" />
+            <SolidColorBrush x:Key="Brush.AccentDisabledBg" Color="#1F3A5F" />
+            <SolidColorBrush x:Key="Brush.AccentDisabledBorder" Color="#274B78" />
+            <SolidColorBrush x:Key="Brush.AccentDisabledText" Color="#8AA6C8" />
+            <SolidColorBrush x:Key="Brush.DangerBg" Color="#3A2427" />
+            <SolidColorBrush x:Key="Brush.DangerBorder" Color="#7E3F45" />
+            <SolidColorBrush x:Key="Brush.DangerText" Color="#FF9A92" />
+            <SolidColorBrush x:Key="Brush.DangerHover" Color="#4A2E33" />
+            <SolidColorBrush x:Key="Brush.DangerHoverBorder" Color="#9A535D" />
+            <SolidColorBrush x:Key="Brush.DangerPressed" Color="#2A191B" />
+            <SolidColorBrush x:Key="Brush.DangerPressedBorder" Color="#5E3036" />
+            <SolidColorBrush x:Key="Brush.DangerDisabledBg" Color="#2A2224" />
+            <SolidColorBrush x:Key="Brush.DangerDisabledBorder" Color="#35292B" />
+            <SolidColorBrush x:Key="Brush.DangerDisabledText" Color="#9A8A8C" />
 
+            <!-- 卡片阴影：浅色 / 深色由 ApplePalette 同步替换 -->
+            <DropShadowEffect x:Key="CardShadowEffect"
+                              Color="#0A0A0C"
+                              BlurRadius="30"
+                              ShadowDepth="6"
+                              Direction="270"
+                              Opacity="0.34"
+                              RenderingBias="Quality" />
             <!-- ===== 转换器 ===== -->
             <infra:BoolToBrushConverter x:Key="ConnLamp" TrueBrush="{StaticResource Brush.Ok}" FalseBrush="#5A6373" />
             <infra:BoolToBrushConverter x:Key="OkLamp" TrueBrush="{StaticResource Brush.Ok}" FalseBrush="#5A6373" />
@@ -203,9 +221,24 @@
 
             <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
                 <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
-                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontSize" Value="15" />
                 <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextWrapping" Value="Wrap" />
                 <Setter Property="Margin" Value="0,0,0,10" />
+            </Style>
+
+            <Style x:Key="PageTitleStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                <Setter Property="FontSize" Value="22" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
+
+            <Style x:Key="PageSubtitleStyle" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Sub}" />
+                <Setter Property="FontSize" Value="12" />
+                <Setter Property="LineHeight" Value="19" />
+                <Setter Property="TextWrapping" Value="Wrap" />
             </Style>
 
             <Style x:Key="AccentButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
@@ -215,19 +248,24 @@
                 <Setter Property="Template" Value="{StaticResource FluentAccentButtonTemplate}" />
             </Style>
 
-            <!-- ===== 卡片 ===== -->
+            <!-- ===== 卡片（Apple 官网高级风格：圆角 28、20px 间距、微弱灰度层次与柔和阴影） ===== -->
             <Style x:Key="CardStyle" TargetType="Border">
                 <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
                 <Setter Property="BorderThickness" Value="1" />
-                <Setter Property="CornerRadius" Value="8" />
-                <Setter Property="Padding" Value="14,12" />
+                <Setter Property="CornerRadius" Value="28" />
+                <Setter Property="Padding" Value="24" />
+                <Setter Property="Effect" Value="{DynamicResource CardShadowEffect}" />
+            </Style>
+
+            <Style x:Key="CompactCardStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
+                <Setter Property="Padding" Value="20" />
             </Style>
 
             <Style x:Key="InfoStripStyle" TargetType="Border">
                 <Setter Property="Background" Value="{DynamicResource Brush.Panel2}" />
-                <Setter Property="CornerRadius" Value="6" />
-                <Setter Property="Padding" Value="10,8" />
+                <Setter Property="CornerRadius" Value="16" />
+                <Setter Property="Padding" Value="16,12" />
             </Style>
 
             <!-- ===== 选项卡（Fluent 风格圆角页签） ===== -->

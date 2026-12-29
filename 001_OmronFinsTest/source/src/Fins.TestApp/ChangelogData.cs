@@ -9,7 +9,29 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.2.4.0", Date = "2026-12-28", Type = "功能新增", IsCurrent = true,
+            Version = "1.2.5.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面更新", Text = "轴控制页 A/B 两轴改为等宽双卡布局，界面结构完全一致：标题与使能 / 故障 / 齿轮状态灯、目标位置 / 目标速度 / 下发目标值、2 行 × 3 列等宽命令按钮（使能、停止、复位、设定位置、移动到位置、齿轮同步）、反馈表格。" },
+                new ChangelogItem { Category = "功能优化", Text = "齿轮同步按钮两轴都固定显示：当前变量表未配置该轴 InGear 变量（如 A 轴）时按钮置灰禁用并给出提示，不再隐藏导致两侧界面不一致。" },
+                new ChangelogItem { Category = "功能新增", Text = "测试序列按轴拆分为轴 A / 轴 B 两张等宽卡片，各自使用独立脚本 config/test-sequence-A.json 与 config/test-sequence-B.json，各自拥有运行序列、取消、轮数与状态，两个轴的运行按钮互不锁定，可同时启动并行运行。" },
+                new ChangelogItem { Category = "功能优化", Text = "任一轴启动序列即恢复曲线监控；A/B 两轴序列全部停止后才开始曲线自动停止倒计时并刷新一次变量。连接断开（自动重连或手动断开）会同时取消两轴正在运行的序列，重连后不自动重启，需手动再次点击运行。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.4.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
+            Items =
+            [
+                new ChangelogItem { Category = "界面更新", Text = "按最新项目说明升级 Apple 官网高级卡片式界面：深 / 浅两套灰阶配色（不使用纯黑 / 纯白），卡片圆角 28px、卡片间距 20px、柔和阴影与清晰文字层次。" },
+                new ChangelogItem { Category = "界面更新", Text = "各页面改为网格布局：以 1 张大主角卡为核心、其余小卡环绕排布，统一各页标题、留白与控件间距（轴控制、实时曲线、变量监视、地址诊断、测试序列、运行日志、关于）。" },
+                new ChangelogItem { Category = "界面更新", Text = "实时曲线页改为左侧监控操作小卡 + 右侧 2×2 曲线主角卡，子图圆角与间距同步调整；深 / 浅主题切换时卡片阴影与图表配色同步刷新。" },
+                new ChangelogItem { Category = "Bug 更新", Text = "标题栏改为绑定“软件名 · 英文名 · 版本号”，随程序集版本号自动更新；关于页当前版本号与发布日期改为读取程序集 / 更新记录，修复此前标题版本号停留在旧版的问题。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.4.0", Date = "2026-12-28", Type = "功能新增",
             Items =
             [
                 new ChangelogItem { Category = "功能新增", Text = "点击“应用更新”卡片里的“更新内容”按钮改为弹出窗口：窗口顶部下拉框可选择不同版本，查看各版本的更新内容。" },

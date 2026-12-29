@@ -56,6 +56,9 @@ public sealed class AxisViewModel : ObservableObject
 
     public bool HasInGear => Tags.InGearBtn is not null;
 
+    /// <summary>齿轮同步按钮提示：未配置该轴 InGear 变量时按钮置灰并说明原因。</summary>
+    public string GearHint => HasInGear ? "切换该轴齿轮同步" : "当前变量表未配置该轴 InGear 变量，齿轮同步不可用";
+
     public double TargetPosition
     {
         get => _targetPosition;

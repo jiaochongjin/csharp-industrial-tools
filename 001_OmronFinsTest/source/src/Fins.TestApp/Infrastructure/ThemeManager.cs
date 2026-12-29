@@ -58,11 +58,13 @@ public static class ThemeManager
             true);
 
         CommonThemePalette.Apply(light);
+        ApplePalette.Apply(light);
 
         ThemeChanged?.Invoke(null, EventArgs.Empty);
     }
 
-    public static string GetHex(string key) => CommonThemePalette.Lookup(IsLight, key);
+    public static string GetHex(string key) =>
+        ApplePalette.Lookup(IsLight, key) ?? CommonThemePalette.Lookup(IsLight, key);
 
     public static Color GetColor(string key) =>
         (Color)ColorConverter.ConvertFromString(GetHex(key))!;

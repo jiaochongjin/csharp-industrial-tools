@@ -34,17 +34,14 @@ public sealed class MainViewModel : ObservableObject
     private readonly IFolderPickerService _folderPicker;
     private readonly IThemeService _themeService;
     private readonly PlcPollingService _polling;
-    private readonly TestSequenceRunner _runner;
     private readonly Dispatcher _dispatcher;
     private readonly string _configDirectory;
     private readonly string _tagsPath;
-    private readonly string _sequencePath;
     private readonly string _settingsPath;
     private readonly Dictionary<string, TagRowViewModel> _rows;
     private readonly CurveViewModel _curveA;
     private readonly CurveViewModel _curveB;
 
-    private CancellationTokenSource? _sequenceCts;
     private string _lastPollError = string.Empty;
 
     // 实时曲线状态：与 002 性能监控一致，手动“开始监控 / 停止监控”，停止后保留曲线与监控时间；
@@ -82,13 +79,7 @@ public sealed class MainViewModel : ObservableObject
     private int _reconnectMaxAttempts = 0;
     private bool _isConnected;
     private bool _isPolling;
-    private bool _isSequenceRunning;
-    private string? _sequenceCancelReason;
     private string _statusText = "未连接";
-    private string _sequenceStatus = "未运行";
-    private string _repeatCountText = "0";
-    private string _runningSequenceName = string.Empty;
-    private int _lastRound;
     private double _lastCycleMs;
     private int _errorCount;
     private TagRowViewModel? _selectedTag;
@@ -119,7 +110,6 @@ public sealed class MainViewModel : ObservableObject
         _themeService = themeService ?? throw new ArgumentNullException(nameof(themeService));
         _configDirectory = configDirectory;
         _tagsPath = Path.Combine(configDirectory, "tags.json");
-        _sequencePath = Path.Combine(configDirectory, "test-sequence.json");
         _settingsPath = Path.Combine(configDirectory, "connection.json");
         _dispatcher = Dispatcher.CurrentDispatcher;
         _logDirectoryText = _logService.Directory;
@@ -148,16 +138,13 @@ public sealed class MainViewModel : ObservableObject
         _polling.Updated += OnPollUpdated;
         _polling.Log += (_, message) => AppLog(message, AppLogLevel.Info);
 
-        _runner = new TestSequenceRunner(channel, message =>
-            _dispatcher.BeginInvoke(new Action(() => AppLogAuto(message))));
-        _runner.RoundStarted += round => _dispatcher.BeginInvoke(new Action(() =>
-        {
-            _lastRound = round;
-            if (_runningSequenceName.Length > 0)
-            {
-                SequenceStatus = $"运行中：{_runningSequenceName}（第 {round} 轮）";
-            }
-        }));
+        // 轴 A / 轴 B 测试序列各自使用独立脚本与执行器，可同时启动并行运行
+        var runnerA = new TestSequenceRunner(channel, message =>
+            _dispatcher.BeginInvoke(new Action(() => AppLogAuto($"[轴 A] {message}"))));
+        var runnerB = new TestSequenceRunner(channel, message =>
+            _dispatcher.BeginInvoke(new Action(() => AppLogAuto($"[轴 B] {message}"))));
+        SequenceA = new AxisSequenceViewModel("A", configDirectory, runnerA, () => IsConnected, AppLog, _dispatcher, OnSequenceStarted, OnSequenceStopped);
+        SequenceB = new AxisSequenceViewModel("B", configDirectory, runnerB, () => IsConnected, AppLog, _dispatcher, OnSequenceStarted, OnSequenceStopped);
 
         ConnectCommand = new AsyncRelayCommand(ConnectAsync, () => !IsConnected, ex => AppLog("连接异常：" + ex.Message, AppLogLevel.Error));
         DisconnectCommand = new AsyncRelayCommand(DisconnectAsync, () => IsConnected || _wantConnected, ex => AppLog("断开异常：" + ex.Message, AppLogLevel.Error));
@@ -170,8 +157,6 @@ public sealed class MainViewModel : ObservableObject
         ProbeReadCommand = new AsyncRelayCommand(ProbeReadAsync, () => IsConnected, ex => AppLog("诊断读取异常：" + ex.Message, AppLogLevel.Error));
         ProbeWriteCommand = new AsyncRelayCommand(ProbeWriteAsync, () => IsConnected, ex => AppLog("诊断写入异常：" + ex.Message, AppLogLevel.Error));
         ProbeProtocolCommand = new AsyncRelayCommand(ProbeProtocolAsync, () => true, ex => AppLog("协议自检异常：" + ex.Message, AppLogLevel.Error));
-        RunSequenceCommand = new AsyncRelayCommand(RunSequenceAsync, () => IsConnected && !IsSequenceRunning, ex => AppLog("序列异常：" + ex.Message, AppLogLevel.Error));
-        CancelSequenceCommand = new RelayCommand(CancelSequence, () => IsSequenceRunning);
         ClearLogsCommand = new RelayCommand(() => Logs.Clear());
         ClearLogKeywordCommand = new RelayCommand(() => LogKeyword = string.Empty);
         ClearCurveCommand = new RelayCommand(ClearCurves);
@@ -186,7 +171,8 @@ public sealed class MainViewModel : ObservableObject
         AppLog($"应用启动：欧姆龙 FINS 变量测试台 v{AppVersion}", AppLogLevel.Info);
         AppLog($"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}）；当前文件：{_logService.CurrentFilePath}", AppLogLevel.Debug);
         AppLog($"变量表已加载：{Tags.Count} 个变量（远程可读写 {Tags.Count(t => !t.Tag.IsInternal)} 个）。", AppLogLevel.Info);
-        AppLog($"测试序列：{_sequencePath}", AppLogLevel.Debug);
+        AppLog($"测试序列（轴 A）：{SequenceA.FilePath}", AppLogLevel.Debug);
+        AppLog($"测试序列（轴 B）：{SequenceB.FilePath}", AppLogLevel.Debug);
     }
 
     #region 视图模型属性
@@ -308,6 +294,15 @@ public sealed class MainViewModel : ObservableObject
     /// <summary>程序版本号（四段格式，取自程序集版本）。</summary>
     public static string AppVersion => typeof(MainViewModel).Assembly.GetName().Version?.ToString() ?? "1.2.0.0";
 
+    /// <summary>窗口标题：软件名 · 英文名 · 版本号，随程序集版本自动更新。</summary>
+    public string WindowTitle => $"欧姆龙 FINS 变量测试台 · OmronFinsTest · v{AppVersion}";
+
+    /// <summary>关于页显示的当前版本号。</summary>
+    public string CurrentVersionText => $"v{AppVersion}";
+
+    /// <summary>关于页显示的当前版本发布日期（取更新记录中当前版本的实际发布日期）。</summary>
+    public string CurrentReleaseDateText => ChangelogData.Entries.FirstOrDefault(e => e.IsCurrent)?.Date ?? string.Empty;
+
     /// <summary>日志目录输入框内容：可手动输入路径后点“应用”，也可通过“选择目录…”设置。</summary>
     public string LogDirectoryText
     {
@@ -406,8 +401,20 @@ public sealed class MainViewModel : ObservableObject
     public string CurveMonitorTimeText
     {
         get => _curveMonitorTimeText;
-        private set => SetProperty(ref _curveMonitorTimeText, value);
+        private set
+        {
+            if (SetProperty(ref _curveMonitorTimeText, value))
+            {
+                OnPropertyChanged(nameof(CurveMonitorTimeValueText));
+            }
+        }
     }
+
+    /// <summary>仅显示 HH:mm:ss 的监控时长（用于曲线页大号展示，前缀“监控时间”由界面标签给出）。</summary>
+    public string CurveMonitorTimeValueText =>
+        _curveMonitorTimeText.StartsWith("监控时间 ", StringComparison.Ordinal)
+            ? _curveMonitorTimeText["监控时间 ".Length..]
+            : _curveMonitorTimeText;
 
     /// <summary>曲线状态说明（未连接 / 点击开始 / 监控中 / 已停止 / 序列停止后倒计时）。</summary>
     public string CurveStatusText
@@ -500,7 +507,7 @@ public sealed class MainViewModel : ObservableObject
 
                 if (!value)
                 {
-                    CancelRunningSequenceForDisconnect();
+                    CancelRunningSequencesForDisconnect();
                 }
 
                 UpdateCurveStatus();
@@ -521,30 +528,17 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    public bool IsSequenceRunning
-    {
-        get => _isSequenceRunning;
-        private set => SetProperty(ref _isSequenceRunning, value);
-    }
-
     public string StatusText
     {
         get => _statusText;
         private set => SetProperty(ref _statusText, value);
     }
 
-    public string SequenceStatus
-    {
-        get => _sequenceStatus;
-        private set => SetProperty(ref _sequenceStatus, value);
-    }
+    /// <summary>轴 A 测试序列（独立脚本、独立运行/取消，可与轴 B 并行）。</summary>
+    public AxisSequenceViewModel SequenceA { get; }
 
-    /// <summary>序列轮数：1 = 只跑一遍，0 = 无限循环（点取消停止），N = 跑 N 轮。</summary>
-    public string RepeatCountText
-    {
-        get => _repeatCountText;
-        set => SetProperty(ref _repeatCountText, value);
-    }
+    /// <summary>轴 B 测试序列（独立脚本、独立运行/取消，可与轴 A 并行）。</summary>
+    public AxisSequenceViewModel SequenceB { get; }
 
     public double LastCycleMs
     {
@@ -592,24 +586,6 @@ public sealed class MainViewModel : ObservableObject
     {
         get => _latestLogLevel;
         private set => SetProperty(ref _latestLogLevel, value);
-    }
-
-    /// <summary>测试序列示例内容（只读展示）。</summary>
-    public string SequenceSampleText
-    {
-        get
-        {
-            try
-            {
-                return File.Exists(_sequencePath)
-                    ? File.ReadAllText(_sequencePath)
-                    : $"未找到 {_sequencePath}，可参考 README 中的步骤格式自行创建。";
-            }
-            catch (Exception ex)
-            {
-                return "读取序列文件失败：" + ex.Message;
-            }
-        }
     }
 
     public TagRowViewModel? SelectedTag
@@ -680,10 +656,6 @@ public sealed class MainViewModel : ObservableObject
 
     /// <summary>区域自检：逐个试 D / W / CIO / H / A，找出 %M 实际落在哪个区。</summary>
     public ICommand ProbeProtocolCommand { get; }
-
-    public ICommand RunSequenceCommand { get; }
-
-    public ICommand CancelSequenceCommand { get; }
 
     public ICommand ClearLogsCommand { get; }
 
@@ -768,24 +740,18 @@ public sealed class MainViewModel : ObservableObject
         _reconnectSuppressed = false;
         _reconnectAttempts = 0;
         _lastReconnectAttemptUtc = DateTime.MinValue;
-        CancelRunningSequenceForDisconnect();
+        CancelRunningSequencesForDisconnect();
         await StopPollingAsync();
         await _channel.DisconnectAsync();
         IsConnected = false;
         StatusText = "已断开";
     }
 
-    /// <summary>连接断开时直接取消正在运行的测试序列（不等待序列继续执行或报步骤失败）。</summary>
-    private void CancelRunningSequenceForDisconnect()
+    /// <summary>连接断开时直接取消 A/B 轴正在运行的测试序列（重连后不会自动恢复，需手动再次点击运行）。</summary>
+    private void CancelRunningSequencesForDisconnect()
     {
-        if (!IsSequenceRunning || _sequenceCts is null || _sequenceCts.IsCancellationRequested)
-        {
-            return;
-        }
-
-        _sequenceCancelReason = "连接已断开";
-        _sequenceCts.Cancel();
-        AppLog("连接已断开，正在取消运行中的测试序列。", AppLogLevel.Warn);
+        SequenceA.CancelForDisconnect();
+        SequenceB.CancelForDisconnect();
     }
 
     /// <summary>自动重连定时检查：按设定间隔（最小 5 秒）和次数（0=一直尝试）发起重连。</summary>
@@ -1389,97 +1355,37 @@ public sealed class MainViewModel : ObservableObject
 
     #region 测试序列
 
-    private async Task RunSequenceAsync()
+    /// <summary>任一轴启动序列时恢复曲线监控（若之前因序列结束进入倒计时）。</summary>
+    private void OnSequenceStarted()
     {
-        if (!File.Exists(_sequencePath))
-        {
-            AppLog("找不到测试序列文件：" + _sequencePath, AppLogLevel.Warn);
-            SequenceStatus = "缺少序列文件";
-            return;
-        }
-
-        TestSequence sequence;
-        try
-        {
-            sequence = TestSequence.Load(_sequencePath);
-        }
-        catch (Exception ex)
-        {
-            AppLog("测试序列解析失败：" + ex.Message, AppLogLevel.Error);
-            SequenceStatus = "序列解析失败";
-            return;
-        }
-
-        // 界面上的"轮数"优先于脚本里的 repeat：1=单次，0=无限循环，N=N 轮
-        if (int.TryParse(RepeatCountText, out int repeat))
-        {
-            sequence.Repeat = repeat;
-        }
-
-        _sequenceCancelReason = null;
-        _sequenceCts = new CancellationTokenSource();
-        IsSequenceRunning = true;
         ResumeCurveForSequence();
-        _runningSequenceName = sequence.Name;
-        _lastRound = 0;
-        SequenceStatus = sequence.Repeat <= 0
-            ? $"运行中：{sequence.Name}（循环，点取消停止）"
-            : $"运行中：{sequence.Name}（{sequence.Repeat} 轮）";
-        var token = _sequenceCts.Token;
+    }
 
-        try
+    /// <summary>A/B 两轴序列全部停止后，才开始曲线自动停止倒计时并刷新一次变量。</summary>
+    private void OnSequenceStopped()
+    {
+        if (SequenceA.IsRunning || SequenceB.IsRunning)
         {
-            TestResult result = await Task.Run(() => _runner.RunAsync(sequence, token), token);
-            SequenceStatus = result.Success
-                ? $"通过：{result.SequenceName}（{result.Rounds} 轮，{result.Elapsed.TotalSeconds:F2} s）"
-                : $"第 {result.Rounds} 轮第 {result.FailedStep} 步失败：{result.Error}";
-            AppLog("序列结果 → " + SequenceStatus);
+            return;
         }
-        catch (OperationCanceledException)
-        {
-            if (_sequenceCancelReason is not null)
-            {
-                SequenceStatus = $"{_sequenceCancelReason}，已取消序列（完成 {_lastRound} 轮）";
-                AppLog($"{_sequenceCancelReason}，测试序列已取消，完成 {_lastRound} 轮。", AppLogLevel.Warn);
-            }
-            else
-            {
-                SequenceStatus = $"已取消（完成 {_lastRound} 轮）";
-                AppLog($"测试序列已取消，完成 {_lastRound} 轮。");
-            }
-        }
-        catch (Exception ex)
-        {
-            SequenceStatus = "异常：" + ex.Message;
-            AppLog("测试序列异常：" + ex.Message, AppLogLevel.Error);
-        }
-        finally
-        {
-            _runningSequenceName = string.Empty;
-            IsSequenceRunning = false;
-            bool canceledByDisconnect = _sequenceCancelReason is not null;
-            _sequenceCancelReason = null;
-            _sequenceCts?.Dispose();
-            _sequenceCts = null;
-            BeginCurveAutoStopCountdown();
 
-            if (IsConnected && !canceledByDisconnect)
-            {
-                try
-                {
-                    await ReadOnceAsync();
-                }
-                catch
-                {
-                    // 序列结束后刷新失败不影响结果
-                }
-            }
+        BeginCurveAutoStopCountdown();
+        if (IsConnected)
+        {
+            _ = RefreshAfterSequenceAsync();
         }
     }
 
-    private void CancelSequence()
+    private async Task RefreshAfterSequenceAsync()
     {
-        _sequenceCts?.Cancel();
+        try
+        {
+            await ReadOnceAsync();
+        }
+        catch
+        {
+            // 序列结束后刷新失败不影响序列结果
+        }
     }
 
     #endregion
@@ -1850,7 +1756,8 @@ public sealed class MainViewModel : ObservableObject
         try
         {
             AppLog("应用关闭。", AppLogLevel.Info);
-            _sequenceCts?.Cancel();
+            SequenceA.CancelForShutdown();
+            SequenceB.CancelForShutdown();
             _polling.Stop();
             _channel.Disconnect();
             _channel.Dispose();

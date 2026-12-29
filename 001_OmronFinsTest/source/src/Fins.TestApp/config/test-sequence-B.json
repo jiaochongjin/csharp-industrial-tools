@@ -1,0 +1,31 @@
+{
+  "name": "轴B 0-100 往返循环",
+  "description": "轴 B 0 → 100 → 0 往返（使能由手动控制，序列不做使能操作）：运动前先把定位按钮写 0，再写目标位置并将定位按钮写 1，到位后按钮写 0，等待 1 s 再发下一个位置；速度 10，repeat=0 无限循环。",
+  "repeat": 0,
+  "repeatDelayMs": 200,
+  "steps": [
+    { "kind": "log", "note": "=== 轴B 一轮开始：往返运动 ===" },
+    { "kind": "assert", "tag": "xBAxisError", "condition": "falsy", "tolerance": 0.5, "note": "B 轴不允许有故障" },
+
+    { "kind": "write", "tag": "fBAxisTargetVelocity", "value": "10" },
+
+    { "kind": "log", "note": "--- 目标位置 100 ---" },
+    { "kind": "write", "tag": "xBAxisMovePosition", "value": "0" },
+    { "kind": "write", "tag": "fBAxisTargetPosition", "value": "100" },
+    { "kind": "write", "tag": "xBAxisMovePosition", "value": "1" },
+    { "kind": "waitUntil", "tag": "fBAxisFeedbackPosition", "index": 0, "condition": "reached", "value": "100", "tolerance": 0.5, "pollMs": 50 },
+    { "kind": "write", "tag": "xBAxisMovePosition", "value": "0" },
+    { "kind": "delay", "delayMs": 1000 },
+
+    { "kind": "log", "note": "--- 目标位置 0 ---" },
+    { "kind": "write", "tag": "xBAxisMovePosition", "value": "0" },
+    { "kind": "write", "tag": "fBAxisTargetPosition", "value": "0" },
+    { "kind": "write", "tag": "xBAxisMovePosition", "value": "1" },
+    { "kind": "waitUntil", "tag": "fBAxisFeedbackPosition", "index": 0, "condition": "reached", "value": "0", "tolerance": 0.5, "pollMs": 50 },
+    { "kind": "write", "tag": "xBAxisMovePosition", "value": "0" },
+    { "kind": "delay", "delayMs": 1000 },
+
+    { "kind": "assert", "tag": "xBAxisError", "condition": "falsy", "tolerance": 0.5, "note": "回到 0 位后 B 轴无故障" },
+    { "kind": "log", "note": "=== 轴B 一轮完成 ===" }
+  ]
+}

@@ -10,51 +10,91 @@
       VerticalAlignment="Stretch"
       UseLayoutRounding="True"
       Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
-    <Grid Margin="16,10,16,12">
+    <Grid Margin="20">
         <ScrollViewer VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled"
                       VerticalAlignment="Stretch"
                       beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
             <StackPanel>
 
-            <!-- ===== 页面标题 ===== -->
-            <TextBlock Text="关于"
-                       Foreground="{DynamicResource Brush.Text}"
-                       FontSize="18"
-                       FontWeight="SemiBold"
-                       Margin="2,0,0,10" />
+                <!-- ===== 页面标题 ===== -->
+                <TextBlock Text="关于"
+                           Style="{StaticResource PageTitleStyle}"
+                           Margin="2,0,0,16" />
 
-            <!-- ===== 软件信息 ===== -->
-            <Border Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+                <!-- ===== 顶部：软件信息主角卡 + 版本信息小卡 ===== -->
                 <Grid>
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="1.55*" />
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <Border Grid.Column="0" Width="56" Height="56" CornerRadius="10" Background="{DynamicResource Brush.BadgeBg}" VerticalAlignment="Top" Margin="0,0,14,0">
-                        <Image Source="pack://application:,,,/Assets/app.ico" Width="36" Height="36" RenderOptions.BitmapScalingMode="HighQuality" />
+
+                    <Border Grid.Column="0" Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="64" Height="64" CornerRadius="18"
+                                    Background="{DynamicResource Brush.BadgeBg}"
+                                    VerticalAlignment="Top" Margin="0,0,16,0">
+                                <Image Source="pack://application:,,,/Assets/app.ico" Width="42" Height="42"
+                                       RenderOptions.BitmapScalingMode="HighQuality" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="欧姆龙 FINS 变量测试台" Foreground="{DynamicResource Brush.Text}"
+                                           FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                <TextBlock Text="OmronFinsTest.exe · .NET 10 / WPF / MVVM · WPF-UI 4.3"
+                                           Foreground="{DynamicResource Brush.Sub}" FontSize="12"
+                                           TextWrapping="Wrap" Margin="0,5,0,0" />
+                                <TextBlock Text="欧姆龙 PLC FINS/TCP 变量测试、A/B 双轴控制、地址诊断、JSON 测试序列与 ScottPlot 实时曲线工具。"
+                                           Foreground="{DynamicResource Brush.Sub}" FontSize="12"
+                                           TextWrapping="Wrap" LineHeight="19" Margin="0,8,0,0" />
+                            </StackPanel>
+                        </Grid>
                     </Border>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                        <TextBlock Text="欧姆龙 FINS 变量测试台" Foreground="{DynamicResource Brush.Text}" FontSize="16" FontWeight="SemiBold" />
-                        <TextBlock Text="OmronFinsTest.exe · .NET 10 / WPF / MVVM · WPF-UI 4.3" Foreground="{DynamicResource Brush.Sub}" FontSize="12" Margin="0,4,0,0" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
-                        <TextBlock Text="v1.2.4.0" Foreground="{DynamicResource Brush.Accent}" FontSize="16" FontWeight="Bold" HorizontalAlignment="Right" />
-                        <TextBlock Text="发布日期：2026-12-28" Foreground="{DynamicResource Brush.Sub}" FontSize="12" Margin="0,2,0,0" HorizontalAlignment="Right" />
-                    </StackPanel>
+
+                    <Border Grid.Column="1" Style="{StaticResource CompactCardStyle}" VerticalAlignment="Top" Margin="20,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="版本信息" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="{Binding CurrentVersionText}" Foreground="{DynamicResource Brush.Accent}"
+                                       FontSize="26" FontWeight="Bold" />
+                            <TextBlock Text="{Binding CurrentReleaseDateText, StringFormat=发布日期：{0}}"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="12" Margin="0,4,0,0" />
+                            <TextBlock Text="版本号格式：主版本.框架更新.功能新增.Bug更新"
+                                       Foreground="{DynamicResource Brush.Sub}" FontSize="11"
+                                       TextWrapping="Wrap" Margin="0,12,0,0" />
+                        </StackPanel>
+                    </Border>
                 </Grid>
-            </Border>
 
-            <!-- ===== 应用更新（公共控件 Tools.Wpf.Common） ===== -->
-            <upd:AboutUpdatePanel x:Name="UpdatePanel"
-                                  Margin="0,10,0,0"
-                                  AppName="OmronFinsTest"
-                                  DisplayName="欧姆龙 FINS 变量测试台"
-                                  TagPrefix="OmronFinsTest"
-                                  AssetFileName="OmronFinsTest.exe" />
+                <!-- ===== 应用更新（公共控件 Tools.Wpf.Common） ===== -->
+                <upd:AboutUpdatePanel x:Name="UpdatePanel"
+                                      Margin="0,20,0,0"
+                                      AppName="OmronFinsTest"
+                                      DisplayName="欧姆龙 FINS 变量测试台"
+                                      TagPrefix="OmronFinsTest"
+                                      AssetFileName="OmronFinsTest.exe" />
 
-                </StackPanel>
+                <!-- ===== 功能说明 ===== -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,20,0,0" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="功能说明"
+                                   Foreground="{DynamicResource Brush.Text}"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,8" />
+                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Sub}" LineHeight="22">
+                            <Run Text="通过 FINS/TCP（默认端口 9600，可设目标节点 / 本机节点）连接欧姆龙 PLC；仅首次连接成功后异常断开才按设定间隔与次数自动重连。" />
+                            <LineBreak />
+                            <Run Text="功能页：轴控制（A/B 双轴使能、停止、复位、设定位置、定位移动、齿轮同步，反馈表格实时显示位置/转矩/速度/状态字）、实时曲线（ScottPlot 2×2 子图：定位按钮回读 / 位置 / 反馈速度 / 轴状态，开始监控、停止监控、清空曲线与监控时间）、变量监视（周期轮询全部变量并支持写入、脉冲 200ms）、地址诊断（按区域读写字与协议自检）、测试序列（JSON 步骤 write / pulse / delay / waitUntil / assert / log，按轮数循环）。" />
+                            <LineBreak />
+                            <Run Text="底部状态栏显示最新日志与连接状态汇总；支持深色 / 浅色 / 跟随系统三套主题，首次运行默认深色。" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </ScrollViewer>
     </Grid>
 </Page>
