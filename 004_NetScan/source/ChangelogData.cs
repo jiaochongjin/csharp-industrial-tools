@@ -9,7 +9,29 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.2.0.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Version = "1.2.1.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "视觉强化", Text = "强化 Apple 风格：页面标题升级为 30px 粗体大标题，页面边距、卡片内边距、标题与分区留白同步拉大；卡片增加柔和投影，窗口背景、侧边栏与状态栏改用半透明材质并叠加柔和环境光。" },
+                new ChangelogItem { Category = "视觉强化", Text = "卡片内部改为分组内嵌样式：设置项、本机网络信息、功能说明、高级参数与说明区集中到带描边的圆角内嵌分组；新增统一线性图标卡片头、26px 胶囊式计数 / 状态标签；表格与列表改用无外框内嵌分组、加大行高与更轻的分隔线。" },
+                new ChangelogItem { Category = "性能优化", Text = "优化侧边栏与页面切换：移除随侧边栏展开 / 收起跳变的自定义底层，恢复原生侧边栏过渡；用预着色径向渐变替代大半径实时模糊环境光，卡片阴影改用小半径轻量参数；四个导航页启用缓存并关闭重复过渡动画，页面入场动画期间使用位图缓存，解决侧边栏显示异常与点击卡顿。" },
+                new ChangelogItem { Category = "交互优化", Text = "侧边栏搜索框占位文案改为“搜索”；侧边栏折叠时在搜索栏位置保留搜索图标，点击即可展开侧边栏并自动聚焦搜索框，与 Ctrl+F 快捷键行为一致。" },
+                new ChangelogItem { Category = "功能新增", Text = "新增“远程桌面（VNC）”功能页与导航入口：端口扫描结果中识别到 TCP 5900–5910 或 VNC 服务时显示“远程桌面”按钮，点击后自动带入设备 IP 与端口；支持在工具内输入 VNC 密码连接、显示远程画面、鼠标与键盘操作、发送 Ctrl+Alt+Del、断开连接，并将连接、认证失败与断开状态写入运行日志；连接密码自动保存到本地配置文件，便于下次直接连接。" },
+                new ChangelogItem { Category = "功能新增", Text = "远程桌面新增画面缩放（50%–600%）、适应窗口与全屏模式（F11 切换、Esc 退出，全屏下保留悬浮缩放工具条），并增加“传文件到远程桌面（SFTP）”面板：填写远端用户名、密码与目录后选择本地文件上传并显示进度与结果日志；标准 VNC 不传输文件，需远端开启 SSH/22 端口。" },
+                new ChangelogItem { Category = "配置持久化", Text = "远程桌面目标 IP、VNC 端口、VNC 密码与 SFTP 上传参数（SSH 端口默认 2224、用户名、密码、远端目录）自动保存到 config/settings.json 并在下次打开页面时自动回填；SFTP SSH 端口支持自定义（如 2224）。" },
+                new ChangelogItem { Category = "交互修复", Text = "远程桌面连接成功后“连接”按钮保持灰色禁用；切换到其他页面时保留 VNC 连接与后台画面刷新，不再自动断开；SFTP 上传后给出权限不足的明确提示。" },
+                new ChangelogItem { Category = "功能新增", Text = "SFTP 支持上传整个文件夹（新增“选择文件夹并上传”），递归保留子目录结构并自动在远端创建缺失子目录；远端目录为 /、/home/ 时自动修正为 /home/用户名/Downloads 并提示权限原因。" },
+                new ChangelogItem { Category = "交互优化", Text = "远程桌面页的“VNC 连接设置”卡片支持折叠/展开，折叠后保留标题与连接状态标签；连接期间折叠可为远程画面腾出更多空间。" },
+                new ChangelogItem { Category = "修复", Text = "远程桌面页改为单实例：切换到其他页面再返回时保持 VNC 连接与远程画面不断开；“已连接 / 未连接 / 连接中 / 连接失败”状态胶囊按状态显示绿 / 灰 / 黄 / 红色。" },
+                new ChangelogItem { Category = "交互优化", Text = "统一所有连接状态配色：VNC 连接设置、远程画面标题、SFTP 文件传输面板及状态文字均按“已连接/成功=绿、未连接=灰、连接中/等待/上传中=黄、失败/参数错误=红”显示。" },
+                new ChangelogItem { Category = "输入修复", Text = "重构远程桌面键盘输入：改用 RFB 按键事件按 X11 Keysym 逐字符发送并成对触发按下 / 抬起，支持大小写字母、数字、标点、中文 / 输入法提交文本、方向键、退格、回车、Tab 及 Ctrl / Alt 组合键；远程画面取得焦点时主窗口让出 Ctrl+F / Ctrl+数字等快捷键，窗口失活、切页或断开时自动释放按键，避免远端粘键。" },
+                new ChangelogItem { Category = "Bug 修复", Text = "修复远程桌面中逗号 / 句号等符号键在中文输入法下被转成全角字符或触发远端帮助等异常：符号键在键盘事件阶段直接发送标准 ASCII 键码，不再经过输入法转换；Shift 组合的尖括号等符号同步修正。" },
+                new ChangelogItem { Category = "配置持久化", Text = "完善远程桌面与 SFTP 输入保存：VNC 目标 IP、端口、密码以及 SFTP SSH 端口（默认 2224）、用户名、密码、远端目录在输入、失焦和关闭窗口时写入 config/settings.json，重启后自动回填；已验证重启后无需重新输入密码即可连接。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.0.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面重构", Text = "按项目说明新增的 Apple Design Skill 完整规范重构界面：统一标题（20）/ 说明（12）/ 卡片标题（15）/ 正文（13）/ 辅助文字（12）层级与 4/8/12/16/20/24 间距阶梯；设备发现页两张大卡改为等宽等高、底边对齐、固定间距 20；每页只保留一个主视觉（设备发现页活跃设备、端口扫描页扫描结果、运行日志页日志列表）和一个强调色主按钮（开始扫描活跃 IP / 开始扫描端口），其余操作改为次级按钮。" },

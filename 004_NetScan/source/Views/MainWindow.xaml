@@ -13,20 +13,33 @@
         ExtendsContentIntoTitleBar="True"
         WindowBackdropType="Mica"
         WindowCornerPreference="Round"
-        Background="{DynamicResource Brush.Bg}"
+        Background="{DynamicResource Brush.WindowBg}"
         Foreground="{DynamicResource Brush.Text}"
         FontFamily="Microsoft YaHei UI"
         FontSize="13"
         UseLayoutRounding="True">
 
-    <Grid>
+    <Grid Background="Transparent">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="{Binding WindowTitle}" Margin="6,0,0,0">
+        <!-- ===== 半透明材质的柔和环境光层（径向渐变预着色，不使用实时模糊效果；高对比度下自动透明） ===== -->
+        <Grid Grid.RowSpan="3" IsHitTestVisible="False" ClipToBounds="True">
+            <Ellipse Width="700" Height="580"
+                     HorizontalAlignment="Right" VerticalAlignment="Top"
+                     Margin="0,-240,-180,0"
+                     Fill="{DynamicResource Brush.GlowA}" />
+            <Ellipse Width="580" Height="520"
+                     HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                     Margin="-220,0,0,-240"
+                     Fill="{DynamicResource Brush.GlowB}" />
+        </Grid>
+
+        <ui:TitleBar Grid.Row="0" x:Name="WindowTitleBar" Title="{Binding WindowTitle}" Margin="6,0,0,0"
+                     Background="{DynamicResource Brush.Chrome}">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
             </ui:TitleBar.Icon>
@@ -47,61 +60,86 @@
                            x:Name="RootNavigation"
                            PaneDisplayMode="Left"
                            IsPaneOpen="True"
-                           OpenPaneLength="200"
+                           OpenPaneLength="216"
                            CompactPaneLength="48"
                            IsBackButtonVisible="Collapsed"
                            IsPaneToggleVisible="True"
                            AlwaysShowHeader="False"
+                           Transition="None"
+                           TransitionDuration="0"
                            Background="Transparent"
                            Foreground="{DynamicResource Brush.Text}">
-            <!-- ===== 侧边栏搜索：按页面名称 / 关键词过滤导航项，命中文字高亮，回车跳转、Esc 清空 ===== -->
+            <!-- ===== 侧边栏搜索：按页面名称 / 关键词过滤导航项，命中文字高亮，回车跳转、Esc 清空；折叠时显示搜索图标 ===== -->
             <ui:NavigationView.PaneHeader>
-                <StackPanel Margin="0,4,0,8"
-                            Visibility="{Binding IsPaneOpen, ElementName=RootNavigation, Converter={StaticResource BoolToVisibility}}">
-                    <ui:TextBox x:Name="NavSearchBox"
-                                Text="{Binding NavSearchText, UpdateSourceTrigger=PropertyChanged}"
-                                PlaceholderText="搜索页面"
-                                ClearButtonEnabled="True"
-                                MinHeight="34"
-                                VerticalContentAlignment="Center"
-                                Margin="0,0,0,0"
-                                TextChanged="OnNavSearchTextChanged"
-                                KeyDown="OnNavSearchKeyDown"
-                                ToolTip="页面搜索（Ctrl+F）：输入页面名称或关键词筛选左侧导航；回车进入第一个匹配页，Esc 清空">
-                        <ui:TextBox.Icon>
-                            <ui:SymbolIcon Symbol="Search24" />
-                        </ui:TextBox.Icon>
-                    </ui:TextBox>
-                    <TextBlock x:Name="NavSearchEmptyHint"
-                               Text="没有匹配的页面"
-                               Foreground="{DynamicResource Brush.Sub}"
-                               FontSize="12"
-                               Margin="4,6,0,0"
-                               Visibility="Collapsed" />
-                </StackPanel>
+                <Grid Margin="0,4,0,8">
+                    <StackPanel Visibility="{Binding IsPaneOpen, ElementName=RootNavigation, Converter={StaticResource BoolToVisibility}}">
+                        <ui:TextBox x:Name="NavSearchBox"
+                                    Text="{Binding NavSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                    PlaceholderText="搜索"
+                                    ClearButtonEnabled="True"
+                                    MinHeight="34"
+                                    VerticalContentAlignment="Center"
+                                    Margin="0,0,0,0"
+                                    TextChanged="OnNavSearchTextChanged"
+                                    KeyDown="OnNavSearchKeyDown"
+                                    ToolTip="页面搜索（Ctrl+F）：输入页面名称或关键词筛选左侧导航；回车进入第一个匹配页，Esc 清空">
+                            <ui:TextBox.Icon>
+                                <ui:SymbolIcon Symbol="Search24" />
+                            </ui:TextBox.Icon>
+                        </ui:TextBox>
+                        <TextBlock x:Name="NavSearchEmptyHint"
+                                   Text="没有匹配的页面"
+                                   Foreground="{DynamicResource Brush.Sub}"
+                                   FontSize="12"
+                                   Margin="4,6,0,0"
+                                   Visibility="Collapsed" />
+                    </StackPanel>
+                    <Button x:Name="NavSearchCompactButton"
+                            Click="OnNavSearchCompactClick"
+                            ToolTip="搜索（Ctrl+F）"
+                            AutomationProperties.Name="搜索">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SidebarIconButtonStyle}">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPaneOpen, ElementName=RootNavigation}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <ui:SymbolIcon Symbol="Search24" FontSize="16" />
+                    </Button>
+                </Grid>
             </ui:NavigationView.PaneHeader>
             <ui:NavigationView.MenuItems>
-                <ui:NavigationViewItem TargetPageType="{x:Type pages:DiscoveryPage}"
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:DiscoveryPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Search24}"
                                        ToolTip="设备发现（Ctrl+1）">
                     <ctrl:HighlightTextBlock DisplayText="设备发现"
                                              Keyword="{Binding NavSearchText}" />
                 </ui:NavigationViewItem>
-                <ui:NavigationViewItem TargetPageType="{x:Type pages:PortScanPage}"
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:PortScanPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=PlugConnected24}"
                                        ToolTip="端口扫描（Ctrl+2）">
                     <ctrl:HighlightTextBlock DisplayText="端口扫描"
                                              Keyword="{Binding NavSearchText}" />
                 </ui:NavigationViewItem>
-                <ui:NavigationViewItem TargetPageType="{x:Type pages:LogPage}"
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:RemoteDesktopPage}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=Desktop24}"
+                                       ToolTip="远程桌面（Ctrl+3）">
+                    <ctrl:HighlightTextBlock DisplayText="远程桌面"
+                                             Keyword="{Binding NavSearchText}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:LogPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=DocumentText24}"
-                                       ToolTip="运行日志（Ctrl+3）">
+                                       ToolTip="运行日志（Ctrl+4）">
                     <ctrl:HighlightTextBlock DisplayText="运行日志"
                                              Keyword="{Binding NavSearchText}" />
                 </ui:NavigationViewItem>
-                <ui:NavigationViewItem TargetPageType="{x:Type pages:AboutPage}"
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:AboutPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Info24}"
-                                       ToolTip="关于（Ctrl+4）">
+                                       ToolTip="关于（Ctrl+5）">
                     <ctrl:HighlightTextBlock DisplayText="关于"
                                              Keyword="{Binding NavSearchText}" />
                 </ui:NavigationViewItem>
@@ -109,11 +147,12 @@
         </ui:NavigationView>
 
         <Border Grid.Row="2"
-                Background="{DynamicResource Brush.Panel}"
+                x:Name="StatusBarBorder"
+                Background="{DynamicResource Brush.Chrome}"
                 BorderBrush="{DynamicResource Brush.Line}"
                 BorderThickness="0,1,0,0"
-                Padding="14,6"
-                MinHeight="32">
+                Padding="18,8"
+                MinHeight="38">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />

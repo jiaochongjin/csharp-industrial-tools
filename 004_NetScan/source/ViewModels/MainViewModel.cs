@@ -18,6 +18,7 @@ public enum AppPage
 {
     Discovery,
     PortScan,
+    RemoteDesktop,
     Logs,
     About
 }
@@ -835,6 +836,34 @@ public sealed partial class MainViewModel : ObservableObject
     {
         NavigationRequested?.Invoke(AppPage.Discovery);
     }
+
+    // ===== 远程桌面（VNC） =====
+
+    /// <summary>远程桌面页默认带出的目标 IP（从端口扫描结果跳转时写入）。</summary>
+    [ObservableProperty]
+    private string _remoteDesktopHost = string.Empty;
+
+    /// <summary>远程桌面页默认带出的端口（默认 VNC 5900）。</summary>
+    [ObservableProperty]
+    private int _remoteDesktopPort = 5900;
+
+    /// <summary>从端口扫描结果打开发起远程桌面：带入当前目标 IP 与 VNC 端口并切换页面。</summary>
+    [RelayCommand]
+    private void OpenRemoteDesktop(PortScanResult? result)
+    {
+        if (result is null || SelectedDevice is null)
+        {
+            return;
+        }
+
+        RemoteDesktopHost = SelectedDevice.IPAddress;
+        RemoteDesktopPort = result.Port;
+        AppendLog(AppLogLevel.Info, $"准备打开远程桌面：{RemoteDesktopHost}:{RemoteDesktopPort}（VNC），请在弹出的页面输入 VNC 密码");
+        NavigationRequested?.Invoke(AppPage.RemoteDesktop);
+    }
+
+    /// <summary>供远程桌面页写入日志。</summary>
+    public void ReportRemoteDesktopLog(AppLogLevel level, string message) => AppendLog(level, message);
 
     // ===== 端口扫描 =====
 

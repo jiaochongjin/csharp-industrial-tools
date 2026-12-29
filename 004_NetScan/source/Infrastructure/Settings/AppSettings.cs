@@ -23,4 +23,27 @@ public sealed class AppSettings
     /// <summary>日志筛选：关键字（空白表示不过滤）。</summary>
     public string LogFilterKeyword { get; set; } = string.Empty;
 
+    // ===== 远程桌面（VNC）连接与 SFTP 传输参数（保存到 config/settings.json） =====
+
+    /// <summary>远程桌面目标 IP 或主机名。</summary>
+    public string RemoteDesktopHost { get; set; } = string.Empty;
+
+    /// <summary>远程桌面 VNC 端口，默认 5900。</summary>
+    public int RemoteDesktopPort { get; set; } = 5900;
+
+    /// <summary>VNC 连接密码（仅保存在本机配置文件中）。</summary>
+    public string RemoteDesktopPassword { get; set; } = string.Empty;
+
+    /// <summary>SFTP 远端 SSH 端口（Ubuntu 自定义 SSH 端口如 2224；标准为 22）。</summary>
+    public int SftpPort { get; set; } = 2224;
+
+    /// <summary>SFTP 远端用户名。</summary>
+    public string SftpUsername { get; set; } = string.Empty;
+
+    /// <summary>SFTP 远端密码（仅保存在本机配置文件中）。</summary>
+    public string SftpPassword { get; set; } = string.Empty;
+
+    /// <summary>SFTP 远端上传目录；留空时按用户名默认到 /home/用户名/Downloads。</summary>
+    public string SftpRemoteDirectory { get; set; } = string.Empty;
+
 }

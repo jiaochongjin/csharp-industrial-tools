@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Media;
+using System.Windows.Media.Effects;
 
 namespace NetScan.Infrastructure.Theme;
 
@@ -29,8 +30,12 @@ internal static class HighContrastPalette
         var grayText = SystemColors.GrayTextBrush;
 
         Set("Brush.Bg", window);
+        Set("Brush.WindowBg", window);
+        Set("Brush.Chrome", window);
         Set("Brush.Panel", window);
         Set("Brush.Panel2", control);
+        Set("Brush.Inset", window);
+        Set("Brush.InsetBorder", controlText);
         Set("Brush.Input", window);
         Set("Brush.Line", controlText);
         Set("Brush.Text", windowText);
@@ -57,6 +62,12 @@ internal static class HighContrastPalette
         Set("Brush.LogHighlightBg", highlight);
         Set("Brush.LogHighlightFg", highlightText);
         Set("Brush.BadgeBg", control);
+        Set("Brush.PillBg", window);
+        Set("Brush.PillBorder", controlText);
+        Set("Brush.IconChipBg", control);
+        Set("Brush.IconChipBorder", controlText);
+        Set("Brush.GlowA", Brushes.Transparent);
+        Set("Brush.GlowB", Brushes.Transparent);
         Set("Brush.FooterPath", windowText);
         Set("Brush.BtnBg", control);
         Set("Brush.BtnBorder", controlText);
@@ -75,5 +86,9 @@ internal static class HighContrastPalette
         Set("Brush.AccentDisabledBg", control);
         Set("Brush.AccentDisabledBorder", grayText);
         Set("Brush.AccentDisabledText", grayText);
+
+        var noShadow = new DropShadowEffect { Opacity = 0, BlurRadius = 0, ShadowDepth = 0 };
+        noShadow.Freeze();
+        app.Resources["Shadow.Card"] = noShadow;
     }
 }

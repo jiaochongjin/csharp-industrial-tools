@@ -5,8 +5,8 @@ using System.Windows.Media.Animation;
 namespace NetScan.Views.Behaviors;
 
 /// <summary>
-/// 页面进入动效：0.34 秒淡入 + 8px 轻微上移，缓动曲线为 Apple Design Skill 建议的
-/// cubic-bezier(0.32, 0.72, 0, 1)。仅在系统允许动画时启用；开启“减少动态效果”后直接显示。
+/// 页面进入动效：0.30 秒淡入 + 6px 轻微上移，缓动曲线为 Apple Design Skill 建议的
+/// cubic-bezier(0.32, 0.72, 0, 1)。仅在系统允许动画时启用；动画期间使用位图缓存避免逐帧重绘。
 /// </summary>
 public static class PageMotion
 {
@@ -30,10 +30,31 @@ public static class PageMotion
         }
 
         element.Loaded -= OnLoaded;
+        element.Unloaded -= OnUnloaded;
         if (e.NewValue is true)
         {
             element.Loaded += OnLoaded;
+            element.Unloaded += OnUnloaded;
         }
+    }
+
+    private static void OnUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement element)
+        {
+            return;
+        }
+
+        // 页面被快速切走时动画可能未触发 Completed，这里兜底清掉位图缓存与动画，避免缓存残留。
+        element.BeginAnimation(UIElement.OpacityProperty, null);
+        if (element.RenderTransform is TranslateTransform translate)
+        {
+            translate.BeginAnimation(TranslateTransform.YProperty, null);
+        }
+
+        element.CacheMode = null;
+        element.RenderTransform = Transform.Identity;
+        element.Opacity = 1;
     }
 
     private static void OnLoaded(object sender, RoutedEventArgs e)
@@ -50,14 +71,36 @@ public static class PageMotion
             return;
         }
 
-        var translate = new TranslateTransform(0, 8);
+        var dpi = VisualTreeHelper.GetDpi(element);
+        var cache = new BitmapCache
+        {
+            RenderAtScale = dpi.DpiScaleX,
+            SnapsToDevicePixels = true
+        };
+
+        // 仅动画期间把整页栅格化为位图再平移 / 淡入，避免卡片阴影等效果逐帧重绘造成点击卡顿；
+        // 动画结束后立即清除缓存，保持文字与滚动内容原始清晰度。
+        element.CacheMode = cache;
+        var translate = new TranslateTransform(0, 6);
         element.RenderTransform = translate;
         element.Opacity = 0;
 
         var ease = new CubicBezierEase(0.32, 0.72, 0, 1);
-        var duration = new Duration(TimeSpan.FromMilliseconds(340));
-        element.BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(0, 1, duration) { EasingFunction = ease });
-        translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(8, 0, duration) { EasingFunction = ease });
+        var duration = new Duration(TimeSpan.FromMilliseconds(300));
+        var fade = new DoubleAnimation(0, 1, duration) { EasingFunction = ease };
+        fade.Completed += (_, _) =>
+        {
+            if (!ReferenceEquals(element.CacheMode, cache))
+            {
+                return;
+            }
+
+            element.CacheMode = null;
+            element.RenderTransform = Transform.Identity;
+            element.Opacity = 1;
+        };
+        element.BeginAnimation(UIElement.OpacityProperty, fade);
+        translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(6, 0, duration) { EasingFunction = ease });
     }
 }
 

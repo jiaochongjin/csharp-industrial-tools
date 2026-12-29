@@ -17,4 +17,9 @@ public sealed class PortScanResult
     public long ConnectMs { get; init; }
 
     public string ConnectTimeText => ConnectMs < 1 ? "<1 ms" : $"{ConnectMs} ms";
+
+    /// <summary>是否为可发起远程桌面连接的 VNC 端口（TCP 5900–5910 或服务名识别为 VNC）。</summary>
+    public bool IsVncService =>
+        string.Equals(Protocol, "TCP", StringComparison.OrdinalIgnoreCase) &&
+        (Service.Contains("VNC", StringComparison.OrdinalIgnoreCase) || (Port >= 5900 && Port <= 5910));
 }

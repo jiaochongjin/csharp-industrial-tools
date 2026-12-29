@@ -47,6 +47,8 @@ public partial class App : Application
         services.AddSingleton<MainWindow>();
         services.AddTransient<DiscoveryPage>();
         services.AddTransient<PortScanPage>();
+        // 远程桌面页保持单实例，切换页面后 VNC 连接与画面继续保留。
+        services.AddSingleton<RemoteDesktopPage>();
         services.AddTransient<LogPage>();
         services.AddTransient<AboutPage>();
         _serviceProvider = services.BuildServiceProvider();

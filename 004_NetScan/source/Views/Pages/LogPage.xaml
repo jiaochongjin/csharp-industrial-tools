@@ -10,14 +10,14 @@
       UseLayoutRounding="True"
       beh:PageMotion.IsEnabled="True"
       Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
-    <Grid Margin="20">
+    <Grid Margin="28,18,28,26">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <!-- ===== 页面标题 ===== -->
-        <StackPanel Grid.Row="0" Margin="4,0,0,16">
+        <!-- ===== 页面大标题 ===== -->
+        <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="运行日志" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Text="最新日志在底部并自动滚动；支持按等级、快捷组合和关键字筛选，命中片段高亮"
                        Style="{StaticResource PageSubtitleStyle}" />
@@ -34,42 +34,44 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <!-- 目录工具栏 -->
-                <Grid Grid.Row="0" Margin="0,0,0,12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <WrapPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock Text="日志目录" Style="{StaticResource CaptionStyle}" />
-                        <TextBox Text="{Binding LogDirectoryText, UpdateSourceTrigger=PropertyChanged}"
-                                 Width="360"
-                                 AutomationProperties.Name="日志目录"
-                                 ToolTip="{Binding LogDirectoryText}"
-                                 ToolTipService.ShowOnDisabled="True" />
-                        <Button Content="应用" Command="{Binding ApplyLogDirectoryCommand}" MinWidth="52"
-                                ToolTip="应用输入框中的日志目录（目录不存在会自动创建）"
-                                AutomationProperties.Name="应用日志目录" />
-                        <Button Content="选择目录…" Command="{Binding SelectLogDirectoryCommand}" MinWidth="86"
-                                AutomationProperties.Name="选择日志目录" />
-                        <Button Content="恢复默认" Command="{Binding ResetLogDirectoryCommand}" MinWidth="76"
-                                ToolTip="恢复为软件所在目录"
-                                AutomationProperties.Name="恢复默认日志目录" />
-                        <Button Content="打开目录" Command="{Binding OpenLogDirectoryCommand}" MinWidth="76" Margin="0"
-                                AutomationProperties.Name="打开日志目录" />
-                    </WrapPanel>
-                    <Button Grid.Column="1"
-                            Content="清空日志"
-                            Command="{Binding ClearLogsCommand}"
-                            VerticalAlignment="Center"
-                            Margin="12,0,0,0"
-                            ToolTip="只清空当前界面的日志列表，日志文件保留；清空后可撤销"
-                            ToolTipService.ShowOnDisabled="True"
-                            AutomationProperties.Name="清空日志" />
-                </Grid>
+                <!-- 目录工具栏：分组内嵌卡片 -->
+                <Border Grid.Row="0" Style="{StaticResource InsetGroupStyle}" Margin="0,0,0,14" Padding="16,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="日志目录" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding LogDirectoryText, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="360"
+                                     AutomationProperties.Name="日志目录"
+                                     ToolTip="{Binding LogDirectoryText}"
+                                     ToolTipService.ShowOnDisabled="True" />
+                            <Button Content="应用" Command="{Binding ApplyLogDirectoryCommand}" MinWidth="52"
+                                    ToolTip="应用输入框中的日志目录（目录不存在会自动创建）"
+                                    AutomationProperties.Name="应用日志目录" />
+                            <Button Content="选择目录…" Command="{Binding SelectLogDirectoryCommand}" MinWidth="86"
+                                    AutomationProperties.Name="选择日志目录" />
+                            <Button Content="恢复默认" Command="{Binding ResetLogDirectoryCommand}" MinWidth="76"
+                                    ToolTip="恢复为软件所在目录"
+                                    AutomationProperties.Name="恢复默认日志目录" />
+                            <Button Content="打开目录" Command="{Binding OpenLogDirectoryCommand}" MinWidth="76" Margin="0"
+                                    AutomationProperties.Name="打开日志目录" />
+                        </WrapPanel>
+                        <Button Grid.Column="1"
+                                Content="清空日志"
+                                Command="{Binding ClearLogsCommand}"
+                                VerticalAlignment="Center"
+                                Margin="12,0,0,0"
+                                ToolTip="只清空当前界面的日志列表，日志文件保留；清空后可撤销"
+                                ToolTipService.ShowOnDisabled="True"
+                                AutomationProperties.Name="清空日志" />
+                    </Grid>
+                </Border>
 
                 <!-- 当前日志文件信息 -->
-                <Grid Grid.Row="1" Margin="0,0,0,12">
+                <Grid Grid.Row="1" Margin="4,0,4,14">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -88,7 +90,7 @@
                 </Grid>
 
                 <!-- 日志筛选：等级多选 / 快捷组合 / 关键字，持久化到 config/settings.json -->
-                <Border Grid.Row="2" Style="{StaticResource InfoStripStyle}" Margin="0,0,0,12" Padding="14,12">
+                <Border Grid.Row="2" Style="{StaticResource InfoStripStyle}" Margin="0,0,0,14" Padding="16,14">
                     <StackPanel>
                         <WrapPanel Margin="0,0,0,8">
                             <TextBlock Text="日志等级" Style="{StaticResource CaptionStyle}" />
@@ -113,11 +115,19 @@
                             <Button Content="重置筛选"
                                     Command="{Binding ResetLogFilterCommand}"
                                     MinWidth="76" />
-                            <TextBlock Text="{Binding LogFilterSummaryText}"
-                                       Foreground="{DynamicResource Brush.Sub}"
-                                       FontSize="12"
-                                       VerticalAlignment="Center"
-                                       Margin="4,0,0,0" />
+                            <Border Style="{StaticResource PillBadgeStyle}" Margin="6,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Filter24"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource Brush.Accent}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding LogFilterSummaryText}"
+                                               Foreground="{DynamicResource Brush.Sub}"
+                                               FontSize="12"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
                         </WrapPanel>
                         <WrapPanel>
                             <TextBlock Text="关键字" Style="{StaticResource CaptionStyle}" />
@@ -136,8 +146,8 @@
                 <!-- 清空日志后的就地反馈与撤销 -->
                 <Border Grid.Row="3"
                         Style="{StaticResource InfoStripStyle}"
-                        Margin="0,0,0,12"
-                        Padding="14,8"
+                        Margin="0,0,0,14"
+                        Padding="16,10"
                         Visibility="{Binding HasLogClearNotice, Converter={StaticResource BoolToVisibility}}">
                     <Grid>
                         <Grid.ColumnDefinitions>
@@ -166,10 +176,11 @@
                 <!-- 日志列表：最新在底部，加载时自动滚动到底部 -->
                 <Grid Grid.Row="4">
                     <Border Background="{DynamicResource Brush.Input}"
-                            BorderBrush="{DynamicResource Brush.Line}"
+                            BorderBrush="{DynamicResource Brush.InsetBorder}"
                             BorderThickness="1"
-                            CornerRadius="12"
-                            Padding="4">
+                            CornerRadius="16"
+                            Padding="6,4"
+                            ClipToBounds="True">
                         <ListBox x:Name="LogList"
                                  ItemsSource="{Binding VisibleLogs}"
                                  Style="{StaticResource LogListBoxStyle}"

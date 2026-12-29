@@ -1,9 +1,9 @@
 # NetScan 局域网扫描工具 · 源码分发包
 
-- 版本：v1.2.0.0
+- 版本：v1.2.1.0
 - 发布日期：2026-12-29
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
-- 界面库：WPF-UI 4.3.0　MVVM：CommunityToolkit.Mvvm 8.4.2　日志：Serilog 4.4.2
+- 界面库：WPF-UI 4.3.0　MVVM：CommunityToolkit.Mvvm 8.4.2　日志：Serilog 4.4.2　远程桌面：VncLib 2.0.0　文件传输：SSH.NET 2026.0.1
 
 ## 一、包内结构
 
@@ -24,7 +24,7 @@ NetScan-源码分发包/
       ├─ NetScan.csproj
       ├─ App.xaml / App.xaml.cs      启动、依赖注入、主题初始化
       ├─ Assets/app.ico, app.png     应用图标（同名覆盖即可替换）
-      ├─ Views/                      窗口与页面：设备发现、端口扫描、运行日志、关于
+      ├─ Views/                      窗口与页面：设备发现、端口扫描、远程桌面（VNC / SFTP）、运行日志、关于
       │  └─ Behaviors/PageMotion.cs  页面进入淡入上移动效（遵循系统减少动态效果）
       ├─ ViewModels/                 MainViewModel（界面状态与命令）
       ├─ Services/                   服务接口定义（日志等服务）
@@ -38,7 +38,7 @@ NetScan-源码分发包/
 
 ## 二、直接运行（免安装）
 
-免安装程序位于软件目录下的 `NetScan-v1.2.0.0\` 文件夹：`NetScan.exe`（自包含单文件，约 75 MB）双击即用，无需安装 .NET 运行时；首次运行会在 exe 同目录（版本文件夹内）生成 `config\` 与日志文件。整个版本文件夹拷走即可运行。
+免安装程序位于软件目录下的 `NetScan-v1.2.1.0\` 文件夹：`NetScan.exe`（自包含单文件，约 78 MB）双击即用，无需安装 .NET 运行时；首次运行会在 exe 同目录（版本文件夹内）生成 `config\` 与日志文件。整个版本文件夹拷走即可运行。
 
 > **不知道对方网段时**：网卡为 DHCP 自动获取时，直接选择“本机网卡网段”扫描自动获取到的网段；若对方是其它网段的静态 IP，把“扫描范围”切到“自定义网段 / IP 范围”，输入候选网段（如 `192.168.1.0/24`、`192.168.1.1-192.168.1.254`、`192.168.1.*` 或单个 IP）扫描（跨网段需经网关路由可达，仅 Ping 探测）；本机未获取到 DHCP 时网卡会显示 169.254 自动地址。
 
@@ -65,7 +65,7 @@ dotnet publish .\NetScan\source\NetScan.csproj -c Release -r win-x64 --self-cont
 
 | 内容 | 路径 |
 | --- | --- |
-| 配置（主题、日志目录、日志筛选等） | `<软件目录>\config\settings.json`（首次运行/首次保存时生成） |
+| 配置（主题、日志目录、日志筛选、VNC / SFTP 连接参数等） | `<软件目录>\config\settings.json`（首次运行/首次保存时生成；VNC 目标 IP、端口、密码与 SFTP SSH 端口、用户名、密码、远端目录均自动保存并回填） |
 | 应用更新选项（自动检查 / 自动下载更新 / 显示更新通知） | `<软件目录>\config\update-options.json`（公共库统一管理，首次保存时生成） |
 | 已下载的更新安装包 | `%LOCALAPPDATA%\NetScan\updates\v<版本>\` |
 | 运行日志（按天滚动，保留 31 天） | `<软件目录>\NetScan-yyyyMMdd.log`，可在“运行日志”页另设目录 |
@@ -74,7 +74,7 @@ dotnet publish .\NetScan\source\NetScan.csproj -c Release -r win-x64 --self-cont
 
 ## 五、功能说明
 
-见 `NetScan\软件功能说明.html`（设备发现、端口扫描、日志筛选与高亮、主题切换、“关于”页与联网更新）。
+见 `NetScan\软件功能说明.html`（设备发现、端口扫描、远程桌面 VNC / SFTP 文件传输、日志筛选与高亮、主题切换、“关于”页与联网更新）。
 
 ## 六、使用限制
 
