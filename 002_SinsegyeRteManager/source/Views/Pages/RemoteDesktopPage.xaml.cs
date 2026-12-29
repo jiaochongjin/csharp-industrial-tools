@@ -1,0 +1,1507 @@
+﻿using System.ComponentModel;
+using System.IO;
+using System.Reflection;
+using System.Windows;
+using Microsoft.Win32;
+using Renci.SshNet;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using SinsegyeRteManager.Infrastructure.Settings;
+using SinsegyeRteManager.Models;
+using SinsegyeRteManager.ViewModels;
+using SinsegyeRteManager.Views;
+using Tools.Wpf.Common.Logging;
+using VncLib;
+
+namespace SinsegyeRteManager.Views.Pages;
+
+/// <summary>远程桌面页：基于 VncLib 的 VNC（RFB）客户端，负责画面合成、鼠标键盘转发、SFTP 文件传输与状态日志；目标地址与 SSH 账号沿用顶部共用连接设置。</summary>
+public partial class RemoteDesktopPage : Page
+{
+    private const string DefaultHint = "在顶部 SSH 连接卡片确认控制器 IP 和密码后，输入 VNC 端口并点击“连接”。";
+
+    /// <summary>VncLib 2.0.0 只公开增量刷新；首帧必须发送非增量请求，这里复用其内部请求方法并带公开方法兜底。</summary>
+    private static readonly MethodInfo? FramebufferUpdateRequestMethod =
+        typeof(RfbClient).GetMethod("SendFramebufferUpdateRequest", BindingFlags.Instance | BindingFlags.NonPublic);
+
+    /// <summary>VncLib 的 SendKey/SendSign 对符号键映射错误且不发送抬起事件；文本输入改为通过其底层 RFB 连接写入正确的 Keysym 键事件。</summary>
+    private static readonly FieldInfo? DataStreamField =
+        typeof(RfbClient).GetField("_dataStream", BindingFlags.Instance | BindingFlags.NonPublic);
+
+    private readonly MainViewModel _viewModel;
+    private readonly IAppSettingsService _settings;
+    private readonly Dictionary<Key, uint> _pressedKeys = new();
+    private readonly object _sendSync = new();
+    private readonly DispatcherTimer _refreshTimer;
+    private bool _isLoadingSettings;
+    private bool _suppressInputSinkText;
+    private bool _keyboardNoteLogged;
+    private RfbClient? _client;
+    private WriteableBitmap? _bitmap;
+    private int _connectionGeneration;
+    private bool _isConnecting;
+    private bool _hasFrame;
+    private bool _isFullscreen;
+    private bool _sftpBusy;
+    private double _zoomFactor = 1.0;
+    private const double MinZoomFactor = 0.5;
+    private const double MaxZoomFactor = 6.0;
+    private string _targetHost = string.Empty;
+    private int _targetPort = 5900;
+    private DateTime _lastMoveSentUtc = DateTime.MinValue;
+
+    public RemoteDesktopPage(MainViewModel viewModel, IAppSettingsService settings)
+    {
+        InitializeComponent();
+        _viewModel = viewModel;
+        _settings = settings;
+        DataContext = viewModel;
+        Loaded += OnPageLoaded;
+        Unloaded += OnPageUnloaded;
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+
+        PortInput.TextChanged += OnSettingsFieldChanged;
+        PortInput.LostFocus += OnSettingsFieldChanged;
+        RemoteDirInput.TextChanged += OnSettingsFieldChanged;
+        RemoteDirInput.LostFocus += OnSettingsFieldChanged;
+
+        // RFB 只在客户端请求后下发画面刷新；持续请求增量帧，远端屏幕和鼠标操作才能实时显示。
+        _refreshTimer = new DispatcherTimer(DispatcherPriority.Input)
+        {
+            Interval = TimeSpan.FromMilliseconds(50)
+        };
+        _refreshTimer.Tick += OnRefreshTimerTick;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.IsConnected) && !_sftpBusy)
+        {
+            if (Dispatcher.CheckAccess())
+            {
+                UpdateSftpIdleState();
+            }
+            else
+            {
+                Dispatcher.BeginInvoke(UpdateSftpIdleState);
+            }
+        }
+    }
+
+    /// <summary>SFTP 复用顶部 SSH 连接参数；顶部 SSH 已连接时状态胶囊同步显示“已连接”，未连接时显示“未连接”。</summary>
+    private void UpdateSftpIdleState()
+    {
+        if (_sftpBusy)
+        {
+            return;
+        }
+
+        ConnectionSettings ssh = _viewModel.Settings;
+        if (_viewModel.IsConnected)
+        {
+            string dir = string.IsNullOrWhiteSpace(RemoteDirInput.Text) ? "(未填写)" : RemoteDirInput.Text.Trim();
+            SetSftpState("已连接", $"SFTP 与顶部 SSH 共用连接（{ssh.UserName}@{ssh.Host}:{ssh.Port}），选择文件或文件夹即可上传到 {dir}。");
+        }
+        else
+        {
+            SetSftpState("未连接", "请先在顶部 SSH 连接卡片连接控制器；SFTP 共用其 IP、端口、用户名和密码，连接成功后即可上传。");
+        }
+    }
+
+    private void OnRefreshTimerTick(object? sender, EventArgs e)
+    {
+        if (_client is not { IsConnected: true } client)
+        {
+            return;
+        }
+
+        try
+        {
+            client.RefreshScreen();
+        }
+        catch
+        {
+            // 连接关闭时忽略刷新请求异常
+        }
+    }
+
+    private bool CanInteract => _client is { IsConnected: true } && _hasFrame && _bitmap is not null;
+
+    /// <summary>远程画面输入框是否持有键盘焦点；主窗口快捷键据此让出 Ctrl+F / Ctrl+数字等远程按键。</summary>
+    public bool IsViewerFocused => CanInteract && InputSink.IsKeyboardFocused;
+
+    private void OnPageLoaded(object sender, RoutedEventArgs e)
+    {
+        if (Window.GetWindow(this) is Window window)
+        {
+            window.Closing -= OnHostWindowClosing;
+            window.Closing += OnHostWindowClosing;
+            window.Deactivated -= OnHostWindowDeactivated;
+            window.Deactivated += OnHostWindowDeactivated;
+        }
+        if (!_isConnecting && !_hasFrame)
+        {
+            _isLoadingSettings = true;
+            try
+            {
+                AppSettings saved = _settings.Current;
+                PortInput.Text = (saved.RemoteDesktopPort is > 0 and <= 65535 ? saved.RemoteDesktopPort : 5900).ToString();
+                string dir = saved.SftpRemoteDirectory;
+                string userName = _viewModel.Settings.UserName.Trim();
+                if (string.IsNullOrWhiteSpace(dir))
+                {
+                    dir = string.IsNullOrWhiteSpace(userName) ? "/home/" : $"/home/{userName}/Downloads";
+                }
+                else if ((dir == "/" || dir == "/home" || dir == "/home/") && !string.IsNullOrWhiteSpace(userName) && !userName.Equals("root", StringComparison.OrdinalIgnoreCase))
+                {
+                    // 系统目录对普通账号不可写，自动改到该账号的下载目录。
+                    dir = $"/home/{userName}/Downloads";
+                }
+                RemoteDirInput.Text = dir;
+            }
+            finally
+            {
+                _isLoadingSettings = false;
+            }
+
+            // 自动修正后的远端目录写入配置。
+            SaveRemoteSettings();
+            UpdateSftpIdleState();
+        }
+    }
+
+    private void OnSettingsFieldChanged(object sender, RoutedEventArgs e)
+    {
+        SaveRemoteSettings();
+    }
+
+    /// <summary>把远程桌面端口与 SFTP 远端目录保存到 config/settings.json；目标地址、SSH 账号与密码沿用顶部连接设置。</summary>
+    private void SaveRemoteSettings()
+    {
+        if (_isLoadingSettings)
+        {
+            return;
+        }
+
+        AppSettings saved = _settings.Current;
+        if (int.TryParse(PortInput.Text.Trim(), out int port) && port is > 0 and <= 65535)
+        {
+            saved.RemoteDesktopPort = port;
+        }
+        saved.SftpRemoteDirectory = RemoteDirInput.Text.Trim();
+        _settings.Save();
+    }
+
+    private void ReportLog(AppLogLevel level, string message) => _viewModel.ReportLog(message, level);
+
+    private void OnPageUnloaded(object sender, RoutedEventArgs e)
+    {
+        if (Window.GetWindow(this) is Window window)
+        {
+            window.Closing -= OnHostWindowClosing;
+            window.Deactivated -= OnHostWindowDeactivated;
+        }
+
+        if (_isFullscreen)
+        {
+            ExitFullscreen(log: false);
+        }
+
+        SaveRemoteSettings();
+        ClearInputSink();
+
+        // 切换页面时保留 VNC 连接和后台画面刷新，回到本页即可继续操作；只有点击“断开”或连接失败才关闭连接。
+        // 离开页面前释放仍按下的远程按键，避免远端出现粘键。
+        ReleaseAllKeys();
+    }
+
+    private void OnHostWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        SaveRemoteSettings();
+        ReleaseAllKeys();
+    }
+
+    private void OnHostWindowDeactivated(object? sender, EventArgs e)
+    {
+        ClearInputSink();
+        ReleaseAllKeys();
+    }
+
+    private async void OnConnectClick(object sender, RoutedEventArgs e)
+    {
+        await ConnectAsync();
+    }
+
+    private async Task ConnectAsync()
+    {
+        string host = _viewModel.Settings.Host.Trim();
+        SaveRemoteSettings();
+        if (string.IsNullOrWhiteSpace(host))
+        {
+            SetInputError("请先在顶部 SSH 连接卡片中填写控制器 IP 地址。");
+            return;
+        }
+
+        if (!int.TryParse(PortInput.Text.Trim(), out int port) || port is < 1 or > 65535)
+        {
+            SetInputError("端口必须是 1–65535 的整数，VNC 默认端口为 5900。");
+            return;
+        }
+
+        string password = _viewModel.Settings.Password;
+        if (string.IsNullOrEmpty(password))
+        {
+            SetInputError("请先在顶部 SSH 连接卡片中填写密码（VNC 与 SSH 共用密码）。");
+            return;
+        }
+        DisconnectCore(string.Empty, log: false);
+
+        int generation = ++_connectionGeneration;
+        _targetHost = host;
+        _targetPort = port;
+        _isConnecting = true;
+        _hasFrame = false;
+
+        ConnectButton.IsEnabled = false;
+        DisconnectButton.IsEnabled = true;
+        CtrlAltDelButton.IsEnabled = false;
+        EmptyPanel.Visibility = Visibility.Visible;
+        EmptyTitleText.Text = "正在连接远程桌面…";
+        EmptyHintText.Text = $"正在连接 {host}:{port}，请稍候。";
+        ConnectionStateBadge.Text = "连接中";
+        FrameInfoText.Text = "正在等待远程桌面首帧画面…";
+        StatusText.Text = $"正在连接 {host}:{port} …";
+        ReportLog(AppLogLevel.Info, $"开始连接 VNC 远程桌面：{host}:{port}");
+
+        try
+        {
+            RfbClient client = await Task.Run(() =>
+            {
+                var c = new RfbClient(host, port, password);
+                c.ConnectionFailed += (_, args) =>
+                    Dispatcher.BeginInvoke(() => OnClientFailed(generation, host, port, args.ShortMessage, args.FullMessage));
+                c.ScreenUpdate += (_, args) =>
+                {
+                    List<RfbRectangle> rects = args.Rects;
+                    Dispatcher.BeginInvoke(() => OnScreenUpdate(generation, c, rects));
+                };
+                c.StartConnection();
+                return c;
+            });
+
+            if (generation != _connectionGeneration)
+            {
+                try { client.Disconnect(); } catch { /* 已切换连接或页面已离开 */ }
+                return;
+            }
+
+            _client = client;
+            if (!client.IsConnected)
+            {
+                OnClientFailed(generation, host, port, "连接失败", "VNC 服务未返回有效连接，请检查地址、端口、密码或目标设备状态。");
+            }
+            else if (generation == _connectionGeneration)
+            {
+                ConnectionStateBadge.Text = "等待画面";
+                StatusText.Text = $"已完成 VNC 认证（{host}:{port}），正在请求远程画面…";
+                ReportLog(AppLogLevel.Info, $"VNC 身份认证通过：{host}:{port}，正在请求全量首帧");
+                RequestFullFrame(client);
+            }
+        }
+        catch (Exception ex)
+        {
+            if (generation == _connectionGeneration)
+            {
+                OnClientFailed(generation, host, port, "连接失败", ex.GetBaseException().Message);
+            }
+        }
+        finally
+        {
+            if (generation == _connectionGeneration)
+            {
+                _isConnecting = false;
+                if (_client is null)
+                {
+                    // 仅连接失败时恢复“连接”按钮；连接成功后保持灰色禁用。
+                    ConnectButton.IsEnabled = true;
+                    DisconnectButton.IsEnabled = false;
+                }
+            }
+        }
+    }
+
+    /// <summary>请求一帧全量画面。VncLib 的 RefreshScreen 只发增量标志，部分服务端不会返回初始全屏帧。</summary>
+    private static void RequestFullFrame(RfbClient client)
+    {
+        try
+        {
+            ushort width = client.Properties.FramebufferWidth;
+            ushort height = client.Properties.FramebufferHeight;
+            if (width > 0 && height > 0 && FramebufferUpdateRequestMethod is not null)
+            {
+                FramebufferUpdateRequestMethod.Invoke(client,
+                    new object[] { false, (ushort)0, (ushort)0, width, height });
+                return;
+            }
+        }
+        catch
+        {
+            // 回退到公开刷新接口
+        }
+
+        client.RefreshScreen();
+    }
+
+    private void OnClientFailed(int generation, string host, int port, string shortMessage, string detail)
+    {
+        if (generation != _connectionGeneration)
+        {
+            return;
+        }
+
+        RfbClient? failed = _client;
+        ClearInputSink();
+        ReleaseAllKeys(failed);
+        _client = null;
+        _refreshTimer.Stop();
+        _connectionGeneration++;
+        if (_isFullscreen)
+        {
+            ExitFullscreen(log: false);
+        }
+        _isConnecting = false;
+        _hasFrame = false;
+        _bitmap = null;
+        ScreenImage.Source = null;
+        if (failed is not null)
+        {
+            try { failed.Disconnect(); } catch { /* 忽略已关闭连接的异常 */ }
+        }
+
+        string message = string.IsNullOrWhiteSpace(detail) ? shortMessage : $"{shortMessage}：{detail}";
+        EmptyPanel.Visibility = Visibility.Visible;
+        EmptyTitleText.Text = "连接失败";
+        EmptyHintText.Text = "请检查顶部 SSH 连接卡片中的 IP / 密码、VNC 端口以及远程设备是否允许 VNC 连接。";
+        ConnectionStateBadge.Text = "连接失败";
+        FrameInfoText.Text = "未连接";
+        StatusText.Text = message;
+        ConnectButton.IsEnabled = true;
+        DisconnectButton.IsEnabled = false;
+        CtrlAltDelButton.IsEnabled = false;
+        ReportLog(AppLogLevel.Warn, $"VNC 连接失败（{host}:{port}）：{message}");
+    }
+
+    private void OnScreenUpdate(int generation, RfbClient client, List<RfbRectangle> rects)
+    {
+        if (generation != _connectionGeneration)
+        {
+            return;
+        }
+
+        // 首帧可能在 StartConnection 返回前到达，先接纳当前连接对象。
+        if (_client is null)
+        {
+            _client = client;
+        }
+        else if (!ReferenceEquals(client, _client))
+        {
+            return;
+        }
+
+        if (rects.Count == 0)
+        {
+            return;
+        }
+
+        try
+        {
+            if (_bitmap is null)
+            {
+                int width = client.Properties.FramebufferWidth;
+                int height = client.Properties.FramebufferHeight;
+                if (width <= 0 || height <= 0)
+                {
+                    width = rects.Max(r => r.PosX + r.Width);
+                    height = rects.Max(r => r.PosY + r.Height);
+                }
+
+                if (width <= 0 || height <= 0)
+                {
+                    return;
+                }
+
+                _bitmap = new WriteableBitmap(width, height, 96, 96, PixelFormats.Bgr32, null);
+                ScreenImage.Source = _bitmap;
+            }
+
+            foreach (RfbRectangle rect in rects)
+            {
+                if (rect.PixelData is null || rect.Width == 0 || rect.Height == 0)
+                {
+                    continue;
+                }
+
+                _bitmap.WritePixels(new Int32Rect(rect.PosX, rect.PosY, rect.Width, rect.Height),
+                    rect.PixelData, rect.Width * 4, 0);
+            }
+
+            bool isFirstFrame = !_hasFrame;
+            if (isFirstFrame)
+            {
+                _hasFrame = true;
+                _zoomFactor = 1.0;
+                _refreshTimer.Start();
+                _isConnecting = false;
+                UpdateZoomLabels();
+                UpdateViewerZoomLayout();
+                Dispatcher.BeginInvoke(UpdateViewerZoomLayout, DispatcherPriority.Loaded);
+                EmptyPanel.Visibility = Visibility.Collapsed;
+                ConnectionStateBadge.Text = "已连接";
+                FrameInfoText.Text = $"已连接 · {_bitmap.PixelWidth}×{_bitmap.PixelHeight}";
+                StatusText.Text = $"已连接 {_targetHost}:{_targetPort}，点击远程画面后可用鼠标和键盘操作。";
+                ConnectButton.IsEnabled = false;
+                DisconnectButton.IsEnabled = true;
+                CtrlAltDelButton.IsEnabled = true;
+                ReportLog(AppLogLevel.Info,
+                    $"VNC 远程桌面已连接：{_targetHost}:{_targetPort}，分辨率 {_bitmap.PixelWidth}×{_bitmap.PixelHeight}");
+                FocusViewerInput();
+                Dispatcher.BeginInvoke(FocusViewerInput, DispatcherPriority.Input);
+            }
+        }
+        catch (Exception ex)
+        {
+            ReportLog(AppLogLevel.Warn, $"VNC 画面处理失败：{ex.Message}");
+        }
+    }
+
+    // ===== 缩放与全屏 =====
+
+    private void OnViewerSizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateViewerZoomLayout();
+    }
+
+    private void OnZoomInClick(object sender, RoutedEventArgs e) => SetZoomFactor(_zoomFactor * 1.25);
+
+    private void OnZoomOutClick(object sender, RoutedEventArgs e) => SetZoomFactor(_zoomFactor / 1.25);
+
+    private void OnZoomFitClick(object sender, RoutedEventArgs e) => SetZoomFactor(1.0);
+
+    private void OnFullscreenClick(object sender, RoutedEventArgs e)
+    {
+        if (_isFullscreen)
+        {
+            ExitFullscreen(log: true);
+        }
+        else
+        {
+            EnterFullscreen();
+        }
+    }
+
+    private void OnExitFullscreenClick(object sender, RoutedEventArgs e) => ExitFullscreen(log: true);
+
+    private void SetZoomFactor(double factor)
+    {
+        if (_bitmap is null)
+        {
+            return;
+        }
+
+        // 记录缩放前视口中心在画面中的比例，缩放后保持同一观察位置。
+        double centerX = ViewerScroll.ScrollableWidth > 0
+            ? (ViewerScroll.HorizontalOffset + ViewerScroll.ViewportWidth / 2.0) / ViewerScroll.ExtentWidth
+            : 0.5;
+        double centerY = ViewerScroll.ScrollableHeight > 0
+            ? (ViewerScroll.VerticalOffset + ViewerScroll.ViewportHeight / 2.0) / ViewerScroll.ExtentHeight
+            : 0.5;
+
+        _zoomFactor = Math.Clamp(factor, MinZoomFactor, MaxZoomFactor);
+        UpdateZoomLabels();
+        UpdateViewerZoomLayout();
+        Dispatcher.BeginInvoke(() =>
+        {
+            if (ViewerScroll.ScrollableWidth > 0)
+            {
+                ViewerScroll.ScrollToHorizontalOffset(centerX * ViewerScroll.ExtentWidth - ViewerScroll.ViewportWidth / 2.0);
+            }
+            if (ViewerScroll.ScrollableHeight > 0)
+            {
+                ViewerScroll.ScrollToVerticalOffset(centerY * ViewerScroll.ExtentHeight - ViewerScroll.ViewportHeight / 2.0);
+            }
+        }, DispatcherPriority.Loaded);
+    }
+
+    private void UpdateZoomLabels()
+    {
+        string text = $"{Math.Round(_zoomFactor * 100)}%";
+        ZoomText.Text = text;
+        FullscreenZoomText.Text = text;
+    }
+
+    private void UpdateViewerZoomLayout()
+    {
+        if (_bitmap is null)
+        {
+            return;
+        }
+
+        double viewWidth = ViewerScroll.ActualWidth;
+        double viewHeight = ViewerScroll.ActualHeight;
+        if (viewWidth <= 10 || viewHeight <= 10)
+        {
+            return;
+        }
+
+        double fitScale = Math.Min(viewWidth / _bitmap.PixelWidth, viewHeight / _bitmap.PixelHeight);
+        double scale = fitScale * _zoomFactor;
+        double displayWidth = Math.Max(1, _bitmap.PixelWidth * scale);
+        double displayHeight = Math.Max(1, _bitmap.PixelHeight * scale);
+        bool overflow = displayWidth > viewWidth + 0.5 || displayHeight > viewHeight + 0.5;
+
+        ViewerSurface.Width = displayWidth;
+        ViewerSurface.Height = displayHeight;
+        ViewerScroll.HorizontalScrollBarVisibility = overflow ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        ViewerScroll.VerticalScrollBarVisibility = overflow ? ScrollBarVisibility.Auto : ScrollBarVisibility.Disabled;
+        ViewerScroll.HorizontalContentAlignment = overflow ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+        ViewerScroll.VerticalContentAlignment = overflow ? VerticalAlignment.Top : VerticalAlignment.Center;
+    }
+
+    private void EnterFullscreen()
+    {
+        if (_isFullscreen || !_hasFrame)
+        {
+            return;
+        }
+
+        _isFullscreen = true;
+        if (Window.GetWindow(this) is MainWindow mainWindow)
+        {
+            mainWindow.SetRemoteFullscreen(true);
+        }
+
+        PageHeaderPanel.Visibility = Visibility.Collapsed;
+        ConnectionCard.Visibility = Visibility.Collapsed;
+        ViewerHeader.Visibility = Visibility.Collapsed;
+        RootGrid.Margin = new Thickness(0);
+        ViewerCard.Margin = new Thickness(0);
+        ViewerCard.Padding = new Thickness(0);
+        ViewerCard.CornerRadius = new CornerRadius(0);
+        ViewerCard.BorderThickness = new Thickness(0);
+        ViewerCard.Effect = null;
+        ViewerFrame.CornerRadius = new CornerRadius(0);
+        FullscreenOverlay.Visibility = Visibility.Visible;
+
+        ReportLog(AppLogLevel.Info, "进入远程桌面全屏模式（F11 或 Esc 退出）");
+        Dispatcher.BeginInvoke(() =>
+        {
+            UpdateViewerZoomLayout();
+            FocusViewerInput();
+        }, DispatcherPriority.Loaded);
+    }
+
+    private void ExitFullscreen(bool log)
+    {
+        if (!_isFullscreen)
+        {
+            return;
+        }
+
+        _isFullscreen = false;
+        if (Window.GetWindow(this) is MainWindow mainWindow)
+        {
+            mainWindow.SetRemoteFullscreen(false);
+        }
+
+        PageHeaderPanel.Visibility = Visibility.Visible;
+        ConnectionCard.Visibility = Visibility.Visible;
+        ViewerHeader.Visibility = Visibility.Visible;
+        RootGrid.Margin = new Thickness(28, 14, 28, 18);
+        ViewerCard.Margin = new Thickness(0, 10, 0, 0);
+        ViewerCard.Padding = new Thickness(18, 12, 18, 12);
+        ViewerCard.CornerRadius = new CornerRadius(28);
+        ViewerCard.BorderThickness = new Thickness(1);
+        ViewerCard.ClearValue(EffectProperty);
+        ViewerFrame.CornerRadius = new CornerRadius(18);
+        FullscreenOverlay.Visibility = Visibility.Collapsed;
+
+        if (log)
+        {
+            ReportLog(AppLogLevel.Info, "退出远程桌面全屏模式");
+        }
+
+        Dispatcher.BeginInvoke(() =>
+        {
+            UpdateViewerZoomLayout();
+            FocusViewerInput();
+        }, DispatcherPriority.Loaded);
+    }
+
+    // ===== 文件传输（SFTP） =====
+
+    private async void OnSftpUploadClick(object sender, RoutedEventArgs e)
+    {
+        if (_sftpBusy || !TryPrepareSftpInputs(out string host, out int sftpPort, out string user, out string password, out string remoteDir))
+        {
+            return;
+        }
+
+        var dialog = new OpenFileDialog
+        {
+            Title = "选择要传输到远程桌面的文件",
+            Multiselect = true,
+            CheckFileExists = true
+        };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+        {
+            return;
+        }
+
+        string[] files = dialog.FileNames;
+        if (files.Length == 0)
+        {
+            return;
+        }
+
+        var entries = files.Select(f => (f, Path.GetFileName(f))).ToList();
+        await RunSftpTransferAsync(host, sftpPort, user, password, remoteDir,
+            $"开始上传 {files.Length} 个文件到远端：{user}@{host}:{sftpPort}，目录 {remoteDir}",
+            (client, resolvedDir, report) =>
+            {
+                UploadFilesWithProgress(client, resolvedDir, entries, report);
+                return $"已上传 {files.Length} 个文件到 {resolvedDir}（同名文件已覆盖）。";
+            });
+    }
+
+    private async void OnSftpUploadFolderClick(object sender, RoutedEventArgs e)
+    {
+        if (_sftpBusy || !TryPrepareSftpInputs(out string host, out int sftpPort, out string user, out string password, out string remoteDir))
+        {
+            return;
+        }
+
+        var dialog = new OpenFolderDialog
+        {
+            Title = "选择要上传到远程桌面的文件夹",
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(Window.GetWindow(this)) != true)
+        {
+            return;
+        }
+
+        string folder = dialog.FolderName.TrimEnd('\\', '/');
+        if (string.IsNullOrWhiteSpace(folder))
+        {
+            return;
+        }
+
+        string folderName = Path.GetFileName(folder);
+        if (string.IsNullOrWhiteSpace(folderName))
+        {
+            folderName = "upload";
+        }
+
+        List<(string LocalPath, string RelativePath)> entries;
+        try
+        {
+            entries = Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories)
+                .Select(f => (f, Path.GetRelativePath(folder, f).Replace('\\', '/')))
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            SetSftpState("上传失败", $"读取本地文件夹失败：{ex.GetBaseException().Message}");
+            return;
+        }
+
+        if (entries.Count == 0)
+        {
+            SetSftpState("未连接", $"文件夹 {folderName} 为空，没有可上传的文件。");
+            return;
+        }
+
+        await RunSftpTransferAsync(host, sftpPort, user, password, remoteDir,
+            $"开始上传文件夹 {folderName}（{entries.Count} 个文件）到远端：{user}@{host}:{sftpPort}，目录 {remoteDir}",
+            (client, resolvedDir, report) =>
+            {
+                string targetRoot = resolvedDir.TrimEnd('/') + "/" + folderName;
+                EnsureRemoteDirectory(client, targetRoot);
+                UploadFilesWithProgress(client, targetRoot, entries, report);
+                return $"已上传文件夹 {folderName}：{entries.Count} 个文件 → {targetRoot}（保留子目录结构）。";
+            });
+    }
+
+    private bool TryPrepareSftpInputs(out string host, out int sftpPort, out string user, out string password, out string remoteDir)
+    {
+        host = _viewModel.Settings.Host.Trim();
+        sftpPort = _viewModel.Settings.Port;
+        user = _viewModel.Settings.UserName.Trim();
+        password = _viewModel.Settings.Password;
+        remoteDir = RemoteDirInput.Text.Trim();
+        SaveRemoteSettings();
+        if (sftpPort is < 1 or > 65535)
+        {
+            SetSftpState("参数错误", "顶部 SSH 连接端口必须是 1–65535 的整数。");
+            return false;
+        }
+        if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(user) || string.IsNullOrEmpty(password) || string.IsNullOrWhiteSpace(remoteDir))
+        {
+            SetSftpState("参数错误", "请先在顶部 SSH 连接卡片中填写控制器 IP、端口、用户名和密码，并填写远端目录。");
+            return false;
+        }
+        if ((remoteDir == "/" || remoteDir == "/home" || remoteDir == "/home/")
+            && !user.Equals("root", StringComparison.OrdinalIgnoreCase))
+        {
+            SetSftpState("参数错误", "远端目录 / 或 /home/ 对普通账号没有写入权限，请改为 /home/{user}/Downloads 或 ~/Downloads 后重试。".Replace("{user}", user));
+            return false;
+        }
+        return true;
+    }
+
+    /// <summary>统一更新 SFTP 状态胶囊与状态文字颜色（连接中黄 / 成功绿 / 失败红 / 未连接灰）。</summary>
+    private void SetSftpState(string state, string text)
+    {
+        SftpStateBadge.Text = state;
+        SftpStatusText.Tag = state;
+        SftpStatusText.Text = text;
+    }
+
+    private async Task RunSftpTransferAsync(
+        string host,
+        int sftpPort,
+        string user,
+        string password,
+        string remoteDir,
+        string startLog,
+        Func<SftpClient, string, Action<string, int?>, string> transfer)
+    {
+        _sftpBusy = true;
+        SftpUploadButton.IsEnabled = false;
+        SftpUploadFolderButton.IsEnabled = false;
+        SftpProgress.Visibility = Visibility.Visible;
+        SftpProgress.IsIndeterminate = true;
+        SftpProgress.Value = 0;
+        SetSftpState("连接中", $"正在连接 SFTP {user}@{host}:{sftpPort} …");
+        ReportLog(AppLogLevel.Info, startLog);
+
+        try
+        {
+            string completion = await Task.Run(() =>
+            {
+                using var client = new SftpClient(host, sftpPort, user, password);
+                client.Connect();
+                string resolvedDir = ResolveRemoteDirectory(client, remoteDir);
+                if (!client.Exists(resolvedDir))
+                {
+                    throw new DirectoryNotFoundException($"远端目录不存在：{resolvedDir}（请先在远端创建，或改用 /home/{user}/Downloads）");
+                }
+
+                void Report(string text, int? percent)
+                {
+                    Dispatcher.BeginInvoke(() =>
+                    {
+                        if (percent is not null)
+                        {
+                            SftpProgress.IsIndeterminate = false;
+                            SftpProgress.Value = percent.Value;
+                        }
+                        if (!string.IsNullOrEmpty(text))
+                        {
+                            SetSftpState("上传中", text);
+                        }
+                    });
+                }
+
+                string completionText = transfer(client, resolvedDir, Report);
+                client.Disconnect();
+                return completionText;
+            });
+
+            SftpProgress.IsIndeterminate = false;
+            SftpProgress.Value = 100;
+            SetSftpState("上传成功", completion);
+            ReportLog(AppLogLevel.Info, completion);
+        }
+        catch (Exception ex)
+        {
+            string message = ex.GetBaseException().Message;
+            if (message.Contains("permission denied", StringComparison.OrdinalIgnoreCase))
+            {
+                message += $"（远端目录 {remoteDir} 无写入权限，请改为 /home/{user}/Downloads 后重试）";
+            }
+            SetSftpState("上传失败", $"上传失败：{message}");
+            ReportLog(AppLogLevel.Warn,
+                $"SFTP 上传失败（{user}@{host}:{sftpPort}）：{message}");
+        }
+        finally
+        {
+            _sftpBusy = false;
+            SftpUploadButton.IsEnabled = true;
+            SftpUploadFolderButton.IsEnabled = true;
+            SftpProgress.IsIndeterminate = false;
+        }
+    }
+
+    private static string ResolveRemoteDirectory(SftpClient client, string remoteDir)
+    {
+        if (remoteDir == "~" || remoteDir.StartsWith("~/", StringComparison.Ordinal))
+        {
+            return client.WorkingDirectory.TrimEnd('/') + remoteDir[1..];
+        }
+        return remoteDir;
+    }
+
+    private static void EnsureRemoteDirectory(SftpClient client, string directory)
+    {
+        if (string.IsNullOrWhiteSpace(directory) || directory == "/")
+        {
+            return;
+        }
+
+        string normalized = directory.Replace('\\', '/');
+        string current = normalized.StartsWith('/') ? string.Empty : ".";
+        foreach (string segment in normalized.Split('/', StringSplitOptions.RemoveEmptyEntries))
+        {
+            current += "/" + segment;
+            if (!client.Exists(current))
+            {
+                client.CreateDirectory(current);
+            }
+        }
+    }
+
+    private static void UploadFilesWithProgress(
+        SftpClient client,
+        string baseDir,
+        IReadOnlyList<(string LocalPath, string RelativePath)> entries,
+        Action<string, int?> report)
+    {
+        long totalBytes = 0;
+        foreach (var entry in entries)
+        {
+            totalBytes += new FileInfo(entry.LocalPath).Length;
+        }
+
+        long completedBytes = 0;
+        for (int i = 0; i < entries.Count; i++)
+        {
+            (string localPath, string relativePath) = entries[i];
+            string relative = relativePath.Replace('\\', '/').TrimStart('/');
+            string remotePath = baseDir.TrimEnd('/') + "/" + relative;
+            int slash = remotePath.LastIndexOf('/');
+            if (slash > 0)
+            {
+                EnsureRemoteDirectory(client, remotePath[..slash]);
+            }
+
+            long fileSize = new FileInfo(localPath).Length;
+            long baseBytes = completedBytes;
+            int startPercent = totalBytes > 0 ? (int)Math.Clamp(baseBytes * 100 / totalBytes, 0, 100) : 100;
+            report($"正在上传 {i + 1}/{entries.Count}：{relative}", startPercent);
+            int lastPercent = startPercent;
+            using FileStream input = File.OpenRead(localPath);
+            client.UploadFile(input, remotePath, true, uploaded =>
+            {
+                int percent = totalBytes > 0
+                    ? (int)Math.Clamp((baseBytes + (long)uploaded) * 100 / totalBytes, 0, 100)
+                    : 100;
+                if (percent != lastPercent)
+                {
+                    lastPercent = percent;
+                    report(string.Empty, percent);
+                }
+            });
+            completedBytes += fileSize;
+        }
+    }
+
+    private void OnDisconnectClick(object sender, RoutedEventArgs e)
+    {
+        if (_client is null && !_isConnecting)
+        {
+            return;
+        }
+
+        DisconnectCore("已断开远程桌面连接。", log: true);
+    }
+
+    private void DisconnectCore(string status, bool log)
+    {
+        _connectionGeneration++;
+        _refreshTimer.Stop();
+        if (_isFullscreen)
+        {
+            ExitFullscreen(log: false);
+        }
+
+        _isConnecting = false;
+        _hasFrame = false;
+        ClearInputSink();
+        ReleaseAllKeys();
+
+        RfbClient? client = _client;
+        _client = null;
+        if (client is not null)
+        {
+            try { client.Disconnect(); } catch { /* 忽略已关闭连接的异常 */ }
+        }
+
+        _bitmap = null;
+        _zoomFactor = 1.0;
+        UpdateZoomLabels();
+        ViewerSurface.Width = double.NaN;
+        ViewerSurface.Height = double.NaN;
+        ScreenImage.Source = null;
+        EmptyPanel.Visibility = Visibility.Visible;
+        EmptyTitleText.Text = "尚未连接远程桌面";
+        EmptyHintText.Text = DefaultHint;
+        ConnectionStateBadge.Text = "未连接";
+        FrameInfoText.Text = "连接后在此显示远程桌面，可直接用鼠标和键盘操作";
+        if (!string.IsNullOrWhiteSpace(status))
+        {
+            StatusText.Text = status;
+        }
+
+        ConnectButton.IsEnabled = true;
+        DisconnectButton.IsEnabled = false;
+        CtrlAltDelButton.IsEnabled = false;
+
+        if (log)
+        {
+            ReportLog(AppLogLevel.Info, status);
+        }
+    }
+
+    private void SetInputError(string message)
+    {
+        StatusText.Text = message;
+        ConnectionStateBadge.Text = "参数错误";
+        ReportLog(AppLogLevel.Warn, "VNC 连接参数错误：" + message);
+    }
+
+    private void OnCtrlAltDelClick(object sender, RoutedEventArgs e)
+    {
+        if (_client is not { IsConnected: true } client)
+        {
+            return;
+        }
+
+        try
+        {
+            client.SendKeyCombination(KeyCombination.CtrlAltDel);
+            ReportLog(AppLogLevel.Info, "已向远程桌面发送 Ctrl+Alt+Del");
+        }
+        catch (Exception ex)
+        {
+            ReportLog(AppLogLevel.Warn, $"发送 Ctrl+Alt+Del 失败：{ex.Message}");
+        }
+    }
+
+    // ===== 鼠标输入 =====
+
+    private void OnViewerMouseDown(object sender, MouseButtonEventArgs e)
+    {
+        if (!CanInteract)
+        {
+            return;
+        }
+
+        FocusViewerInput();
+        ViewerSurface.CaptureMouse();
+        byte mask = (byte)(GetButtonMask(e) | GetButtonBit(e.ChangedButton));
+        SendPointer(e.GetPosition(ViewerSurface), mask);
+        e.Handled = true;
+    }
+
+    private void OnViewerMouseMove(object sender, MouseEventArgs e)
+    {
+        if (!CanInteract)
+        {
+            return;
+        }
+
+        byte mask = GetButtonMask(e);
+        if (mask == 0)
+        {
+            DateTime now = DateTime.UtcNow;
+            if ((now - _lastMoveSentUtc).TotalMilliseconds < 15)
+            {
+                return;
+            }
+            _lastMoveSentUtc = now;
+        }
+
+        SendPointer(e.GetPosition(ViewerSurface), mask);
+    }
+
+    private void OnViewerMouseUp(object sender, MouseButtonEventArgs e)
+    {
+        if (!CanInteract)
+        {
+            return;
+        }
+
+        // 松开时明确清除 ChangedButton 对应的位，避免 WPF 在 MouseUp 时仍报告按键按下。
+        byte mask = (byte)(GetButtonMask(e) & ~GetButtonBit(e.ChangedButton));
+        SendPointer(e.GetPosition(ViewerSurface), mask);
+        if (mask == 0)
+        {
+            ViewerSurface.ReleaseMouseCapture();
+        }
+        e.Handled = true;
+    }
+
+    private static byte GetButtonBit(MouseButton button) => button switch
+    {
+        MouseButton.Left => 1,
+        MouseButton.Middle => 2,
+        MouseButton.Right => 4,
+        _ => 0
+    };
+
+    private void OnViewerMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        if (!CanInteract)
+        {
+            return;
+        }
+
+        byte wheelMask = e.Delta > 0 ? (byte)8 : (byte)16;
+        SendPointer(e.GetPosition(ViewerSurface), wheelMask);
+        e.Handled = true;
+    }
+
+    /// <summary>丢失鼠标捕获时释放所有按键，防止远端残留按下状态。</summary>
+    private void OnViewerLostMouseCapture(object sender, MouseEventArgs e)
+    {
+        if (!CanInteract)
+        {
+            return;
+        }
+
+        SendPointer(e.GetPosition(ViewerSurface), 0);
+    }
+
+    private static byte GetButtonMask(MouseEventArgs e)
+    {
+        byte mask = 0;
+        if (e.LeftButton == MouseButtonState.Pressed) mask |= 1;
+        if (e.MiddleButton == MouseButtonState.Pressed) mask |= 2;
+        if (e.RightButton == MouseButtonState.Pressed) mask |= 4;
+        return mask;
+    }
+
+    private void SendPointer(Point position, byte buttonMask)
+    {
+        if (_client is not { IsConnected: true } client || _bitmap is null)
+        {
+            return;
+        }
+
+        if (!TryMapToFramebuffer(position, _bitmap.PixelWidth, _bitmap.PixelHeight, out ushort x, out ushort y))
+        {
+            return;
+        }
+
+        try
+        {
+            client.SendMouseClick(x, y, buttonMask);
+        }
+        catch (Exception ex)
+        {
+            ReportLog(AppLogLevel.Warn, $"发送鼠标事件失败：{ex.Message}");
+        }
+    }
+
+    /// <summary>把画面控件坐标映射到远程 framebuffer 坐标（ViewerSurface 与缩放后的画面等大）。</summary>
+    private bool TryMapToFramebuffer(Point position, int frameWidth, int frameHeight, out ushort x, out ushort y)
+    {
+        x = 0;
+        y = 0;
+        double viewWidth = ViewerSurface.ActualWidth;
+        double viewHeight = ViewerSurface.ActualHeight;
+        if (viewWidth <= 0 || viewHeight <= 0 || frameWidth <= 0 || frameHeight <= 0)
+        {
+            return false;
+        }
+
+        double nx = position.X / viewWidth * frameWidth;
+        double ny = position.Y / viewHeight * frameHeight;
+        if (nx < 0 || ny < 0 || nx >= frameWidth || ny >= frameHeight)
+        {
+            return false;
+        }
+
+        x = (ushort)Math.Clamp((int)nx, 0, frameWidth - 1);
+        y = (ushort)Math.Clamp((int)ny, 0, frameHeight - 1);
+        return true;
+    }
+
+    // ===== 键盘输入 =====
+
+    private void FocusViewerInput()
+    {
+        if (!CanInteract)
+        {
+            return;
+        }
+
+        InputSink.Focus();
+        Keyboard.Focus(InputSink);
+    }
+
+    private void ClearInputSink()
+    {
+        if (_suppressInputSinkText || InputSink.Text.Length == 0)
+        {
+            return;
+        }
+
+        _suppressInputSinkText = true;
+        try
+        {
+            InputSink.Clear();
+        }
+        finally
+        {
+            _suppressInputSinkText = false;
+        }
+    }
+
+    /// <summary>透明输入框收到的文本（含大小写、符号和输入法提交字符）逐字按 Keysym 发送给远端。</summary>
+    private void OnInputSinkTextChanged(object sender, TextChangedEventArgs e)
+    {
+        string text = InputSink.Text;
+        if (_suppressInputSinkText || text.Length == 0)
+        {
+            if (text.Length > 0)
+            {
+                ClearInputSink();
+            }
+            return;
+        }
+
+        ClearInputSink();
+        if (!CanInteract)
+        {
+            return;
+        }
+
+        for (int i = 0; i < text.Length; i++)
+        {
+            char ch = text[i];
+            uint keysym;
+            if (char.IsHighSurrogate(ch) && i + 1 < text.Length && char.IsLowSurrogate(text[i + 1]))
+            {
+                keysym = 0x01000000u | (uint)char.ConvertToUtf32(ch, text[i + 1]);
+                i++;
+            }
+            else if (ch == '\r' || ch == '\n')
+            {
+                keysym = 0xFF0D;
+            }
+            else if (ch == '\t')
+            {
+                keysym = 0xFF09;
+            }
+            else if (ch is >= ' ' and <= '~')
+            {
+                keysym = ch;
+            }
+            else if (ch < ' ')
+            {
+                continue;
+            }
+            else
+            {
+                keysym = 0x01000000u | ch;
+            }
+
+            SendKeysym(keysym, true);
+            SendKeysym(keysym, false);
+        }
+    }
+
+    private void OnViewerLostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (e.NewFocus is DependencyObject next && (ReferenceEquals(next, InputSink) || InputSink.IsAncestorOf(next)))
+        {
+            return;
+        }
+
+        ReleaseAllKeys();
+    }
+
+    private void OnViewerKeyDown(object sender, KeyEventArgs e)
+    {
+        Key key = e.Key;
+        bool isImeCompositionKey = false;
+        if (key == Key.System)
+        {
+            key = e.SystemKey;
+        }
+        else if (key == Key.ImeProcessed)
+        {
+            key = e.ImeProcessedKey;
+            isImeCompositionKey = true;
+        }
+        else if (key == Key.DeadCharProcessed)
+        {
+            key = e.DeadCharProcessedKey;
+            isImeCompositionKey = true;
+        }
+        else if (key == Key.None)
+        {
+            return;
+        }
+
+        bool hasControlOrAlt = (Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Alt)) != 0;
+        if (key == Key.F11 && !hasControlOrAlt)
+        {
+            if (_isFullscreen)
+            {
+                ExitFullscreen(log: true);
+            }
+            else
+            {
+                EnterFullscreen();
+            }
+            e.Handled = true;
+            return;
+        }
+
+        if (_isFullscreen && key == Key.Escape && !hasControlOrAlt)
+        {
+            ExitFullscreen(log: true);
+            e.Handled = true;
+            return;
+        }
+
+        if (!CanInteract)
+        {
+            return;
+        }
+
+        // 符号键直接发送 ASCII Keysym（含中文输入法 ImeProcessed 状态），避免中文输入法把 , . 等转成全角字符或映射异常。
+        if (!hasControlOrAlt && IsDirectAsciiSymbolKey(key))
+        {
+            e.Handled = true;
+            if (!e.IsRepeat && TryGetKeysym(key, Keyboard.Modifiers, out uint symbolKeysym))
+            {
+                SendKeysym(symbolKeysym, true);
+                SendKeysym(symbolKeysym, false);
+            }
+            return;
+        }
+
+        if (isImeCompositionKey)
+        {
+            // 输入法组字中的字母、数字、空格等按键交给透明输入框与 IME 处理。
+            return;
+        }
+
+        // 普通字符键（字母、数字、空格）交给透明输入框生成真实字符，避免 VncLib 的 SendKey 对符号和 Shift 映射错误。
+        if (!hasControlOrAlt && IsTextInputKey(key))
+        {
+            return;
+        }
+
+        if (!TryGetKeysym(key, Keyboard.Modifiers, out uint keysym))
+        {
+            return;
+        }
+
+        // 吃掉所有已映射按键（含 Tab / 方向键 / 退格），防止焦点被 WPF 导航抢走；长按重复由远端系统处理。
+        e.Handled = true;
+        if (e.IsRepeat)
+        {
+            return;
+        }
+
+        if (!_pressedKeys.ContainsKey(key))
+        {
+            _pressedKeys[key] = keysym;
+            SendKeysym(keysym, true);
+        }
+    }
+
+    private void OnViewerKeyUp(object sender, KeyEventArgs e)
+    {
+        Key key = e.Key == Key.System ? e.SystemKey : e.Key;
+        if (_pressedKeys.Remove(key, out uint keysym))
+        {
+            SendKeysym(keysym, false);
+            e.Handled = true;
+        }
+    }
+
+    private void ReleaseAllKeys(RfbClient? client = null)
+    {
+        if (_pressedKeys.Count == 0)
+        {
+            return;
+        }
+
+        RfbClient? target = client ?? _client;
+        foreach (uint keysym in _pressedKeys.Values)
+        {
+            SendKeysym(keysym, false, target);
+        }
+        _pressedKeys.Clear();
+    }
+
+    /// <summary>按 RFB ClientKeyEvent 直接写入 X11 Keysym 的按下/抬起事件，支持全部可打印字符与抬起释放。</summary>
+    private void SendKeysym(uint keysym, bool isDown, RfbClient? client = null)
+    {
+        client ??= _client;
+        if (client is not { IsConnected: true })
+        {
+            return;
+        }
+
+        try
+        {
+            if (DataStreamField?.GetValue(client) is not Stream stream)
+            {
+                if (!_keyboardNoteLogged)
+                {
+                    _keyboardNoteLogged = true;
+                    ReportLog(AppLogLevel.Warn, "远程键盘初始化失败：VNC 发送流不可用。");
+                }
+                return;
+            }
+
+            byte[] message = new byte[8];
+            message[0] = 4; // RFB ClientKeyEvent
+            message[1] = (byte)(isDown ? 1 : 0);
+            message[4] = (byte)(keysym >> 24);
+            message[5] = (byte)(keysym >> 16);
+            message[6] = (byte)(keysym >> 8);
+            message[7] = (byte)keysym;
+
+            lock (_sendSync)
+            {
+                stream.Write(message, 0, message.Length);
+                stream.Flush();
+            }
+        }
+        catch (Exception ex)
+        {
+            ReportLog(AppLogLevel.Warn, $"发送键盘事件失败：{ex.Message}");
+        }
+    }
+
+    private static bool IsTextInputKey(Key key)
+    {
+        int code = (int)key;
+        return (code >= (int)Key.A && code <= (int)Key.Z)
+            || (code >= (int)Key.D0 && code <= (int)Key.D9)
+            || key == Key.Space
+            || IsDirectAsciiSymbolKey(key);
+    }
+
+    private static bool IsDirectAsciiSymbolKey(Key key)
+    {
+        return key is Key.OemSemicolon or Key.OemPlus or Key.OemComma or Key.OemMinus or Key.OemPeriod
+            or Key.OemQuestion or Key.OemTilde or Key.OemOpenBrackets or Key.OemPipe
+            or Key.OemCloseBrackets or Key.OemQuotes or Key.OemBackslash;
+    }
+
+    private static bool TryGetKeysym(Key key, ModifierKeys modifiers, out uint keysym)
+    {
+        bool shift = (modifiers & ModifierKeys.Shift) != 0;
+        int code = (int)key;
+        if (code >= (int)Key.A && code <= (int)Key.Z)
+        {
+            keysym = (uint)('a' + (code - (int)Key.A));
+            if (shift) keysym -= 32;
+            return true;
+        }
+
+        if (code >= (int)Key.D0 && code <= (int)Key.D9)
+        {
+            const string shiftedDigits = ")!@#$%^&*(";
+            int digit = code - (int)Key.D0;
+            keysym = shift ? shiftedDigits[digit] : (uint)('0' + digit);
+            return true;
+        }
+
+        switch (key)
+        {
+            case Key.Space: keysym = 32; return true;
+            case Key.OemSemicolon: keysym = shift ? ':' : ';'; return true;
+            case Key.OemPlus: keysym = shift ? '+' : '='; return true;
+            case Key.OemComma: keysym = shift ? '<' : ','; return true;
+            case Key.OemMinus: keysym = shift ? '_' : '-'; return true;
+            case Key.OemPeriod: keysym = shift ? '>' : '.'; return true;
+            case Key.OemQuestion: keysym = shift ? '?' : '/'; return true;
+            case Key.OemTilde: keysym = shift ? '~' : '`'; return true;
+            case Key.OemOpenBrackets: keysym = shift ? '{' : '['; return true;
+            case Key.OemPipe: keysym = shift ? '|' : '\\'; return true;
+            case Key.OemCloseBrackets: keysym = shift ? '}' : ']'; return true;
+            case Key.OemQuotes: keysym = shift ? '"' : '\''; return true;
+            case Key.OemBackslash: keysym = shift ? '|' : '\\'; return true;
+        }
+
+        if (code >= (int)Key.NumPad0 && code <= (int)Key.NumPad9)
+        {
+            keysym = 0xFFB0u + (uint)(code - (int)Key.NumPad0);
+            return true;
+        }
+
+        keysym = key switch
+        {
+            Key.Back => 0xFF08,
+            Key.Tab => 0xFF09,
+            Key.Enter => 0xFF0D,
+            Key.Escape => 0xFF1B,
+            Key.Home => 0xFF50,
+            Key.Left => 0xFF51,
+            Key.Up => 0xFF52,
+            Key.Right => 0xFF53,
+            Key.Down => 0xFF54,
+            Key.PageUp => 0xFF55,
+            Key.PageDown => 0xFF56,
+            Key.End => 0xFF57,
+            Key.Insert => 0xFF63,
+            Key.Delete => 0xFFFF,
+            Key.CapsLock => 0xFFE5,
+            Key.LeftShift => 0xFFE1,
+            Key.RightShift => 0xFFE2,
+            Key.LeftCtrl => 0xFFE3,
+            Key.RightCtrl => 0xFFE4,
+            Key.LeftAlt => 0xFFE9,
+            Key.RightAlt => 0xFFEA,
+            Key.LWin => 0xFFEB,
+            Key.RWin => 0xFFEC,
+            Key.Apps => 0xFF67,
+            Key.NumLock => 0xFF7F,
+            Key.Scroll => 0xFF14,
+            Key.PrintScreen => 0xFF61,
+            Key.Pause => 0xFF13,
+            Key.Multiply => 0xFFAA,
+            Key.Add => 0xFFAB,
+            Key.Subtract => 0xFFAD,
+            Key.Decimal => 0xFFAE,
+            Key.Divide => 0xFFAF,
+            Key.F1 => 0xFFBE,
+            Key.F2 => 0xFFBF,
+            Key.F3 => 0xFFC0,
+            Key.F4 => 0xFFC1,
+            Key.F5 => 0xFFC2,
+            Key.F6 => 0xFFC3,
+            Key.F7 => 0xFFC4,
+            Key.F8 => 0xFFC5,
+            Key.F9 => 0xFFC6,
+            Key.F10 => 0xFFC7,
+            Key.F11 => 0xFFC8,
+            Key.F12 => 0xFFC9,
+            _ => 0u
+        };
+        return keysym != 0;
+    }
+}

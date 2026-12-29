@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.2.1.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.2.1.2", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "Bug 更新", Text = "修复旧配置文件未自动更新默认连接参数的问题：应用启动加载 config/settings.json 时即规范化缺失、空白或无效的参数并立即写回文件（无需先打开远程桌面页）；目标 IP 为空补 192.168.1.200、VNC 密码为空补 1、SFTP 用户名空补 sinsegye、SFTP 密码空补 1、远端目录为 /、/home、/home/ 或空时自动修正为 /home/用户名/Downloads；首次运行也会立即生成包含默认值的 config/settings.json。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.1.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "Bug 更新", Text = "优化远程桌面页“传文件到远程桌面（SFTP）”连接交互：新增“连接”和“断开”按钮及独立 SFTP 会话，点击“连接”后状态胶囊显示绿色“已连接”并禁用连接按钮、启用文件与文件夹上传；点击“断开”或连接失败后恢复对应按钮与灰色“未连接”提示；修改目标 IP、SSH 端口、用户名或密码时自动断开旧会话并提示重新连接；未连接时上传按钮禁用并提示先连接。" },

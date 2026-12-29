@@ -9,7 +9,45 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.6.0.2", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.6.2.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面调整", Text = "“命令行终端 / 实时日志”改为侧边栏“命令行终端”功能页：点击左侧导航或按 Ctrl+` 进入，在内容区直接查看实时日志与执行手动命令；移除标题栏“终端”按钮与独立终端窗口。" },
+                new ChangelogItem { Category = "导航", Text = "侧边栏新增“命令行终端”导航项与搜索关键词（终端 / 命令 / shell / ssh / 日志等），快捷键顺延为 Ctrl+1..9；终端页面打开时自动滚动到最新日志，连接后自动聚焦命令输入框。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.6.2.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = false,
+            Items =
+            [
+                new ChangelogItem { Category = "界面布局", Text = "“命令行终端 / 实时日志”从主窗口底部移出，改为独立窗口，主窗口页面区不再被终端占用；标题栏新增“终端”按钮（快捷键 Ctrl+`）打开。" },
+                new ChangelogItem { Category = "命令行终端", Text = "独立终端窗口可移动、缩放、最大化，共享主窗口的实时日志与 SSH 连接；支持手动执行命令、↑↓ 翻历史、复制全部与清空，打开时自动滚动到最新日志并聚焦命令输入框，关闭后日志与历史记录继续保留。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.6.1.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
+            Items =
+            [
+                new ChangelogItem { Category = "Bug 更新", Text = "修复远程桌面页顶部 SSH 已连接但“文件传输（SFTP）”状态胶囊仍显示“未连接”的问题：SFTP 状态现与顶部 SSH 连接状态同步，已连接时显示绿色“已连接”并提示当前用户名 / 地址 / 端口与远端目录，未连接时显示“未连接”并提示先连接控制器；上传过程中仍显示“连接中 / 上传中 / 上传成功 / 上传失败”。" },
+                new ChangelogItem { Category = "Bug 更新", Text = "修复远程桌面连接后画面被透明输入接收控件遮挡显示白屏的问题；修复全屏时左侧导航栏未隐藏的问题，退出全屏后页面边距与卡片间距恢复为正常布局。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.6.1.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = false,
+            Items =
+            [
+                new ChangelogItem { Category = "远程桌面", Text = "新增“远程桌面”功能页（左侧导航第 6 项，快捷键 Ctrl+6）：基于 VncLib（RFB 协议）查看并操作控制器桌面，支持鼠标移动 / 左右键 / 滚轮、键盘输入与中文输入法、组合键、Ctrl+Alt+Del、画面缩小 / 放大 / 适应窗口 / 全屏（F11 切换、Esc 退出）。" },
+                new ChangelogItem { Category = "远程桌面", Text = "VNC 目标 IP 与密码直接沿用顶部“SSH 连接”设置，页面仅需填写 VNC 端口（默认 5900，自动保存到 config\\settings.json）；连接状态与失败原因实时显示并写入运行日志；切换页面后保留远程会话。" },
+                new ChangelogItem { Category = "文件传输", Text = "新增 SFTP 文件传输：在“远程桌面”页展开“文件传输（SFTP）”，沿用顶部 SSH 连接的 IP / 端口 / 用户名 / 密码，支持选择单个文件或整个文件夹（递归、保留目录结构）上传到远端目录；远端目录默认 /home/用户名/Downloads（与 004 一致）并自动保存，显示上传进度与状态。" },
+                new ChangelogItem { Category = "导航与布局", Text = "侧边栏新增“远程桌面”导航项与搜索关键词（远程 / 桌面 / vnc / sftp / 上传等），快捷键调整为 Ctrl+1..8；远程桌面页采用紧凑单行设置卡与填充式画面区，展开 SFTP 传输区时远程画面仍完整可见。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.6.0.2", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "连接状态", Text = "统一连接状态配色：已连接=绿色、未连接=灰色、连接中=黄色、连接失败=红色；主窗口右上状态胶囊底色、边框与状态文字同色系，RTE 服务页当前连接标题同步使用状态色。" },

@@ -42,8 +42,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>SinsegyeRteManager RTE 控制器管理工具</h1>
-  <div class="sub">版本 v1.6.0.2 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
-  <div><span class="tag">SSH 连接</span><span class="tag">RTE 服务</span><span class="tag">DEB 安装</span><span class="tag">SN / 型号写入</span><span class="tag">CPU 分配</span><span class="tag">性能监控</span><span class="tag">控制器硬件信息</span><span class="tag">Xenomai 实时域核心占用</span><span class="tag">CPU / 内存曲线</span><span class="tag">终端</span><span class="tag">日志筛选</span><span class="tag">Apple Design 强化界面</span><span class="tag">半透明材质与环境光</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">导航搜索与快捷键</span><span class="tag">高对比度</span><span class="tag">依赖注入</span></div>
+  <div class="sub">版本 v1.6.2.1 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / VncLib 2.0.0 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
+  <div><span class="tag">SSH 连接</span><span class="tag">RTE 服务</span><span class="tag">DEB 安装</span><span class="tag">SN / 型号写入</span><span class="tag">CPU 分配</span><span class="tag">性能监控</span><span class="tag">控制器硬件信息</span><span class="tag">Xenomai 实时域核心占用</span><span class="tag">CPU / 内存曲线</span><span class="tag">远程桌面（VNC）</span><span class="tag">SFTP 文件传输</span><span class="tag">命令行终端</span><span class="tag">日志筛选</span><span class="tag">Apple Design 强化界面</span><span class="tag">半透明材质与环境光</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">导航搜索与快捷键</span><span class="tag">高对比度</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
 
@@ -52,8 +52,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>SinsegyeRteManager.exe</code></td><td>主程序（win-x64 自包含单文件发布）；运行后在软件目录写入 <code>SinsegyeRte-yyyyMMdd.log</code> 日志</td></tr>
-    <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择、日志筛选状态（等级勾选 / 快捷组合 / 关键字）、性能监控刷新间隔（200–60000 ms，默认 1000 ms）等应用设置</td></tr>
-    <tr><td><code>SinsegyeRteManager-src-v1.6.0.2.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
+    <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择、日志筛选状态（等级勾选 / 快捷组合 / 关键字）、性能监控刷新间隔（200–60000 ms，默认 1000 ms）、远程桌面 VNC 端口（默认 5900）与 SFTP 远端目录（默认 /home/用户名/Downloads）；不保存密码</td></tr>
+    <tr><td><code>SinsegyeRteManager-src-v1.6.2.1.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标；内嵌 <code>amidelnx_64</code> 工具随发布打包；性能曲线使用 ScottPlot.WPF 5.1.59</td></tr>
   </table>
@@ -73,7 +73,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   </ul></div>
   <div class="card"><h3>安装 DEB 包</h3><ul>
     <li>选择本地 deb → SFTP 上传到 <code>/home/用户名/</code>（校验字节数）→ 在该目录执行 <code>sudo dpkg -i 包名</code></li>
-    <li>安装输出与退出码显示在下方终端，失败给出原因</li>
+    <li>安装输出与退出码显示在“命令行终端”页与“运行日志”页，失败给出原因</li>
   </ul></div>
   <div class="card"><h3>资产信息写入</h3><ul>
     <li>写入/读取 SN 与产品型号到 BIOS（DMI）；型号同时写入基板型号（-t 2）与系统型号（-t 1）</li>
@@ -97,25 +97,32 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>支持“读取核心数 / 开始监控 / 停止监控 / 清空曲线”；后台使用 <code>PeriodicTimer</code> 定时周期采样，不占用 UI 线程；SSH 连续 3 次采样失败或连接断开自动停止监控，断开后清空图表与核心数，重新连接后重新读取核心数</li>
     <li>图表使用开源库 ScottPlot.WPF 5.1.59（MIT）绘制，固定 0–100% 刻度与时间刻度；多张图表共用 120 ms 渲染节拍；深 / 浅主题切换时背景、网格、坐标文字与曲线配色同步刷新；图表不响应滚轮缩放，滚轮用于滚动页面内 <code>ScrollViewer</code>（页面高度约束到导航视口，滚轮可正常滚动）</li>
   </ul></div>
-  <div class="card"><h3>命令行终端</h3><ul>
-    <li>底部常驻终端显示 stdout / stderr、退出码、耗时；退出码为 0 按普通输出显示，仅非 0 标红</li>
-    <li>支持手动输入命令回车执行；sudo 开头命令自动用保存的密码走 sudo；↑ / ↓ 翻历史命令；可复制全部、清空</li>
+  <div class="card"><h3>远程桌面（VNC）与文件传输（SFTP）（v1.6.1.0 新增，v1.6.1.1 修复）</h3><ul>
+    <li>左侧导航“远程桌面”功能页（Ctrl+6）基于 VncLib 2.0.0（RFB 协议）查看并操作控制器桌面：支持鼠标移动 / 左右键 / 滚轮、键盘输入与中文输入法、组合键、Ctrl+Alt+Del、画面缩小 / 放大 / 适应窗口 / 全屏（F11 切换、Esc 退出）</li>
+    <li>VNC 目标 IP 与密码直接沿用顶部“SSH 连接”设置，页面仅填写 VNC 端口（默认 5900，保存到 <code>config\settings.json</code>）；连接状态统一配色（已连接=绿、未连接=灰、连接中=黄、连接失败=红）并写入运行日志；切换页面后保留远程会话</li>
+    <li>文件传输（SFTP）：在“远程桌面”页展开“文件传输（SFTP）”，沿用顶部 SSH 连接的主机 / 端口 / 用户名 / 密码；支持单个文件或整个文件夹（递归并保留目录结构）上传到远端目录；远端目录默认 <code>/home/用户名/Downloads</code> 并自动保存，显示上传进度与状态</li>
+    <li>已修复：SSH 已连接时 SFTP 状态胶囊仍显示“未连接”（现与顶部 SSH 连接状态同步）；连接后画面白屏（透明输入接收控件不再铺满并设置 Opacity=0）；全屏时左侧导航栏未隐藏及退出全屏后边距未恢复</li>
+  </ul></div>
+  <div class="card"><h3>命令行终端（侧边栏功能页，v1.6.2.1）</h3><ul>
+    <li>左侧导航“命令行终端”独立功能页（快捷键 Ctrl+7；标题栏快捷键 Ctrl+` 可直达），在主内容区展示实时日志与命令输入，不再占用主窗口底部，也不使用独立窗口</li>
+    <li>页面包含“实时日志与命令”主卡片、最近一次退出码徽标、复制全部 / 清空按钮、日志列表（最新日志在底部并自动滚动）与 <code>$</code> 命令输入框 + “执行”按钮；连接后自动聚焦输入框，未连接时输入与执行禁用</li>
+    <li>命令输出（stdout / stderr）与退出码实时显示，退出码为 0 按普通输出显示、仅非 0 标红；支持手动输入命令回车执行，sudo 开头命令自动用保存的密码走 sudo；↑ / ↓ 翻历史命令；与“运行日志”页共用同一日志集合</li>
   </ul></div>
   <div class="card"><h3>界面 / 主题 / 导航（v1.6.0.0 按最新 Apple Design 强化规范升级）</h3><ul>
-    <li>WPF-UI：FluentWindow 标题栏（标题 + 主题下拉 + 图标）+ 半透明 Chrome 标题栏与状态栏，NavigationView 侧边栏内置 Frame 导航到独立 Page，导航顺序“RTE 服务操作 → 安装 DEB 包 → 资产信息写入 → CPU 分配（GRUB）→ 性能监控 → 运行日志 → 关于”</li>
-    <li>顶部共享连接设置卡片固定显示在所有页面上方：默认 1360×880 窗口下合并为单行紧凑卡片（IP / 端口 / 用户名 / 密码 / 自动重连 / 重连间隔 / 重连次数 / 连接 / 断开 / 状态灯与状态文字），窄窗口自动换行；底部终端卡片高度 176px；7 个导航项在默认窗口完整可见</li>
+    <li>WPF-UI：FluentWindow 标题栏（标题 + 主题下拉 + 图标）+ 半透明 Chrome 标题栏与状态栏，NavigationView 侧边栏内置 Frame 导航到独立 Page，导航顺序“RTE 服务操作 → 安装 DEB 包 → 资产信息写入 → CPU 分配（GRUB）→ 性能监控 → 远程桌面 → 命令行终端 → 运行日志 → 关于”（v1.6.2.1 共 9 项）</li>
+    <li>顶部共享连接设置卡片固定显示在所有页面上方：默认 1360×880 窗口下合并为单行紧凑卡片（IP / 端口 / 用户名 / 密码 / 自动重连 / 重连间隔 / 重连次数 / 连接 / 断开 / 状态灯与状态文字），窄窗口自动换行；9 个导航项在默认窗口完整可见</li>
     <li>每个功能页统一页边距 28,18,28,26、标题 30px 粗体行高 38px + 一行 13px 说明（与卡片左右对齐）；卡片圆角 28px、内边距 24px、分组内嵌容器圆角 18px，分组标题配 32px 图标芯片，状态与摘要使用胶囊标签；浅 / 深两套灰阶色板（不使用纯黑 / 纯白）</li>
     <li>半透明材质与光影：窗口与 Chrome 层半透明，背景使用预着色径向渐变环境光（<code>GlowA / GlowB</code>，不使用实时 BlurEffect）；卡片阴影 BlurRadius 18、ShadowDepth 4、RenderingBias Performance；图表与所有文字保持完全不透明</li>
-    <li>各功能页布局：RTE 服务操作为左侧主角卡 + 右侧当前连接 / 安全提示卡；安装 DEB 包为上方主角卡 + 下方操作步骤 / 说明卡；资产信息写入为上方主角卡 + 下方当前资产信息 / 写入说明卡；CPU 分配为上方主角卡 + 下方参数预览 / 应用规则卡；性能监控页顶部为控制器硬件信息卡，其下为控制卡与当前值卡（并排等宽等高），再下为各核心曲线 / 总览曲线卡片；运行日志为单张主视觉卡片（目录工具栏、当前日志文件、筛选栏、实时日志列表）；关于页为软件信息卡 + 应用更新 + 功能说明卡片；底部终端卡片显示 stdout/stderr、退出码徽标与命令输入框（回车执行、↑↓ 翻历史、复制全部、清空）</li>
+    <li>各功能页布局：RTE 服务操作为左侧主角卡 + 右侧当前连接 / 安全提示卡；安装 DEB 包为上方主角卡 + 下方操作步骤 / 说明卡；资产信息写入为上方主角卡 + 下方当前资产信息 / 写入说明卡；CPU 分配为上方主角卡 + 下方参数预览 / 应用规则卡；性能监控页顶部为控制器硬件信息卡，其下为控制卡与当前值卡（并排等宽等高），再下为各核心曲线 / 总览曲线卡片；运行日志为单张主视觉卡片（目录工具栏、当前日志文件、筛选栏、实时日志列表）；远程桌面页上方为紧凑 VNC 连接设置与填充式远程画面区，下方/右侧为可折叠 SFTP 文件传输面板；命令行终端为侧边栏独立功能页（实时日志、退出码徽标、复制全部 / 清空、命令输入框与执行按钮）；关于页为软件信息卡 + 应用更新 + 功能说明卡片</li>
     <li>并排卡片保持等宽等高、底边对齐，中间保留 20px 固定间隙列；同一栏的按钮、文本标签、输入框、密码框、下拉框、复选框统一 26px 高度并保留间距；按钮圆角 10px，悬停稍浅、按下更深，禁用态深浅模式可读；删除操作使用红色 Danger 按钮</li>
     <li>连接状态统一配色（v1.6.0.2）：已连接=绿色、未连接=灰色、连接中=黄色、连接失败=红色；主窗口连接状态胶囊底色与边框同步，状态文字与 RTE 服务页当前连接标题使用同色系；连接失败及自动重连失败/停止保持红色失败态</li>
 <li>底部状态栏：左侧最新日志（<code>HH:mm:ss.fff [级别] 内容</code> 按等级着色），右侧显示连接状态 / 处理中提示 / 版本号汇总</li>
     <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，全局即时生效并持久化到 <code>config\settings.json</code>；<b>首次无配置默认“跟随系统”</b>（ApplySystemTheme + SystemThemeWatcher 监听系统切换），手动选择深色 / 浅色时应用所选并持久化；主题切换时卡片底色、描边、阴影、高亮与图表配色同步刷新</li>
-    <li>侧边栏搜索：输入框占位“搜索”，折叠时显示搜索图标按钮；按页面名称或关键词过滤导航项并高亮命中，无匹配提示“没有匹配的页面”，回车进入第一个匹配页，Esc 清空；支持 <code>Ctrl+F</code> 聚焦搜索、<code>Ctrl+1..7</code> 快捷切换页面；导航项启用缓存（NavigationCacheMode=Enabled）并关闭框架过渡（Transition=None）</li>
+    <li>侧边栏搜索：输入框占位“搜索”，折叠时显示搜索图标按钮；按页面名称或关键词过滤导航项并高亮命中，无匹配提示“没有匹配的页面”，回车进入第一个匹配页，Esc 清空；支持 <code>Ctrl+F</code> 聚焦搜索、<code>Ctrl+1..9</code> 快捷切换页面、<code>Ctrl+`</code> 直达命令行终端；导航项启用缓存（NavigationCacheMode=Enabled）并关闭框架过渡（Transition=None）</li>
     <li>页面入场动效：0.30 秒淡入 + 6px 轻上移，缓动 cubic-bezier(0.32,0.72,0,1)；系统关闭动画（客户端区域动画 / 高对比度）时自动禁用</li>
     <li>无障碍与高对比度：按钮、输入框、下拉框、复选框统一 2px 强调色焦点环；正文与背景对比度按 WCAG AA 校准；Windows 开启高对比度时切换系统语义色板（HighContrastPalette）并关闭 Mica 与卡片阴影</li>
-    <li>滚轮跟随鼠标：终端、日志列表、各功能页可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）；各功能页 Page 高度约束到导航视口高度，由页面自身 ScrollViewer 滚动；性能监控页的曲线图表不拦截滚轮缩放，鼠标停在曲线上也可滚动页面</li>
-    <li>标题栏与关于页显示“软件名 · 英文名 · 版本号”（如 <code>Sinsegye RTE 控制器管理工具 · SinsegyeRteManager · v1.6.0.2</code>），版本号与关于页当前版本均读取程序集元数据动态显示，发布日期读取版本发布日期属性</li>
+    <li>滚轮跟随鼠标：命令行终端、日志列表、各功能页可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）；各功能页 Page 高度约束到导航视口高度，由页面自身 ScrollViewer 滚动；性能监控页的曲线图表不拦截滚轮缩放，鼠标停在曲线上也可滚动页面</li>
+    <li>标题栏与关于页显示“软件名 · 英文名 · 版本号”（如 <code>Sinsegye RTE 控制器管理工具 · SinsegyeRteManager · v1.6.2.1</code>），版本号与关于页当前版本均读取程序集元数据动态显示，发布日期读取版本发布日期属性</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏、关于页与 Alt+Tab；同名覆盖即可替换</li>
   </ul></div>
   <div class="card"><h3>日志与版本</h3><ul>
@@ -129,7 +136,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>侧边栏末项为“关于”：顶部软件信息卡显示应用图标、软件名、当前版本号与发布日期（动态读取程序集版本）；其下为“应用更新”（公共库 <code>000_Shared\Tools.Wpf.Common</code> 的 <code>AboutUpdatePanel</code> 统一提供）；底部功能说明卡片先列关键能力摘要，折叠区为“使用说明与限制”；关于页仅保留软件关于与更新入口，不承载控制器硬件信息功能</li>
     <li>应用更新：匿名读取 GitHub Releases 发布列表（公开仓库，无需令牌；按软件对应 tag 前缀过滤本软件发布），支持检查更新、后台下载 / 安装新版本、检查结果写入运行日志；发布附带 exe 资产时可后台下载，流量计费网络不自动下载</li>
     <li>三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）持久化到 <code>config\update-options.json</code>；发现新版本或下载完成时用系统通知提醒，同一版本只提醒一次</li>
-    <li>侧边栏顶部搜索框占位文字统一为“搜索”，折叠时显示搜索图标按钮（SidebarIconButtonStyle）；按页面名称或关键词过滤左侧导航项并高亮命中文字，无匹配时提示“没有匹配的页面”，回车进入第一个匹配页，Esc 清空；<code>Ctrl+F</code> 聚焦搜索、<code>Ctrl+1..7</code> 快捷切换页面</li>
+    <li>侧边栏顶部搜索框占位文字统一为“搜索”，折叠时显示搜索图标按钮（SidebarIconButtonStyle）；按页面名称或关键词过滤左侧导航项并高亮命中文字，无匹配时提示“没有匹配的页面”，回车进入第一个匹配页，Esc 清空；<code>Ctrl+F</code> 聚焦搜索、<code>Ctrl+1..9</code> 快捷切换页面、<code>Ctrl+`</code> 直达命令行终端</li>
   </ul></div>
 <div class="card"><h3>更新内容弹窗与折叠更新选项</h3><ul>
     <li>“应用更新”卡片提供“检查更新”“下载 / 安装新版本”“更新内容”按钮；点击“更新内容”弹出窗口，顶部下拉框按版本倒序列出所有版本，选择任一版本即可查看该版本的更新内容（版本号、发布日期、类型与具体说明）</li>
@@ -140,7 +147,11 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-<tr><td><code>v1.6.0.2</code></td><td>2026-12-29</td><td>Bug 更新（当前版本）</td><td>统一连接状态配色：已连接=绿色、未连接=灰色、连接中=黄色、连接失败=红色；主窗口状态胶囊底色、边框与文字同色系，RTE 服务页当前连接标题同步状态色；连接失败及自动重连失败/停止保留“连接失败”状态。</td></tr>
+<tr><td><code>v1.6.2.1</code></td><td>2026-12-29</td><td>Bug 更新（当前版本）</td><td>“命令行终端 / 实时日志”改为侧边栏“命令行终端”功能页：点击左侧导航或按 Ctrl+` 进入，在主内容区查看实时日志与执行手动命令；移除标题栏“终端”按钮与独立终端窗口；侧边栏新增导航项与搜索关键词，快捷键顺延为 Ctrl+1..9。</td></tr>
+<tr><td><code>v1.6.2.0</code></td><td>2026-12-29</td><td>功能新增</td><td>“命令行终端 / 实时日志”从主窗口底部移出为独立终端窗口（v1.6.2.1 改为侧边栏功能页，独立窗口已移除）。</td></tr>
+<tr><td><code>v1.6.1.1</code></td><td>2026-12-29</td><td>Bug 更新</td><td>修复远程桌面页顶部 SSH 已连接但 SFTP 状态胶囊仍显示“未连接”；修复远程桌面连接后白屏（透明输入控件不再铺满并设置 Opacity=0）；修复全屏时左侧导航栏未隐藏，退出全屏后页面边距与卡片间距恢复。</td></tr>
+<tr><td><code>v1.6.1.0</code></td><td>2026-12-29</td><td>功能新增</td><td>新增“远程桌面”功能页（VncLib / RFB，Ctrl+6）：VNC 目标 IP 与密码沿用顶部 SSH 设置，仅填写 VNC 端口（默认 5900）；支持鼠标与键盘、中文输入法、组合键、Ctrl+Alt+Del、缩放 / 适应窗口 / 全屏（F11 / Esc）；新增 SFTP 文件传输，支持单文件与文件夹递归上传，远端目录默认 /home/用户名/Downloads；侧边栏新增“远程桌面”导航项（快捷键顺延 Ctrl+1..8）。</td></tr>
+<tr><td><code>v1.6.0.2</code></td><td>2026-12-29</td><td>Bug 更新</td><td>统一连接状态配色：已连接=绿色、未连接=灰色、连接中=黄色、连接失败=红色；主窗口状态胶囊底色、边框与文字同色系，RTE 服务页当前连接标题同步状态色；连接失败及自动重连失败/停止保留“连接失败”状态。</td></tr>
 <tr><td><code>v1.6.0.1</code></td><td>2026-12-29</td><td>Bug 更新</td><td>性能监控页将“控制器硬件信息”卡片调整到内容区最上方，作为页面第一张卡片显示；其下依次为并排等宽等高的“监控控制 / 当前值”双卡、各核心占用率曲线与 CPU / 内存总览曲线。</td></tr>
 <tr><td><code>v1.6.0.0</code></td><td>2026-12-29</td><td>框架更新</td><td>按最新项目说明的 Apple Design Skill 强化规范整体升级界面框架：半透明材质窗口与预着色径向环境光（不使用实时模糊）、卡片小半径 Performance 阴影、Apple 灰阶色板与高对比度系统语义色；按钮 / 输入框 / 下拉框 / 复选框统一 26px 高度与圆角 10px，同一栏控件保留间距；主窗口与各页面布局重构（半透明 Chrome 标题栏与状态栏、30px 大标题与 13px 说明、28px 边距、28px 圆角卡片、18px 内嵌分组、32px 图标芯片、胶囊标签），顶部 SSH 连接卡片合并为单行紧凑布局、底部终端高度压缩，7 个导航项完整可见；并排卡片统一等宽等高、底边对齐并保留 20px 固定间隙；导航搜索占位统一“搜索”并支持折叠图标按钮、Ctrl+F 聚焦、回车进入、Esc 清空、Ctrl+1..7 快捷切换，导航项缓存 + Transition=None + 页面 0.30s 淡入上移动效（尊重系统动画设置）；统一 2px 强调色焦点环与高对比度系统语义色模式；修复“关于”页版本号显示滞后，改为动态读取程序集版本与发布日期；控制器硬件信息仍仅位于性能监控页，“关于”页保持软件关于与更新入口。</td></tr>
 <tr><td><code>v1.5.5.1</code></td><td>2026-12-29</td><td>Bug 更新</td><td>按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。</td></tr>
@@ -170,13 +181,15 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="layer">
     <div class="lt">界面层 · Views</div>
     <div class="row">
-      <div class="box accent"><b>MainWindow</b><span>FluentWindow 半透明材质窗口 + Chrome 标题栏（绑定 WindowTitle：软件名 · 英文名 · 版本号 + 主题下拉）、顶部共享连接设置卡片（单行紧凑控件 + 右侧状态胶囊）、NavigationView 侧边栏（搜索框 / 折叠搜索按钮 / 导航项缓存 / Transition=None，内置 Frame 导航到独立 Page）、底部命令终端卡片（高度 176px）、底部 Chrome 状态栏（最新日志着色 + 状态汇总）；页面入场动效 PageMotion（0.30s 淡入 + 6px 上移，尊重系统动画设置）、预着色径向环境光 GlowA/GlowB</span></div>
+      <div class="box accent"><b>MainWindow</b><span>FluentWindow 半透明材质窗口 + Chrome 标题栏（绑定 WindowTitle：软件名 · 英文名 · 版本号 + 主题下拉）、顶部共享连接设置卡片（单行紧凑控件 + 右侧状态胶囊）、NavigationView 侧边栏 9 项（搜索框 / 折叠搜索按钮 / 导航项缓存 / Transition=None，内置 Frame 导航到独立 Page）、底部 Chrome 状态栏（最新日志着色 + 状态汇总）；页面入场动效 PageMotion（0.30s 淡入 + 6px 上移，尊重系统动画设置）、预着色径向环境光 GlowA/GlowB；远程桌面全屏时隐藏标题栏 / 连接卡 / 状态栏 / 侧边栏</span></div>
       <div class="box"><b>Pages / RteServicePage</b><span>RTE 服务操作页：重启 / 停止 / 删除 Application.app（二次确认）</span></div>
       <div class="box"><b>Pages / DebInstallPage</b><span>安装 DEB 包页：选择本地 deb、上传并 dpkg 安装</span></div>
       <div class="box"><b>Pages / AssetInfoPage</b><span>资产信息写入页：读写 SN 与产品型号（DMI）</span></div>
       <div class="box"><b>Pages / CpuAllocationPage</b><span>CPU 分配（GRUB）页：读取核心、勾选实时核、写入并 update-grub</span></div>
       <div class="box"><b>Pages / PerformanceMonitorPage</b><span>性能监控页：最上方第一张卡片为“控制器硬件信息”（CPU 型号大标题 + 架构 / 厂商 / 核心与线程 / 主频 / 缓存 / 内存容量 / 操作系统 / 内核版本 8 项信息条 + 重新读取按钮），其下为控制卡与当前值卡并排等宽等高（刷新间隔 / 开始停止清空、CPU / 内存 / 核心数 / 各核心占用逐行显示），再下为按核心数动态创建的各核心曲线卡片（居中 WrapPanel）、CPU / 内存总览曲线卡片；页面高度约束到导航视口，页内 ScrollViewer 滚动</span></div>
       <div class="box"><b>Controls / PerformanceOverviewChart · CoreUsageChart</b><span>ScottPlot 5 实时曲线控件：固定 0–100% 刻度、最近 60 秒滑动窗口，核心曲线纵轴底部留 2 个百分点显示 0% 曲线，深 / 浅主题同步配色</span></div>
+      <div class="box"><b>Pages / RemoteDesktopPage</b><span>远程桌面页（VncLib RFB）：VNC 连接设置（仅端口，IP / 密码沿用顶部 SSH）、画面缩放 / 适应窗口 / 全屏、鼠标键盘与中文输入转发、状态胶囊、SFTP 文件 / 文件夹上传面板</span></div>
+      <div class="box"><b>Pages / TerminalPage</b><span>命令行终端页：实时日志列表（自动滚底）、最近一次退出码徽标、复制全部 / 清空、命令输入框与执行按钮（回车执行、↑↓ 翻历史），与主窗口共用 MainViewModel</span></div>
       <div class="box"><b>Pages / LogPage</b><span>运行日志页：单张主视觉卡片，上方为日志目录工具栏（输入 / 应用 / 选择目录 / 恢复默认 / 打开目录）+ 复制全部 / 清空，其下为当前日志文件信息、单行筛选栏（快捷筛选 / 等级多选 / 关键字 / 清空关键字）与实时日志列表（分级着色、自动滚底、随窗口高度伸缩）</span></div>
       <div class="box"><b>Pages / AboutPage</b><span>关于页：软件信息卡（图标、软件名、副标题、技术栈、当前版本与发布日期胶囊）+ 应用更新卡片（AboutUpdatePanel）+ 功能说明卡片（4 项能力摘要 + 折叠的“使用说明与限制”）；页面内 ScrollViewer 滚动、禁用横向滚动、自动换行</span></div>
       <div class="box"><b>FieldEnterHelper</b><span>连接卡片输入框回车直接触发“连接”</span></div>
@@ -211,7 +224,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <div class="lt">基础设施层 · Infrastructure</div>
     <div class="row">
       <div class="box"><b>Logging / FileLogService</b><span>Serilog 4.4.2 + Serilog.Sinks.File 8.0.0：四级日志、按天滚动保留 31 天、默认软件目录、自定义目录持久化、目录可用性校验</span></div>
-      <div class="box"><b>Theme / ThemePalette + ApplePalette + HighContrastPalette + Settings</b><span>WPF-UI ApplicationThemeManager / SystemThemeWatcher 与自定义 Brush.* 调色板（含主题切换 Changed 事件）；ApplePalette 提供最新 Apple 灰阶深 / 浅两套色板（含 WindowBg / Chrome / Inset / AccentFill / OnAccent / Pill / IconChip / GlowA / GlowB / RowSelectedText 与图表配色）及 Performance 卡片阴影 CardShadowEffect；HighContrastPalette 在 Windows 高对比度下提供系统语义色（含 Danger 与 Chart）；AppSettingsService 持久化 config/settings.json（主题选择、日志筛选状态、性能监控刷新间隔）</span></div>
+      <div class="box"><b>Theme / ThemePalette + ApplePalette + HighContrastPalette + Settings</b><span>WPF-UI ApplicationThemeManager / SystemThemeWatcher 与自定义 Brush.* 调色板（含主题切换 Changed 事件）；ApplePalette 提供最新 Apple 灰阶深 / 浅两套色板（含 WindowBg / Chrome / Inset / AccentFill / OnAccent / Pill / IconChip / GlowA / GlowB / RowSelectedText 与图表配色）及 Performance 卡片阴影 CardShadowEffect；HighContrastPalette 在 Windows 高对比度下提供系统语义色（含 Danger 与 Chart）；AppSettingsService 持久化 config/settings.json（主题选择、日志筛选状态、性能监控刷新间隔、远程桌面 VNC 端口、SFTP 远端目录）</span></div>
       <div class="box"><b>Monitoring / CpuMonitorService</b><span>经 SSH 读取核心数与 /proc/stat、/proc/meminfo、/proc/xenomai/sched/stat；解析总 CPU、内存已用 / 占用率（按 free -h 口径：MemTotal − MemFree − Buffers − Cached − SReclaimable）、Xenomai 实时域各核心占用率（核心占用率 = 100% − [ROOT/n] %CPU，读取失败回退 /proc/stat 并记录来源），异常采样忽略</span></div>
       <div class="box"><b>Monitoring / HardwareInfoService</b><span>经 SSH 只读读取 lscpu、/proc/cpuinfo、/etc/os-release、uname 与 /proc/meminfo，解析 CPU 型号、架构、厂商、核心与线程、主频、缓存、操作系统、内核版本与内存容量；lscpu 缺失时回退 /proc/cpuinfo</span></div>
       <div class="box"><b>App / DI 容器</b><span>Microsoft.Extensions.DependencyInjection 10.0.8：注册 SSH、对话框、剪贴板、日志、设置、主题、MainViewModel、MainWindow 与各 Page（AddTransient）</span></div>
@@ -224,7 +237,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="layer">
     <div class="lt">协议层与设备</div>
     <div class="row">
-      <div class="box"><b>SSH.NET 2026.0.1</b><span>SSH 命令执行、SFTP 上传</span></div>
+      <div class="box"><b>VncLib 2.0.0</b><span>远程桌面 RFB 协议（VNC 画面与输入）</span></div>
+      <div class="box"><b>SSH.NET 2026.0.1</b><span>SSH 命令执行、SFTP 上传（含远程桌面文件传输）</span></div>
       <div class="box"><b>ScottPlot.WPF 5.1.59（MIT）</b><span>CPU / 内存与各核心占用率曲线绘制</span></div>
       <div class="box accent"><b>Sinsegye RTE 控制器（Linux）</b><span>systemd 服务 · GRUB 配置 · DMI · DEB 包管理</span></div>
     </div>
@@ -235,10 +249,11 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <h2>五、使用与注意事项</h2>
 <div class="card">
   <ul>
-    <li>请在可访问控制器 SSH 端口的内网环境使用；默认账号密码仅用于现场调试，上线前请确认控制器访问策略。</li>
+    <li>请在可访问控制器 SSH 端口的内网环境使用；默认账号密码仅用于现场调试，上线前请确认控制器访问策略。远程桌面 VNC 端口默认 5900，VNC 目标 IP 与密码沿用顶部 SSH 连接设置。</li>
     <li>CPU 分配与 GRUB 修改会影响控制器启动参数，应用前请确认实时核/非实时核划分，必要时备份 <code>/etc/default/grub</code>；修改后需断电重启生效。</li>
     <li>删除 Application.app、停止 RTE 服务为不可逆/中断性操作，请在控制器安全状态下执行。</li>
     <li>日志文件与 <code>config\*.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可。</li>
+    <li>远程桌面需要控制器开启 VNC 服务（页面默认端口 5900）并填写 VNC 端口；目标 IP 与密码沿用顶部 SSH 连接设置。SFTP 文件传输沿用顶部 SSH 的端口 / 用户名 / 密码，远端账号需对目标目录有写权限；标准 VNC 协议本身不传输文件，文件通过 SSH / SFTP 上传。</li>
     <li>性能监控通过 SSH 只读采样，需要 Linux 控制器提供 <code>/proc/stat</code>、<code>/proc/meminfo</code>、<code>/proc/xenomai/sched/stat</code> 与 <code>nproc</code>（缺失时回退 <code>/proc/cpuinfo</code>）；内存“已用”按 <code>free -h</code> 口径（<code>MemTotal − MemFree − Buffers − Cached − SReclaimable</code>）计算，与 <code>free -h</code> 的“已用”列一致；<code>/proc/xenomai/sched/stat</code> 不可读时各核心占用率自动回退 <code>/proc/stat</code> 并在日志中提示；刷新间隔建议不低于 200 ms，间隔过小会增加 SSH 登录与命令执行开销；控制器硬件信息读取依赖控制器 Linux 的 lscpu、/proc/cpuinfo、/etc/os-release、uname 与 /proc/meminfo（lscpu 缺失时回退 /proc/cpuinfo）。</li>
     <li>替换软件图标：准备 256×256 的 PNG，执行项目根目录的 <code>tools\png2ico.ps1</code> 生成多尺寸 ico，覆盖到 <code>source\Assets\app.ico</code> 后重新编译发布。</li>
   </ul>

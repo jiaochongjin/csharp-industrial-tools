@@ -46,7 +46,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <header>
   <h1>C#项目 · 软件功能与程序框架说明</h1>
   <div class="sub">C# WPF MVVM 工业上位工具合集 · Windows 10/11 x64 · 各软件均含可执行程序、工程源码压缩包与本说明</div>
-  <div><span class="tag">001 OmronFinsTest v1.4.1.0</span><span class="tag">002 SinsegyeRteManager v1.6.0.2</span><span class="tag">003 BatchPrinter v1.7.3.3</span><span class="tag">004 NetScan v1.1.2.1</span><span class="tag">005 EcatTest v1.0.3.0</span></div>
+  <div><span class="tag">001 OmronFinsTest v1.4.1.0</span><span class="tag">002 SinsegyeRteManager v1.6.2.1</span><span class="tag">003 BatchPrinter v1.7.3.3</span><span class="tag">004 NetScan v1.2.1.1</span><span class="tag">005 EcatTest v1.0.3.0</span></div>
 </header>
 
 <h2>一、软件总览</h2>
@@ -69,7 +69,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <p><a href="001_OmronFinsTest/软件功能说明.html">查看 OmronFinsTest 详细说明与框架图 →</a></p>
   </div>
   <div class="card">
-    <h3 style="color:#2f6fed">002_SinsegyeRteManager · RTE 控制器管理 v1.6.0.2</h3>
+    <h3 style="color:#2f6fed">002_SinsegyeRteManager · RTE 控制器管理 v1.6.2.1</h3>
     <p class="note">目录：002_SinsegyeRteManager\ · 主程序：SinsegyeRteManager.exe</p>
     <ul>
       <li>SSH 连接控制器，支持异常断开自动重连；连接状态统一配色（已连接绿 / 未连接灰 / 连接中黄 / 连接失败红），主窗口状态胶囊与 RTE 服务页当前连接标题同步状态色</li>
@@ -79,9 +79,11 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <li>CPU 分配（GRUB 内核参数 isolcpus/nohz_full/rcu_nocbs/irqaffinity）</li>
       <li>性能监控：先通过 SSH 读取 CPU 核心数（nproc --all，回退 /proc/cpuinfo），再按核心数动态创建各核心占用率曲线卡片；内存占用按控制器 <code>free -h</code> 的“已用”口径计算（<code>MemTotal − MemFree − Buffers − Cached − SReclaimable</code>）；各核心占用率按 Xenomai 实时域 <code>/proc/xenomai/sched/stat</code> 统计（核心占用率 = 100% − <code>[ROOT/n]</code> 的 %CPU，读取失败回退 <code>/proc/stat</code>）；当前值小卡逐行列出每个核心实时占用率，各核心曲线在 CPU / 内存总览曲线之前、纵轴底部留 2 个百分点使 0.0% 曲线清晰可见；CPU 总占用率与内存占用率总览曲线（固定 0–100%、最近 60 秒滑动窗口）；刷新间隔 200–60000 ms（默认 1000 ms）可设并持久化到 <code>config\settings.json</code>，监控中修改即时生效；断开连接或连续 3 次采样失败自动停止并重置；图表用 ScottPlot.WPF 5.1.59（MIT），深 / 浅主题配色同步刷新，页面高度约束到导航视口、滚轮可正常滚动</li>
       <li><b>控制器硬件信息（v1.5.5.0 新增，v1.6.0.1 置顶）：</b>性能监控页最上方第一张卡片为“控制器硬件信息”，连接成功后自动通过 SSH 只读读取并显示 CPU 型号、架构、厂商、核心与线程、主频、缓存、操作系统、内核版本与内存容量，支持“重新读取”手动刷新与自动重连后刷新；其下为并排等宽等高的监控控制卡与当前值卡（中间 20px 间隙、底边对齐）；“关于”页保持软件关于与更新入口，不承载硬件信息功能</li>
+      <li><b>远程桌面（VNC）与文件传输（SFTP）（v1.6.1.0 新增，v1.6.1.1 修复）：</b>侧边栏“远程桌面”功能页基于 VncLib 2.0.0（RFB）查看并操作控制器桌面，支持鼠标 / 键盘 / 中文输入法、组合键、Ctrl+Alt+Del、缩放 / 适应窗口 / 全屏（F11 / Esc）；VNC 目标 IP 与密码沿用顶部 SSH 连接设置，仅填写 VNC 端口（默认 5900）；SFTP 文件传输沿用 SSH 连接，支持单文件与整个文件夹递归上传，远端目录默认 <code>/home/用户名/Downloads</code>；已修复 SFTP 状态胶囊仍显示未连接、远程桌面白屏及全屏时侧边栏未隐藏</li>
+      <li><b>命令行终端（v1.6.2.1）：</b>独立为侧边栏“命令行终端”功能页（位于远程桌面下方、运行日志上方，Ctrl+7 / Ctrl+`），内容区显示实时日志、最近退出码徽标、复制全部 / 清空、命令输入框与执行按钮；不再占用主窗口底部，也不使用独立终端窗口；与运行日志共用同一日志集合</li>
       <li>命令行终端、四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；最新在底部自动滚动）</li>
       <li>支持日志筛选（等级多选 / 快捷组合“全部 / 仅警告及以上 / 仅错误”/ 关键字包含匹配，条件持久化到 <code>config\settings.json</code>，不影响落盘与滚底）；Serilog 按天滚动落盘（保留 31 天），默认存软件目录，可在“运行日志”页设置单独目录并持久化到 <code>config\settings.json</code>；更新记录每个版本标注发布日期（<code>YYYY-MM-DD</code>）</li>
-      <li><b>界面框架（v1.6.0.0 按最新 Apple Design 强化规范升级）：</b>半透明材质窗口与预着色径向环境光（不使用实时 BlurEffect）、卡片 Performance 小半径阴影、深 / 浅 Apple 灰阶色板（不使用纯黑 / 纯白）与 Windows 高对比度语义色；页面统一 28px 边距、30px 大标题 + 13px 说明、28px 圆角卡片、18px 内嵌分组、32px 图标芯片与胶囊标签；按钮 / 输入框 / 密码框 / 下拉框 / 复选框统一 26px 高度、圆角 10px 并保留间距；并排卡片统一等宽等高、底边对齐并保留 20px 固定间隙；顶部 SSH 连接卡合并单行紧凑布局、底部终端高度 176px，7 个导航项默认窗口完整可见；导航搜索占位“搜索”、折叠时显示搜索图标按钮，支持 Ctrl+F / 回车进入 / Esc 清空 / Ctrl+1..7 快捷切页，导航项缓存 + Transition=None + 页面 0.30s 淡入上移动效；统一 2px 焦点环；“关于”页版本号与发布日期动态读取程序集元数据；深 / 浅 / 跟随系统主题（默认跟随系统）持久化到 <code>config\settings.json</code>，滚轮跟随鼠标</li>
+      <li><b>界面框架（v1.6.0.0 按最新 Apple Design 强化规范升级）：</b>半透明材质窗口与预着色径向环境光（不使用实时 BlurEffect）、卡片 Performance 小半径阴影、深 / 浅 Apple 灰阶色板（不使用纯黑 / 纯白）与 Windows 高对比度语义色；页面统一 28px 边距、30px 大标题 + 13px 说明、28px 圆角卡片、18px 内嵌分组、32px 图标芯片与胶囊标签；按钮 / 输入框 / 密码框 / 下拉框 / 复选框统一 26px 高度、圆角 10px 并保留间距；并排卡片统一等宽等高、底边对齐并保留 20px 固定间隙；顶部 SSH 连接卡合并单行紧凑布局，9 个导航项默认窗口完整可见（RTE 服务操作 → 安装 DEB 包 → 资产信息写入 → CPU 分配（GRUB）→ 性能监控 → 远程桌面 → 命令行终端 → 运行日志 → 关于）；导航搜索占位“搜索”、折叠时显示搜索图标按钮，支持 Ctrl+F / 回车进入 / Esc 清空 / Ctrl+1..9 快捷切页 / Ctrl+` 直达命令行终端，导航项缓存 + Transition=None + 页面 0.30s 淡入上移动效；统一 2px 焦点环；“关于”页版本号与发布日期动态读取程序集元数据；深 / 浅 / 跟随系统主题（默认跟随系统）持久化到 <code>config\settings.json</code>，滚轮跟随鼠标</li>
     </ul>
     <p><a href="002_SinsegyeRteManager/软件功能说明.html">查看 SinsegyeRteManager 详细说明与框架图 →</a></p>
   </div>
@@ -101,16 +103,17 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <p><a href="003_BatchPrinter/软件功能说明.html">查看 BatchPrinter 详细说明与框架图 →</a></p>
   </div>
   <div class="card">
-    <h3 style="color:#3d7df6">004_NetScan · 局域网扫描工具 v1.1.2.1</h3>
+    <h3 style="color:#3d7df6">004_NetScan · 局域网扫描工具 v1.2.1.1</h3>
     <p class="note">目录：004_NetScan\ · 主程序：NetScan.exe</p>
     <ul>
-      <li>枚举本机已启用 IPv4 网卡，自动计算网段、可用主机范围与数量，默认优先选择带网关的物理网卡</li>
-      <li>活跃 IP 扫描两阶段并发：高并发异步 ICMP Ping（默认 300 ms / 128 并发）+ 对 Ping 无响应地址用独立工作线程并发 SendARP（最多 256 线程，可发现禁 ping 设备），实时显示阶段进度，支持随时停止</li>
-      <li>端口扫描：对选中活跃设备可选择 TCP 连接探测或 UDP 数据报探测；内置常用工业端口（S7 102 / Modbus TCP 502 / EtherNet/IP 44818 / OPC UA 4840 等）与 UDP 常用端口预设、1-1024、1-65535 及自定义端口列表（如 <code>80,443,8000-8100</code>）；UDP 采用空数据报探测（应答 = 开放 / ICMP 不可达 = 关闭 / 超时 = 开放或过滤），大范围扫描默认只统计“开放或过滤”，可勾选显示、最多列出前 2000 个并批量刷新结果</li>
-      <li>WPF-UI FluentWindow + NavigationView 侧边栏：设备发现 → 端口扫描 → 运行日志 → 更新记录；首次启动默认跟随系统主题，支持深色 / 浅色 / 跟随系统切换并持久化</li>
-      <li>四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；最新在底部自动滚动，底部状态栏最新日志同步着色）；支持日志筛选（等级多选 / 快捷组合 / 关键字包含匹配，条件持久化到 <code>config\settings.json</code>，不影响落盘）；Serilog 按天滚动落盘（保留 31 天），默认存软件目录，“日志目录”输入框显示当前实际生效目录，可单独设置目录并持久化</li>
-      <li>同一栏控件统一 26px 并保留间距；滚轮跟随鼠标优先滚动当前可滚动控件（页面高度贴合视口，活跃设备表 / 端口表 / 运行日志 / 更新记录各自独立滚动，到边界再冒泡）；更新记录页长文本自动换行且每个版本标注发布日期（<code>YYYY-MM-DD</code>）；接入 <code>Assets\app.ico</code> 占位应用图标（可用同名文件替换）</li>
-      <li>四段版本号 v1.1.2.1、更新记录页（含发布日期）；.NET 10 / WPF / CommunityToolkit.Mvvm / Microsoft.Extensions.DependencyInjection / Serilog / WPF-UI</li>
+      <li>枚举本机已启用 IPv4 网卡，自动计算网段、可用主机范围与数量，默认优先选择带网关的物理网卡；支持本机网卡网段与自定义网段 / IP 范围（CIDR、起止范围、通配、单个 IP）</li>
+      <li>活跃 IP 扫描两阶段并发：高并发异步 ICMP Ping（默认 300 ms / 128 并发）+ 对 Ping 无响应地址用独立工作线程并发 SendARP，实时显示阶段进度，支持随时停止</li>
+      <li>端口扫描：对选中活跃设备可选 TCP 连接探测或 UDP 数据报探测；内置常用工业端口（S7 102 / Modbus TCP 502 / EtherNet/IP 44818 / OPC UA 4840 等）、UDP 常用端口预设、1-1024、1-65535 与自定义端口表达式</li>
+      <li><b>远程桌面（VNC）与文件传输（SFTP）（v1.2.1.0 新增，v1.2.1.1 修复）：</b>侧边栏“远程桌面”页（VncLib 2.0.0 / RFB）支持 50%–600% 缩放、适应窗口、全屏（F11 / Esc，隐藏侧栏）、鼠标键盘与中文输入、Ctrl+Alt+Del；SFTP 文件传输使用独立“连接 / 断开”按钮与独立 SFTP 会话，支持单个文件与整个文件夹递归上传，修改目标参数自动断开旧会话；VNC 与 SFTP 参数持久化到 <code>config\settings.json</code>，默认 VNC <code>192.168.1.200:5900</code>、SFTP SSH 端口 2224 / 用户名 sinsegye / 远端目录 <code>/home/sinsegye/Downloads</code></li>
+      <li>WPF-UI FluentWindow + NavigationView 侧边栏：设备发现 → 端口扫描 → 远程桌面 → 运行日志 → 关于；首次启动默认跟随系统主题，支持深色 / 浅色 / 跟随系统切换并持久化；侧边栏搜索（Ctrl+F 聚焦、命中高亮、回车进入首个匹配页、Esc 清空）与 Ctrl+1..5 快捷切页</li>
+      <li>四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；最新在底部自动滚动，底部状态栏最新日志同步着色）；支持日志筛选（等级多选 / 快捷组合 / 关键字包含匹配，命中换色 + 底色高亮，条件持久化到 <code>config\settings.json</code>，不影响落盘）；Serilog 按天滚动落盘（保留 31 天），默认存软件目录，“日志目录”输入框显示当前实际生效目录，可单独设置目录并持久化</li>
+      <li>同一栏控件统一 26px 并保留间距；滚轮跟随鼠标优先滚动当前可滚动控件；更新记录每个版本标注发布日期（<code>YYYY-MM-DD</code>）；接入 <code>Assets\app.ico</code> 占位应用图标（可用同名文件替换）；清空日志 / 端口结果支持就地撤销</li>
+      <li>四段版本号 v1.2.1.1、关于页与更新内容弹窗（含发布日期）；.NET 10 / WPF / CommunityToolkit.Mvvm / Microsoft.Extensions.DependencyInjection / Serilog / WPF-UI / VncLib / SSH.NET</li>
     </ul>
     <p><a href="004_NetScan/软件功能说明.html">查看 NetScan 详细说明与框架图 →</a></p>
   </div>
@@ -169,11 +172,11 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="card">
     <h3>SinsegyeRteManager 框架</h3>
     <div class="diagram" style="padding:14px">
-      <div class="layer" style="padding:9px 11px"><div class="lt">Views 界面层</div><div class="row"><div class="box accent"><b>MainWindow</b><span>标题栏 · 连接卡片 · 侧边导航 + Frame · 终端卡片 · 状态栏</span></div><div class="box"><b>Pages</b><span>RteService · DebInstall · AssetInfo · CpuAllocation · PerformanceMonitor · Log · About</span></div><div class="box"><b>Behaviors / Converters</b><span>PasswordBoxHelper · FieldEnterHelper · 转换器</span></div></div></div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Views 界面层</div><div class="row"><div class="box accent"><b>MainWindow</b><span>标题栏 · 连接卡片 · 侧边导航（9 项）+ Frame · 状态栏</span></div><div class="box"><b>Pages</b><span>RteService · DebInstall · AssetInfo · CpuAllocation · PerformanceMonitor · RemoteDesktop · Terminal · Log · About</span></div><div class="box"><b>Behaviors / Converters</b><span>PasswordBoxHelper · FieldEnterHelper · 转换器</span></div></div></div>
       <div class="arrow">⬇</div>
       <div class="layer" style="padding:9px 11px"><div class="lt">ViewModels</div><div class="row"><div class="box accent"><b>MainViewModel</b><span>连接重连 · RTE · DEB · SN/型号 · CPU/GRUB · 终端/日志</span></div><div class="box accent"><b>PerformanceMonitorViewModel / CoreUsageChartViewModel</b><span>读取核心数 → 动态建图 · PeriodicTimer 采样 · 刷新间隔热更新 · 控制器硬件信息自动 / 手动读取与断开重置</span></div></div></div>
       <div class="arrow">⬇</div>
-      <div class="layer" style="padding:9px 11px"><div class="lt">Services 服务层</div><div class="row"><div class="box accent"><b>ISshService / SshService</b><span>SSH 命令 · sudo · 上传</span></div><div class="box"><b>ICpuMonitorService</b><span>核心数读取 · CPU / 内存采样</span></div><div class="box"><b>IHardwareInfoService</b><span>控制器硬件信息读取</span></div><div class="box"><b>DmiScriptBuilder</b><span>DMI 脚本</span></div><div class="box"><b>DialogService</b><span>对话框</span></div><div class="box"><b>ClipboardService</b><span>剪贴板</span></div></div></div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Services 服务层</div><div class="row"><div class="box accent"><b>ISshService / SshService</b><span>SSH 命令 · sudo · SFTP 上传（DEB 安装与远程桌面文件传输）</span></div><div class="box"><b>VncLib 2.0.0</b><span>远程桌面 RFB 画面与输入</span></div><div class="box"><b>ICpuMonitorService</b><span>核心数读取 · CPU / 内存采样</span></div><div class="box"><b>IHardwareInfoService</b><span>控制器硬件信息读取</span></div><div class="box"><b>DmiScriptBuilder</b><span>DMI 脚本</span></div><div class="box"><b>DialogService</b><span>对话框</span></div><div class="box"><b>ClipboardService</b><span>剪贴板</span></div></div></div>
       <div class="arrow">⬇</div>
       <div class="layer" style="padding:9px 11px"><div class="lt">Infrastructure 基础设施层</div><div class="row"><div class="box accent"><b>FileLogService</b><span>Serilog 四级落盘 · 目录持久化</span></div><div class="box"><b>CpuMonitorService</b><span>SSH 读取 /proc/stat、/proc/meminfo 并解析差值</span></div><div class="box"><b>HardwareInfoService</b><span>SSH 只读读取 lscpu / cpuinfo / os-release / uname / meminfo 并解析控制器硬件信息</span></div><div class="box"><b>FolderPickerService</b><span>选择日志目录</span></div><div class="box"><b>AppSettings / Theme</b><span>config\settings.json · ThemePalette 深浅画刷（含 Changed 事件）</span></div></div></div>
       <div class="arrow">⬇</div>
@@ -184,13 +187,13 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="card">
     <h3>NetScan 框架</h3>
     <div class="diagram" style="padding:14px">
-      <div class="layer" style="padding:9px 11px"><div class="lt">Views 界面层</div><div class="row"><div class="box accent"><b>MainWindow</b><span>标题栏 / 侧边栏 / 日志状态栏</span></div><div class="box"><b>Pages</b><span>Discovery · PortScan · Log · About</span></div></div></div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Views 界面层</div><div class="row"><div class="box accent"><b>MainWindow</b><span>标题栏 / 侧边栏（搜索、Ctrl+1..5）/ 日志状态栏；远程桌面全屏隐藏侧栏</span></div><div class="box"><b>Pages</b><span>Discovery · PortScan · RemoteDesktop（VNC / SFTP）· Log · About</span></div></div></div>
       <div class="arrow">⬇</div>
       <div class="layer" style="padding:9px 11px"><div class="lt">ViewModels 视图模型层</div><div class="row"><div class="box accent"><b>MainViewModel</b><span>扫描编排 · 进度取消 · 日志筛选 · 主题 / 日志 / 导航</span></div></div></div>
       <div class="arrow">⬇</div>
       <div class="layer" style="padding:9px 11px"><div class="lt">Services / Core 服务与核心层</div><div class="row"><div class="box"><b>Services 接口</b><span>INetworkAdapterService · IHostScanService · IPortScanService · IThemeService · IFolderPickerService</span></div><div class="box accent"><b>Core</b><span>SubnetCalculator · PortCatalog（TCP / UDP）· PortSpecParser · RangeObservableCollection · Models</span></div></div></div>
       <div class="arrow">⬇</div>
-      <div class="layer" style="padding:9px 11px"><div class="lt">Infrastructure 基础设施层</div><div class="row"><div class="box accent"><b>Network</b><span>HostScanService（Ping + ARP 两阶段）· PortScanService（TCP connect / UDP 空数据报）· ArpHelper · HostNameResolver · NetworkAdapterService</span></div><div class="box"><b>基础能力</b><span>FileLogService（Serilog）· AppSettingsService · ThemeService / ThemePalette · ScrollViewerHelper · FolderPickerService</span></div></div></div>
+      <div class="layer" style="padding:9px 11px"><div class="lt">Infrastructure 基础设施层</div><div class="row"><div class="box accent"><b>Network</b><span>HostScanService（Ping + ARP 两阶段）· PortScanService（TCP connect / UDP 空数据报）· ArpHelper · HostNameResolver · NetworkAdapterService</span></div><div class="box"><b>远程桌面与文件传输</b><span>VncLib 2.0.0（RFB 画面、键鼠、输入法）· SSH.NET 2026.0.1（独立 SFTP 会话、文件 / 文件夹递归上传）</span></div><div class="box"><b>基础能力</b><span>FileLogService（Serilog）· AppSettingsService · ThemeService / ThemePalette · ScrollViewerHelper · FolderPickerService</span></div></div></div>
     </div>
     <p class="note">第三方库：WPF-UI 4.3.0 · CommunityToolkit.Mvvm 8.4.2 · Microsoft.Extensions.DependencyInjection 10.0.8 · Serilog 4.4.2 · Serilog.Sinks.File 8.0.0；网络探测使用 .NET Ping / TcpClient 与 Windows iphlpapi!SendARP</p>
   </div>
@@ -216,9 +219,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 ├─ 软件功能说明.html
 ├─ 001_OmronFinsTest\        OmronFinsTest-v1.4.1.0\（Windows WPF exe）、OmronFinsTest-v1.4.1.0-linux-x64\（Linux Avalonia 可执行 + config）、OmronFinsTest-src-v1.4.1.0.zip、README.md、source\、软件功能说明.html
 ├─ 000_Shared\               Tools.Wpf.Common\（四款软件共用 WPF 类库源码：日志 / 关键字高亮 / 滚轮行为 / 主题色板）
-├─ 002_SinsegyeRteManager\   SinsegyeRteManager-v1.6.0.2\（SinsegyeRteManager.exe）、SinsegyeRteManager-src-v1.6.0.2.zip、README.md、source\、软件功能说明.html、运行日志
+├─ 002_SinsegyeRteManager\   SinsegyeRteManager-v1.6.2.1\（SinsegyeRteManager.exe）、SinsegyeRteManager-src-v1.6.2.1.zip、README.md、source\、软件功能说明.html、运行日志
 ├─ 003_BatchPrinter\         BatchPrinter-v1.7.3.3\（BatchPrinter.exe、PDFtoPrinter_m.exe、PDF-XChange Viewer Settings.dat）、BatchPrinter-src-v1.7.3.3.zip、README.md、source\、软件功能说明.html
-├─ 004_NetScan\              NetScan.exe、NetScan-src.zip、source\、config\、软件功能说明.html、运行日志
+├─ 004_NetScan\              NetScan-v1.2.1.1\（NetScan.exe）、NetScan-src-v1.2.1.1.zip、README.md、source\、软件功能说明.html
 └─ 005_EcatTest\             EcatTest-v1.0.3.0\（EcatTest.exe、soem_bridge.dll）、EcatTest-src-v1.0.3.0.zip、README.md、软件功能说明.html、soem_bridge.dll、source\、config\、esi\、运行日志</pre>
 </div>
 <footer>AI生成软件 · 软件功能与程序框架说明</footer>

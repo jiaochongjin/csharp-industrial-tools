@@ -60,8 +60,8 @@
             </ui:TitleBar.TrailingContent>
         </ui:TitleBar>
 
-        <!-- ===== 连接设置（所有功能页共用，单行紧凑卡片，保证页面区与 7 个导航项完整可见） ===== -->
-        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="28,4,28,0" Padding="24,14">
+        <!-- ===== 连接设置（所有功能页共用，单行紧凑卡片，保证页面区与 8 个导航项完整可见） ===== -->
+        <Border x:Name="SshConnectionCard" Grid.Row="1" Style="{StaticResource CardStyle}" Margin="28,4,28,0" Padding="24,14">
             <StackPanel>
                 <Grid Margin="0,0,0,10">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -243,95 +243,28 @@
                                        ToolTip="性能监控（Ctrl+5）">
                     <ctrl:HighlightTextBlock DisplayText="性能监控" Keyword="{Binding NavSearchText}" />
                 </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:RemoteDesktopPage}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=Desktop24}"
+                                       ToolTip="远程桌面（Ctrl+6）">
+                    <ctrl:HighlightTextBlock DisplayText="远程桌面" Keyword="{Binding NavSearchText}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:TerminalPage}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=WindowConsole20}"
+                                       ToolTip="命令行终端（Ctrl+7）">
+                    <ctrl:HighlightTextBlock DisplayText="命令行终端" Keyword="{Binding NavSearchText}" />
+                </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:LogPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=DocumentText24}"
-                                       ToolTip="运行日志（Ctrl+6）">
+                                       ToolTip="运行日志（Ctrl+8）">
                     <ctrl:HighlightTextBlock DisplayText="运行日志" Keyword="{Binding NavSearchText}" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:AboutPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Info24}"
-                                       ToolTip="关于（Ctrl+7）">
+                                       ToolTip="关于（Ctrl+9）">
                     <ctrl:HighlightTextBlock DisplayText="关于" Keyword="{Binding NavSearchText}" />
                 </ui:NavigationViewItem>
             </ui:NavigationView.MenuItems>
         </ui:NavigationView>
-
-        <!-- ===== 命令行终端（固定底部，紧凑高度把更多空间留给页面） ===== -->
-        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Margin="28,12,28,0" Height="176" Padding="24,12">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-
-                <Grid Grid.Row="0" Margin="0,0,0,6">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Style="{StaticResource SectionIconChipStyle}">
-                            <ui:SymbolIcon Symbol="DocumentText24"
-                                           FontSize="16"
-                                           Foreground="{DynamicResource Brush.Accent}"
-                                           HorizontalAlignment="Center"
-                                           VerticalAlignment="Center" />
-                        </Border>
-                        <TextBlock Text="命令行终端 / 实时日志" Style="{StaticResource SectionTitleStyle}" Margin="0,0,14,0" />
-                        <TextBlock Text="最近一次退出码" Style="{StaticResource CaptionStyle}" />
-                        <Border Padding="10,2" MinHeight="22" Margin="4,0,0,0">
-                            <Border.Style>
-                                <Style TargetType="Border" BasedOn="{StaticResource PillBadgeStyle}">
-                                    <Setter Property="Background" Value="{DynamicResource Brush.BadgeBg}" />
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding LastExitOk}" Value="True">
-                                            <Setter Property="Background" Value="#1E8E3E" />
-                                            <Setter Property="BorderBrush" Value="#1E8E3E" />
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding LastExitOk}" Value="False">
-                                            <Setter Property="Background" Value="#D93025" />
-                                            <Setter Property="BorderBrush" Value="#D93025" />
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <TextBlock Text="{Binding LastExitText}" Foreground="White" FontWeight="SemiBold"
-                                       FontFamily="Consolas, Microsoft YaHei UI" FontSize="12" />
-                        </Border>
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="复制全部" Command="{Binding CopyLogCommand}" ToolTip="复制终端中的全部日志到剪贴板" />
-                        <Button Content="清空" Command="{Binding ClearLogCommand}" Margin="0" ToolTip="清空终端显示" />
-                    </StackPanel>
-                </Grid>
-
-                <ListBox Grid.Row="1"
-                         x:Name="TerminalLogList"
-                         ItemsSource="{Binding Logs}"
-                         Style="{StaticResource LogListBoxStyle}" />
-
-                <Border Grid.Row="2" Style="{StaticResource InfoStripStyle}" Padding="8,2" Margin="0,6,0,0">
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="$" Foreground="#6BD968" FontFamily="Consolas"
-                                   FontSize="13" FontWeight="Bold" VerticalAlignment="Center" Margin="2,0,6,0" />
-                        <TextBox x:Name="CommandBox" Grid.Column="1"
-                                 Text="{Binding CommandInput, UpdateSourceTrigger=PropertyChanged}"
-                                 Background="Transparent" Foreground="{DynamicResource Brush.Text}" CaretBrush="{DynamicResource Brush.Text}"
-                                 BorderThickness="0" Padding="0" Margin="0" Height="26" FontFamily="Consolas, Microsoft YaHei UI"
-                                 FontSize="12" VerticalContentAlignment="Center"
-                                 IsEnabled="{Binding IsConnected}"
-                                 ToolTip="手动输入要执行的命令，回车执行；sudo 开头的命令会自动用上面的密码走 sudo；↑↓ 翻历史"
-                                 AutomationProperties.Name="终端命令输入"
-                                 KeyDown="OnCommandBoxKeyDown" />
-                        <Button Grid.Column="2" Content="执行" Style="{StaticResource AccentButtonStyle}"
-                                MinWidth="64" Margin="8,0,0,0" VerticalAlignment="Center"
-                                Command="{Binding SubmitCommandInputCommand}" />
-                    </Grid>
-                </Border>
-            </Grid>
-        </Border>
 
         <!-- ===== 状态栏：左侧最新日志（按等级着色），右侧状态汇总 ===== -->
         <Border Grid.Row="4"

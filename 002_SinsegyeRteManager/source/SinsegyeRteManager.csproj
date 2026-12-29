@@ -7,10 +7,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.6.0.2</Version>
-    <AssemblyVersion>1.6.0.2</AssemblyVersion>
-    <FileVersion>1.6.0.2</FileVersion>
-    <InformationalVersion>1.6.0.2</InformationalVersion>
+    <Version>1.6.2.1</Version>
+    <AssemblyVersion>1.6.2.1</AssemblyVersion>
+    <FileVersion>1.6.2.1</FileVersion>
+    <InformationalVersion>1.6.2.1</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -24,6 +24,7 @@
     <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
     <PackageReference Include="ScottPlot.WPF" Version="5.1.59" />
     <PackageReference Include="SSH.NET" Version="2026.0.1" />
+    <PackageReference Include="VncLib" Version="2.0.0" />
     <PackageReference Include="WPF-UI" Version="4.3.0" />
   </ItemGroup>
 

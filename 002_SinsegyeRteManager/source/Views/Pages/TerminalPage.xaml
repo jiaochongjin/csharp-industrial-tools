@@ -1,0 +1,115 @@
+<Page x:Class="SinsegyeRteManager.Views.Pages.TerminalPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:beh="clr-namespace:Tools.Wpf.Common.Behaviors;assembly=Tools.Wpf.Common"
+      xmlns:pagebeh="clr-namespace:SinsegyeRteManager.Views.Behaviors"
+      Background="Transparent"
+      Foreground="{DynamicResource Brush.Text}"
+      FontFamily="Microsoft YaHei UI"
+      FontSize="13"
+      UseLayoutRounding="True"
+      pagebeh:PageMotion.IsEnabled="True"
+      Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
+    <Grid Margin="28,18,28,26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ===== 页面大标题 ===== -->
+        <StackPanel Grid.Row="0" Margin="8,0,0,16">
+            <TextBlock Text="命令行终端" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="实时查看运行日志并执行手动 SSH 命令；最新日志在底部自动滚动，命令输出与退出码实时显示"
+                       Style="{StaticResource PageSubtitleStyle}" />
+        </StackPanel>
+
+        <!-- ===== 终端主卡片：日志列表 + 命令输入 ===== -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="24">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,10">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Style="{StaticResource SectionIconChipStyle}">
+                            <ui:SymbolIcon Symbol="WindowConsole20"
+                                           FontSize="16"
+                                           Foreground="{DynamicResource Brush.Accent}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="实时日志与命令" Style="{StaticResource SectionTitleStyle}" Margin="0,0,14,0" />
+                        <TextBlock Text="最近一次退出码" Style="{StaticResource CaptionStyle}" />
+                        <Border Padding="10,2" MinHeight="22" Margin="4,0,0,0">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource PillBadgeStyle}">
+                                    <Setter Property="Background" Value="{DynamicResource Brush.BadgeBg}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LastExitOk}" Value="True">
+                                            <Setter Property="Background" Value="#1E8E3E" />
+                                            <Setter Property="BorderBrush" Value="#1E8E3E" />
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding LastExitOk}" Value="False">
+                                            <Setter Property="Background" Value="#D93025" />
+                                            <Setter Property="BorderBrush" Value="#D93025" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <TextBlock Text="{Binding LastExitText}" Foreground="White" FontWeight="SemiBold"
+                                       FontFamily="Consolas, Microsoft YaHei UI" FontSize="12" />
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="复制全部" Command="{Binding CopyLogCommand}" ToolTip="复制终端中的全部日志到剪贴板" />
+                        <Button Content="清空" Command="{Binding ClearLogCommand}" Margin="0" ToolTip="清空终端显示" />
+                    </StackPanel>
+                </Grid>
+
+                <Border Grid.Row="1"
+                        Background="{DynamicResource Brush.Input}"
+                        BorderBrush="{DynamicResource Brush.InsetBorder}"
+                        BorderThickness="1"
+                        CornerRadius="16"
+                        Padding="6,4"
+                        ClipToBounds="True">
+                    <ListBox x:Name="TerminalLogList"
+                             ItemsSource="{Binding Logs}"
+                             Style="{StaticResource LogListBoxStyle}"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             beh:ScrollViewerHelper.IsWheelScrollEnabled="True"
+                             AutomationProperties.Name="终端实时日志" />
+                </Border>
+
+                <Border Grid.Row="2" Style="{StaticResource InfoStripStyle}" Padding="8,2" Margin="0,10,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="$" Foreground="#6BD968" FontFamily="Consolas"
+                                   FontSize="13" FontWeight="Bold" VerticalAlignment="Center" Margin="2,0,6,0" />
+                        <TextBox x:Name="CommandBox" Grid.Column="1"
+                                 Text="{Binding CommandInput, UpdateSourceTrigger=PropertyChanged}"
+                                 Background="Transparent" Foreground="{DynamicResource Brush.Text}" CaretBrush="{DynamicResource Brush.Text}"
+                                 BorderThickness="0" Padding="0" Margin="0" Height="26" FontFamily="Consolas, Microsoft YaHei UI"
+                                 FontSize="12" VerticalContentAlignment="Center"
+                                 IsEnabled="{Binding IsConnected}"
+                                 ToolTip="手动输入要执行的命令，回车执行；sudo 开头的命令会自动用 SSH 连接卡中的密码走 sudo；↑↓ 翻历史"
+                                 AutomationProperties.Name="终端命令输入"
+                                 KeyDown="OnCommandBoxKeyDown" />
+                        <Button Grid.Column="2" Content="执行" Style="{StaticResource AccentButtonStyle}"
+                                MinWidth="64" Margin="8,0,0,0" VerticalAlignment="Center"
+                                Command="{Binding SubmitCommandInputCommand}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

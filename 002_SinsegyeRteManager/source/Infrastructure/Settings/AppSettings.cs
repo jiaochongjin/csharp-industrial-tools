@@ -28,4 +28,12 @@ public sealed class AppSettings
 
     /// <summary>性能监控刷新间隔（毫秒），范围 200–60000，默认 1000。</summary>
     public int MonitorRefreshIntervalMs { get; set; } = 1000;
+
+    // ===== 远程桌面（VNC）与 SFTP 传输参数（目标地址与 SSH 账号沿用顶部 SSH 连接设置） =====
+
+    /// <summary>远程桌面 VNC 端口，默认 5900；IP 与密码沿用顶部 SSH 连接设置。</summary>
+    public int RemoteDesktopPort { get; set; } = 5900;
+
+    /// <summary>SFTP 远端上传目录；留空时按用户名默认到 /home/用户名/Downloads。</summary>
+    public string SftpRemoteDirectory { get; set; } = string.Empty;
 }

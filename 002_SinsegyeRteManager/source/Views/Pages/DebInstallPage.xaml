@@ -20,7 +20,7 @@
         <!-- ===== 页面大标题 ===== -->
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="安装 DEB 包" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="上传本地 DEB 包到控制器 /home/用户名/ 并执行 sudo dpkg -i 安装，安装输出与退出码显示在底部终端"
+            <TextBlock Text="上传本地 DEB 包到控制器 /home/用户名/ 并执行 sudo dpkg -i 安装，安装输出与退出码显示在侧边栏“命令行终端”页面"
                        Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
@@ -72,7 +72,7 @@
                                        Foreground="{DynamicResource Brush.Sub}"
                                        LineHeight="19"
                                        FontSize="12"
-                                       Text="流程：SFTP 上传到 /home/用户名/（校验字节数）→ 在 /home/用户名/ 下执行 sudo dpkg -i 包名。上传与安装过程中会按步骤把结果写入底部终端和运行日志。" />
+                                       Text="流程：SFTP 上传到 /home/用户名/（校验字节数）→ 在 /home/用户名/ 下执行 sudo dpkg -i 包名。上传与安装过程中会按步骤把结果写入命令行终端页面和运行日志。" />
                         </Border>
                     </StackPanel>
                 </Border>
@@ -103,7 +103,7 @@
                                     <LineBreak />
                                     <Run Text="2. 确认顶部连接卡片已连接目标控制器。" />
                                     <LineBreak />
-                                    <Run Text="3. 点击“上传并安装”，等待底部终端输出安装结果与退出码。" />
+                                    <Run Text="3. 点击“上传并安装”，等待命令行终端页面输出安装结果与退出码。" />
                                 </TextBlock>
                             </Border>
                         </StackPanel>

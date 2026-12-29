@@ -529,10 +529,14 @@
                     </Setter.Value>
                 </Setter>
             </Style>
-            <!-- 连接状态统一配色：已连接=绿，未连接=灰，连接中=黄，连接失败=红；通过 Tag 传状态文本 -->
+            <!-- 连接状态统一配色：已连接/上传成功=绿，未连接=灰，连接中/等待画面/上传中=黄，连接失败/参数错误/上传失败=红；通过 Tag 传状态文本 -->
             <Style x:Key="ConnectionStatePillStyle" TargetType="Border" BasedOn="{StaticResource PillBadgeStyle}">
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="已连接">
+                        <Setter Property="Background" Value="#2630D158" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Ok}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="上传成功">
                         <Setter Property="Background" Value="#2630D158" />
                         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Ok}" />
                     </DataTrigger>
@@ -540,7 +544,23 @@
                         <Setter Property="Background" Value="#26FFD60A" />
                         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Warn}" />
                     </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="等待画面">
+                        <Setter Property="Background" Value="#26FFD60A" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Warn}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="上传中">
+                        <Setter Property="Background" Value="#26FFD60A" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Warn}" />
+                    </DataTrigger>
                     <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="连接失败">
+                        <Setter Property="Background" Value="#26FF6B61" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Err}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="参数错误">
+                        <Setter Property="Background" Value="#26FF6B61" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource Brush.Err}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="上传失败">
                         <Setter Property="Background" Value="#26FF6B61" />
                         <Setter Property="BorderBrush" Value="{DynamicResource Brush.Err}" />
                     </DataTrigger>
@@ -553,10 +573,25 @@
                     <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="已连接">
                         <Setter Property="Foreground" Value="{DynamicResource Brush.Ok}" />
                     </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="上传成功">
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.Ok}" />
+                    </DataTrigger>
                     <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="连接中">
                         <Setter Property="Foreground" Value="{DynamicResource Brush.Warn}" />
                     </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="等待画面">
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.Warn}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="上传中">
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.Warn}" />
+                    </DataTrigger>
                     <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="连接失败">
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.Err}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="参数错误">
+                        <Setter Property="Foreground" Value="{DynamicResource Brush.Err}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="上传失败">
                         <Setter Property="Foreground" Value="{DynamicResource Brush.Err}" />
                     </DataTrigger>
                 </Style.Triggers>

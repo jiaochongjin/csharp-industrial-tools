@@ -54,6 +54,9 @@ public partial class App : Application
         services.AddTransient<AssetInfoPage>();
         services.AddTransient<CpuAllocationPage>();
         services.AddTransient<PerformanceMonitorPage>();
+        // 远程桌面页保持单实例，切换页面后 VNC 连接与画面继续保留。
+        services.AddSingleton<RemoteDesktopPage>();
+        services.AddTransient<TerminalPage>();
         services.AddTransient<LogPage>();
         services.AddTransient<AboutPage>();
 

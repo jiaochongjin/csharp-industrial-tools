@@ -105,7 +105,7 @@
                         </Border>
 
                         <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0"
-                                   Text="需要先连接控制器；所有命令的输出与退出码都会显示在窗口底部的命令行终端。" />
+                                   Text="需要先连接控制器；所有命令的输出与退出码都会显示在侧边栏“命令行终端”页面（Ctrl+`）。" />
                     </StackPanel>
                 </Border>
 
@@ -154,7 +154,7 @@
                                     <LineBreak />
                                     <Run Text="· 删除 Application.app 后不可恢复，请先确认已备份。" />
                                     <LineBreak />
-                                    <Run Text="· 执行结果请在底部终端及运行日志中核对。" />
+                                    <Run Text="· 执行结果请在侧边栏“命令行终端”页面（Ctrl+`）及运行日志中核对。" />
                                 </TextBlock>
                             </StackPanel>
                         </Border>

@@ -200,7 +200,7 @@
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                         <TextBlock Text="命令终端与运行日志" Foreground="{DynamicResource Brush.Text}"
                                                    FontSize="13" FontWeight="SemiBold" />
-                                        <TextBlock Text="底部命令终端实时显示命令输出与退出码，sudo 命令自动使用连接密码提权，↑/↓ 翻历史命令；日志按等级着色、自动滚动，支持等级多选 / 快捷组合 / 关键字筛选与日志目录设置。"
+                                        <TextBlock Text="侧边栏“命令行终端”页面（Ctrl+`）实时显示命令输出与退出码，sudo 命令自动使用连接密码提权，↑/↓ 翻历史命令；日志按等级着色、自动滚动，支持等级多选 / 快捷组合 / 关键字筛选与日志目录设置。"
                                                    Foreground="{DynamicResource Brush.Sub}" FontSize="12"
                                                    TextWrapping="Wrap" Margin="0,3,0,0" />
                                     </StackPanel>

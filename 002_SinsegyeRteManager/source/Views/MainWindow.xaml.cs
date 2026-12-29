@@ -1,7 +1,8 @@
-using System.Collections.Specialized;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using SinsegyeRteManager.Services;
 using SinsegyeRteManager.ViewModels;
@@ -32,13 +33,26 @@ public partial class MainWindow : FluentWindow
         new(typeof(AssetInfoPage), "资产信息写入", new[] { "资产", "sn", "型号", "产品", "dmi", "bios", "写入" }),
         new(typeof(CpuAllocationPage), "CPU 分配（GRUB）", new[] { "cpu", "grub", "实时核", "隔离", "isolcpus", "核心", "分配", "内核" }),
         new(typeof(PerformanceMonitorPage), "性能监控", new[] { "性能", "监控", "曲线", "cpu", "内存", "硬件", "核心", "占用", "刷新" }),
+        new(typeof(RemoteDesktopPage), "远程桌面", new[] { "远程", "桌面", "vnc", "rdp", "5900", "rfb", "viewer", "文件", "sftp", "上传", "传输" }),
+        new(typeof(TerminalPage), "命令行终端", new[] { "终端", "命令", "cmd", "shell", "ssh", "日志", "terminal", "console", "执行" }),
         new(typeof(LogPage), "运行日志", new[] { "日志", "log", "筛选", "级别", "关键字", "目录", "错误" }),
         new(typeof(AboutPage), "关于", new[] { "关于", "版本", "更新", "about", "version", "检查更新", "发布日期" })
     };
 
     private readonly MainViewModel _viewModel;
     private readonly IThemeService _themeService;
-    private bool _scrollPending;
+    private bool _isRemoteFullscreen;
+    private WindowStyle _previousWindowStyle;
+    private WindowState _previousWindowState;
+    private ResizeMode _previousResizeMode;
+    private GridLength _previousRow0Height;
+    private GridLength _previousRow1Height;
+    private GridLength _previousRow3Height;
+    private GridLength _previousRow4Height;
+    private bool _previousIsPaneOpen;
+    private bool _previousIsPaneVisible;
+    private double _previousCompactPaneLength;
+    private double _previousOpenPaneLength;
 
     public MainWindow(MainViewModel viewModel, IServiceProvider serviceProvider, IThemeService themeService)
     {
@@ -57,7 +71,6 @@ public partial class MainWindow : FluentWindow
                 .FirstOrDefault(item => item.TargetPageType == entry.PageType);
         }
 
-        viewModel.Logs.CollectionChanged += OnLogsChanged;
         PreviewKeyDown += OnWindowPreviewKeyDown;
         SourceInitialized += (_, _) => _themeService.AttachWindow(this);
         Loaded += (_, _) =>
@@ -70,80 +83,91 @@ public partial class MainWindow : FluentWindow
         };
         Closed += (_, _) =>
         {
-            viewModel.Logs.CollectionChanged -= OnLogsChanged;
             _themeService.DetachWindow();
         };
     }
 
-    // ===== 终端日志自动滚底 =====
-
-    private void OnLogsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (e.Action != NotifyCollectionChangedAction.Add || _scrollPending)
-        {
-            return;
-        }
-
-        // 集合变更事件里直接 ScrollIntoView 会触发容器生成器重入，连续追加日志时可能抛
-        // “ItemsControl 与它的项源不一致”，所以推迟到 UI 线程空闲时再滚动到底部。
-        _scrollPending = true;
-        Dispatcher.BeginInvoke(DispatcherPriority.ContextIdle, new Action(ScrollTerminalToEnd));
-    }
-
-    private void ScrollTerminalToEnd()
-    {
-        _scrollPending = false;
-        var count = TerminalLogList.Items.Count;
-        if (count > 0)
-        {
-            TerminalLogList.ScrollIntoView(TerminalLogList.Items[count - 1]);
-        }
-    }
-
-    // ===== 连接设置输入框 / 终端输入框按键 =====
+    // ===== 连接设置输入框按键 =====
 
     /// <summary>连接设置输入框敲回车直接触发对应操作（Tag 指定动作）。</summary>
     private void OnFieldKeyDown(object sender, KeyEventArgs e) => FieldEnterHelper.Handle(sender, e);
 
-    /// <summary>终端输入框：回车执行命令，↑/↓ 翻历史命令。</summary>
-    private void OnCommandBoxKeyDown(object sender, KeyEventArgs e)
+    // ===== 远程桌面全屏 =====
+
+    /// <summary>切换远程桌面全屏：隐藏标题栏、SSH 连接卡、状态栏与侧边栏，并去掉窗口边框；退出时恢复原状态。</summary>
+    public void SetRemoteFullscreen(bool enabled)
     {
-        if (DataContext is not MainViewModel vm)
+        if (enabled == _isRemoteFullscreen)
         {
             return;
         }
 
-        switch (e.Key)
+        _isRemoteFullscreen = enabled;
+        if (enabled)
         {
-            case Key.Enter:
-                if (vm.SubmitCommandInputCommand.CanExecute(null))
-                {
-                    vm.SubmitCommandInputCommand.Execute(null);
-                }
+            _previousWindowStyle = WindowStyle;
+            _previousWindowState = WindowState;
+            _previousResizeMode = ResizeMode;
+            if (Content is Grid root && root.RowDefinitions.Count >= 5)
+            {
+                _previousRow0Height = root.RowDefinitions[0].Height;
+                _previousRow1Height = root.RowDefinitions[1].Height;
+                _previousRow3Height = root.RowDefinitions[3].Height;
+                _previousRow4Height = root.RowDefinitions[4].Height;
+                root.RowDefinitions[0].Height = new GridLength(0);
+                root.RowDefinitions[1].Height = new GridLength(0);
+                root.RowDefinitions[3].Height = new GridLength(0);
+                root.RowDefinitions[4].Height = new GridLength(0);
+            }
 
-                e.Handled = true;
-                break;
+            WindowTitleBar.Visibility = Visibility.Collapsed;
+            SshConnectionCard.Visibility = Visibility.Collapsed;
+            StatusBarBorder.Visibility = Visibility.Collapsed;
+            _previousIsPaneOpen = RootNavigation.IsPaneOpen;
+            _previousIsPaneVisible = RootNavigation.IsPaneVisible;
+            _previousCompactPaneLength = RootNavigation.CompactPaneLength;
+            _previousOpenPaneLength = RootNavigation.OpenPaneLength;
+            RootNavigation.IsPaneVisible = false;
+            RootNavigation.IsPaneOpen = false;
+            RootNavigation.CompactPaneLength = 0;
+            RootNavigation.OpenPaneLength = 0;
 
-            case Key.Up:
-                vm.HistoryPrevious();
-                CommandBox.CaretIndex = CommandBox.Text.Length;
-                e.Handled = true;
-                break;
+            WindowState = WindowState.Normal;
+            WindowStyle = WindowStyle.None;
+            ResizeMode = ResizeMode.NoResize;
+            WindowState = WindowState.Maximized;
+        }
+        else
+        {
+            WindowState = WindowState.Normal;
+            WindowStyle = _previousWindowStyle;
+            ResizeMode = _previousResizeMode;
+            WindowState = _previousWindowState;
 
-            case Key.Down:
-                vm.HistoryNext();
-                CommandBox.CaretIndex = CommandBox.Text.Length;
-                e.Handled = true;
-                break;
+            if (Content is Grid root && root.RowDefinitions.Count >= 5)
+            {
+                root.RowDefinitions[0].Height = _previousRow0Height.Equals(default) ? GridLength.Auto : _previousRow0Height;
+                root.RowDefinitions[1].Height = _previousRow1Height.Equals(default) ? GridLength.Auto : _previousRow1Height;
+                root.RowDefinitions[3].Height = _previousRow3Height.Equals(default) ? GridLength.Auto : _previousRow3Height;
+                root.RowDefinitions[4].Height = _previousRow4Height.Equals(default) ? GridLength.Auto : _previousRow4Height;
+            }
+
+            WindowTitleBar.Visibility = Visibility.Visible;
+            SshConnectionCard.Visibility = Visibility.Visible;
+            StatusBarBorder.Visibility = Visibility.Visible;
+            RootNavigation.CompactPaneLength = _previousCompactPaneLength;
+            RootNavigation.OpenPaneLength = _previousOpenPaneLength;
+            RootNavigation.IsPaneVisible = _previousIsPaneVisible;
+            RootNavigation.IsPaneOpen = _previousIsPaneOpen;
         }
     }
 
     // ===== 桌面标准快捷键 =====
 
-    /// <summary>Ctrl+F 聚焦页面搜索，Ctrl+1..7 切换功能页。</summary>
+    /// <summary>Ctrl+F 聚焦页面搜索，Ctrl+1..9 切换功能页，Ctrl+` 进入命令行终端；远程桌面输入时全部让给远端。</summary>
     private void OnWindowPreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if ((Keyboard.Modifiers & ModifierKeys.Control) == 0)
+        if ((Keyboard.Modifiers & ModifierKeys.Control) == 0 || IsRemoteViewerInputFocused())
         {
             return;
         }
@@ -151,6 +175,18 @@ public partial class MainWindow : FluentWindow
         if (e.Key == Key.F)
         {
             ExpandPaneAndFocusSearch();
+            e.Handled = true;
+            return;
+        }
+
+        if (e.Key == Key.Oem3)
+        {
+            NavSearchEntry? terminalEntry = NavEntries.FirstOrDefault(entry => entry.PageType == typeof(TerminalPage));
+            if (terminalEntry is not null)
+            {
+                NavigateTo(terminalEntry);
+            }
+
             e.Handled = true;
             return;
         }
@@ -164,6 +200,8 @@ public partial class MainWindow : FluentWindow
             Key.D5 or Key.NumPad5 => 4,
             Key.D6 or Key.NumPad6 => 5,
             Key.D7 or Key.NumPad7 => 6,
+            Key.D8 or Key.NumPad8 => 7,
+            Key.D9 or Key.NumPad9 => 8,
             _ => -1
         };
 
@@ -172,6 +210,24 @@ public partial class MainWindow : FluentWindow
             NavigateTo(NavEntries[index]);
             e.Handled = true;
         }
+    }
+
+    private static bool IsRemoteViewerInputFocused()
+    {
+        DependencyObject? current = Keyboard.FocusedElement as DependencyObject;
+        while (current is not null)
+        {
+            if (current is RemoteDesktopPage page)
+            {
+                return page.IsViewerFocused;
+            }
+
+            current = current is Visual or Visual3D
+                ? VisualTreeHelper.GetParent(current)
+                : LogicalTreeHelper.GetParent(current);
+        }
+
+        return false;
     }
 
     private void NavigateTo(NavSearchEntry entry)
