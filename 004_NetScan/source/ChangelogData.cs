@@ -9,7 +9,18 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.1.7.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.1.7.2", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面优化", Text = "按 Apple Design Skill 八原则重构界面信息层级与视觉语言：统一页面标题（20）/ 一行说明（12）/ 卡片标题（15）/ 正文（13）/ 辅助文字（12）；设备发现页移除重复的“扫描概览”大数字卡和冗长说明，本机网络与精简扫描提示合并为一卡，活跃设备列表作为唯一主视觉；端口扫描页按“扫描目标 → 扫描设置 → 扫描结果”分层，“清空结果”移入结果卡；运行日志页整合目录工具栏与筛选区；关于页统一标题与信息层级。" },
+                new ChangelogItem { Category = "界面优化", Text = "可访问性提升：深浅两套色板按 WCAG AA 实测校准（正文与背景对比度 ≥ 4.5:1，非文本控件 ≥ 3:1），拆分强调文本色与按钮填充色；新增全局 2px 键盘焦点环；警告与错误同时用图标、文字和颜色表达，状态不只靠颜色；按钮悬停 / 按下 / 禁用态在亮暗模式均清晰可读。" },
+                new ChangelogItem { Category = "界面优化", Text = "反馈与文案：扫描中主按钮显示“正在扫描…”；设备列表与端口结果空状态改为“图标 + 标题 + 下一步引导”；端口结果空提示随状态变化（未选目标 / 空闲 / 扫描中 / 无开放端口）；网卡缺失、目标格式错误等提示补充原因与修复方法。" },
+                new ChangelogItem { Category = "界面优化", Text = "动效与材质：页面切换使用约 0.32 秒淡入 + 轻微上移的缓出动效（接近 cubic-bezier(0.32, 0.72, 0, 1)），并遵循系统“减少动态效果”设置；高频操作不加动画；毛玻璃只用于窗口背景与导航区域，内容卡片保持不透明。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.1.7.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "Bug 修复", Text = "修正扫描活跃 IP 时“已发现 N 台活跃设备”已计数但下方活跃设备列表始终为空的问题：改为每发现一台设备（Ping 应答或 ARP 补充探测返回 MAC）立即解析 MAC 与主机名并当场上报，列表逐台实时显示、日志同步记录，不再等整个 Ping / ARP 阶段结束后才出现；扫描结束只做核对与按 IP 排序，不清空重建列表，避免闪烁与已选设备丢失。" },

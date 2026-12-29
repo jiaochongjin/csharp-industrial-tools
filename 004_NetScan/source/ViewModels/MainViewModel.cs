@@ -25,7 +25,7 @@ public enum AppPage
 public sealed partial class MainViewModel : ObservableObject
 {
     private const int MaxLogEntries = 2000;
-    private const string DefaultPortEmptyHint = "暂无扫描结果。请选择目标设备、扫描协议与端口预设后点击“开始扫描端口”。";
+    private const string DefaultPortEmptyHint = "请先在「设备发现」页选择目标设备，再点击「开始扫描端口」。";
 
     private readonly INetworkAdapterService _adapterService;
     private readonly IHostScanService _hostScanService;
@@ -310,6 +310,10 @@ public sealed partial class MainViewModel : ObservableObject
         : $"IP {SelectedDevice.IPAddress} · MAC {SelectedDevice.MacText} · 主机名 {SelectedDevice.HostNameText} · 探测方式 {SelectedDevice.DetectionMethod}"
           + (SelectedDevice.IsLocal ? " · 本机" : string.Empty);
 
+    public string HostScanButtonText => IsHostScanning ? "正在扫描…" : "开始扫描活跃 IP";
+
+    public string PortScanButtonText => IsPortScanning ? "正在扫描…" : "开始扫描端口";
+
     public string PortResultHint => SelectedPortProtocol?.Protocol == PortScanProtocol.Udp
         ? "UDP 无连接：收到应答 = 开放；ICMP 端口不可达 = 关闭（不列出）；超时无应答 = 开放或过滤"
         : "仅列出可建立 TCP 连接的端口，不发送任何应用层数据";
@@ -321,6 +325,11 @@ public sealed partial class MainViewModel : ObservableObject
     {
         RefreshAdaptersCore();
     }
+
+    private string ResetPortEmptyHintValue() =>
+        SelectedDevice is null
+            ? DefaultPortEmptyHint
+            : "点击「开始扫描端口」，开放端口会显示在这里。";
 
     private bool CanRefreshAdapters() => !IsHostScanning;
 
@@ -424,7 +433,7 @@ public sealed partial class MainViewModel : ObservableObject
         ActiveDevices.Clear();
         SelectedDevice = null;
         OpenPorts.Clear();
-        PortEmptyHint = DefaultPortEmptyHint;
+        PortEmptyHint = ResetPortEmptyHintValue();
         HostScanProgress = 0;
         HostScanProgressText = string.Empty;
     }
@@ -479,7 +488,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (adapter is null)
         {
             TargetPreviewText = "—";
-            TargetRelationText = "未检测到可用的 IPv4 网络适配器";
+            TargetRelationText = "未检测到可用的 IPv4 网络适配器，请连接网线或启用网卡后点击「刷新网卡」";
             TargetRelationIsWarning = true;
             return;
         }
@@ -489,7 +498,7 @@ public sealed partial class MainViewModel : ObservableObject
             ScanTargetInfo adapterTarget = ScanTargetInfo.FromAdapter(adapter);
             TargetPreviewText = adapterTarget.SummaryText;
             TargetRelationText = adapter.IsApipa
-                ? "本机网卡网段 · 169.254 自动地址（未获取 DHCP）；同链路自动地址设备可被扫到，其它网段请用自定义范围并保证路由可达"
+                ? "注意：本机网卡为 169.254 自动地址（未获取 DHCP），仅能发现同链路自动地址设备；其它网段请改用「自定义网段 / IP 范围」"
                 : $"本机网卡网段 · {adapter.AddressModeText}（{adapter.IPv4Text}/{adapter.PrefixLength}）";
             TargetRelationIsWarning = adapter.IsApipa || adapterTarget.HostCount > ScanTargetParser.MaxHostCount;
             return;
@@ -498,7 +507,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (!ScanTargetParser.TryParse(CustomTargetText, out ScanTargetInfo? target, out string error) || target is null)
         {
             TargetPreviewText = "—";
-            TargetRelationText = "目标格式错误：" + error;
+            TargetRelationText = $"目标格式有误：{error}。请修正后重新输入，例如 192.168.1.0/24。";
             TargetRelationIsWarning = true;
             return;
         }
@@ -511,12 +520,12 @@ public sealed partial class MainViewModel : ObservableObject
         }
         else if (adapter.Gateway is not null)
         {
-            TargetRelationText = "跨网段目标：经本机网关/路由探测，仅执行 Ping（ARP 不适用），需网关能路由到目标网段";
+            TargetRelationText = "注意：跨网段目标仅执行 Ping（ARP 不适用），需网关可路由到目标网段";
             TargetRelationIsWarning = true;
         }
         else
         {
-            TargetRelationText = "与所选网卡不同网段且本机无网关：通常无法到达；直连设备请把网卡改到目标网段，或连接能分配该网段的 DHCP";
+            TargetRelationText = "注意：与所选网卡不同网段且本机无网关，通常无法到达；直连设备请将网卡改到目标网段，或连接可分配该网段的 DHCP";
             TargetRelationIsWarning = true;
         }
     }
@@ -572,7 +581,7 @@ public sealed partial class MainViewModel : ObservableObject
         ActiveDevices.Clear();
         SelectedDevice = null;
         OpenPorts.Clear();
-        PortEmptyHint = DefaultPortEmptyHint;
+        PortEmptyHint = ResetPortEmptyHintValue();
         HostScanProgress = 0;
         HostScanProgressText = $"0 / {target.HostCount:N0}";
         HostScanStatusText = $"正在扫描 {target.DisplayName} {target.RangeText}（共 {target.HostCount:N0} 个地址）...";
@@ -762,7 +771,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         OpenPorts.Clear();
-        PortEmptyHint = DefaultPortEmptyHint;
+        PortEmptyHint = ResetPortEmptyHintValue();
         PortScanProgress = 0;
         PortScanProgressText = string.Empty;
         PortScanStatusText = value is null
@@ -970,7 +979,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         IsPortScanning = true;
         OpenPorts.Clear();
-        PortEmptyHint = DefaultPortEmptyHint;
+        PortEmptyHint = "正在扫描端口，开放端口会逐条显示在这里。";
         PortScanProgress = 0;
         PortScanProgressText = $"0 / {ports.Count:N0}";
         PortScanStatusText = $"正在扫描 {device.IPAddress} 的 {ports.Count:N0} 个 {protocolName} 端口...";
@@ -1027,7 +1036,7 @@ public sealed partial class MainViewModel : ObservableObject
 
             PortScanProgress = 100;
             PortScanProgressText = $"{ports.Count:N0} / {ports.Count:N0}";
-            PortEmptyHint = DefaultPortEmptyHint;
+            PortEmptyHint = "未发现开放端口。可切换端口预设或协议后重新扫描。";
 
             if (protocol == PortScanProtocol.Udp)
             {
@@ -1139,7 +1148,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         OpenPorts.Clear();
-        PortEmptyHint = DefaultPortEmptyHint;
+        PortEmptyHint = ResetPortEmptyHintValue();
         PortScanProgress = 0;
         PortScanProgressText = string.Empty;
         PortScanStatusText = SelectedDevice is null
@@ -1167,6 +1176,7 @@ public sealed partial class MainViewModel : ObservableObject
     partial void OnIsHostScanningChanged(bool value)
     {
         OnPropertyChanged(nameof(CanEditAdapter));
+        OnPropertyChanged(nameof(HostScanButtonText));
         UpdateCommandStates();
     }
 
@@ -1174,6 +1184,7 @@ public sealed partial class MainViewModel : ObservableObject
     {
         OnPropertyChanged(nameof(CanEditPortSettings));
         OnPropertyChanged(nameof(CanShowOpenOrFiltered));
+        OnPropertyChanged(nameof(PortScanButtonText));
         UpdateCommandStates();
     }
 

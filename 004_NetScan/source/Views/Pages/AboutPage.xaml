@@ -4,125 +4,129 @@
       xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
       xmlns:beh="clr-namespace:Tools.Wpf.Common.Behaviors;assembly=Tools.Wpf.Common"
       xmlns:upd="clr-namespace:Tools.Wpf.Common.Updates;assembly=Tools.Wpf.Common"
+      xmlns:navbeh="clr-namespace:NetScan.Views.Behaviors"
       Background="Transparent"
       Foreground="{DynamicResource Brush.Text}"
       FontFamily="Microsoft YaHei UI"
       FontSize="13"
       VerticalAlignment="Stretch"
       UseLayoutRounding="True"
+      navbeh:PageMotion.IsEnabled="True"
       Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
     <Grid Margin="20">
-    <ScrollViewer VerticalScrollBarVisibility="Auto"
-                  HorizontalScrollBarVisibility="Disabled"
-                  VerticalAlignment="Stretch"
-                  beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
-        <StackPanel>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-            <!-- ===== 页面标题 ===== -->
-            <TextBlock Text="关于"
-                       Foreground="{DynamicResource Brush.Text}"
-                       FontSize="18"
-                       FontWeight="SemiBold"
-                       Margin="2,0,0,10" />
-
-            <!-- ===== 软件信息 ===== -->
-            <Border Style="{StaticResource CardStyle}" VerticalAlignment="Top">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto" />
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-
-                    <Border Grid.Column="0"
-                            Width="54" Height="54"
-                            CornerRadius="10"
-                            Background="{DynamicResource Brush.Panel2}"
-                            VerticalAlignment="Center">
-                        <Image Source="pack://application:,,,/Assets/app.ico"
-                               Width="40" Height="40"
-                               RenderOptions.BitmapScalingMode="HighQuality" />
-                    </Border>
-
-                    <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
-                        <TextBlock Text="局域网扫描工具"
-                                   Foreground="{DynamicResource Brush.Text}"
-                                   FontSize="18"
-                                   FontWeight="SemiBold" />
-                        <TextBlock Text="NetScan · 网卡发现 / 活跃设备扫描 / 端口扫描（TCP · UDP）"
-                                   Foreground="{DynamicResource Brush.Sub}"
-                                   FontSize="12"
-                                   Margin="0,4,0,0" />
-                        <TextBlock Text=".NET 10 · WPF · MVVM · WPF-UI"
-                                   Foreground="{DynamicResource Brush.FooterPath}"
-                                   FontSize="12"
-                                   Margin="0,2,0,0" />
-                    </StackPanel>
-
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Background="{DynamicResource Brush.BadgeBg}"
-                                CornerRadius="6"
-                                Padding="12,7"
-                                Margin="0,0,8,0">
-                            <StackPanel>
-                                <TextBlock Text="当前版本"
-                                           Foreground="{DynamicResource Brush.Sub}"
-                                           FontSize="11" />
-                                <TextBlock Text="{Binding VersionDisplayText}"
-                                           Foreground="{DynamicResource Brush.Accent}"
-                                           FontSize="14"
-                                           FontWeight="Bold"
-                                           Margin="0,3,0,0" />
-                            </StackPanel>
-                        </Border>
-                        <Border Background="{DynamicResource Brush.BadgeBg}"
-                                CornerRadius="6"
-                                Padding="12,7">
-                            <StackPanel>
-                                <TextBlock Text="发布日期"
-                                           Foreground="{DynamicResource Brush.Sub}"
-                                           FontSize="11" />
-                                <TextBlock Text="{Binding VersionDateText}"
-                                           Foreground="{DynamicResource Brush.Text}"
-                                           FontSize="13"
-                                           FontWeight="SemiBold"
-                                           Margin="0,3,0,0" />
-                            </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </Grid>
-            </Border>
-
-            <!-- ===== 应用更新（公共控件 Tools.Wpf.Common，各软件共用） ===== -->
-            <upd:AboutUpdatePanel x:Name="UpdatePanel"
-                                  Margin="0,20,0,0"
-                                  AppName="NetScan"
-                                  DisplayName="局域网扫描工具"
-                                  TagPrefix="NetScan"
-                                  AssetFileName="NetScan.exe" />
-
-
-
-            <!-- ===== 功能说明 ===== -->
-            <Border Style="{StaticResource CardStyle}" Margin="0,20,0,0" VerticalAlignment="Top">
-                <StackPanel>
-                    <TextBlock Text="功能说明"
-                               Foreground="{DynamicResource Brush.Text}"
-                               FontSize="14"
-                               FontWeight="SemiBold"
-                               Margin="0,0,0,8" />
-                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Sub}" LineHeight="22">
-                        <Run Text="本软件仅用于已获授权的本地网络巡检：TCP 端口扫描采用连接探测（connect scan），UDP 端口扫描仅发送空数据报，不发送任何应用层数据，不进行漏洞利用或弱口令尝试。" />
-                        <LineBreak />
-                        <Run Text="ICMP 被防火墙拦截的设备可能漏报，可勾选“ARP 补充探测”（仅对本机网卡同网段有效）；扫描范围支持本机网卡 IPv4 子网（含 DHCP 自动获取）或自定义目标网段 / IP 范围，最大支持 /16（65534 个地址）。" />
-                        <LineBreak />
-                        <Run Text="本机网卡为 DHCP 自动获取时：自动扫描获取到的网段；DHCP 获取失败显示 169.254 自动地址；对方为其它网段静态 IP 时，请切换“自定义网段 / IP 范围”并确保网关路由可达。" />
-                        <LineBreak />
-                        <Run Text="检查更新匿名访问公开仓库的 GitHub Releases 接口即可，无需令牌。" />
-                    </TextBlock>
-                </StackPanel>
-            </Border>
+        <!-- ===== 页面标题 ===== -->
+        <StackPanel Grid.Row="0" Margin="4,0,0,14">
+            <TextBlock Text="关于" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="版本信息、应用更新与功能说明" Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
-    </ScrollViewer>
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalAlignment="Stretch"
+                      beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
+            <StackPanel>
+
+                <!-- ===== 软件信息 ===== -->
+                <Border Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                Width="56" Height="56"
+                                CornerRadius="14"
+                                Background="{DynamicResource Brush.Panel2}"
+                                VerticalAlignment="Center">
+                            <Image Source="pack://application:,,,/Assets/app.ico"
+                                   Width="40" Height="40"
+                                   RenderOptions.BitmapScalingMode="HighQuality" />
+                        </Border>
+
+                        <StackPanel Grid.Column="1" Margin="16,0,12,0" VerticalAlignment="Center">
+                            <TextBlock Text="局域网扫描工具"
+                                       Foreground="{DynamicResource Brush.Text}"
+                                       FontSize="18"
+                                       FontWeight="SemiBold" />
+                            <TextBlock Text="NetScan · 网卡发现 / 活跃设备扫描 / 端口扫描（TCP · UDP）"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="12"
+                                       Margin="0,4,0,0" />
+                            <TextBlock Text=".NET 10 · WPF · MVVM · WPF-UI"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="12"
+                                       Margin="0,2,0,0" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Background="{DynamicResource Brush.BadgeBg}"
+                                    CornerRadius="10"
+                                    Padding="12,7"
+                                    Margin="0,0,8,0">
+                                <StackPanel>
+                                    <TextBlock Text="当前版本"
+                                               Foreground="{DynamicResource Brush.Sub}"
+                                               FontSize="12" />
+                                    <TextBlock Text="{Binding VersionDisplayText}"
+                                               Foreground="{DynamicResource Brush.Accent}"
+                                               FontSize="14"
+                                               FontWeight="Bold"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="{DynamicResource Brush.BadgeBg}"
+                                    CornerRadius="10"
+                                    Padding="12,7">
+                                <StackPanel>
+                                    <TextBlock Text="发布日期"
+                                               Foreground="{DynamicResource Brush.Sub}"
+                                               FontSize="12" />
+                                    <TextBlock Text="{Binding VersionDateText}"
+                                               Foreground="{DynamicResource Brush.Text}"
+                                               FontSize="13"
+                                               FontWeight="SemiBold"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- ===== 应用更新（公共控件 Tools.Wpf.Common，各软件共用） ===== -->
+                <upd:AboutUpdatePanel x:Name="UpdatePanel"
+                                      Margin="0,20,0,0"
+                                      AppName="NetScan"
+                                      DisplayName="局域网扫描工具"
+                                      TagPrefix="NetScan"
+                                      AssetFileName="NetScan.exe" />
+
+                <!-- ===== 功能说明 ===== -->
+                <Border Style="{StaticResource CardStyle}" Margin="0,20,0,0" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="功能说明" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock TextWrapping="Wrap"
+                                   Foreground="{DynamicResource Brush.Sub}"
+                                   FontSize="13"
+                                   LineHeight="22">
+                            <Run Text="本软件仅用于已获授权的本地网络巡检：TCP 端口扫描采用连接探测（connect scan），UDP 端口扫描仅发送空数据报，不发送任何应用层数据，不进行漏洞利用或弱口令尝试。" />
+                            <LineBreak />
+                            <Run Text="ICMP 被防火墙拦截的设备可能漏报，可勾选“ARP 补充探测”（仅对本机网卡同网段有效）；扫描范围支持本机网卡 IPv4 子网（含 DHCP 自动获取）或自定义目标网段 / IP 范围，最大支持 /16（65534 个地址）。" />
+                            <LineBreak />
+                            <Run Text="本机网卡为 DHCP 自动获取时：自动扫描获取到的网段；DHCP 获取失败显示 169.254 自动地址；对方为其它网段静态 IP 时，请切换“自定义网段 / IP 范围”并确保网关路由可达。" />
+                            <LineBreak />
+                            <Run Text="检查更新匿名访问公开仓库的 GitHub Releases 接口即可，无需令牌。" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
     </Grid>
 </Page>
