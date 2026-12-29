@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.6.0.0", Date = "2026-12-29", Type = "框架更新", IsCurrent = true,
+            Version = "1.6.0.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面优化", Text = "性能监控页将“控制器硬件信息”卡片调整到内容区最上方，作为页面第一张卡片显示；其下依次为并排等宽等高的“监控控制 / 当前值”双卡、各核心占用率曲线与 CPU / 内存总览曲线。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.6.0.0", Date = "2026-12-29", Type = "框架更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "框架更新", Text = "按最新项目说明的 Apple Design Skill 强化规范整体升级界面框架：半透明材质窗口与预着色径向环境光（不使用实时模糊）、卡片小半径 Performance 阴影、Apple 灰阶色板与高对比度系统语义色；按钮 / 输入框 / 下拉框 / 复选框统一 26px 高度与圆角 10px，同一栏控件保留间距。" },

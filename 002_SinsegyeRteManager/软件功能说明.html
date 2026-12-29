@@ -42,7 +42,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>SinsegyeRteManager RTE 控制器管理工具</h1>
-  <div class="sub">版本 v1.6.0.0 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
+  <div class="sub">版本 v1.6.0.1 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
   <div><span class="tag">SSH 连接</span><span class="tag">RTE 服务</span><span class="tag">DEB 安装</span><span class="tag">SN / 型号写入</span><span class="tag">CPU 分配</span><span class="tag">性能监控</span><span class="tag">控制器硬件信息</span><span class="tag">Xenomai 实时域核心占用</span><span class="tag">CPU / 内存曲线</span><span class="tag">终端</span><span class="tag">日志筛选</span><span class="tag">Apple Design 强化界面</span><span class="tag">半透明材质与环境光</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">导航搜索与快捷键</span><span class="tag">高对比度</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -53,7 +53,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>SinsegyeRteManager.exe</code></td><td>主程序（win-x64 自包含单文件发布）；运行后在软件目录写入 <code>SinsegyeRte-yyyyMMdd.log</code> 日志</td></tr>
     <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择、日志筛选状态（等级勾选 / 快捷组合 / 关键字）、性能监控刷新间隔（200–60000 ms，默认 1000 ms）等应用设置</td></tr>
-    <tr><td><code>SinsegyeRteManager-src-v1.6.0.0.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
+    <tr><td><code>SinsegyeRteManager-src-v1.6.0.1.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标；内嵌 <code>amidelnx_64</code> 工具随发布打包；性能曲线使用 ScottPlot.WPF 5.1.59</td></tr>
   </table>
@@ -85,8 +85,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>备份 /etc/default/grub 后写入新参数并执行 <code>sudo update-grub</code>；需断电重启生效，重启后重新读取核对</li>
     <li>至少保留 1 个实时核与 1 个非实时核，校验通过后再应用</li>
   </ul></div>
-  <div class="card"><h3>性能监控（v1.5.2.0 新增，v1.5.4.2 / v1.5.5.0 / v1.6.0.0 更新）</h3><ul>
-    <li>位于左侧导航“CPU 分配（GRUB）”与“运行日志”之间；页面采用 Apple 风格卡片布局：顶部左侧为控制卡、右侧为“当前值”卡，两张卡片并排等宽等高（中间 20px 间隙、底边对齐）；其下为“控制器硬件信息”卡片，再往下依次为各核心占用率曲线卡片、CPU / 内存总览曲线卡片（核心曲线在总览上方，页面滚动查看）</li>
+  <div class="card"><h3>性能监控（v1.5.2.0 新增，v1.5.4.2 / v1.5.5.0 / v1.6.0.0 / v1.6.0.1 更新）</h3><ul>
+    <li>位于左侧导航“CPU 分配（GRUB）”与“运行日志”之间；页面采用 Apple 风格卡片布局：顶部第一张卡片为“控制器硬件信息”，其下为左侧控制卡与右侧“当前值”卡并排等宽等高（中间 20px 间隙、底边对齐），再往下依次为各核心占用率曲线卡片、CPU / 内存总览曲线卡片（核心曲线在总览上方，页面滚动查看）</li>
     <li><b>控制器硬件信息：</b>连接成功后自动通过 SSH 只读读取并显示控制器 CPU 型号、架构（x86_64 等）、厂商、核心与线程（路数 × 核数 · 每核线程数）、主频、缓存（L1d / L1i / L2 / L3）、操作系统、内核版本与内存容量；卡片位于性能监控页（“关于”页仅保留软件关于与更新入口，不承载硬件信息功能）；支持“重新读取”手动刷新，自动重连成功后同步刷新，断开连接后重置为未连接状态；一次 SSH 脚本读取 lscpu、/proc/cpuinfo、/etc/os-release、uname 与 /proc/meminfo 并解析，读取结果同步写入运行日志</li>
     <li>先通过 SSH 读取 CPU 核心数量（<code>nproc --all</code>，不可用时回退 <code>grep -c '^processor' /proc/cpuinfo</code>），再按核心数量动态创建各核心曲线卡片；未读取前只显示提示，也可手动点击“读取核心数”</li>
     <li>每个采样周期通过 SSH 读取 <code>/proc/stat</code>、<code>/proc/meminfo</code> 与 <code>/proc/xenomai/sched/stat</code>：CPU 总占用率用两次 <code>/proc/stat</code> 差值计算（idle 含 iowait，输出 0–100%）；内存“已用”按控制器 <code>free -h</code> 口径计算：已用 = <code>MemTotal − MemFree − Buffers − Cached − SReclaimable</code>（与 <code>free -h</code> 的“已用”一致），占用率 = 已用 / 总内存；各核心占用率按 Xenomai 实时域统计：核心占用率 = 100% − <code>[ROOT/n]</code> 的 %CPU（无 ROOT 行时用该核心其余实时线程 / IRQ 的 %CPU 之和），读取不到 <code>/proc/xenomai/sched/stat</code> 时自动回退 <code>/proc/stat</code> 并在日志中提示来源；计数器回退 / 重置的采样点自动忽略</li>
@@ -106,7 +106,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>顶部共享连接设置卡片固定显示在所有页面上方：默认 1360×880 窗口下合并为单行紧凑卡片（IP / 端口 / 用户名 / 密码 / 自动重连 / 重连间隔 / 重连次数 / 连接 / 断开 / 状态灯与状态文字），窄窗口自动换行；底部终端卡片高度 176px；7 个导航项在默认窗口完整可见</li>
     <li>每个功能页统一页边距 28,18,28,26、标题 30px 粗体行高 38px + 一行 13px 说明（与卡片左右对齐）；卡片圆角 28px、内边距 24px、分组内嵌容器圆角 18px，分组标题配 32px 图标芯片，状态与摘要使用胶囊标签；浅 / 深两套灰阶色板（不使用纯黑 / 纯白）</li>
     <li>半透明材质与光影：窗口与 Chrome 层半透明，背景使用预着色径向渐变环境光（<code>GlowA / GlowB</code>，不使用实时 BlurEffect）；卡片阴影 BlurRadius 18、ShadowDepth 4、RenderingBias Performance；图表与所有文字保持完全不透明</li>
-    <li>各功能页布局：RTE 服务操作为左侧主角卡 + 右侧当前连接 / 安全提示卡；安装 DEB 包为上方主角卡 + 下方操作步骤 / 说明卡；资产信息写入为上方主角卡 + 下方当前资产信息 / 写入说明卡；CPU 分配为上方主角卡 + 下方参数预览 / 应用规则卡；性能监控页顶部为控制卡与当前值卡，其下为控制器硬件信息卡、各核心曲线 / 总览曲线卡片；运行日志为单张主视觉卡片（目录工具栏、当前日志文件、筛选栏、实时日志列表）；关于页为软件信息卡 + 应用更新 + 功能说明卡片；底部终端卡片显示 stdout/stderr、退出码徽标与命令输入框（回车执行、↑↓ 翻历史、复制全部、清空）</li>
+    <li>各功能页布局：RTE 服务操作为左侧主角卡 + 右侧当前连接 / 安全提示卡；安装 DEB 包为上方主角卡 + 下方操作步骤 / 说明卡；资产信息写入为上方主角卡 + 下方当前资产信息 / 写入说明卡；CPU 分配为上方主角卡 + 下方参数预览 / 应用规则卡；性能监控页顶部为控制器硬件信息卡，其下为控制卡与当前值卡（并排等宽等高），再下为各核心曲线 / 总览曲线卡片；运行日志为单张主视觉卡片（目录工具栏、当前日志文件、筛选栏、实时日志列表）；关于页为软件信息卡 + 应用更新 + 功能说明卡片；底部终端卡片显示 stdout/stderr、退出码徽标与命令输入框（回车执行、↑↓ 翻历史、复制全部、清空）</li>
     <li>并排卡片保持等宽等高、底边对齐，中间保留 20px 固定间隙列；同一栏的按钮、文本标签、输入框、密码框、下拉框、复选框统一 26px 高度并保留间距；按钮圆角 10px，悬停稍浅、按下更深，禁用态深浅模式可读；删除操作使用红色 Danger 按钮</li>
     <li>底部状态栏：左侧最新日志（<code>HH:mm:ss.fff [级别] 内容</code> 按等级着色），右侧显示连接状态 / 处理中提示 / 版本号汇总</li>
     <li>标题栏右侧主题下拉：深色 / 浅色 / 跟随系统，全局即时生效并持久化到 <code>config\settings.json</code>；<b>首次无配置默认“跟随系统”</b>（ApplySystemTheme + SystemThemeWatcher 监听系统切换），手动选择深色 / 浅色时应用所选并持久化；主题切换时卡片底色、描边、阴影、高亮与图表配色同步刷新</li>
@@ -114,7 +114,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>页面入场动效：0.30 秒淡入 + 6px 轻上移，缓动 cubic-bezier(0.32,0.72,0,1)；系统关闭动画（客户端区域动画 / 高对比度）时自动禁用</li>
     <li>无障碍与高对比度：按钮、输入框、下拉框、复选框统一 2px 强调色焦点环；正文与背景对比度按 WCAG AA 校准；Windows 开启高对比度时切换系统语义色板（HighContrastPalette）并关闭 Mica 与卡片阴影</li>
     <li>滚轮跟随鼠标：终端、日志列表、各功能页可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）；各功能页 Page 高度约束到导航视口高度，由页面自身 ScrollViewer 滚动；性能监控页的曲线图表不拦截滚轮缩放，鼠标停在曲线上也可滚动页面</li>
-    <li>标题栏与关于页显示“软件名 · 英文名 · 版本号”（如 <code>Sinsegye RTE 控制器管理工具 · SinsegyeRteManager · v1.6.0.0</code>），版本号与关于页当前版本均读取程序集元数据动态显示，发布日期读取版本发布日期属性</li>
+    <li>标题栏与关于页显示“软件名 · 英文名 · 版本号”（如 <code>Sinsegye RTE 控制器管理工具 · SinsegyeRteManager · v1.6.0.1</code>），版本号与关于页当前版本均读取程序集元数据动态显示，发布日期读取版本发布日期属性</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏、关于页与 Alt+Tab；同名覆盖即可替换</li>
   </ul></div>
   <div class="card"><h3>日志与版本</h3><ul>
@@ -139,7 +139,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-<tr><td><code>v1.6.0.0</code></td><td>2026-12-29</td><td>框架更新（当前版本）</td><td>按最新项目说明的 Apple Design Skill 强化规范整体升级界面框架：半透明材质窗口与预着色径向环境光（不使用实时模糊）、卡片小半径 Performance 阴影、Apple 灰阶色板与高对比度系统语义色；按钮 / 输入框 / 下拉框 / 复选框统一 26px 高度与圆角 10px，同一栏控件保留间距；主窗口与各页面布局重构（半透明 Chrome 标题栏与状态栏、30px 大标题与 13px 说明、28px 边距、28px 圆角卡片、18px 内嵌分组、32px 图标芯片、胶囊标签），顶部 SSH 连接卡片合并为单行紧凑布局、底部终端高度压缩，7 个导航项完整可见；并排卡片统一等宽等高、底边对齐并保留 20px 固定间隙；导航搜索占位统一“搜索”并支持折叠图标按钮、Ctrl+F 聚焦、回车进入、Esc 清空、Ctrl+1..7 快捷切换，导航项缓存 + Transition=None + 页面 0.30s 淡入上移动效（尊重系统动画设置）；统一 2px 强调色焦点环与高对比度系统语义色模式；修复“关于”页版本号显示滞后，改为动态读取程序集版本与发布日期；控制器硬件信息仍仅位于性能监控页，“关于”页保持软件关于与更新入口。</td></tr>
+<tr><td><code>v1.6.0.1</code></td><td>2026-12-29</td><td>Bug 更新（当前版本）</td><td>性能监控页将“控制器硬件信息”卡片调整到内容区最上方，作为页面第一张卡片显示；其下依次为并排等宽等高的“监控控制 / 当前值”双卡、各核心占用率曲线与 CPU / 内存总览曲线。</td></tr>
+<tr><td><code>v1.6.0.0</code></td><td>2026-12-29</td><td>框架更新</td><td>按最新项目说明的 Apple Design Skill 强化规范整体升级界面框架：半透明材质窗口与预着色径向环境光（不使用实时模糊）、卡片小半径 Performance 阴影、Apple 灰阶色板与高对比度系统语义色；按钮 / 输入框 / 下拉框 / 复选框统一 26px 高度与圆角 10px，同一栏控件保留间距；主窗口与各页面布局重构（半透明 Chrome 标题栏与状态栏、30px 大标题与 13px 说明、28px 边距、28px 圆角卡片、18px 内嵌分组、32px 图标芯片、胶囊标签），顶部 SSH 连接卡片合并为单行紧凑布局、底部终端高度压缩，7 个导航项完整可见；并排卡片统一等宽等高、底边对齐并保留 20px 固定间隙；导航搜索占位统一“搜索”并支持折叠图标按钮、Ctrl+F 聚焦、回车进入、Esc 清空、Ctrl+1..7 快捷切换，导航项缓存 + Transition=None + 页面 0.30s 淡入上移动效（尊重系统动画设置）；统一 2px 强调色焦点环与高对比度系统语义色模式；修复“关于”页版本号显示滞后，改为动态读取程序集版本与发布日期；控制器硬件信息仍仅位于性能监控页，“关于”页保持软件关于与更新入口。</td></tr>
 <tr><td><code>v1.5.5.1</code></td><td>2026-12-29</td><td>Bug 更新</td><td>按最新项目说明调整默认主题：首次无配置默认“跟随系统”，调用 ApplicationThemeManager.ApplySystemTheme() 并用 SystemThemeWatcher 监听系统主题切换；手动选择深色 / 浅色时应用所选主题并持久化，已有配置的用户不受影响。</td></tr>
 <tr><td><code>v1.5.5.0</code></td><td>2026-12-29</td><td>功能新增</td><td>性能监控页新增“控制器硬件信息”卡片：连接成功后自动通过 SSH 只读读取并显示 CPU 型号、架构、厂商、核心与线程、主频、缓存、操作系统、内核版本与内存容量；支持点击“重新读取”手动刷新，自动重连成功后同步刷新。性能监控页顶部控制卡与当前值卡改为并排等宽等高布局（中间保留 20px 间隙，底边对齐）；控制器硬件信息卡片置于性能监控页，“关于”页保持软件关于与更新入口，不承载硬件信息功能。</td></tr>
 <tr><td><code>v1.5.4.2</code></td><td>2026-12-29</td><td>Bug 更新</td><td>按最新项目说明升级 Apple 官网高级卡片式界面：深 / 浅两套灰阶配色（不使用纯黑 / 纯白），卡片圆角 28px、卡片间距 20px、柔和阴影与清晰文字层次；各页面改为网格布局（1 张大主角卡 + 其余小卡环绕）：RTE 服务操作、安装 DEB 包、资产信息写入、CPU 分配、性能监控、运行日志、关于；性能监控页控制区与当前值汇总拆分为主角卡 + 当前值小卡，各核心占用率改为逐行显示，各核心曲线居中排布（4 核 2×2）；运行日志筛选行收为单行；深 / 浅主题切换时卡片阴影与图表配色同步刷新；标题栏改为绑定“软件名 · 英文名 · 版本号”，修复此前标题版本号停留在旧版的问题。</td></tr>
@@ -172,7 +173,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <div class="box"><b>Pages / DebInstallPage</b><span>安装 DEB 包页：选择本地 deb、上传并 dpkg 安装</span></div>
       <div class="box"><b>Pages / AssetInfoPage</b><span>资产信息写入页：读写 SN 与产品型号（DMI）</span></div>
       <div class="box"><b>Pages / CpuAllocationPage</b><span>CPU 分配（GRUB）页：读取核心、勾选实时核、写入并 update-grub</span></div>
-      <div class="box"><b>Pages / PerformanceMonitorPage</b><span>性能监控页：顶部控制卡与当前值卡并排等宽等高（刷新间隔 / 开始停止清空、CPU / 内存 / 核心数 / 各核心占用逐行显示），其下为“控制器硬件信息”卡片（CPU 型号大标题 + 架构 / 厂商 / 核心与线程 / 主频 / 缓存 / 内存容量 / 操作系统 / 内核版本 8 项信息条 + 重新读取按钮），再下为按核心数动态创建的各核心曲线卡片（居中 WrapPanel）、CPU / 内存总览曲线卡片；页面高度约束到导航视口，页内 ScrollViewer 滚动</span></div>
+      <div class="box"><b>Pages / PerformanceMonitorPage</b><span>性能监控页：最上方第一张卡片为“控制器硬件信息”（CPU 型号大标题 + 架构 / 厂商 / 核心与线程 / 主频 / 缓存 / 内存容量 / 操作系统 / 内核版本 8 项信息条 + 重新读取按钮），其下为控制卡与当前值卡并排等宽等高（刷新间隔 / 开始停止清空、CPU / 内存 / 核心数 / 各核心占用逐行显示），再下为按核心数动态创建的各核心曲线卡片（居中 WrapPanel）、CPU / 内存总览曲线卡片；页面高度约束到导航视口，页内 ScrollViewer 滚动</span></div>
       <div class="box"><b>Controls / PerformanceOverviewChart · CoreUsageChart</b><span>ScottPlot 5 实时曲线控件：固定 0–100% 刻度、最近 60 秒滑动窗口，核心曲线纵轴底部留 2 个百分点显示 0% 曲线，深 / 浅主题同步配色</span></div>
       <div class="box"><b>Pages / LogPage</b><span>运行日志页：单张主视觉卡片，上方为日志目录工具栏（输入 / 应用 / 选择目录 / 恢复默认 / 打开目录）+ 复制全部 / 清空，其下为当前日志文件信息、单行筛选栏（快捷筛选 / 等级多选 / 关键字 / 清空关键字）与实时日志列表（分级着色、自动滚底、随窗口高度伸缩）</span></div>
       <div class="box"><b>Pages / AboutPage</b><span>关于页：软件信息卡（图标、软件名、副标题、技术栈、当前版本与发布日期胶囊）+ 应用更新卡片（AboutUpdatePanel）+ 功能说明卡片（4 项能力摘要 + 折叠的“使用说明与限制”）；页面内 ScrollViewer 滚动、禁用横向滚动、自动换行</span></div>
