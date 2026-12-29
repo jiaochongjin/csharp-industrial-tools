@@ -9,7 +9,16 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.0.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Version = "1.4.1.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "CPU 核心绑定", Text = "Linux 版主界面连接设置卡片右下角新增“CPU 核心”输入框、应用按钮与状态提示：可指定程序运行的 CPU 核心，支持单核（如 2）或多核（如 2,3），留空表示不限制。默认绑定 2、3 核心，启动时自动应用；修改后点“应用”立即生效并保存到 config/connection.json 的 CpuCores 字段（旧配置缺少该字段时同样默认绑定 2,3）。" },
+                new ChangelogItem { Category = "功能优化", Text = "CPU 绑定通过 Linux sched_setaffinity 设置进程级亲和性，界面线程、轮询、曲线采集等全部线程同步生效；核心不存在、格式错误或权限受限时保持原有亲和性，并在界面状态与运行日志中给出原因；Windows 版无此界面，本次仅同步版本号与更新记录。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.0.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面更新", Text = "按最新项目说明对齐 NetScan v1.2.1.0 Apple 强化界面基线（Windows WPF 与 Linux Avalonia 同步）：页面大标题 30px Bold（行高 38）、主内容卡片 28px 圆角与固定 20px 间距、32×32 图标胶囊 + 15px 半粗卡片标题、细描边胶囊标签、内嵌分组与信息条（18px 圆角）、柔和卡片阴影与径向渐变环境光；统一字体与深浅色调色板；保留深色 / 浅色 / 跟随系统三套主题即时切换。" },

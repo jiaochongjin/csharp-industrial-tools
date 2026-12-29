@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.0.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Version = "1.4.1.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "版本同步", Text = "本次新功能仅上线 Linux 版（Avalonia）：主界面新增 CPU 核心绑定设置并保存到配置，默认绑定 2、3 核心。Windows 版界面与功能无变化，仅同步版本号与更新记录，保证双端版本一致。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.0.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面更新", Text = "按最新项目说明对齐 NetScan v1.2.1.0 Apple 强化界面基线（Windows WPF 与 Linux Avalonia 同步）：页面大标题 30px Bold（行高 38）、主内容卡片 28px 圆角与固定 20px 间距、32×32 图标胶囊 + 15px 半粗卡片标题、细描边胶囊标签、内嵌分组与信息条（18px 圆角）、柔和卡片阴影与径向渐变环境光，统一 Noto Sans CJK SC / Microsoft YaHei UI 字体与深浅色调色板；保留深色 / 浅色 / 跟随系统三套主题即时切换。" },

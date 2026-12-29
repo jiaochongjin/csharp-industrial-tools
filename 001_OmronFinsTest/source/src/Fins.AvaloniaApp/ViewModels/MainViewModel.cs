@@ -33,6 +33,7 @@ public sealed class MainViewModel : ObservableObject
     private readonly IFileLogService _logService;
     private readonly IFolderPickerService _folderPicker;
     private readonly IThemeService _themeService;
+    private readonly ICpuAffinityService _cpuAffinity;
     private readonly PlcPollingService _polling;
     private readonly Dispatcher _dispatcher;
     private readonly string _configDirectory;
@@ -102,12 +103,19 @@ public sealed class MainViewModel : ObservableObject
     private string _configuredLogDirectory = string.Empty;
     private string _logDirectoryText = string.Empty;
 
-    public MainViewModel(OmronPlcChannel channel, string configDirectory, IFileLogService logService, IFolderPickerService folderPicker, IThemeService themeService)
+    // CPU 核心绑定（仅 Linux 界面显示并生效；默认绑定 2、3 核心，空 = 不限制）
+    private static readonly int[] DefaultCpuCores = { 2, 3 };
+    private int[] _configuredCpuCores = DefaultCpuCores.ToArray();
+    private string _cpuCoresText = "2,3";
+    private string _cpuAffinityStatusText = string.Empty;
+
+    public MainViewModel(OmronPlcChannel channel, string configDirectory, IFileLogService logService, IFolderPickerService folderPicker, IThemeService themeService, ICpuAffinityService cpuAffinity)
     {
         _channel = channel ?? throw new ArgumentNullException(nameof(channel));
         _logService = logService ?? throw new ArgumentNullException(nameof(logService));
         _folderPicker = folderPicker ?? throw new ArgumentNullException(nameof(folderPicker));
         _themeService = themeService ?? throw new ArgumentNullException(nameof(themeService));
+        _cpuAffinity = cpuAffinity ?? throw new ArgumentNullException(nameof(cpuAffinity));
         _configDirectory = configDirectory;
         _tagsPath = Path.Combine(configDirectory, "tags.json");
         _settingsPath = Path.Combine(configDirectory, "connection.json");
@@ -164,8 +172,10 @@ public sealed class MainViewModel : ObservableObject
         SelectLogDirectoryCommand = new AsyncRelayCommand(SelectLogDirectoryAsync, onError: ex => AppLog("选择日志目录异常：" + ex.Message, AppLogLevel.Error));
         ResetLogDirectoryCommand = new RelayCommand(() => TryApplyLogDirectory(_logService.DefaultDirectory, saveSettings: true, forceDefault: true));
         OpenLogDirectoryCommand = new RelayCommand(OpenLogDirectory);
+        ApplyCpuAffinityCommand = new RelayCommand(ApplyCpuAffinityFromUi);
 
         LoadSettings();
+        ApplyCpuAffinityOnStartup();
         AppLog($"应用启动：欧姆龙 FINS 变量测试台 v{AppVersion}", AppLogLevel.Info);
         AppLog($"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}）；当前文件：{_logService.CurrentFilePath}", AppLogLevel.Debug);
         AppLog($"变量表已加载：{Tags.Count} 个变量（远程可读写 {Tags.Count(t => !t.Tag.IsInternal)} 个）。", AppLogLevel.Info);
@@ -313,6 +323,30 @@ public sealed class MainViewModel : ObservableObject
 
     /// <summary>日志目录来源说明：默认（软件目录）或自定义目录。</summary>
     public string LogDirectoryModeText => _configuredLogDirectory.Length == 0 ? "默认：软件目录" : "自定义目录";
+
+    /// <summary>仅 Linux 版界面显示 CPU 核心绑定设置。</summary>
+    public bool IsCpuAffinitySupported => _cpuAffinity.IsSupported;
+
+    /// <summary>CPU 核心绑定输入：多个核心用逗号分隔（如 2,3），留空表示不限制。</summary>
+    public string CpuCoresText
+    {
+        get => _cpuCoresText;
+        set => SetProperty(ref _cpuCoresText, value);
+    }
+
+    /// <summary>CPU 核心绑定结果提示（已绑定 / 未生效原因），同时写入运行日志。</summary>
+    public string CpuAffinityStatusText
+    {
+        get => _cpuAffinityStatusText;
+        private set => SetProperty(ref _cpuAffinityStatusText, value);
+    }
+
+    /// <summary>应用并保存 CPU 核心绑定（Linux 版）。</summary>
+    public ICommand ApplyCpuAffinityCommand { get; }
+
+    /// <summary>可用核心与默认绑定说明，用于输入框 ToolTip。</summary>
+    public string CpuAffinityHintText =>
+        $"可用核心：{CpuAffinityService.FormatCoreRanges(_cpuAffinity.AvailableCores)}；多个用逗号分隔（如 2,3），留空 = 不限制；修改后点“应用”立即生效并保存到配置";
 
     /// <summary>是否显示底部运行日志面板（勾选/取消“显示日志”）。</summary>
     public bool IsLogVisible
@@ -1506,6 +1540,15 @@ public sealed class MainViewModel : ObservableObject
             LogFilterError = settings.LogFilterError;
             LogKeyword = settings.LogKeyword ?? string.Empty;
             SelectedLogPresetIndex = settings.LogFilterPreset is >= 0 and <= 3 ? settings.LogFilterPreset : 0;
+
+            // CPU 核心绑定：旧配置无 CpuCores 字段时默认绑定 2,3；空数组表示不限制
+            int[] configuredCores = (settings.CpuCores ?? DefaultCpuCores)
+                .Where(c => c >= 0)
+                .Distinct()
+                .OrderBy(c => c)
+                .ToArray();
+            _configuredCpuCores = configuredCores;
+            CpuCoresText = configuredCores.Length == 0 ? string.Empty : CpuAffinityService.FormatCores(configuredCores);
         }
         catch (Exception ex)
         {
@@ -1537,7 +1580,8 @@ public sealed class MainViewModel : ObservableObject
                 LogFilterWarn = LogFilterWarn,
                 LogFilterError = LogFilterError,
                 LogKeyword = LogKeyword,
-                LogFilterPreset = SelectedLogPresetIndex
+                LogFilterPreset = SelectedLogPresetIndex,
+                CpuCores = _configuredCpuCores.ToArray()
             };
             Directory.CreateDirectory(_configDirectory);
             File.WriteAllText(_settingsPath, JsonSerializer.Serialize(settings, SettingsJson));
@@ -1729,6 +1773,93 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>启动时按配置应用 CPU 核心绑定（Linux）；失败只记录警告，不阻止软件启动。</summary>
+    private void ApplyCpuAffinityOnStartup()
+    {
+        if (!_cpuAffinity.IsSupported)
+        {
+            return;
+        }
+
+        if (!TryParseCpuCores(CpuCoresText, out List<int> cores, out string parseError))
+        {
+            CpuAffinityStatusText = "配置无效";
+            AppLog($"CPU 核心绑定配置无效（{CpuCoresText}）：{parseError}，按不限制运行。", AppLogLevel.Warn);
+            return;
+        }
+
+        if (_cpuAffinity.TryBind(cores, out string message))
+        {
+            CpuAffinityStatusText = message;
+            AppLog($"CPU 核心绑定：{message}。", AppLogLevel.Info);
+        }
+        else
+        {
+            CpuAffinityStatusText = "未生效：" + message;
+            AppLog($"CPU 核心绑定未生效（配置：{CpuCoresText}）：{message}。", AppLogLevel.Warn);
+        }
+    }
+
+    /// <summary>界面点击“应用”：校验输入，立即绑定到指定核心并保存到 connection.json；无效输入不覆盖配置。</summary>
+    private void ApplyCpuAffinityFromUi()
+    {
+        if (!_cpuAffinity.IsSupported)
+        {
+            return;
+        }
+
+        if (!TryParseCpuCores(CpuCoresText, out List<int> cores, out string parseError))
+        {
+            CpuAffinityStatusText = "格式错误";
+            AppLog($"CPU 核心绑定格式错误（{CpuCoresText}）：{parseError}", AppLogLevel.Warn);
+            return;
+        }
+
+        if (!_cpuAffinity.TryBind(cores, out string message))
+        {
+            CpuAffinityStatusText = "未生效：" + message;
+            AppLog($"CPU 核心绑定未生效（配置：{CpuCoresText}）：{message}", AppLogLevel.Warn);
+            return;
+        }
+
+        _configuredCpuCores = cores.ToArray();
+        CpuCoresText = cores.Count == 0 ? string.Empty : CpuAffinityService.FormatCores(cores);
+        CpuAffinityStatusText = message;
+        AppLog($"CPU 核心绑定：{message}（已保存到配置）。", AppLogLevel.Info);
+        SaveSettings();
+    }
+
+    /// <summary>解析核心列表文本：逗号/中文逗号/空格/分号分隔；空文本表示不限制（返回空列表）。</summary>
+    private static bool TryParseCpuCores(string? text, out List<int> cores, out string error)
+    {
+        cores = new List<int>();
+        error = string.Empty;
+        string trimmed = (text ?? string.Empty).Trim();
+        if (trimmed.Length == 0)
+        {
+            return true;
+        }
+
+        string[] tokens = trimmed.Split(new[] { ',', '，', ';', '；', ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
+        foreach (string token in tokens)
+        {
+            if (!int.TryParse(token.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int core) || core < 0)
+            {
+                error = "请输入非负整数核心编号，多个核心用逗号分隔（如 2,3）";
+                cores.Clear();
+                return false;
+            }
+
+            if (!cores.Contains(core))
+            {
+                cores.Add(core);
+            }
+        }
+
+        cores.Sort();
+        return true;
+    }
+
     /// <summary>写日志：按等级格式化并落盘（Serilog），后台线程调用时切回 UI 线程更新日志列表。</summary>
     private void AppLog(string message, AppLogLevel level = AppLogLevel.Info)
     {
@@ -1877,6 +2008,9 @@ public sealed class MainViewModel : ObservableObject
 
         /// <summary>日志快捷筛选组合：0 全部 / 1 仅警告及以上 / 2 仅错误 / 3 自定义。</summary>
         public int LogFilterPreset { get; set; }
+
+        /// <summary>Linux 版 CPU 核心绑定列表；空数组表示不限制，缺省（旧配置）默认绑定 2,3。</summary>
+        public int[]? CpuCores { get; set; } = DefaultCpuCores.ToArray();
     }
 
     /// <summary>解析主题模式；优先新字段 Theme，缺失时回退旧布尔 LightTheme。</summary>

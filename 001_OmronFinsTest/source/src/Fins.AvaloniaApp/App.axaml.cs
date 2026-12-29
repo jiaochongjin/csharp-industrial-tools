@@ -54,13 +54,15 @@ public partial class App : Application
             services.AddSingleton<IFileLogService>(_ => _logService);
             services.AddSingleton<IFolderPickerService, FolderPickerService>();
             services.AddSingleton<IThemeService>(_ => new ThemeService(AppThemeMode.System));
+            services.AddSingleton<ICpuAffinityService, CpuAffinityService>();
             services.AddSingleton<OmronPlcChannel>(_ => new OmronPlcChannel(catalog, new FinsOptions()));
             services.AddSingleton(sp => new MainViewModel(
                 sp.GetRequiredService<OmronPlcChannel>(),
                 configDirectory,
                 sp.GetRequiredService<IFileLogService>(),
                 sp.GetRequiredService<IFolderPickerService>(),
-                sp.GetRequiredService<IThemeService>()));
+                sp.GetRequiredService<IThemeService>(),
+                sp.GetRequiredService<ICpuAffinityService>()));
             services.AddTransient<AxisPage>();
             services.AddTransient<CurvePage>();
             services.AddTransient<TagsPage>();

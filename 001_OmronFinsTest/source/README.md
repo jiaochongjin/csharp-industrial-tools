@@ -1,6 +1,6 @@
 # 欧姆龙 FINS 变量测试台（C# / WPF + Avalonia / MVVM）
 
-用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。当前版本 **v1.4.0.0**：Windows 版使用 WPF 界面（`Fins.TestApp`），Linux 版使用 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两版本共用 `Fins.Core` 核心库与同一份更新记录。本版按最新项目说明对齐 NetScan v1.2.1.0 Apple 强化界面基线（30px 页面大标题、28px 圆角主卡、32×32 图标胶囊、18px 内嵌分组、柔和阴影与径向渐变环境光），新增连接状态统一配色（已连接=绿、未连接=灰、连接中=黄、连接失败/参数错误=红），默认连接 IP 为 `192.168.1.200`。
+用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。当前版本 **v1.4.1.0**：Windows 版使用 WPF 界面（`Fins.TestApp`），Linux 版使用 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两版本共用 `Fins.Core` 核心库与同一份更新记录。v1.4.1.0 仅 Linux 版新增 **CPU 核心绑定**设置（主界面“CPU 核心”输入框，默认 `2,3`，点“应用”立即生效并保存到 `config/connection.json` 的 `CpuCores` 字段，留空不限制），Windows 版仅同步版本号；v1.4.0.0 已按最新项目说明对齐 NetScan v1.2.1.0 Apple 强化界面基线并新增连接状态统一配色，默认连接 IP 为 `192.168.1.200`。
 
 ![轴控制页](docs/wpfui-axis.png)
 
@@ -69,6 +69,8 @@ cd dist/linux-x64 && chmod +x OmronFinsTest && ./OmronFinsTest
 ```
 
 三份默认测试序列脚本已作为内嵌资源编译进程序：发布目录缺少 `config/` 或脚本被删除时，启动会自动生成缺失的默认脚本（已有脚本不覆盖），日志记录生成路径。界面技术栈：Avalonia 12.1.2 + ScottPlot.Avalonia 5.1.59 + Avalonia.Controls.DataGrid + Microsoft.Extensions.DependencyInjection + Serilog；主题配色、日志落盘、曲线与序列逻辑与 WPF 版一致。
+
+**CPU 核心绑定（仅 Linux 版界面）**：主界面“连接设置”卡片右下角有“CPU 核心”输入框和“应用”按钮。默认 `2,3`（启动时自动绑定到 2、3 号核心），支持单核（如 `2`）或多核（如 `2,3`），多个核心用逗号分隔，留空表示不限制（恢复进程启动时继承的全部可用核心）。修改后点“应用”立即通过 `sched_setaffinity` 设置整个进程（含界面线程、轮询、曲线采集等全部线程）的 CPU 亲和性，并保存到 `config/connection.json` 的 `CpuCores` 数组；旧配置缺少该字段时同样默认绑定 `2,3`。核心不存在、格式错误、权限受限或容器 cpuset 限制导致绑定失败时，保持原有亲和性不变，并在界面状态与运行日志中记录原因；Windows 版不显示该设置。也可在启动前用 `taskset -c 2 ./OmronFinsTest` 临时指定。
 
 ## 3. 界面
 

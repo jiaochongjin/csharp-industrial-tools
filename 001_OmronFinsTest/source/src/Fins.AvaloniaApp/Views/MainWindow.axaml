@@ -111,7 +111,19 @@
             <Button Content="读一次" Command="{Binding ReadOnceCommand}" />
             <Button Content="保存变量表" Command="{Binding SaveTagsCommand}" Margin="0" />
           </WrapPanel>
+          <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Spacing="6"
+                      IsVisible="{Binding IsCpuAffinitySupported}">
+            <TextBlock Text="CPU 核心" Classes="caption" VerticalAlignment="Center" Margin="0" />
+            <TextBox Text="{Binding CpuCoresText, Mode=TwoWay}" Width="72" MinHeight="30"
+                     ToolTip.Tip="{Binding CpuAffinityHintText}" />
+            <Button Content="应用" Command="{Binding ApplyCpuAffinityCommand}"
+                    ToolTip.Tip="立即绑定到指定核心并保存到 config/connection.json；留空表示不限制" />
+            <TextBlock Text="{Binding CpuAffinityStatusText}" Foreground="{DynamicResource Brush.Sub}" FontSize="12"
+                       VerticalAlignment="Center" MaxWidth="320" TextTrimming="CharacterEllipsis"
+                       ToolTip.Tip="{Binding CpuAffinityStatusText}" />
+          </StackPanel>
           <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
+                     IsVisible="{Binding !IsCpuAffinitySupported}"
                      Text="连接成功后可在左侧各功能页进行轴控制、曲线监控、变量读写与测试序列"
                      Foreground="{DynamicResource Brush.Sub}" FontSize="12" />
         </Grid>
