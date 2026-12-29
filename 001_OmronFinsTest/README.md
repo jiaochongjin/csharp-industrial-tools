@@ -1,8 +1,9 @@
 # OmronFinsTest 欧姆龙 FINS 变量测试台 · 源码分发包
 
-- 版本：v1.3.0.0
+- 版本：v1.3.0.1
 - 发布日期：2026-12-29
-- 本次更新（v1.3.0.0）：新增 Linux 版本（Avalonia 跨平台图形界面工程 `Fins.AvaloniaApp`，复用 `Fins.Core` 通讯 / 轮询 / 轴控制 / 测试序列核心），支持 Linux 桌面环境运行；Windows 版继续保留原有 WPF 界面（`Fins.TestApp`），两平台共用 1.3.0.0 版本号与同一份更新记录，功能与界面规范对齐。
+- 本次修复（v1.3.0.1）：修复全新目录仅拷贝可执行文件启动时测试序列页提示“找不到测试序列文件 / 缺少序列文件”。默认测试序列脚本（`test-sequence-A.json`、`test-sequence-B.json`、`test-sequence-axisA-once.json`）已内嵌进 Windows / Linux 可执行文件，首次运行缺少脚本时自动生成到 `config/`（已有脚本不覆盖）；分发包目录与 Linux 压缩包同样随包附带 `config/` 内三份默认脚本。
+- 本次更新（v1.3.0.0）：新增 Linux 版本（Avalonia 跨平台图形界面工程 `Fins.AvaloniaApp`，复用 `Fins.Core` 通讯 / 轮询 / 轴控制 / 测试序列核心），支持 Linux 桌面环境运行；Windows 版继续保留原有 WPF 界面（`Fins.TestApp`），两平台共用 1.3.0.1 版本号与同一份更新记录，功能与界面规范对齐。
 - Linux 版功能：左侧侧边栏导航（轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 关于，内置页面搜索与命中高亮）、顶部连接设置卡、底部最新日志状态栏；深 / 浅 / 跟随系统三套主题；A/B 双轴控制与反馈表；测试序列 A/B 独立脚本并行运行，断线取消且重连后不自动恢复；ScottPlot 2×2 实时曲线（开始 / 停止监控、监控时间、清空曲线、自动跟随、峰值保留降采样）；变量读写 / 脉冲、地址诊断；四级日志落盘、筛选与关键字高亮；日志目录切换；关于页与更新记录。
 - 既有功能（Windows 版保留）：Apple 官网卡片式 WPF 界面（圆角 28px、间距 20px、柔和阴影）、标题栏绑定软件名 / 英文名 / 版本号、侧边栏搜索、关于页联网检查更新与更新内容弹窗、A/B 双轴等宽双卡、测试序列 A/B 独立并行、Apple 卡片式实时曲线、日志筛选与关键字高亮。
 - 目标框架：.NET 10（Windows 界面 `net10.0-windows`，Linux 界面 `net10.0`，核心库与后台程序 `net10.0`）
@@ -32,8 +33,8 @@ OmronFinsTest-源码分发包/
 
 ## 二、直接运行（免安装）
 
-- **Windows（WPF）**：`OmronFinsTest-v1.3.0.0\OmronFinsTest.exe` 双击即用，无需安装 .NET 运行时；后台批处理用 `Fins.BackendHost.exe`。
-- **Linux（Avalonia）**：`OmronFinsTest-v1.3.0.0-linux-x64\` 目录内含可执行文件 `OmronFinsTest` 与默认 `config\`（A/B 轴测试序列），整个目录拷到目标机器后：
+- **Windows（WPF）**：`OmronFinsTest-v1.3.0.1\OmronFinsTest.exe` 双击即用，无需安装 .NET 运行时；后台批处理用 `Fins.BackendHost.exe`。
+- **Linux（Avalonia）**：`OmronFinsTest-v1.3.0.1-linux-x64\` 目录内含可执行文件 `OmronFinsTest` 与默认 `config\`（A/B 轴测试序列），整个目录拷到目标机器后：
 
 ```bash
 chmod +x OmronFinsTest

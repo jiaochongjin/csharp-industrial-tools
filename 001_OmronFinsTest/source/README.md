@@ -1,6 +1,6 @@
 # 欧姆龙 FINS 变量测试台（C# / WPF + Avalonia / MVVM）
 
-用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。当前版本 **v1.3.0.0**：Windows 版保留 WPF 界面（`Fins.TestApp`），新增 Linux 版 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两版本共用 `Fins.Core` 核心库与同一份更新记录。
+用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。当前版本 **v1.3.0.1**：Windows 版保留 WPF 界面（`Fins.TestApp`），新增 Linux 版 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两版本共用 `Fins.Core` 核心库与同一份更新记录。
 
 ![轴控制页](docs/wpfui-axis.png)
 
@@ -68,7 +68,7 @@ dotnet publish src/Fins.AvaloniaApp/Fins.AvaloniaApp.csproj -c Release -r linux-
 cd dist/linux-x64 && chmod +x OmronFinsTest && ./OmronFinsTest
 ```
 
-发布目录需保留同级的 `config/`（内含 `test-sequence-A.json`、`test-sequence-B.json`、`test-sequence-axisA-once.json`）；生成的 `tags.json`、`connection.json` 与 `FinsTest-yyyyMMdd.log` 也写入程序目录。界面技术栈：Avalonia 12.1.2 + ScottPlot.Avalonia 5.1.59 + Avalonia.Controls.DataGrid + Microsoft.Extensions.DependencyInjection + Serilog；主题配色、日志落盘、曲线与序列逻辑与 WPF 版一致。
+三份默认测试序列脚本已作为内嵌资源编译进程序：发布目录缺少 `config/` 或脚本被删除时，启动会自动生成缺失的默认脚本（已有脚本不覆盖），日志记录生成路径。界面技术栈：Avalonia 12.1.2 + ScottPlot.Avalonia 5.1.59 + Avalonia.Controls.DataGrid + Microsoft.Extensions.DependencyInjection + Serilog；主题配色、日志落盘、曲线与序列逻辑与 WPF 版一致。
 
 ## 3. 界面
 

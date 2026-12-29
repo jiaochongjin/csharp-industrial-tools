@@ -111,6 +111,7 @@ public sealed class MainViewModel : ObservableObject
         _configDirectory = configDirectory;
         _tagsPath = Path.Combine(configDirectory, "tags.json");
         _settingsPath = Path.Combine(configDirectory, "connection.json");
+        DefaultSequenceFiles.EnsureExists(Path.Combine(configDirectory, "test-sequence-axisA-once.json"), typeof(MainViewModel).Assembly);
         _dispatcher = Dispatcher.CurrentDispatcher;
         _logDirectoryText = _logService.Directory;
 

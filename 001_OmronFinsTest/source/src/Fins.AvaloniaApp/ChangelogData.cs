@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.3.0.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Version = "1.3.0.1", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "Bug 修复", Text = "修复全新目录仅拷贝可执行文件启动时测试序列页提示“找不到测试序列文件 / 缺少序列文件”：将默认测试序列脚本作为内嵌资源编译进程序，首次运行且 config 目录下缺少脚本时自动生成默认文件并写入运行日志；已有脚本不被覆盖。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.3.0.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "跨平台", Text = "软件新增 Linux 版本（Avalonia 跨平台图形界面工程 Fins.AvaloniaApp），复用 Fins.Core 通讯 / 轮询 / 轴控制 / 测试序列核心，支持 Linux 桌面环境运行；Windows 版继续使用原有 WPF 界面，两平台共用 1.3.0.0 版本号与同一份更新记录。" },

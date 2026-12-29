@@ -47,6 +47,10 @@ public sealed class AxisSequenceViewModel : ObservableObject
         _onStarted = onStarted ?? throw new ArgumentNullException(nameof(onStarted));
         _onStopped = onStopped ?? throw new ArgumentNullException(nameof(onStopped));
         _sequencePath = Path.Combine(configDirectory, $"test-sequence-{Axis}.json");
+        if (DefaultSequenceFiles.EnsureExists(_sequencePath, typeof(AxisSequenceViewModel).Assembly))
+        {
+            _log($"[轴 {Axis}] 未找到序列文件，已生成默认脚本：{_sequencePath}", AppLogLevel.Info);
+        }
 
         RunCommand = new AsyncRelayCommand(RunAsync, () => _isConnected() && !IsRunning,
             ex => _log($"[轴 {Axis}] 序列异常：{ex.Message}", AppLogLevel.Error));
