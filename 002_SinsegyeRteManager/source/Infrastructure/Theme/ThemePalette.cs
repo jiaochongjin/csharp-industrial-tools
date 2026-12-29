@@ -13,6 +13,7 @@ public static class ThemePalette
     public static void Apply(bool light)
     {
         CommonThemePalette.Apply(light);
+        ApplePalette.Apply(light);
         Changed?.Invoke(null, EventArgs.Empty);
     }
 }

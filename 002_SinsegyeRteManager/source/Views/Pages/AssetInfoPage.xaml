@@ -12,66 +12,101 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
                   beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
-        <Grid Margin="16,10,16,12">
-            <Border Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 主角卡：SN 与产品型号写入 -->
+            <Border Grid.Row="0" Style="{StaticResource CardStyle}" VerticalAlignment="Top">
                 <StackPanel>
-                    <TextBlock Text="资产信息写入" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,2" />
+                    <TextBlock Text="资产信息写入" Style="{StaticResource PageTitleStyle}" />
                     <TextBlock Text="写入 BIOS / DMI（控制器上的 amidelnx_64）；产品型号同时写入 /BP 基板型号与 /SP 系统型号"
-                               Foreground="{DynamicResource Brush.Sub}"
-                               FontSize="12"
-                               Margin="0,0,0,12" />
+                               Style="{StaticResource PageSubtitleStyle}"
+                               Margin="0,6,0,20" />
 
-                    <WrapPanel Margin="0,0,0,8">
-                        <TextBlock Text="SN" Style="{StaticResource CaptionStyle}" />
-                        <TextBox Width="420"
-                                 Tag="WriteSerialNumber"
-                                 KeyDown="OnFieldKeyDown"
-                                 Text="{Binding SerialNumber, UpdateSourceTrigger=PropertyChanged}"
-                                 ToolTip="输入什么就原样写入什么，程序不添加任何前缀（如 X5100123456）；回车直接写入"
-                                 IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
-                                 AutomationProperties.Name="SN" />
-                        <Button Content="写入 SN" Style="{StaticResource AccentButtonStyle}" MinWidth="130" Margin="0"
-                                Command="{Binding WriteSerialNumberCommand}" />
-                    </WrapPanel>
+                    <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,0,12">
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Text="SN" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Width="400"
+                                     Tag="WriteSerialNumber"
+                                     KeyDown="OnFieldKeyDown"
+                                     Text="{Binding SerialNumber, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="输入什么就原样写入什么，程序不添加任何前缀（如 X5100123456）；回车直接写入"
+                                     IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                                     AutomationProperties.Name="SN" />
+                            <Button Content="写入 SN" Style="{StaticResource AccentButtonStyle}" MinWidth="130" Margin="0"
+                                    Command="{Binding WriteSerialNumberCommand}" />
+                        </WrapPanel>
+                    </Border>
 
-                    <WrapPanel Margin="0,0,0,12">
-                        <TextBlock Text="产品型号" Style="{StaticResource CaptionStyle}" />
-                        <TextBox Width="420"
-                                 Tag="WriteProductModel"
-                                 KeyDown="OnFieldKeyDown"
-                                 Text="{Binding ProductModel, UpdateSourceTrigger=PropertyChanged}"
-                                 ToolTip="同时写入 /BP 基板型号（dmidecode -t 2）与 /SP 系统型号（dmidecode -t 1）；回车直接写入"
-                                 IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
-                                 AutomationProperties.Name="产品型号" />
-                        <Button Content="写入型号" Style="{StaticResource AccentButtonStyle}" MinWidth="130" Margin="0"
-                                Command="{Binding WriteProductModelCommand}" />
-                    </WrapPanel>
+                    <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,0,16">
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Text="产品型号" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Width="400"
+                                     Tag="WriteProductModel"
+                                     KeyDown="OnFieldKeyDown"
+                                     Text="{Binding ProductModel, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="同时写入 /BP 基板型号（dmidecode -t 2）与 /SP 系统型号（dmidecode -t 1）；回车直接写入"
+                                     IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                                     AutomationProperties.Name="产品型号" />
+                            <Button Content="写入型号" Style="{StaticResource AccentButtonStyle}" MinWidth="130" Margin="0"
+                                    Command="{Binding WriteProductModelCommand}" />
+                        </WrapPanel>
+                    </Border>
 
-                    <Border Style="{StaticResource InfoStripStyle}">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <WrapPanel Grid.Column="0" VerticalAlignment="Center">
-                                <TextBlock Text="系统 SN：" Style="{StaticResource CaptionStyle}" />
-                                <TextBlock Text="{Binding CurrentSerialNumber}" Style="{StaticResource ValueTextStyle}" />
-                                <TextBlock Text="系统型号（-t 1）：" Style="{StaticResource CaptionStyle}" />
-                                <TextBlock Text="{Binding CurrentSystemModel}" Style="{StaticResource ValueTextStyle}" />
-                                <TextBlock Text="基板型号（-t 2）：" Style="{StaticResource CaptionStyle}" />
-                                <TextBlock Text="{Binding CurrentBaseboardModel}" Style="{StaticResource ValueTextStyle}" Margin="0" />
-                            </WrapPanel>
-                            <Button Grid.Column="1" Content="读取" MinWidth="72" VerticalAlignment="Center" Margin="12,0,0,0"
+                    <TextBlock Style="{StaticResource PageSubtitleStyle}"
+                               Text="按回车可直接执行对应写入操作；输入内容会原样写入，不自动添加前缀。" />
+                </StackPanel>
+            </Border>
+
+            <!-- 下方两张小卡：当前资产信息 + 写入说明 -->
+            <Grid Grid.Row="1" Margin="0,20,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.3*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CompactCardStyle}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,12">
+                            <TextBlock Text="当前资产信息" Style="{StaticResource SectionTitleStyle}" Margin="0" />
+                            <Button Content="读取" MinWidth="72" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0"
                                     ToolTip="通过 dmidecode 重新读取系统 SN、系统型号和基板型号"
                                     Command="{Binding ReadAssetInfoCommand}" />
                         </Grid>
-                    </Border>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="系统 SN：" Style="{StaticResource CaptionStyle}" Margin="0,0,12,8" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding CurrentSerialNumber}" Foreground="{DynamicResource Brush.Text}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="1" Grid.Column="0" Text="系统型号（-t 1）：" Style="{StaticResource CaptionStyle}" Margin="0,0,12,8" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding CurrentSystemModel}" Foreground="{DynamicResource Brush.Text}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="基板型号（-t 2）：" Style="{StaticResource CaptionStyle}" Margin="0,0,12,0" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding CurrentBaseboardModel}" Foreground="{DynamicResource Brush.Text}" TextWrapping="Wrap" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
 
-                    <TextBlock Margin="0,10,0,0" TextWrapping="Wrap"
-                               Foreground="{DynamicResource Brush.Sub}" FontSize="12"
-                               Text="写入前会先检查控制器上是否有 amidelnx_64；没有就只把这一个文件拷贝到控制器的 /home/用户名/ 下并授权，无需手动上传或选目录。" />
-                </StackPanel>
-            </Border>
+                <Border Grid.Column="1" Style="{StaticResource CompactCardStyle}" VerticalAlignment="Top" Margin="20,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="写入说明" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Foreground="{DynamicResource Brush.Sub}" FontSize="12" TextWrapping="Wrap" LineHeight="20">
+                            <Run Text="· 写入前会先检查控制器上是否有 amidelnx_64；没有就只把这一个文件拷贝到控制器的 /home/用户名/ 下并授权，无需手动上传或选目录。" />
+                            <LineBreak />
+                            <Run Text="· 产品型号会同时写入系统型号与基板型号，写入后请点“读取”核对实际值。" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Grid>
     </ScrollViewer>
 </Page>

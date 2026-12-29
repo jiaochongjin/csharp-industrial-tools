@@ -13,92 +13,95 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
                   beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
-        <Grid Margin="16,10,16,12">
+        <Grid Margin="20">
             <StackPanel>
-                <!-- 控制区 -->
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10">
-                    <StackPanel>
-                        <TextBlock Text="性能监控" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,2" />
-                        <TextBlock Text="通过 SSH 读取 /proc/stat、/proc/meminfo 显示 CPU 与内存总览，读取 /proc/xenomai/sched/stat 显示各核心实时占用率（100% − [ROOT/n] %CPU）；先读取 CPU 核心数量，再按核心数量动态创建各核心图表。"
-                                   Foreground="{DynamicResource Brush.Sub}"
-                                   FontSize="12"
-                                   TextWrapping="Wrap"
-                                   Margin="0,0,0,10" />
+                <!-- 顶部：主角控制卡 + 右侧当前值小卡 -->
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.6*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
 
-                        <Border Style="{StaticResource InfoStripStyle}">
-                            <WrapPanel VerticalAlignment="Center">
-                                <Button Content="读取核心数" Width="96"
-                                        Command="{Binding ReadCoreCountCommand}"
-                                        ToolTip="读取核心数量（nproc --all，回退 /proc/cpuinfo），再按数量动态创建核心图表" />
-                                <TextBlock Text="刷新间隔(ms)" Style="{StaticResource CaptionStyle}" Margin="4,0,6,0" />
-                                <TextBox Width="76" Height="26" VerticalAlignment="Center"
-                                         Text="{Binding RefreshIntervalMsText, UpdateSourceTrigger=LostFocus}"
-                                         ToolTip="范围 200–60000 ms；监控中修改后离开输入框即时生效" />
-                                <Button Content="开始监控" Style="{StaticResource AccentButtonStyle}" Width="88"
-                                        Command="{Binding StartMonitoringCommand}" />
-                                <Button Content="停止监控" Width="82"
-                                        Command="{Binding StopMonitoringCommand}" />
-                                <Button Content="清空曲线" Width="82" Margin="0,0,8,0"
-                                        Command="{Binding ClearDataCommand}" />
-                                <TextBlock Text="{Binding IntervalHintText}"
-                                           Foreground="{DynamicResource Brush.Sub}"
-                                           FontSize="12"
-                                           VerticalAlignment="Center"
-                                           TextWrapping="Wrap" />
-                            </WrapPanel>
-                        </Border>
+                    <!-- 主角卡：性能监控控制区 -->
+                    <Border Grid.Column="0" Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Text="性能监控" Style="{StaticResource PageTitleStyle}" />
+                            <TextBlock Text="通过 SSH 读取 /proc/stat、/proc/meminfo 显示 CPU 与内存总览，读取 /proc/xenomai/sched/stat 显示各核心实时占用率（100% − [ROOT/n] %CPU）；先读取 CPU 核心数量，再按核心数量动态创建各核心图表。"
+                                       Style="{StaticResource PageSubtitleStyle}"
+                                       Margin="0,6,0,16" />
 
-                        <TextBlock Text="{Binding MonitorStatusText}"
-                                   Foreground="{DynamicResource Brush.Text}"
-                                   FontSize="12"
-                                   Margin="2,8,0,0"
-                                   TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
+                            <Border Style="{StaticResource InfoStripStyle}">
+                                <WrapPanel VerticalAlignment="Center">
+                                    <Button Content="读取核心数" Width="96"
+                                            Command="{Binding ReadCoreCountCommand}"
+                                            ToolTip="读取核心数量（nproc --all，回退 /proc/cpuinfo），再按数量动态创建核心图表" />
+                                    <TextBlock Text="刷新间隔(ms)" Style="{StaticResource CaptionStyle}" Margin="4,0,6,0" />
+                                    <TextBox Width="76" Height="26" VerticalAlignment="Center"
+                                             Text="{Binding RefreshIntervalMsText, UpdateSourceTrigger=LostFocus}"
+                                             ToolTip="范围 200–60000 ms；监控中修改后离开输入框即时生效" />
+                                    <Button Content="开始监控" Style="{StaticResource AccentButtonStyle}" Width="88"
+                                            Command="{Binding StartMonitoringCommand}" />
+                                    <Button Content="停止监控" Width="82"
+                                            Command="{Binding StopMonitoringCommand}" />
+                                    <Button Content="清空曲线" Width="82" Margin="0,0,8,0"
+                                            Command="{Binding ClearDataCommand}" />
+                                    <TextBlock Text="{Binding IntervalHintText}"
+                                               Foreground="{DynamicResource Brush.Sub}"
+                                               FontSize="12"
+                                               VerticalAlignment="Center"
+                                               TextWrapping="Wrap" />
+                                </WrapPanel>
+                            </Border>
 
-                <!-- 当前值汇总 -->
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10" Padding="14,10">
-                    <Border Style="{StaticResource InfoStripStyle}">
-                        <WrapPanel VerticalAlignment="Center">
-                            <TextBlock Text="CPU 总占用：" Style="{StaticResource CaptionStyle}" />
-                            <TextBlock Text="{Binding CurrentCpuText}"
-                                       Foreground="{DynamicResource Brush.Chart1}"
-                                       FontWeight="SemiBold"
-                                       FontSize="14"
-                                       VerticalAlignment="Center"
-                                       Margin="0,0,18,0" />
-                            <TextBlock Text="内存占用：" Style="{StaticResource CaptionStyle}" />
-                            <TextBlock Text="{Binding CurrentMemoryText}"
-                                       Foreground="{DynamicResource Brush.Chart2}"
-                                       FontWeight="SemiBold"
-                                       FontSize="14"
-                                       VerticalAlignment="Center" />
-                            <TextBlock Text="{Binding MemoryDetailText}"
-                                       Foreground="{DynamicResource Brush.Sub}"
+                            <TextBlock Text="{Binding MonitorStatusText}"
+                                       Foreground="{DynamicResource Brush.Text}"
                                        FontSize="12"
-                                       VerticalAlignment="Center"
-                                       Margin="6,0,18,0" />
-                            <TextBlock Text="核心数：" Style="{StaticResource CaptionStyle}" />
-                            <TextBlock Text="{Binding CoreCountText}" Style="{StaticResource ValueTextStyle}" />
-                            <TextBlock Text="各核心占用：" Style="{StaticResource CaptionStyle}" Margin="14,0,0,0" />
-                            <TextBlock Text="{Binding CoreUsageSummaryText}"
+                                       Margin="2,12,0,0"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- 小卡：当前值汇总 -->
+                    <Border Grid.Column="1" Style="{StaticResource CompactCardStyle}" VerticalAlignment="Top" Margin="20,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="当前值" Style="{StaticResource SectionTitleStyle}" />
+
+                            <TextBlock Text="CPU 总占用" Style="{StaticResource MetricLabelStyle}" />
+                            <TextBlock Text="{Binding CurrentCpuText}" Foreground="{DynamicResource Brush.Chart1}"
+                                       FontSize="26" FontWeight="SemiBold" Margin="0,2,0,0" />
+
+                            <TextBlock Text="内存占用" Style="{StaticResource MetricLabelStyle}" Margin="0,12,0,0" />
+                            <TextBlock Text="{Binding CurrentMemoryText}" Foreground="{DynamicResource Brush.Chart2}"
+                                       FontSize="26" FontWeight="SemiBold" Margin="0,2,0,0" />
+                            <TextBlock Text="{Binding MemoryDetailText}" Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
+
+                            <Border Height="1" Background="{DynamicResource Brush.Line}" Margin="0,14,0,12" />
+
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="核心数：" Style="{StaticResource CaptionStyle}" />
+                                <TextBlock Text="{Binding CoreCountText}" Style="{StaticResource ValueTextStyle}" Margin="0" />
+                            </StackPanel>
+                            <TextBlock Text="各核心占用" Style="{StaticResource MetricLabelStyle}" Margin="0,10,0,0" />
+                            <TextBlock Text="{Binding CoreUsageDetailsText}"
                                        Foreground="{DynamicResource Brush.Text}"
                                        FontWeight="SemiBold"
-                                       FontSize="13"
-                                       VerticalAlignment="Center"
+                                       FontSize="12"
                                        TextWrapping="Wrap"
-                                       Margin="0,0,14,0" />
+                                       LineHeight="20"
+                                       Margin="0,4,0,0" />
                             <TextBlock Text="{Binding LastSampleInfoText}"
                                        Foreground="{DynamicResource Brush.Sub}"
-                                       FontSize="12"
-                                       VerticalAlignment="Center"
-                                       TextWrapping="Wrap" />
-                        </WrapPanel>
+                                       FontSize="11"
+                                       TextWrapping="Wrap"
+                                       LineHeight="18"
+                                       Margin="0,10,0,0" />
+                        </StackPanel>
                     </Border>
-                </Border>
+                </Grid>
 
                 <!-- 各核心曲线：核心数量读取后由 ItemsControl 按数量动态创建（放在总览上方，首屏可见） -->
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,10">
+                <Border Style="{StaticResource CardStyle}" Margin="0,20,0,0">
                     <StackPanel>
                         <DockPanel Margin="0,0,0,4">
                             <TextBlock Text="{Binding CoreSectionTitle}" Style="{StaticResource SectionTitleStyle}" Margin="0" />
@@ -127,15 +130,15 @@
                             </TextBlock.Style>
                         </TextBlock>
 
-                        <ItemsControl ItemsSource="{Binding CoreCharts}" Margin="0,4,0,0">
+                        <ItemsControl ItemsSource="{Binding CoreCharts}" Margin="0,8,0,0" HorizontalAlignment="Center">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
-                                    <WrapPanel />
+                                    <WrapPanel HorizontalAlignment="Center" />
                                 </ItemsPanelTemplate>
                             </ItemsControl.ItemsPanel>
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <controls:CoreUsageChart Width="252" Height="164" Margin="0,0,10,10" />
+                                    <controls:CoreUsageChart Width="300" Height="180" Margin="0,0,16,16" />
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -143,9 +146,9 @@
                 </Border>
 
                 <!-- 总体曲线 -->
-                <Border Style="{StaticResource CardStyle}">
+                <Border Style="{StaticResource CardStyle}" Margin="0,20,0,0">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,8">
+                        <DockPanel Margin="0,0,0,10">
                             <TextBlock Text="CPU / 内存占用率曲线" Style="{StaticResource SectionTitleStyle}" Margin="0" />
                             <TextBlock DockPanel.Dock="Right"
                                        HorizontalAlignment="Right"
@@ -154,7 +157,7 @@
                                        FontSize="12"
                                        VerticalAlignment="Center" />
                         </DockPanel>
-                        <controls:PerformanceOverviewChart Height="210" />
+                        <controls:PerformanceOverviewChart Height="220" />
                     </StackPanel>
                 </Border>
             </StackPanel>

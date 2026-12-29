@@ -12,39 +12,81 @@
     <ScrollViewer VerticalScrollBarVisibility="Auto"
                   HorizontalScrollBarVisibility="Disabled"
                   beh:ScrollViewerHelper.IsWheelScrollEnabled="True">
-        <Grid Margin="16,10,16,12">
-            <Border Style="{StaticResource CardStyle}" VerticalAlignment="Top">
+        <Grid Margin="20">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- 主角卡：选择 DEB 包并上传安装 -->
+            <Border Grid.Row="0" Style="{StaticResource CardStyle}" VerticalAlignment="Top">
                 <StackPanel>
-                    <TextBlock Text="安装 DEB 包" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,2" />
+                    <TextBlock Text="安装 DEB 包" Style="{StaticResource PageTitleStyle}" />
                     <TextBlock Text="上传本地 DEB 包到控制器 /home/用户名/ 并执行 sudo dpkg -i 安装，安装输出与退出码显示在底部终端"
-                               Foreground="{DynamicResource Brush.Sub}"
-                               FontSize="12"
-                               Margin="0,0,0,12" />
+                               Style="{StaticResource PageSubtitleStyle}"
+                               Margin="0,6,0,20" />
 
-                    <WrapPanel>
-                        <TextBlock Text="DEB 包" Style="{StaticResource CaptionStyle}" />
-                        <TextBox Width="420"
-                                 Tag="InstallDeb"
-                                 KeyDown="OnFieldKeyDown"
-                                 Text="{Binding DebPackagePath, UpdateSourceTrigger=PropertyChanged}"
-                                 ToolTip="例如 SF1000_MetaCore_1.0.2_amd64.deb；也可以直接粘贴本地路径，回车直接上传并安装"
-                                 IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
-                                 AutomationProperties.Name="DEB 包路径" />
-                        <Button Content="选择文件…" MinWidth="96"
-                                IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
-                                ToolTip="选择本地 .deb 文件"
-                                Command="{Binding BrowseDebPackageCommand}" />
-                        <Button Content="上传并安装" Style="{StaticResource AccentButtonStyle}" MinWidth="110" Margin="0"
-                                Command="{Binding InstallDebCommand}" />
-                    </WrapPanel>
+                    <Border Style="{StaticResource InfoStripStyle}" Margin="0,0,0,16">
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Text="DEB 包" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Width="360"
+                                     Tag="InstallDeb"
+                                     KeyDown="OnFieldKeyDown"
+                                     Text="{Binding DebPackagePath, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="例如 SF1000_MetaCore_1.0.2_amd64.deb；也可以直接粘贴本地路径，回车直接上传并安装"
+                                     IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                                     AutomationProperties.Name="DEB 包路径" />
+                            <Button Content="选择文件…" MinWidth="96"
+                                    IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                                    ToolTip="选择本地 .deb 文件"
+                                    Command="{Binding BrowseDebPackageCommand}" />
+                            <Button Content="上传并安装" Style="{StaticResource AccentButtonStyle}" MinWidth="110" Margin="0"
+                                    Command="{Binding InstallDebCommand}" />
+                        </WrapPanel>
+                    </Border>
 
-                    <Border Style="{StaticResource InfoStripStyle}" Margin="0,12,0,0">
+                    <Border Style="{StaticResource InfoStripStyle}" Padding="16,14">
                         <TextBlock TextWrapping="Wrap"
                                    Foreground="{DynamicResource Brush.Sub}"
-                                   Text="流程：SFTP 上传到 /home/用户名/（校验字节数）→ 在 /home/用户名/ 下执行 sudo dpkg -i 包名。控制器需已连接。" />
+                                   LineHeight="19"
+                                   Text="流程：SFTP 上传到 /home/用户名/（校验字节数）→ 在 /home/用户名/ 下执行 sudo dpkg -i 包名。上传与安装过程中会按步骤把结果写入底部终端和运行日志。" />
                     </Border>
                 </StackPanel>
             </Border>
+
+            <!-- 下方两张小卡：操作步骤 + 说明 -->
+            <Grid Grid.Row="1" Margin="0,20,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Style="{StaticResource CompactCardStyle}" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="操作步骤" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Foreground="{DynamicResource Brush.Sub}" FontSize="12" TextWrapping="Wrap" LineHeight="20">
+                            <Run Text="1. 点击“选择文件…”挑选本地 .deb 包，或直接粘贴文件完整路径。" />
+                            <LineBreak />
+                            <Run Text="2. 确认顶部连接卡片已连接目标控制器。" />
+                            <LineBreak />
+                            <Run Text="3. 点击“上传并安装”，等待底部终端输出安装结果与退出码。" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Style="{StaticResource CompactCardStyle}" VerticalAlignment="Top" Margin="20,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="说明" Style="{StaticResource SectionTitleStyle}" />
+                        <TextBlock Foreground="{DynamicResource Brush.Sub}" FontSize="12" TextWrapping="Wrap" LineHeight="20">
+                            <Run Text="· 需要先连接控制器，未连接时“上传并安装”不可用。" />
+                            <LineBreak />
+                            <Run Text="· 支持在 DEB 路径输入框按回车直接开始上传并安装。" />
+                            <LineBreak />
+                            <Run Text="· 安装命令会使用当前连接密码通过 sudo 提权执行。" />
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Grid>
     </ScrollViewer>
 </Page>

@@ -7,35 +7,19 @@
       FontSize="13"
       UseLayoutRounding="True"
       Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
-    <Grid Margin="16,10,16,12">
-        <Border Style="{StaticResource CardStyle}">
-            <Grid>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0" Margin="0,0,0,8">
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="运行日志" Style="{StaticResource SectionTitleStyle}" Margin="0" />
-                        <TextBlock Text="按时间从旧到新排列，最新在底部并自动滚动；按等级着色：灰=DEBUG / 浅=INFO / 黄=WARN / 红=ERROR"
-                                   Foreground="{DynamicResource Brush.Sub}"
-                                   VerticalAlignment="Center"
-                                   Margin="14,0,0,0" />
-                    </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="复制全部" Command="{Binding CopyLogCommand}" ToolTip="复制全部日志到剪贴板" />
-                        <Button Content="清空" Command="{Binding ClearLogCommand}" Margin="0" ToolTip="清空日志显示" />
-                    </StackPanel>
-                </Grid>
-
+        <!-- 上方小卡：日志筛选与日志目录设置 -->
+        <Border Grid.Row="0" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,20" Padding="20,16">
+            <StackPanel>
                 <!-- 日志筛选：只影响界面显示，不影响日志落盘与自动滚底；筛选状态持久化 -->
-                <WrapPanel Grid.Row="1" Margin="0,0,0,8">
+                <WrapPanel Margin="0,0,0,10">
                     <TextBlock Text="快捷筛选" Style="{StaticResource CaptionStyle}" />
-                    <ComboBox Width="146"
+                    <ComboBox Width="108"
                               ItemsSource="{Binding LogPresetOptions}"
                               SelectedIndex="{Binding SelectedLogPresetIndex}"
                               AutomationProperties.Name="日志快捷筛选"
@@ -46,14 +30,14 @@
                     <CheckBox Content="WARN" IsChecked="{Binding LogFilterWarn}" ToolTip="显示 WARN 等级日志" />
                     <CheckBox Content="ERROR" IsChecked="{Binding LogFilterError}" ToolTip="显示 ERROR 等级日志" />
                     <TextBlock Text="关键字" Style="{StaticResource CaptionStyle}" />
-                    <TextBox Width="180"
+                    <TextBox Width="112"
                              Text="{Binding LogKeyword, UpdateSourceTrigger=PropertyChanged}"
                              AutomationProperties.Name="日志关键字"
                              ToolTip="按关键字即时过滤日志内容（不区分大小写），命中片段高亮显示" />
-                    <Button Content="清空关键字" MinWidth="84" Margin="0" Command="{Binding ClearLogKeywordCommand}" />
+                    <Button Content="清空关键字" MinWidth="72" Margin="0" Command="{Binding ClearLogKeywordCommand}" />
                 </WrapPanel>
 
-                <WrapPanel Grid.Row="2" Margin="0,0,0,8">
+                <WrapPanel Margin="0,0,0,10">
                     <TextBlock Text="日志目录" Style="{StaticResource CaptionStyle}" />
                     <TextBox Width="340"
                              Text="{Binding LogDirectoryText, UpdateSourceTrigger=PropertyChanged}"
@@ -65,7 +49,7 @@
                     <Button Content="打开目录" MinWidth="76" Margin="0" Command="{Binding OpenLogDirectoryCommand}" />
                 </WrapPanel>
 
-                <Grid Grid.Row="3" Margin="0,0,0,8">
+                <Grid Margin="2,0,2,0">
                     <TextBlock Text="{Binding LogFilePathText, StringFormat='当前日志文件（按天滚动、保留 31 天）：{0}'}"
                                Foreground="{DynamicResource Brush.Sub}"
                                FontSize="12"
@@ -77,8 +61,31 @@
                                FontSize="12"
                                HorizontalAlignment="Right" />
                 </Grid>
+            </StackPanel>
+        </Border>
 
-                <ListBox Grid.Row="4"
+        <!-- 主角卡：实时日志列表 -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="24,18">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0" Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <Button Content="复制全部" Command="{Binding CopyLogCommand}" ToolTip="复制全部日志到剪贴板" />
+                        <Button Content="清空" Command="{Binding ClearLogCommand}" Margin="0" ToolTip="清空日志显示" />
+                    </StackPanel>
+                    <StackPanel>
+                        <TextBlock Text="运行日志" Style="{StaticResource PageTitleStyle}" Margin="0" />
+                        <TextBlock Text="实时日志按时间从旧到新排列，最新在底部并自动滚动；按等级着色：灰=DEBUG / 浅=INFO / 黄=WARN / 红=ERROR"
+                                   Style="{StaticResource PageSubtitleStyle}"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                </DockPanel>
+
+                <ListBox Grid.Row="1"
                          x:Name="LogList"
                          ItemsSource="{Binding LogsView}"
                          Style="{StaticResource LogListBoxStyle}" />

@@ -9,7 +9,18 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.5.4.1", Date = "2026-12-28", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.5.4.2", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面更新", Text = "按最新项目说明升级 Apple 官网高级卡片式界面：深 / 浅两套灰阶配色（不使用纯黑 / 纯白），卡片圆角 28px、卡片间距 20px、柔和阴影与清晰文字层次。" },
+                new ChangelogItem { Category = "界面更新", Text = "各页面改为网格布局：以 1 张大主角卡为核心、其余小卡环绕排布，统一各页标题、留白与控件间距（RTE 服务、安装 DEB、资产信息写入、CPU 分配、性能监控、运行日志、关于）。" },
+                new ChangelogItem { Category = "界面更新", Text = "性能监控页控制区与当前值汇总拆分为主角卡 + 当前值小卡，各核心曲线与总览曲线圆角 / 间距同步调整；深 / 浅主题切换时卡片阴影与图表配色同步刷新。" },
+                new ChangelogItem { Category = "Bug 更新", Text = "标题栏改为绑定“软件名 · 英文名 · 版本号”，随程序集版本号自动更新，修复此前标题版本号停留在旧版的问题。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.5.4.1", Date = "2026-12-28", Type = "Bug 更新",
             Items =
             [
                 new ChangelogItem { Category = "界面调整", Text = "移除工具栏“基本系统信息”按钮及对应的命令脚本，界面与命令列表不再包含该项。" },

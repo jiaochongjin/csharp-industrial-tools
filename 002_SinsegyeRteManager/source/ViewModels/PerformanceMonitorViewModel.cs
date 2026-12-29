@@ -96,6 +96,9 @@ private string _coreCountText;
     private string _coreUsageSummaryText = "—";
 
     [ObservableProperty]
+    private string _coreUsageDetailsText = "—";
+
+    [ObservableProperty]
     private string _monitorStatusText;
 
     [ObservableProperty]
@@ -188,6 +191,7 @@ private string _coreCountText;
         CoreCount = 0;
         CoreCountText = "尚未读取";
         CoreUsageSummaryText = "—";
+        CoreUsageDetailsText = "—";
 
         _cpuPoints.Clear();
         _memoryPoints.Clear();
@@ -642,6 +646,9 @@ private string _coreCountText;
         CoreUsageSummaryText = CoreCharts.Count == 0
             ? "—"
             : string.Join(" · ", CoreCharts.Select(core => $"{core.Title} {core.CurrentUsageText}"));
+        CoreUsageDetailsText = CoreCharts.Count == 0
+            ? "—"
+            : string.Join("\n", CoreCharts.Select(core => $"{core.Title}  {core.CurrentUsageText}"));
     }
 
     private void TrimHistory(double latestTime)

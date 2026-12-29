@@ -543,6 +543,8 @@ public partial class MainViewModel : ObservableObject
         }
     }
 
+    public string WindowTitle => $"Sinsegye RTE 控制器管理工具 · SinsegyeRteManager · {AppVersion}";
+
     // ---------------- 资产信息输入 ----------------
 
     /// <summary>待写入的 SN：输入框里写什么就原样写什么，不补任何前缀。</summary>

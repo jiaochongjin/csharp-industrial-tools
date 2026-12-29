@@ -5,13 +5,13 @@
     <Border Background="{DynamicResource Brush.ChartBg}"
             BorderBrush="{DynamicResource Brush.ChartFrame}"
             BorderThickness="1"
-            CornerRadius="5">
+            CornerRadius="16">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
-            <DockPanel Margin="10,6,10,2" LastChildFill="True">
+            <DockPanel Margin="14,10,14,4" LastChildFill="True">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
                     <Ellipse Width="9" Height="9" Fill="{DynamicResource Brush.Chart1}" VerticalAlignment="Center" Margin="0,0,6,0" />
                     <TextBlock Text="CPU 占用" Foreground="{DynamicResource Brush.Text}" FontSize="12" FontWeight="SemiBold" VerticalAlignment="Center" />
