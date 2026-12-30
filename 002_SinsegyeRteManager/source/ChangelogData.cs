@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.6.2.3", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.6.2.4", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面布局", Text = "性能监控页“监控控制”区域按钮与输入控件补充统一间距（按钮之间、按钮与输入框之间横向 ≥8px，换行后的上下两行之间纵向 ≥8px），修复小窗口换行时“停止监控”“清空曲线”与上一行控件紧贴的问题。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.6.2.3", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "应用更新", Text = "接入全局共享 UpdateManager：启动后按“自动检查”开关在后台检查一次更新；进入或返回“关于”页只显示已缓存的检查结果，不重复请求 GitHub；检查结果、后台下载任务与进度跨页面保持，切换到其它页面下载不中断，返回“关于”页仍显示当前进度或“安装新版本”。" },
