@@ -2,19 +2,24 @@ namespace Fins.Core.Sequencing;
 
 /// <summary>
 /// 测试序列流程图辅助：为旧版线性脚本补齐节点 ID / 坐标 / 连线，并校验流程图。
-/// 流程是有向无环图：普通步骤只有一个「出」端口；判定（assert）节点有一个输入、两个输出
-/// （pass = 通过，fail = 不通过，不连接 fail 时判定不通过会直接终止本轮并失败）。
-/// 每个端口最多连接一条线，每个节点最多一个输入；允许判定分支各自结束。
+/// 流程是有向无环图：普通步骤只有一个「出」端口；有多种结果的节点有两个输出端口：
+/// 判定（assert）为 pass（通过）/ fail（不通过），等待条件（waitUntil）为 pass（满足）/ fail（超时）。
+/// 不连接 fail 时，判定不通过或等待超时会直接终止本轮并失败。
+/// 每个端口最多连接一条线，每个节点最多一个输入；允许分支各自结束。
 /// </summary>
 public static class TestSequenceGraph
 {
-    public const double DefaultLeft = 12;
-    public const double DefaultTop = 10;
-    public const double ColumnGap = 144;
-    public const double RowGap = 56;
-    public const int Columns = 4;
-    public const double NodeCardWidth = 126;
-    public const double NodeCardHeight = 42;
+    public const double DefaultLeft = 90;
+    public const double DefaultTop = 36;
+    public const double ColumnGap = 470;
+    public const double RowGap = 100;
+    public const int Columns = 3;
+    /// <summary>每列自上而下排列的节点数；满一列后换到下一列顶部（列优先），便于竖向连线。</summary>
+    public const int RowsPerColumn = 7;
+    public const double NodeCardWidth = 190;
+    public const double NodeCardHeight = 54;
+    /// <summary>当前流程图布局版本：竖向列优先布局。</summary>
+    public const int CurrentLayoutVersion = 2;
 
     public const string PortOut = "out";
     public const string PortPass = "pass";
@@ -23,19 +28,39 @@ public static class TestSequenceGraph
     public static bool IsDecision(TestSequenceStep? step) =>
         step is not null && string.Equals(step.Kind, "assert", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>某类节点默认的主输出端口：判定默认走「通过」。旧版连线迁移时也按此规则。</summary>
-    public static string DefaultPort(TestSequenceStep? step) => IsDecision(step) ? PortPass : PortOut;
+    public static bool IsWaitUntil(TestSequenceStep? step) =>
+        step is not null && string.Equals(step.Kind, "waitUntil", StringComparison.OrdinalIgnoreCase);
 
-    /// <summary>把端口名统一成小写；空值回退到默认端口。未知端口由校验报错。</summary>
+    /// <summary>是否为有多种结果、拥有「正向 / 负向」两个输出端口的节点（判定 assert / 等待条件 waitUntil）。</summary>
+    public static bool IsBranchNode(TestSequenceStep? step) => IsDecision(step) || IsWaitUntil(step);
+
+    /// <summary>某个分支节点正向输出端口的显示名称：判定为「通过」，等待条件为「满足」。</summary>
+    public static string PositivePortName(TestSequenceStep? step) => IsWaitUntil(step) ? "满足" : "通过";
+
+    /// <summary>某个分支节点负向输出端口的显示名称：判定为「不通过」，等待条件为「超时」。</summary>
+    public static string NegativePortName(TestSequenceStep? step) => IsWaitUntil(step) ? "超时" : "不通过";
+
+    /// <summary>某类节点默认的主输出端口：分支节点默认走正向分支（通过 / 满足）。旧版连线迁移时也按此规则。</summary>
+    public static string DefaultPort(TestSequenceStep? step) => IsBranchNode(step) ? PortPass : PortOut;
+
+    /// <summary>
+    /// 把端口名统一成小写；空值回退到默认端口。旧版流程图中分支节点残留的 out 端口也归一到正向端口 pass。
+    /// 未知端口由校验报错。
+    /// </summary>
     public static string NormalizePort(string? port, TestSequenceStep? source)
     {
         string key = (port ?? string.Empty).Trim().ToLowerInvariant();
+        if (IsBranchNode(source) && (string.IsNullOrEmpty(key) || key == PortOut))
+        {
+            return PortPass;
+        }
+
         return string.IsNullOrEmpty(key) ? DefaultPort(source) : key;
     }
 
     /// <summary>
     /// 规范化图形数据：补齐/修正节点 ID、旧脚本默认连线与节点坐标。
-    /// 旧版线性脚本（flowGraph=false）按现有顺序自动串成链，判定节点默认接「通过」分支。
+    /// 旧版线性脚本（flowGraph=false）按现有顺序自动串成链，分支节点默认接正向（通过 / 满足）分支。
     /// </summary>
     public static void Normalize(TestSequence sequence)
     {
@@ -85,10 +110,10 @@ public static class TestSequenceGraph
             connection.FromPort = NormalizePort(connection.FromPort, source);
         }
 
-        // 旧版脚本没有坐标（全部为 0,0），按 4 列 × 多行的行优先网格重新排布；
-        // 新网格每行从左到右顺序执行，换行时连线在行间回折，整体像一张流程看板。
-        bool allAtOrigin = sequence.Steps.Count > 0 && sequence.Steps.All(s => Math.Abs(s.X) < 0.01 && Math.Abs(s.Y) < 0.01);
-        if (legacyLinear || (allAtOrigin && sequence.Steps.Count <= 1))
+        // 旧版脚本（无坐标）及旧版横向布局（LayoutVersion < 2）按 3 列 × 7 行「列优先」竖向网格重新排布：
+        // 每列从上到下紧凑顺序执行，满一列后换到下一列顶部，连线以底部输出 → 顶部输入的竖向走线为主。
+        bool needsVerticalLayout = legacyLinear || sequence.LayoutVersion < CurrentLayoutVersion;
+        if (needsVerticalLayout)
         {
             for (int i = 0; i < sequence.Steps.Count; i++)
             {
@@ -97,17 +122,20 @@ public static class TestSequenceGraph
         }
 
         sequence.FlowGraph = true;
+        sequence.LayoutVersion = CurrentLayoutVersion;
     }
 
-    /// <summary>为新加入画布的节点计算一个不与已有节点重叠的默认坐标。</summary>
+    /// <summary>为新加入画布的节点计算一个不与已有节点重叠的默认坐标（列优先：优先放在当前列下方，满列再换列）。</summary>
     public static (double X, double Y) NextFreePosition(IReadOnlyList<TestSequenceStep> existing)
     {
         int index = existing.Count;
         for (int attempt = 0; attempt < 200; attempt++)
         {
             int slot = index + attempt;
-            double x = DefaultLeft + (slot % Columns) * ColumnGap;
-            double y = DefaultTop + (slot / Columns) * RowGap;
+            int column = slot / RowsPerColumn;
+            int row = slot % RowsPerColumn;
+            double x = DefaultLeft + column * ColumnGap;
+            double y = DefaultTop + row * RowGap;
             bool overlap = existing.Any(s =>
                 Math.Abs(s.X - x) < NodeCardWidth - 4 && Math.Abs(s.Y - y) < NodeCardHeight - 2);
             if (!overlap)
@@ -116,7 +144,9 @@ public static class TestSequenceGraph
             }
         }
 
-        return (DefaultLeft + (index % Columns) * ColumnGap, DefaultTop + (index / Columns) * RowGap);
+        int fallbackColumn = index / RowsPerColumn;
+        int fallbackRow = index % RowsPerColumn;
+        return (DefaultLeft + fallbackColumn * ColumnGap, DefaultTop + fallbackRow * RowGap);
     }
 
     /// <summary>生成新的唯一节点 ID。</summary>
@@ -168,7 +198,7 @@ public static class TestSequenceGraph
                 return true;
             }
 
-            error = "节点尚未连接，请使用「出 → 入」端口连线；判定节点有「通过 / 不通过」两个输出";
+            error = "节点尚未连接，请使用「出 → 入」端口连线；判定节点有「通过 / 不通过」两个输出，等待条件节点有「满足 / 超时」两个输出";
             return false;
         }
 
@@ -193,7 +223,7 @@ public static class TestSequenceGraph
             }
 
             string port = NormalizePort(connection.FromPort, fromStep);
-            bool validPort = IsDecision(fromStep)
+            bool validPort = IsBranchNode(fromStep)
                 ? port is PortPass or PortFail
                 : port == PortOut;
             if (!validPort)
@@ -239,7 +269,7 @@ public static class TestSequenceGraph
             return false;
         }
 
-        // 从唯一起点沿所有输出端口遍历（判定的「通过 / 不通过」两条分支都要遍历）
+        // 从唯一起点沿所有输出端口遍历（分支节点的两个分支都要遍历）
         var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var stack = new Stack<TestSequenceStep>();
         stack.Push(starts[0]);
@@ -283,16 +313,16 @@ public static class TestSequenceGraph
         return true;
     }
 
-    /// <summary>节点的输出端口列表（普通节点只有一个 out；判定节点有 pass 和 fail）。</summary>
+    /// <summary>节点的输出端口列表（普通节点只有一个 out；判定 / 等待条件节点有 pass 和 fail 两个输出）。</summary>
     public static IReadOnlyList<string> OutputPorts(TestSequenceStep step) =>
-        IsDecision(step) ? new[] { PortPass, PortFail } : new[] { PortOut };
+        IsBranchNode(step) ? new[] { PortPass, PortFail } : new[] { PortOut };
 
     public static string PortDisplayName(TestSequenceStep? step, string? port)
     {
         string key = NormalizePort(port, step);
-        if (IsDecision(step))
+        if (IsBranchNode(step))
         {
-            return key == PortFail ? "不通过" : key == PortPass ? "通过" : key;
+            return key == PortFail ? NegativePortName(step) : key == PortPass ? PositivePortName(step) : key;
         }
 
         return "出";
@@ -315,7 +345,7 @@ public static class TestSequenceGraph
 
     private static void ApplyAutoPosition(TestSequenceStep step, int index)
     {
-        step.X = DefaultLeft + (index % Columns) * ColumnGap;
-        step.Y = DefaultTop + (index / Columns) * RowGap;
+        step.X = DefaultLeft + (index / RowsPerColumn) * ColumnGap;
+        step.Y = DefaultTop + (index % RowsPerColumn) * RowGap;
     }
 }

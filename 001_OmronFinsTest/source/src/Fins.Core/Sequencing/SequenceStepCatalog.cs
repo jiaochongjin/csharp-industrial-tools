@@ -11,7 +11,7 @@ public static class SequenceStepCatalog
         new SequenceStepKindInfo("write", "写变量", "写", "写入目标值并回读校验"),
         new SequenceStepKindInfo("pulse", "按钮脉冲", "冲", "置位按钮并保持后复位"),
         new SequenceStepKindInfo("delay", "延时", "延", "固定等待指定毫秒"),
-        new SequenceStepKindInfo("waitUntil", "等待条件", "等", "轮询变量直到条件满足"),
+        new SequenceStepKindInfo("waitUntil", "等待条件", "等", "轮询变量直到条件满足或超时；超时填 0 表示一直等待"),
         new SequenceStepKindInfo("assert", "判定", "判", "立即检查变量是否合格"),
         new SequenceStepKindInfo("log", "日志", "志", "在运行日志中输出提示")
     };
@@ -79,10 +79,14 @@ public static class SequenceStepCatalog
             "write" => $"{T(step.Tag)} = {T(step.Value)}",
             "pulse" => $"{T(step.Tag)} · 保持 {step.HoldMs} ms",
             "delay" => $"等待 {step.DelayMs} ms",
-            "waituntil" => $"{T(step.Tag)} {T(step.Condition)} {T(step.Value)} · 超时 {step.TimeoutMs} ms",
+            "waituntil" => $"{T(step.Tag)} {T(step.Condition)} {T(step.Value)} · {WaitTimeoutText(step.TimeoutMs)}",
             "assert" => $"{T(step.Tag)} {T(step.Condition)} {T(step.Value)} ±{step.Tolerance}",
             "log" => T(step.Note),
             _ => step.ToString()
         };
     }
+
+    /// <summary>等待条件节点摘要中的超时文本：0 或负数表示一直等待。</summary>
+    public static string WaitTimeoutText(int timeoutMs) =>
+        timeoutMs <= 0 ? "一直等待" : $"超时 {timeoutMs} ms";
 }

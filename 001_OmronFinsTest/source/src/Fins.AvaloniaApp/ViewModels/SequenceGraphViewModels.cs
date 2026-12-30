@@ -20,10 +20,10 @@ public sealed class SequenceNodeViewModel : ObservableObject
         step.Kind = SequenceStepCatalog.NormalizeKind(step.Kind);
         _location = new Point(step.X, step.Y);
         Input = new SequenceConnectorViewModel(this, isInput: true, "in", "入");
-        if (IsDecision)
+        if (IsBranchNode)
         {
-            PassOutput = new SequenceConnectorViewModel(this, isInput: false, TestSequenceGraph.PortPass, "通过");
-            FailOutput = new SequenceConnectorViewModel(this, isInput: false, TestSequenceGraph.PortFail, "不通过");
+            PassOutput = new SequenceConnectorViewModel(this, isInput: false, TestSequenceGraph.PortPass, TestSequenceGraph.PositivePortName(Step));
+            FailOutput = new SequenceConnectorViewModel(this, isInput: false, TestSequenceGraph.PortFail, TestSequenceGraph.NegativePortName(Step));
             Output = PassOutput;
             OutputList = new[] { PassOutput, FailOutput };
         }
@@ -44,6 +44,16 @@ public sealed class SequenceNodeViewModel : ObservableObject
 
     public bool IsDecision => string.Equals(Step.Kind, "assert", StringComparison.OrdinalIgnoreCase);
 
+    public bool IsWaitUntil => string.Equals(Step.Kind, "waitUntil", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>是否为多种结果节点（判定 assert / 等待条件 waitUntil）：1 进 2 出，正向走通过/满足，负向走不通过/超时。</summary>
+    public bool IsBranchNode => IsDecision || IsWaitUntil;
+
+    /// <summary>选中节点时属性面板中的分支提示。</summary>
+    public string BranchHint => IsWaitUntil
+        ? "等待条件节点为 1 进 2 出：顶部输入，底部左侧绿点为「满足」、右侧红点为「超时」。超时填 0 表示一直等待，不会走超时分支；超时大于 0 且等待超时后，若「超时」端口已连线则继续执行超时分支，未连线则终止本轮并报错。"
+        : "判定节点为 1 进 2 出：顶部输入，底部左侧绿点为「通过」、右侧红点为「不通过」。不通过分支未连线时，判定不通过会直接终止本轮并报错；已连线则继续执行该分支。";
+
     public string KindTitle => SequenceStepCatalog.KindTitle(Step.Kind);
 
     public string Badge => SequenceStepCatalog.Badge(Step.Kind);
@@ -52,20 +62,20 @@ public sealed class SequenceNodeViewModel : ObservableObject
 
     public SequenceConnectorViewModel Input { get; }
 
-    /// <summary>主输出端口（普通节点为「出」，判定节点为「通过」）。</summary>
+    /// <summary>主输出端口（普通节点为「出」，分支节点为正向端口「通过」或「满足」）。</summary>
     public SequenceConnectorViewModel Output { get; }
 
-    /// <summary>判定节点的「通过」输出。</summary>
+    /// <summary>分支节点的正向输出（判定「通过」/ 等待条件「满足」）。</summary>
     public SequenceConnectorViewModel? PassOutput { get; }
 
-    /// <summary>判定节点的「不通过」输出。</summary>
+    /// <summary>分支节点的负向输出（判定「不通过」/ 等待条件「超时」）。</summary>
     public SequenceConnectorViewModel? FailOutput { get; }
 
-    /// <summary>按端口键取输出连接器：out / pass / fail。</summary>
+    /// <summary>按端口键取输出连接器：普通节点 out；分支节点 pass（正向）/ fail（负向），兼容旧数据的 out。</summary>
     public SequenceConnectorViewModel? GetOutput(string? portKey)
     {
         string key = (portKey ?? string.Empty).Trim().ToLowerInvariant();
-        if (IsDecision)
+        if (IsBranchNode)
         {
             if (key == TestSequenceGraph.PortFail)
             {
@@ -86,7 +96,7 @@ public sealed class SequenceNodeViewModel : ObservableObject
     /// <summary>供 Nodify.Avalonia Node.Input 绑定的端口列表（Node.Input/Output 属性为 IEnumerable）。</summary>
     public IReadOnlyList<SequenceConnectorViewModel> InputList { get; }
 
-    /// <summary>供 Nodify.Avalonia Node.Output 绑定的端口列表（判定节点为「通过」「不通过」两个端口）。</summary>
+    /// <summary>供 Nodify.Avalonia Node.Output 绑定的端口列表（判定为「通过」「不通过」，等待条件为「满足」「超时」）。</summary>
     public IReadOnlyList<SequenceConnectorViewModel> OutputList { get; }
 
     public Point Location
@@ -258,8 +268,9 @@ public sealed class SequenceNodeViewModel : ObservableObject
         get => Step.TimeoutMs;
         set
         {
-            if (Step.TimeoutMs == value) return;
-            Step.TimeoutMs = value;
+            int v = Math.Max(0, value);
+            if (Step.TimeoutMs == v) return;
+            Step.TimeoutMs = v;
             OnPropertyChanged();
             OnPropertyChanged(nameof(Summary));
         }
@@ -324,19 +335,26 @@ public sealed class SequenceConnectorViewModel : ObservableObject
 
     public bool IsInput { get; }
 
-    /// <summary>端口键：输入为 in；普通输出为 out；判定输出为 pass / fail。</summary>
+    /// <summary>端口键：输入为 in；普通输出为 out；分支输出为 pass（通过/满足）/ fail（不通过/超时）。</summary>
     public string PortKey { get; }
 
     public string Label { get; }
 
     public string PortTooltip => IsInput
         ? "输入端口：把其他步骤的输出拖到这里"
-        : IsFailOutput
-            ? "不通过输出（红）：判定不通过时走这条分支；未连接则判定不通过直接终止本轮并报错"
-            : IsPassOutput
-                ? "通过输出（绿）：判定通过时走这条分支"
-                : "输出端口：拖到下一步的输入端口";
+        : Owner.IsWaitUntil
+            ? IsFailOutput
+                ? "超时输出（红）：等待超时后走这条分支；未连接则等待超时直接终止本轮并报错（超时填 0 不会触发）"
+                : IsPassOutput
+                    ? "满足输出（绿）：等待条件满足后走这条分支"
+                    : "输出端口：拖到下一步的输入端口"
+            : IsFailOutput
+                ? "不通过输出（红）：判定不通过时走这条分支；未连接则判定不通过直接终止本轮并报错"
+                : IsPassOutput
+                    ? "通过输出（绿）：判定通过时走这条分支"
+                    : "输出端口：拖到下一步的输入端口";
 
+    /// <summary>是否为分支节点的输出端口（判定 / 等待条件的正向或负向输出）。</summary>
     public bool IsDecisionOutput => !IsInput && (PortKey == TestSequenceGraph.PortPass || PortKey == TestSequenceGraph.PortFail);
 
     public bool IsPassOutput => !IsInput && PortKey == TestSequenceGraph.PortPass;

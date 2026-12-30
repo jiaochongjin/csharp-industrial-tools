@@ -46,6 +46,34 @@ public sealed class MainViewModel : ObservableObject
     private readonly CurveViewModel _curveB;
 
     private string _lastPollError = string.Empty;
+    private bool _isSequenceFullscreen;
+
+    /// <summary>是否处于「测试序列」全屏工作区（由主窗口切换，供页面按钮文字绑定）。</summary>
+    public bool IsSequenceFullscreen
+    {
+        get => _isSequenceFullscreen;
+        set
+        {
+            if (SetProperty(ref _isSequenceFullscreen, value))
+            {
+                OnPropertyChanged(nameof(FullscreenButtonText));
+                OnPropertyChanged(nameof(FullscreenButtonTip));
+                OnPropertyChanged(nameof(EditorCanvasWidth));
+                OnPropertyChanged(nameof(EditorCanvasHeight));
+            }
+        }
+    }
+
+    public string FullscreenButtonText => IsSequenceFullscreen ? "退出全屏 (Esc)" : "全屏";
+
+    public string FullscreenButtonTip => IsSequenceFullscreen
+        ? "退出测试序列编辑器全屏（Esc / F11）"
+        : "测试序列编辑器全屏（不改变软件窗口大小；Esc / F11 退出）";
+
+    /// <summary>测试序列编辑器的设计画布尺寸：普通模式 1080×520；编辑器全屏模式放大为 1600×900 以充分利用软件内容区。</summary>
+    public double EditorCanvasWidth => IsSequenceFullscreen ? 1600 : 1080;
+
+    public double EditorCanvasHeight => IsSequenceFullscreen ? 900 : 520;
 
     // 实时曲线状态：与 002 性能监控一致，手动“开始监控 / 停止监控”，停止后保留曲线与监控时间；
     // 测试序列停止后继续监控 10 秒再自动停止，便于保留停止前后的曲线排查问题

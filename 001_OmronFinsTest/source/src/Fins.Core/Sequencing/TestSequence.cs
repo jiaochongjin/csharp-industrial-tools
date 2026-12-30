@@ -33,6 +33,12 @@ public sealed class TestSequence
     /// </summary>
     public bool FlowGraph { get; set; }
 
+    /// <summary>
+    /// 流程图节点布局版本：0/1 = 旧版横向行优先布局；2 = 竖向列优先布局（输入端口在上、输出端口在下）。
+    /// 旧布局加载时自动重排为竖向布局，保存后写入 2，之后保留用户手动拖动的位置。
+    /// </summary>
+    public int LayoutVersion { get; set; }
+
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
@@ -90,7 +96,7 @@ public sealed class TestSequenceStep
     /// <summary>延时（delay 步骤）。</summary>
     public int DelayMs { get; set; } = 500;
 
-    /// <summary>等待超时（waitUntil / assert），默认 100 秒。</summary>
+    /// <summary>等待超时（waitUntil），默认 100 秒；0 表示一直等待（直到条件满足或被取消），不会触发超时分支。</summary>
     public int TimeoutMs { get; set; } = 100000;
 
     /// <summary>等待轮询间隔。</summary>
@@ -108,7 +114,7 @@ public sealed class TestSequenceConnection
 {
     public string From { get; set; } = string.Empty;
 
-    /// <summary>起点节点的输出端口：普通步骤为 out；判定节点为 pass（通过）或 fail（不通过）。</summary>
+    /// <summary>起点节点的输出端口：普通步骤为 out；分支节点为 pass（判定「通过」/ 等待条件「满足」）或 fail（判定「不通过」/ 等待条件「超时」）。</summary>
     public string FromPort { get; set; } = TestSequenceGraph.PortOut;
 
     public string To { get; set; } = string.Empty;

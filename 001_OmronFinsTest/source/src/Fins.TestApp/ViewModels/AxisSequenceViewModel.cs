@@ -78,8 +78,27 @@ public sealed class AxisSequenceViewModel : ObservableObject
             ex => _log($"[轴 {Axis}] 保存序列失败：{ex.Message}", AppLogLevel.Error));
         ValidateCommand = new RelayCommand(Validate, () => CanEdit);
         DeleteNodeCommand = new RelayCommand(DeleteSelectedNode, () => CanEdit && SelectedNode is not null);
-        StartConnectionCommand = new RelayCommand(_ => { if (CanEdit) PendingConnection.IsVisible = true; }, _ => CanEdit);
-        CreateConnectionCommand = new RelayCommand(_ => CompletePendingConnection(), _ => CanEdit);
+        StartConnectionCommand = new RelayCommand(p =>
+        {
+            if (!CanEdit)
+            {
+                return;
+            }
+
+            PendingConnection.Source = p as SequenceConnectorViewModel;
+            PendingConnection.Target = null;
+            PendingConnection.IsVisible = PendingConnection.Source is not null;
+        }, p => CanEdit && p is SequenceConnectorViewModel);
+        CreateConnectionCommand = new RelayCommand(p =>
+        {
+            if (!CanEdit)
+            {
+                return;
+            }
+
+            PendingConnection.Target = p as SequenceConnectorViewModel;
+            CompletePendingConnection();
+        }, p => CanEdit && p is SequenceConnectorViewModel);
         DisconnectConnectorCommand = new RelayCommand(OnDisconnectConnector, p => CanEdit && p is SequenceConnectorViewModel);
         RemoveConnectionCommand = new RelayCommand(OnRemoveConnection, p => CanEdit && p is SequenceConnectionViewModel);
         RemoveIncomingCommand = new RelayCommand(OnRemoveIncoming, p => CanEdit && p is SequenceNodeViewModel n && n.HasIncoming);
@@ -239,8 +258,8 @@ public sealed class AxisSequenceViewModel : ObservableObject
         Nodes.Add(node);
         SelectedNodes.Clear();
         SelectedNodes.Add(node);
-        EditorMessage = node.IsDecision
-            ? $"已添加「判定」：1 个输入、2 个输出（通过 / 不通过），从对应端口拖线到下一步"
+        EditorMessage = node.IsBranchNode
+            ? $"已添加「{node.KindTitle}」：1 个输入、2 个输出（{TestSequenceGraph.PositivePortName(node.Step)} / {TestSequenceGraph.NegativePortName(node.Step)}），从对应端口拖线到下一步"
             : $"已添加「{node.KindTitle}」，从输出端口拖到下一步的输入端口完成连线";
         _log($"[轴 {Axis}] 添加节点：{node.KindTitle}（{node.Id}）", AppLogLevel.Debug);
         RefreshGraphState();
@@ -446,7 +465,7 @@ public sealed class AxisSequenceViewModel : ObservableObject
         if (affected.Count > 0)
         {
             RefreshGraphState();
-            EditorMessage = node.IsDecision ? $"已删除「{node.KindTitle}」两条分支连线" : $"已删除「{node.KindTitle}」的下一步连线";
+            EditorMessage = node.IsBranchNode ? $"已删除「{node.KindTitle}」两条分支连线" : $"已删除「{node.KindTitle}」的下一步连线";
         }
     }
 
@@ -477,11 +496,11 @@ public sealed class AxisSequenceViewModel : ObservableObject
         var sequence = BuildCurrentSequence();
         if (TestSequenceGraph.TryValidate(sequence, out string error))
         {
-            int decisions = Nodes.Count(n => n.IsDecision);
-            EditorMessage = decisions > 0
-                ? $"校验通过：共 {Nodes.Count} 个节点、{Connections.Count} 条连线；{decisions} 个判定节点按结果走「通过 / 不通过」分支"
+            int branches = Nodes.Count(n => n.IsBranchNode);
+            EditorMessage = branches > 0
+                ? $"校验通过：共 {Nodes.Count} 个节点、{Connections.Count} 条连线；{branches} 个多结果节点按结果走分支（判定：通过 / 不通过；等待条件：满足 / 超时）"
                 : $"校验通过：共 {Nodes.Count} 个节点、{Connections.Count} 条连线";
-            _log($"[轴 {Axis}] 流程校验通过：{Nodes.Count} 个节点，{Connections.Count} 条连线，{decisions} 个判定节点。", AppLogLevel.Debug);
+            _log($"[轴 {Axis}] 流程校验通过：{Nodes.Count} 个节点，{Connections.Count} 条连线，{branches} 个多结果分支节点。", AppLogLevel.Debug);
         }
         else
         {
@@ -529,6 +548,7 @@ public sealed class AxisSequenceViewModel : ObservableObject
             Repeat = _sequence.Repeat,
             RepeatDelayMs = _sequence.RepeatDelayMs,
             FlowGraph = true,
+            LayoutVersion = TestSequenceGraph.CurrentLayoutVersion,
             Steps = Nodes.Select(n => n.Step).ToList(),
             Connections = Connections
                 .Select(c => new TestSequenceConnection

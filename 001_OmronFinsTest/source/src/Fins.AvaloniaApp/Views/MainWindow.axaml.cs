@@ -36,6 +36,50 @@ public partial class MainWindow : Window
     private readonly IFolderPickerService _folderPicker;
     private MainViewModel? _viewModel;
     private string _currentKey = "axis";
+    private bool _sequenceFullscreen;
+
+    /// <summary>当前是否处于「测试序列编辑器」全屏模式（隐藏软件内连接设置、侧边栏与状态栏，不改变软件窗口状态和标题栏）。</summary>
+    public bool IsSequenceFullscreen => _sequenceFullscreen;
+
+    public event Action<bool>? SequenceFullscreenChanged;
+
+    public void ToggleSequenceFullscreen() => SetSequenceFullscreen(!_sequenceFullscreen);
+
+    /// <summary>进入 / 退出测试序列编辑器全屏：软件窗口与标题栏保持不变，仅隐藏连接设置、侧边栏和状态栏，把软件内容区让给测试序列编辑器。</summary>
+    public void SetSequenceFullscreen(bool fullscreen)
+    {
+        if (_sequenceFullscreen == fullscreen)
+        {
+            return;
+        }
+
+        _sequenceFullscreen = fullscreen;
+        if (fullscreen)
+        {
+            ConnectionCard.IsVisible = false;
+            SidebarBorder.IsVisible = false;
+            StatusBar.IsVisible = false;
+            Grid.SetColumn(PageHost, 0);
+            Grid.SetColumnSpan(PageHost, 2);
+            PageHost.Margin = new Thickness(0);
+        }
+        else
+        {
+            ConnectionCard.IsVisible = true;
+            SidebarBorder.IsVisible = true;
+            StatusBar.IsVisible = true;
+            Grid.SetColumn(PageHost, 1);
+            Grid.SetColumnSpan(PageHost, 1);
+            PageHost.Margin = new Thickness(14, 0, 28, 0);
+        }
+
+        if (_viewModel is not null)
+        {
+            _viewModel.IsSequenceFullscreen = _sequenceFullscreen;
+        }
+
+        SequenceFullscreenChanged?.Invoke(_sequenceFullscreen);
+    }
 
     /// <summary>供 Avalonia XAML 运行时加载器/设计器使用的无参构造。</summary>
     public MainWindow() : this(new FolderPickerService())
@@ -66,9 +110,24 @@ public partial class MainWindow : Window
         DataContextChanged += (_, _) => OnViewModelChanged();
         KeyDown += (_, e) =>
         {
+            if (e.Key == Key.Escape && _sequenceFullscreen)
+            {
+                SetSequenceFullscreen(false);
+                e.Handled = true;
+                return;
+            }
+
             if (e.Key == Key.F11)
             {
-                WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+                if (_sequenceFullscreen)
+                {
+                    SetSequenceFullscreen(false);
+                }
+                else
+                {
+                    WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+                }
+
                 e.Handled = true;
             }
         };

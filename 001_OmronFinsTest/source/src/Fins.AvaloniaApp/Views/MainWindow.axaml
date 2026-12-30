@@ -24,7 +24,7 @@
     </Grid>
 
     <!-- ===== 标题栏：标题 + 主题选择 ===== -->
-    <Border Grid.Row="0" Background="{DynamicResource Brush.Chrome}">
+    <Border x:Name="AppTitleBar" Grid.Row="0" Background="{DynamicResource Brush.Chrome}">
       <Grid Height="44" Margin="16,0">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
           <Image Source="/Assets/app.ico" Width="18" Height="18" />
@@ -47,7 +47,7 @@
     </Border>
 
     <!-- ===== 连接设置（所有功能页共用，最新 Apple 强化规范：28 圆角卡片 + 18 内嵌分组 + 胶囊状态） ===== -->
-    <Border Grid.Row="1" Classes="card" Margin="28,10,28,0" Padding="20,14">
+    <Border x:Name="ConnectionCard" Grid.Row="1" Classes="card" Margin="28,10,28,0" Padding="20,14">
       <StackPanel>
         <Grid Margin="0,0,0,10">
           <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="0">
@@ -132,7 +132,7 @@
 
     <!-- ===== 侧边栏导航 + 页面 ===== -->
     <Grid Grid.Row="2" ColumnDefinitions="208,*" Margin="0,10,0,0">
-      <Border Grid.Column="0" Background="{DynamicResource Brush.SidebarBg}"
+      <Border x:Name="SidebarBorder" Grid.Column="0" Background="{DynamicResource Brush.SidebarBg}"
               BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1"
               CornerRadius="20" Padding="10" Margin="28,0,0,0">
         <Grid RowDefinitions="Auto,Auto,*">
@@ -152,7 +152,7 @@
     </Grid>
 
     <!-- ===== 状态栏：左侧最新日志（按等级着色），右侧状态汇总 ===== -->
-    <Border Grid.Row="3" Background="{DynamicResource Brush.Chrome}"
+    <Border x:Name="StatusBar" Grid.Row="3" Background="{DynamicResource Brush.Chrome}"
             BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0"
             Margin="0,10,0,0" Padding="20,7">
       <Grid ColumnDefinitions="*,Auto">

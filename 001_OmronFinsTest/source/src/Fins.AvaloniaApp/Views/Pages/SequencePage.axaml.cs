@@ -13,6 +13,7 @@ namespace Fins.AvaloniaApp.Views.Pages;
 public partial class SequencePage : UserControl
 {
     private NodifyEditor? _editor;
+    private MainWindow? _hostWindow;
 
     private static readonly DataFormat<SequencePaletteItemViewModel> DragFormat =
         DataFormat.CreateInProcessFormat<SequencePaletteItemViewModel>(nameof(SequencePaletteItemViewModel));
@@ -21,7 +22,37 @@ public partial class SequencePage : UserControl
     {
         InitializeComponent();
         AddHandler(DragDrop.DropEvent, OnEditorDrop, RoutingStrategies.Bubble, handledEventsToo: true);
-        Loaded += (_, _) => FitEditor();
+        Loaded += OnPageLoaded;
+        Unloaded += OnPageUnloaded;
+    }
+
+    private void OnPageLoaded(object? sender, RoutedEventArgs e)
+    {
+        FitEditor();
+        if (_hostWindow is null && TopLevel.GetTopLevel(this) is MainWindow mainWindow)
+        {
+            _hostWindow = mainWindow;
+            _hostWindow.SequenceFullscreenChanged += OnSequenceFullscreenChanged;
+        }
+    }
+
+    private void OnPageUnloaded(object? sender, RoutedEventArgs e)
+    {
+        if (_hostWindow is not null)
+        {
+            _hostWindow.SequenceFullscreenChanged -= OnSequenceFullscreenChanged;
+            _hostWindow = null;
+        }
+    }
+
+    private void OnSequenceFullscreenChanged(bool fullscreen) => FitEditor();
+
+    private void OnToggleFullscreenClick(object? sender, RoutedEventArgs e)
+    {
+        if (TopLevel.GetTopLevel(this) is MainWindow mainWindow)
+        {
+            mainWindow.ToggleSequenceFullscreen();
+        }
     }
 
     private void OnEditorLoaded(object? sender, RoutedEventArgs e)

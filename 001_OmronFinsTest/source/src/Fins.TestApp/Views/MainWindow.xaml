@@ -40,7 +40,7 @@
         </Grid>
 
         <!-- ===== 标题栏：标题 + 主题选择 ===== -->
-        <ui:TitleBar Grid.Row="0" Title="{Binding WindowTitle}" Margin="6,0,0,0"
+        <ui:TitleBar x:Name="AppTitleBar" Grid.Row="0" Title="{Binding WindowTitle}" Margin="6,0,0,0"
                      Background="{DynamicResource Brush.Chrome}">
             <ui:TitleBar.Icon>
                 <ui:ImageIcon Source="pack://application:,,,/Assets/app.ico" />
@@ -59,7 +59,7 @@
         </ui:TitleBar>
 
         <!-- ===== 连接设置（所有功能页共用，最新 Apple 强化规范：28 圆角卡片 + 18 内嵌分组 + 胶囊状态） ===== -->
-        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="28,10,28,0" Padding="20,14">
+        <Border x:Name="ConnectionCard" Grid.Row="1" Style="{StaticResource CardStyle}" Margin="28,10,28,0" Padding="20,14">
             <StackPanel>
                 <Grid Margin="0,0,0,10">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -225,7 +225,7 @@
         </ui:NavigationView>
 
         <!-- ===== 状态栏：左侧最新日志（按等级着色），右侧状态汇总 ===== -->
-        <Border Grid.Row="3"
+        <Border x:Name="StatusBar" Grid.Row="3"
                 Background="{DynamicResource Brush.Chrome}"
                 BorderBrush="{DynamicResource Brush.Line}"
                 BorderThickness="0,1,0,0"

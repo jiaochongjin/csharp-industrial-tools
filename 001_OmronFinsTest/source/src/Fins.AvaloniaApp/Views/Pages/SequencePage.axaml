@@ -7,21 +7,23 @@
              x:Class="Fins.AvaloniaApp.Views.Pages.SequencePage">
   <UserControl.Resources>
     <ControlTemplate x:Key="PortDotTemplate" TargetType="TemplatedControl">
-      <Ellipse Width="11" Height="11" Fill="{TemplateBinding Background}"
-               Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2" />
+      <Grid Width="24" Height="24" Background="Transparent">
+        <Ellipse Width="11" Height="11" Fill="{TemplateBinding Background}"
+                 Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2" />
+      </Grid>
     </ControlTemplate>
 
     <DataTemplate x:Key="SeqInputConnectorTemplate" DataType="{x:Type vm:SequenceConnectorViewModel}">
-      <nodes:NodeInput />
+      <nodes:NodeInput Orientation="Vertical" />
     </DataTemplate>
     <DataTemplate x:Key="SeqOutputConnectorTemplate" DataType="{x:Type vm:SequenceConnectorViewModel}">
-      <nodes:NodeOutput Classes.pass="{Binding IsPassOutput}" Classes.fail="{Binding IsFailOutput}" />
+      <nodes:NodeOutput Orientation="Vertical" Classes.pass="{Binding IsPassOutput}" Classes.fail="{Binding IsFailOutput}" />
     </DataTemplate>
 
     <ControlTheme x:Key="SequenceNodeTheme" TargetType="nodes:Node"
                   BasedOn="{StaticResource {x:Type nodes:Node}}">
-      <Setter Property="Width" Value="126" />
-      <Setter Property="MinWidth" Value="126" />
+      <Setter Property="Width" Value="190" />
+      <Setter Property="MinWidth" Value="190" />
       <Setter Property="HorizontalAlignment" Value="Left" />
       <Setter Property="VerticalAlignment" Value="Top" />
       <Setter Property="Background" Value="{DynamicResource Brush.Panel2}" />
@@ -43,16 +45,16 @@
             </Border>
             <ItemsControl ItemsSource="{TemplateBinding Input}"
                           ItemTemplate="{TemplateBinding InputConnectorTemplate}"
-                          HorizontalAlignment="Left" VerticalAlignment="Center" Margin="-6,0,0,0">
+                          HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-12,0,0">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate><StackPanel Orientation="Vertical" /></ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
             </ItemsControl>
             <ItemsControl ItemsSource="{TemplateBinding Output}"
                           ItemTemplate="{TemplateBinding OutputConnectorTemplate}"
-                          HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,-6,0">
+                          HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-12">
               <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate><StackPanel Orientation="Vertical" /></ItemsPanelTemplate>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
             </ItemsControl>
           </Grid>
@@ -68,15 +70,14 @@
 
     <DataTemplate x:Key="ConnectionTemplate" DataType="{x:Type vm:SequenceConnectionViewModel}">
       <connections:StepConnection Source="{Binding Source.Anchor}" Target="{Binding Target.Anchor}"
-                                  SourcePosition="Right" TargetPosition="Left"
+                                  SourcePosition="Bottom" TargetPosition="Top"
                                   Spacing="10" StrokeThickness="2" ArrowSize="9,8"
                                   Classes.fail="{Binding IsFailBranch}" />
     </DataTemplate>
 
     <DataTemplate x:Key="PendingConnectionTemplate" DataType="{x:Type vm:PendingConnectionViewModel}">
-      <connections:PendingConnection IsVisible="{Binding IsVisible}"
-                                     Source="{Binding Source, Mode=TwoWay}"
-                                     Target="{Binding Target, Mode=TwoWay}"
+      <connections:PendingConnection IsVisible="{Binding IsVisible, Mode=TwoWay}"
+                                     AllowOnlyConnectors="True"
                                      TargetAnchor="{Binding TargetLocation, Mode=TwoWay}"
                                      StartedCommand="{Binding DataContext.StartConnectionCommand, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
                                      CompletedCommand="{Binding DataContext.CreateConnectionCommand, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}" />
@@ -178,12 +179,17 @@
   <!-- 固定设计画布 + Viewbox：窗口放大/全屏时整体放大，窗口缩小时控件同步缩小，不裁切 -->
   <Grid Margin="8,4,8,6">
     <Viewbox Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Center" VerticalAlignment="Center">
-      <Grid Width="1080" Height="520" RowDefinitions="Auto,Auto,*">
-        <StackPanel Grid.Row="0" Margin="8,0,0,8">
-          <TextBlock Text="测试序列" Classes="pageTitle" />
-          <TextBlock Text="拖入或点步骤库「+」添加节点，从节点右侧圆点拖到目标左侧圆点连线；判定节点有「通过（绿点）」和「不通过（红点）」两个输出；滚轮缩放，点「适应视图」或按 Shift+Home 查看全流程。"
-                       Classes="pageSubtitle" TextWrapping="Wrap" />
-        </StackPanel>
+      <Grid Width="{Binding EditorCanvasWidth}" Height="{Binding EditorCanvasHeight}" RowDefinitions="Auto,Auto,*">
+        <Grid Grid.Row="0" Margin="8,0,0,8" ColumnDefinitions="*,Auto">
+          <StackPanel Grid.Column="0">
+            <TextBlock Text="测试序列" Classes="pageTitle" />
+            <TextBlock Text="拖入或点步骤库「+」添加节点，从节点底部圆点拖到下一节点顶部圆点连线（竖向）；判定节点有「通过（绿点）/ 不通过（红点）」两个输出，等待条件节点有「满足（绿点）/ 超时（红点）」两个输出；滚轮缩放，点「适应视图」「全屏」或按 Shift+Home 查看全流程。"
+                         Classes="pageSubtitle" TextWrapping="Wrap" />
+          </StackPanel>
+          <Button Grid.Column="1" Content="{Binding FullscreenButtonText}" ToolTip.Tip="{Binding FullscreenButtonTip}"
+                  Click="OnToggleFullscreenClick" VerticalAlignment="Top" Margin="12,2,0,0"
+                  Padding="10,4" FontSize="11" />
+        </Grid>
 
         <!-- 轴 A / B 等宽切换条：显示各轴状态，点击切换下方编辑器；运行入口在编辑器工具条中 -->
         <Grid Grid.Row="1" Margin="0,0,0,8" ColumnDefinitions="*,12,*">
@@ -403,9 +409,8 @@
                             <Border Margin="0,0,0,8" Padding="8,6" CornerRadius="8"
                                     Background="{DynamicResource Brush.Inset}"
                                     BorderBrush="{DynamicResource Brush.InsetBorder}" BorderThickness="1"
-                                    IsVisible="{Binding SelectedNode.IsDecision}">
-                              <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource Brush.Sub}"
-                                         Text="判定节点为 1 进 2 出：左侧输入，右侧上方绿点为「通过」、下方红点为「不通过」。不通过分支未连线时，判定不通过会直接终止本轮并报错；已连线则继续执行该分支。" />
+                                    IsVisible="{Binding SelectedNode.IsBranchNode}">
+                              <TextBlock Text="{Binding SelectedNode.BranchHint}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource Brush.Sub}" />
                             </Border>
 
                             <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowTag}">
@@ -444,7 +449,8 @@
                             <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowTimeout}">
                               <TextBlock Text="超时 ms" Classes="fieldLabel" />
                               <TextBox Grid.Column="1" Classes="fieldBox"
-                                       Text="{Binding SelectedNode.TimeoutMs, Mode=TwoWay}" />
+                                       Text="{Binding SelectedNode.TimeoutMs, Mode=TwoWay}"
+                                       ToolTip.Tip="0 = 一直等待（直到条件满足或被取消，不会超时）；大于 0 = 等待超时毫秒数" />
                             </Grid>
 
                             <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowPoll}">

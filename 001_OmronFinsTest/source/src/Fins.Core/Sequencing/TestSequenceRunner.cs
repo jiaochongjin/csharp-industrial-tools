@@ -59,7 +59,10 @@ public interface ISequenceStepHandler
     Task ExecuteAsync(SequenceContext context, TestSequenceStep step, CancellationToken ct);
 }
 
-/// <summary>判定（分支）步骤处理器：返回 true 走「通过」输出端口，false 走「不通过」输出端口。</summary>
+/// <summary>
+/// 多种结果的分支步骤处理器：返回 true 走正向输出端口（判定「通过」/ 等待条件「满足」），
+/// 返回 false 走负向输出端口（判定「不通过」/ 等待条件「超时」）。
+/// </summary>
 public interface ISequenceDecisionHandler
 {
     Task<(bool Passed, string Message)> EvaluateAsync(SequenceContext context, TestSequenceStep step, CancellationToken ct);
@@ -97,8 +100,9 @@ public sealed class TestSequenceRunner
     public event Action<TestSequenceStep>? StepStarted;
 
     /// <summary>
-    /// 执行整条序列：沿 Connections 从唯一起点逐步执行；判定（assert）节点根据条件结果走
-    /// 「通过（pass）」或「不通过（fail）」输出；fail 端口未连接时判定不通过直接结束本轮并失败。
+    /// 执行整条序列：沿 Connections 从唯一起点逐步执行；有多个结果的节点（判定 assert、等待条件 waitUntil）
+    /// 根据结果走正向（pass：判定通过 / 等待满足）或负向（fail：判定不通过 / 等待超时）输出；
+    /// fail 端口未连接时负向结果直接结束本轮并失败。
     /// 旧版无连线脚本按 Steps 列表顺序执行；Repeat 决定跑几轮。
     /// </summary>
     public async Task<TestResult> RunAsync(TestSequence sequence, CancellationToken ct = default)
@@ -197,12 +201,13 @@ public sealed class TestSequenceRunner
                         {
                             if (!HasBranch(step, TestSequenceGraph.PortFail))
                             {
-                                // 与旧版行为一致：不通过分支未连接时，判定失败直接终止序列
+                                // 与旧版行为一致：负向分支未连接时，判定不通过 / 等待超时直接终止本轮
                                 throw new InvalidOperationException(message);
                             }
 
                             nextPort = TestSequenceGraph.PortFail;
-                            _context.Log("      ↳ 进入「不通过」分支");
+                            string failBranch = TestSequenceGraph.PortDisplayName(step, TestSequenceGraph.PortFail);
+                            _context.Log($"      ↳ 进入「{failBranch}」分支");
                         }
                     }
                     else
@@ -254,7 +259,7 @@ public sealed class TestSequenceRunner
         "write" => $"写入 {step.Tag} = {step.Value}",
         "pulse" => $"脉冲 {step.Tag}（保持 {step.HoldMs} ms）",
         "delay" => $"等待 {step.DelayMs} ms",
-        "waituntil" => $"等待 {step.Tag} {step.Condition} {step.Value}（超时 {step.TimeoutMs} ms）",
+        "waituntil" => $"等待 {step.Tag} {step.Condition} {step.Value}（{SequenceStepCatalog.WaitTimeoutText(step.TimeoutMs)}）",
         "assert" => $"判定 {step.Tag} {step.Condition} {step.Value} ±{step.Tolerance}",
         "log" => step.Note ?? "记录",
         _ => step.ToString()
@@ -357,11 +362,15 @@ internal sealed class DelayStepHandler : ISequenceStepHandler
         Task.Delay(Math.Max(1, step.DelayMs), ct);
 }
 
-internal sealed class WaitUntilStepHandler : ISequenceStepHandler
+internal sealed class WaitUntilStepHandler : ISequenceStepHandler, ISequenceDecisionHandler
 {
     public string Kind => "waitUntil";
 
-    public async Task ExecuteAsync(SequenceContext context, TestSequenceStep step, CancellationToken ct)
+    /// <summary>
+    /// 条件满足返回 true（走「满足」分支）；超时返回 false（走「超时」分支）。
+    /// TimeoutMs 小于等于 0 表示一直等待：不会超时，直到条件满足或被取消。
+    /// </summary>
+    public async Task<(bool Passed, string Message)> EvaluateAsync(SequenceContext context, TestSequenceStep step, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(step.Tag))
         {
@@ -369,12 +378,18 @@ internal sealed class WaitUntilStepHandler : ISequenceStepHandler
         }
 
         double expected = double.TryParse(step.Value, out var parsed) ? parsed : 0;
+        bool infinite = step.TimeoutMs <= 0;
         var stopwatch = Stopwatch.StartNew();
         string lastText = string.Empty;
 
-        while (stopwatch.ElapsedMilliseconds <= step.TimeoutMs)
+        while (true)
         {
             ct.ThrowIfCancellationRequested();
+            if (!infinite && stopwatch.ElapsedMilliseconds >= step.TimeoutMs)
+            {
+                break;
+            }
+
             var snapshot = await context.ReadAsync(step.Tag, ct).ConfigureAwait(false);
             if (snapshot.Ok)
             {
@@ -382,7 +397,7 @@ internal sealed class WaitUntilStepHandler : ISequenceStepHandler
                 double actual = SequenceContext.Scalar(snapshot, step.Index);
                 if (SequenceCondition.Evaluate(step.Condition, actual, expected, step.Tolerance))
                 {
-                    return;
+                    return (true, $"条件满足：{step.Tag} 当前 {actual:0.####}，满足 {step.Condition} {expected}（容差 {step.Tolerance}）");
                 }
             }
             else
@@ -390,11 +405,25 @@ internal sealed class WaitUntilStepHandler : ISequenceStepHandler
                 lastText = snapshot.Error ?? "读取失败";
             }
 
+            if (!infinite && stopwatch.ElapsedMilliseconds >= step.TimeoutMs)
+            {
+                break;
+            }
+
             await Task.Delay(Math.Max(20, step.PollMs), ct).ConfigureAwait(false);
         }
 
-        throw new TimeoutException(
-            $"等待 {step.Tag} 条件「{step.Condition} {step.Value}」超时（{step.TimeoutMs} ms），最后值：{lastText}");
+        string timeoutText = infinite ? "一直等待" : $"{step.TimeoutMs} ms";
+        return (false, $"等待 {step.Tag} 条件「{step.Condition} {step.Value}」超时（{timeoutText}），最后值：{lastText}");
+    }
+
+    public async Task ExecuteAsync(SequenceContext context, TestSequenceStep step, CancellationToken ct)
+    {
+        var (met, message) = await EvaluateAsync(context, step, ct).ConfigureAwait(false);
+        if (!met)
+        {
+            throw new TimeoutException(message);
+        }
     }
 }
 
