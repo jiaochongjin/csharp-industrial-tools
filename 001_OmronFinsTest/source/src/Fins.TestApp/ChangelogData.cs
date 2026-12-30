@@ -9,7 +9,16 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.5.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = true,
+            Version = "1.4.5.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "侧边栏搜索", Text = "修复侧边栏折叠后搜索图标消失的问题：折叠时在搜索框同一位置保留 36×36 搜索图标按钮（透明底、圆角 10、悬停浅色底、Search24 图标），点击后展开侧边栏并自动聚焦搜索框；补充 Ctrl+F 快捷键聚焦页面搜索（测试序列编辑器全屏时隐藏侧边栏不触发）；展开态搜索框占位文字统一为“搜索”。Windows（WPF）同步。" },
+                new ChangelogItem { Category = "测试序列布局", Text = "修复测试序列页与其它页面不一致、左侧及两侧出现大块空白的问题：普通模式下设计画布由固定 1080×520 改为按页面可用区域动态等比缩放并铺满宽高，窗口缩放及侧边栏展开/折叠时页面自动贴合内容区并重新适应视图，控件仍随窗口等比缩小；测试序列编辑器全屏模式保持 1600×900。Windows（WPF）与 Linux（Avalonia）双端同步。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.5.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "右键删除", Text = "测试序列画布支持右键节点/连线弹出删除菜单：右键节点卡片选择「删除节点」、右键连线选择「删除连线」，立即移除并更新节点编号、连线与画布提示；无需先选中节点，也不影响左键选择、拖动与连线。Windows（WPF）与 Linux（Avalonia）双端同步。" },

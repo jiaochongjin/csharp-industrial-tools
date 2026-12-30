@@ -25,10 +25,12 @@ public partial class SequencePage : UserControl
         AddHandler(PointerPressedEvent, OnPagePointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         Loaded += OnPageLoaded;
         Unloaded += OnPageUnloaded;
+        PageRoot.SizeChanged += OnPageRootSizeChanged;
     }
 
     private void OnPageLoaded(object? sender, RoutedEventArgs e)
     {
+        UpdateEditorViewport();
         FitEditor();
         if (_hostWindow is null && TopLevel.GetTopLevel(this) is MainWindow mainWindow)
         {
@@ -46,7 +48,38 @@ public partial class SequencePage : UserControl
         }
     }
 
-    private void OnSequenceFullscreenChanged(bool fullscreen) => FitEditor();
+    private void OnSequenceFullscreenChanged(bool fullscreen)
+    {
+        Dispatcher.UIThread.Post(() =>
+        {
+            UpdateEditorViewport();
+            FitEditor();
+        }, DispatcherPriority.Background);
+    }
+
+    /// <summary>内容区尺寸变化（窗口缩放、侧边栏展开/折叠）时刷新设计画布：等比缩放并铺满可用区域，避免居中留白。</summary>
+    private void OnPageRootSizeChanged(object? sender, SizeChangedEventArgs e)
+    {
+        if (UpdateEditorViewport())
+        {
+            FitEditor();
+        }
+    }
+
+    private bool UpdateEditorViewport()
+    {
+        if (DataContext is not MainViewModel vm
+            || PageRoot.Bounds.Width <= 1
+            || PageRoot.Bounds.Height <= 1)
+        {
+            return false;
+        }
+
+        double oldWidth = vm.EditorCanvasWidth;
+        double oldHeight = vm.EditorCanvasHeight;
+        vm.FitEditorCanvasToViewport(PageRoot.Bounds.Width, PageRoot.Bounds.Height);
+        return Math.Abs(vm.EditorCanvasWidth - oldWidth) > 0.5 || Math.Abs(vm.EditorCanvasHeight - oldHeight) > 0.5;
+    }
 
     private void OnToggleFullscreenClick(object? sender, RoutedEventArgs e)
     {

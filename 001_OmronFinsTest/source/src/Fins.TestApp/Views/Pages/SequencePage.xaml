@@ -205,8 +205,8 @@
         </Style>
     </Page.Resources>
 
-    <Grid Margin="8,4,8,6">
-        <Viewbox Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Center" VerticalAlignment="Center">
+    <Grid x:Name="PageRoot" Margin="8,4,8,6" SizeChanged="OnPageRootSizeChanged">
+        <Viewbox x:Name="EditorViewbox" Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Center" VerticalAlignment="Center">
         <Grid Width="{Binding EditorCanvasWidth}" Height="{Binding EditorCanvasHeight}">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />

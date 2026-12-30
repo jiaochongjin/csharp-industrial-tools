@@ -169,28 +169,45 @@
                            TransitionDuration="0"
                            Background="Transparent"
                            Foreground="{DynamicResource Brush.Text}">
-            <!-- ===== 侧边栏搜索：按页面名称 / 关键词过滤导航项，命中文字高亮，回车跳转、Esc 清空 ===== -->
+            <!-- ===== 侧边栏搜索：按页面名称 / 关键词过滤导航项，命中文字高亮，回车跳转、Esc 清空；折叠时保留搜索图标按钮 ===== -->
             <ui:NavigationView.PaneHeader>
-                <StackPanel Margin="0,4,0,8"
-                            Visibility="{Binding IsPaneOpen, ElementName=RootNavigation, Converter={StaticResource BoolToVisibility}}">
-                    <ui:TextBox x:Name="NavSearchBox"
-                                PlaceholderText="搜索页面"
-                                ClearButtonEnabled="True"
-                                MinHeight="34"
-                                VerticalContentAlignment="Center"
-                                Margin="0,0,0,0"
-                                ToolTip="输入页面名称或关键词筛选左侧导航；回车进入第一个匹配页，Esc 清空">
-                        <ui:TextBox.Icon>
-                            <ui:SymbolIcon Symbol="Search24" />
-                        </ui:TextBox.Icon>
-                    </ui:TextBox>
-                    <TextBlock x:Name="NavSearchEmptyHint"
-                               Text="没有匹配的页面"
-                               Foreground="{DynamicResource Brush.Sub}"
-                               FontSize="12"
-                               Margin="4,6,0,0"
-                               Visibility="Collapsed" />
-                </StackPanel>
+                <Grid Margin="0,4,0,8">
+                    <StackPanel Visibility="{Binding IsPaneOpen, ElementName=RootNavigation, Converter={StaticResource BoolToVisibility}}">
+                        <ui:TextBox x:Name="NavSearchBox"
+                                    PlaceholderText="搜索"
+                                    ClearButtonEnabled="True"
+                                    MinHeight="34"
+                                    VerticalContentAlignment="Center"
+                                    Margin="0,0,0,0"
+                                    ToolTip="页面搜索（Ctrl+F）：输入页面名称或关键词筛选左侧导航；回车进入第一个匹配页，Esc 清空">
+                            <ui:TextBox.Icon>
+                                <ui:SymbolIcon Symbol="Search24" />
+                            </ui:TextBox.Icon>
+                        </ui:TextBox>
+                        <TextBlock x:Name="NavSearchEmptyHint"
+                                   Text="没有匹配的页面"
+                                   Foreground="{DynamicResource Brush.Sub}"
+                                   FontSize="12"
+                                   Margin="4,6,0,0"
+                                   Visibility="Collapsed" />
+                    </StackPanel>
+                    <Button x:Name="NavSearchCompactButton"
+                            Click="OnNavSearchCompactClick"
+                            ToolTip="搜索（Ctrl+F）"
+                            AutomationProperties.Name="搜索">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SidebarIconButtonStyle}">
+                                <Setter Property="Visibility" Value="Visible" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsPaneOpen, ElementName=RootNavigation}" Value="True">
+                                        <Setter Property="Visibility" Value="Collapsed" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <ui:SymbolIcon Symbol="Search24" FontSize="16" />
+                    </Button>
+                </Grid>
             </ui:NavigationView.PaneHeader>
             <ui:NavigationView.MenuItems>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:AxisPage}" NavigationCacheMode="Enabled"

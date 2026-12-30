@@ -47,6 +47,8 @@ public sealed class MainViewModel : ObservableObject
 
     private string _lastPollError = string.Empty;
     private bool _isSequenceFullscreen;
+    private double _editorCanvasWidth = 1080;
+    private double _editorCanvasHeight = 520;
 
     /// <summary>是否处于「测试序列」全屏工作区（由主窗口切换，供页面按钮文字绑定）。</summary>
     public bool IsSequenceFullscreen
@@ -56,6 +58,9 @@ public sealed class MainViewModel : ObservableObject
         {
             if (SetProperty(ref _isSequenceFullscreen, value))
             {
+                // 全屏模式使用固定 1600×900 设计画布；普通模式由页面按可用区域计算，铺满内容区避免两侧留白。
+                _editorCanvasWidth = value ? 1600 : 1080;
+                _editorCanvasHeight = value ? 900 : 520;
                 OnPropertyChanged(nameof(FullscreenButtonText));
                 OnPropertyChanged(nameof(FullscreenButtonTip));
                 OnPropertyChanged(nameof(EditorCanvasWidth));
@@ -70,10 +75,39 @@ public sealed class MainViewModel : ObservableObject
         ? "退出测试序列编辑器全屏（Esc / F11）"
         : "测试序列编辑器全屏（不改变软件窗口大小；Esc / F11 退出）";
 
-    /// <summary>测试序列编辑器的设计画布尺寸：普通模式 1080×520；编辑器全屏模式放大为 1600×900 以充分利用软件内容区。</summary>
-    public double EditorCanvasWidth => IsSequenceFullscreen ? 1600 : 1080;
+    /// <summary>测试序列编辑器的设计画布尺寸：全屏固定 1600×900；普通模式按可用视口等比缩放并铺满，避免侧边栏折叠/窗口变宽时两侧出现空白。</summary>
+    public double EditorCanvasWidth => _editorCanvasWidth;
 
-    public double EditorCanvasHeight => IsSequenceFullscreen ? 900 : 520;
+    public double EditorCanvasHeight => _editorCanvasHeight;
+
+    /// <summary>普通模式下根据测试序列页的可用视口，等比缩放并让设计画布铺满宽高（内容区变宽时扩展画布宽度而不是居中留白）。</summary>
+    public void FitEditorCanvasToViewport(double viewportWidth, double viewportHeight)
+    {
+        if (IsSequenceFullscreen || viewportWidth <= 1 || viewportHeight <= 1)
+        {
+            return;
+        }
+
+        const double baseWidth = 1080;
+        const double baseHeight = 520;
+        double scale = Math.Min(viewportWidth / baseWidth, viewportHeight / baseHeight);
+        if (scale <= 0.01)
+        {
+            return;
+        }
+
+        double width = Math.Min(viewportWidth / scale, 4800);
+        double height = Math.Min(viewportHeight / scale, 3000);
+        if (Math.Abs(width - _editorCanvasWidth) < 0.5 && Math.Abs(height - _editorCanvasHeight) < 0.5)
+        {
+            return;
+        }
+
+        _editorCanvasWidth = width;
+        _editorCanvasHeight = height;
+        OnPropertyChanged(nameof(EditorCanvasWidth));
+        OnPropertyChanged(nameof(EditorCanvasHeight));
+    }
 
     // 实时曲线状态：与 002 性能监控一致，手动“开始监控 / 停止监控”，停止后保留曲线与监控时间；
     // 测试序列停止后继续监控 10 秒再自动停止，便于保留停止前后的曲线排查问题

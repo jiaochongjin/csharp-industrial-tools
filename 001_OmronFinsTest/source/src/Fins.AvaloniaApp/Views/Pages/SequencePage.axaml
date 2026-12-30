@@ -177,7 +177,7 @@
   </UserControl.Styles>
 
   <!-- 固定设计画布 + Viewbox：窗口放大/全屏时整体放大，窗口缩小时控件同步缩小，不裁切 -->
-  <Grid Margin="8,4,8,6">
+  <Grid x:Name="PageRoot" Margin="8,4,8,6">
     <Viewbox Stretch="Uniform" StretchDirection="Both" HorizontalAlignment="Center" VerticalAlignment="Center">
       <Grid Width="{Binding EditorCanvasWidth}" Height="{Binding EditorCanvasHeight}" RowDefinitions="Auto,Auto,*">
         <Grid Grid.Row="0" Margin="8,0,0,8" ColumnDefinitions="*,Auto">

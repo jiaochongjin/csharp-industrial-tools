@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Input;
 using System.Windows.Shapes;
+using System.Windows.Threading;
 using Fins.TestApp.Services;
 using Fins.TestApp.ViewModels;
 using Fins.TestApp.Views.Pages;
@@ -125,6 +126,13 @@ public partial class MainWindow : FluentWindow
                 return;
             }
 
+            if (e.Key == Key.F && (Keyboard.Modifiers & ModifierKeys.Control) != 0 && !_sequenceFullscreen)
+            {
+                ExpandPaneAndFocusSearch();
+                e.Handled = true;
+                return;
+            }
+
             if (e.Key == Key.F11)
             {
                 if (_sequenceFullscreen)
@@ -139,6 +147,26 @@ public partial class MainWindow : FluentWindow
                 e.Handled = true;
             }
         };
+    }
+
+    private void OnNavSearchCompactClick(object sender, RoutedEventArgs e)
+    {
+        ExpandPaneAndFocusSearch();
+    }
+
+    /// <summary>展开侧边栏并聚焦搜索框；侧边栏处于折叠状态时先展开，等布局更新后再聚焦。</summary>
+    private void ExpandPaneAndFocusSearch()
+    {
+        if (!RootNavigation.IsPaneOpen)
+        {
+            RootNavigation.IsPaneOpen = true;
+        }
+
+        Dispatcher.BeginInvoke(() =>
+        {
+            NavSearchBox.Focus();
+            NavSearchBox.SelectAll();
+        }, DispatcherPriority.Input);
     }
 
     private void OnUpdateManagerPropertyChanged(object? sender, PropertyChangedEventArgs e)
