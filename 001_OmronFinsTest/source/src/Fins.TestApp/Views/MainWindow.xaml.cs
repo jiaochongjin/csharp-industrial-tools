@@ -1,5 +1,6 @@
 using Tools.Wpf.Common.Behaviors;
 using System.Windows;
+using System.Windows.Input;
 using Fins.TestApp.Services;
 using Fins.TestApp.ViewModels;
 using Fins.TestApp.Views.Pages;
@@ -32,5 +33,13 @@ public partial class MainWindow : FluentWindow
             }
         };
         Closed += (_, _) => _themeService.DetachWindow();
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key == Key.F11)
+            {
+                WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+                e.Handled = true;
+            }
+        };
     }
 }

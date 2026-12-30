@@ -1,6 +1,6 @@
 # 欧姆龙 FINS 变量测试台（C# / WPF + Avalonia / MVVM）
 
-用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。当前版本 **v1.4.2.1**：Windows 版使用 WPF 界面（`Fins.TestApp`），Linux 版使用 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两版本共用 `Fins.Core` 核心库与同一份更新记录。v1.4.2.1 双端同步支持变量监视页顶部“选中变量写入 / 脉冲（含新增变量）”整张卡片展开 / 收起（默认折叠，只保留标题栏以扩大下方变量表）；v1.4.2.0 双端同步新增 **变量监视界面手动增删变量**（保存到 `config/tags.json`，删除时同步清理曲线引用）与 **实时曲线监控变量配置**（`config/curve.json`，界面可按子图添加/删除变量，默认保持 A/B 轴 2×2 四图）；v1.4.1.0 仅 Linux 版新增 CPU 核心绑定（默认 `2,3`，保存到 `config/connection.json` 的 `CpuCores`）；v1.4.0.0 已对齐 Apple 强化界面基线与连接状态统一配色，默认连接 IP 为 `192.168.1.200`。
+用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。当前版本 **v1.4.3.0**：Windows 版使用 WPF 界面（`Fins.TestApp`），Linux 版使用 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两版本共用 `Fins.Core` 核心库与同一份更新记录。v1.4.3.0 将测试序列页重做为**可拖拽节点 + 连线的流程图编辑器**（Nodify 7.3.0 / Nodify.Avalonia 2.0.0，MIT）：4 列 × 5 行行优先网格（从左到右执行、换行正交回折），自定义圆角节点卡片与细线正交连线（失败分支红色），判定节点升级为 1 进 2 出（通过 / 不通过）；可从步骤库拖入或点击“+”添加六种节点，端口连线，拖动节点、在右侧编辑属性、删除节点/入出线，旧线性 JSON 自动升级为流程图格式；测试序列页采用固定设计画布的等比缩放布局，窗口缩放时整页控件同步缩放不裁切，按 F11 切换最大化/还原。v1.4.2.1 双端同步支持变量监视页顶部“选中变量写入 / 脉冲（含新增变量）”整张卡片展开 / 收起（默认折叠，只保留标题栏以扩大下方变量表）；v1.4.2.0 双端同步新增 **变量监视界面手动增删变量**（保存到 `config/tags.json`，删除时同步清理曲线引用）与 **实时曲线监控变量配置**（`config/curve.json`，界面可按子图添加/删除变量，默认保持 A/B 轴 2×2 四图）；v1.4.1.0 仅 Linux 版新增 CPU 核心绑定（默认 `2,3`，保存到 `config/connection.json` 的 `CpuCores`）；v1.4.0.0 已对齐 Apple 强化界面基线与连接状态统一配色，默认连接 IP 为 `192.168.1.200`。
 
 ![轴控制页](docs/wpfui-axis.png)
 
@@ -69,7 +69,7 @@ dotnet publish src/Fins.AvaloniaApp/Fins.AvaloniaApp.csproj -c Release -r linux-
 cd dist/linux-x64 && chmod +x OmronFinsTest && ./OmronFinsTest
 ```
 
-三份默认测试序列脚本已作为内嵌资源编译进程序：发布目录缺少 `config/` 或脚本被删除时，启动会自动生成缺失的默认脚本（已有脚本不覆盖），日志记录生成路径。界面技术栈：Avalonia 12.1.2 + ScottPlot.Avalonia 5.1.59 + Avalonia.Controls.DataGrid + Microsoft.Extensions.DependencyInjection + Serilog；主题配色、日志落盘、曲线与序列逻辑与 WPF 版一致。
+三份默认测试序列脚本已作为内嵌资源编译进程序：发布目录缺少 `config/` 或脚本被删除时，启动会自动生成缺失的默认脚本（已有脚本不覆盖），日志记录生成路径。界面技术栈：Avalonia 12.1.2 + ScottPlot.Avalonia 5.1.59 + Nodify.Avalonia 2.0.0（MIT，测试序列流程图）+ Avalonia.Controls.DataGrid + Microsoft.Extensions.DependencyInjection + Serilog；主题配色、日志落盘、曲线与序列逻辑与 WPF 版一致。
 
 **CPU 核心绑定（仅 Linux 版界面）**：主界面“连接设置”卡片右下角有“CPU 核心”输入框和“应用”按钮。默认 `2,3`（启动时自动绑定到 2、3 号核心），支持单核（如 `2`）或多核（如 `2,3`），多个核心用逗号分隔，留空表示不限制（恢复进程启动时继承的全部可用核心）。修改后点“应用”立即通过 `sched_setaffinity` 设置整个进程（含界面线程、轮询、曲线采集等全部线程）的 CPU 亲和性，并保存到 `config/connection.json` 的 `CpuCores` 数组；旧配置缺少该字段时同样默认绑定 `2,3`。核心不存在、格式错误、权限受限或容器 cpuset 限制导致绑定失败时，保持原有亲和性不变，并在界面状态与运行日志中记录原因；Windows 版不显示该设置。也可在启动前用 `taskset -c 2 ./OmronFinsTest` 临时指定。
 
@@ -172,7 +172,7 @@ cd dist/linux-x64 && chmod +x OmronFinsTest && ./OmronFinsTest
 
 ## 6. 测试序列脚本（test-sequence-A.json / test-sequence-B.json）
 
-序列由步骤数组描述，内置 6 种步骤：
+序列以流程图保存（`flowGraph: true`，节点带 `id`、`x/y` 坐标，`connections` 保存 `from / fromPort / to` 连线，`fromPort` 取 `out`、`pass`、`fail`；旧版线性 JSON 无坐标/无连线，加载时由 `TestSequenceGraph.Normalize` 自动补链式连线并按 4 列 × 5 行行优先网格重新排布）。流程图是有向无环图：普通步骤 1 进 1 出（`out`），判定（assert）节点 1 进 2 出（`pass` 通过 / `fail` 不通过）；每个输出端口最多一条线、每个节点最多一个前驱、必须只有一个起点且所有节点可达，允许判定分支各自结束。执行器从唯一起点沿连线动态执行：判定通过走 `pass`；不通过且 `fail` 有连线则走 `fail` 分支继续执行；`fail` 未连线则不通过直接终止本轮并失败。非法流程在运行前校验并给出中文原因。内置 6 种步骤：
 
 | Kind | 作用 | 主要字段 |
 | --- | --- | --- |
@@ -180,7 +180,7 @@ cd dist/linux-x64 && chmod +x OmronFinsTest && ./OmronFinsTest
 | pulse | 写 TRUE→保持→写 FALSE（按钮脉冲） | Tag, HoldMs |
 | delay | 等待 | DelayMs |
 | waitUntil | 轮询直到条件成立或超时 | Tag, Condition, Value, Tolerance, TimeoutMs, PollMs |
-| assert | 判定，失败即终止 | Tag, Condition, Value, Tolerance |
+| assert | 判定，1 进 2 出（通过 / 不通过）；不通过且不通过分支未连线时终止本轮 | Tag, Condition, Value, Tolerance |
 | log | 打印一行 | Note |
 
 条件（Condition）：`truthy / falsy / reached / == / != / >= / <= / > / <`，`reached` 等价于带容差的 `==`（数值）。
@@ -200,7 +200,7 @@ cd dist/linux-x64 && chmod +x OmronFinsTest && ./OmronFinsTest
 
 界面「测试序列」页为轴 A / 轴 B 各提供独立的「运行序列」「取消」按钮与「轮数」输入框，两个独立的 `TestSequenceRunner` 同时运行、互不锁定；底层 `FinsClient` 内部使用信号量把 FINS 读写串行化，因此两轴并行安全，日志按 `[轴 A]` / `[轴 B]` 前缀区分。任一轴启动会恢复曲线监控，两轴全部停止后才开始曲线自动停止倒计时并刷新一次变量；连接断开（自动重连或手动断开）会同时取消两轴序列，重连后不自动重启，需手动再次点击运行。
 
-界面上的「轮数」输入框会覆盖本轴脚本里的 `repeat`：填 0 就是一直往返，填 1 只跑一遍，填 20 就跑 20 轮后自动结束，状态栏实时显示第几轮。脚本内容在程序启动时读取展示，直接编辑 JSON 文件后重启软件生效。
+界面上的「轮数」输入框会覆盖本轴脚本里的 `repeat`：填 0 就是一直往返，填 1 只跑一遍，填 20 就跑 20 轮后自动结束，状态栏实时显示第几轮。流程图在测试序列页编辑：画布为 4 列 × 5 行行优先网格，节点为自定义圆角卡片（类型徽标 / 标题 / 编号 / 单行摘要），连线为细线正交回折（失败分支红色），加载 / 切换轴 / 添加节点后自动适配画布；左侧步骤库可将节点拖入画布或点击“+”追加到下一个空位；普通节点右侧蓝色「出」端口拖到目标节点左侧「入」端口即可连线，判定节点右侧有上方绿点「通过」与下方红点「不通过」两个输出端口（悬停有提示）；单击节点后在右侧属性面板编辑字段（即时刷新节点摘要），判定节点会显示「1 进 2 出」说明；选中节点后点「删除选中节点」或按 Delete 删除节点，「删除入线 / 删除出线」删除连线，流程非法时点「校验流程」查看原因；点「保存」写回本轴 JSON 文件（`config/test-sequence-A.json` / `B.json`）。画布支持滚轮缩放，`Shift+Home` 或右下角「适应视图」适配全流程；页面支持 F11 最大化/还原，窗口缩放时整体等比缩放。
 
 步骤写成数组，`value` 一律用字符串、数组变量用 `index` 指定元素：
 

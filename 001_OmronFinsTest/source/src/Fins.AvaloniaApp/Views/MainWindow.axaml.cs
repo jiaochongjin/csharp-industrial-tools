@@ -64,6 +64,14 @@ public partial class MainWindow : Window
         }
 
         DataContextChanged += (_, _) => OnViewModelChanged();
+        KeyDown += (_, e) =>
+        {
+            if (e.Key == Key.F11)
+            {
+                WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+                e.Handled = true;
+            }
+        };
         ThemeManager.ThemeChanged += OnThemeChanged;
         Closed += (_, _) =>
         {

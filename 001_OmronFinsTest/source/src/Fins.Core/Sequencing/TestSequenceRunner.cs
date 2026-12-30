@@ -59,6 +59,12 @@ public interface ISequenceStepHandler
     Task ExecuteAsync(SequenceContext context, TestSequenceStep step, CancellationToken ct);
 }
 
+/// <summary>判定（分支）步骤处理器：返回 true 走「通过」输出端口，false 走「不通过」输出端口。</summary>
+public interface ISequenceDecisionHandler
+{
+    Task<(bool Passed, string Message)> EvaluateAsync(SequenceContext context, TestSequenceStep step, CancellationToken ct);
+}
+
 /// <summary>测试序列执行器。默认内置 write/pulse/delay/waitUntil/assert/log 六种步骤。</summary>
 public sealed class TestSequenceRunner
 {
@@ -87,15 +93,66 @@ public sealed class TestSequenceRunner
     /// <summary>每轮开始时触发，参数为轮次（从 1 开始）。</summary>
     public event Action<int>? RoundStarted;
 
-    /// <summary>执行整条序列；任一步骤失败即返回失败结果，调用方决定是否中断测试。Repeat 决定跑几轮。</summary>
+    /// <summary>每一步开始执行前触发，参数为当前步骤对象（供流程图高亮当前节点）。</summary>
+    public event Action<TestSequenceStep>? StepStarted;
+
+    /// <summary>
+    /// 执行整条序列：沿 Connections 从唯一起点逐步执行；判定（assert）节点根据条件结果走
+    /// 「通过（pass）」或「不通过（fail）」输出；fail 端口未连接时判定不通过直接结束本轮并失败。
+    /// 旧版无连线脚本按 Steps 列表顺序执行；Repeat 决定跑几轮。
+    /// </summary>
     public async Task<TestResult> RunAsync(TestSequence sequence, CancellationToken ct = default)
     {
+        if (!TestSequenceGraph.TryValidate(sequence, out string graphError))
+        {
+            throw new InvalidOperationException(graphError);
+        }
+
+        var byId = sequence.Steps.ToDictionary(s => s.Id, StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, string>? nextMap = null;
+        List<TestSequenceStep>? linearSteps = null;
+        string startId;
+
+        if (sequence.Connections is null || sequence.Connections.Count == 0)
+        {
+            linearSteps = sequence.Steps;
+            startId = sequence.Steps[0].Id;
+        }
+        else
+        {
+            nextMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var connection in sequence.Connections)
+            {
+                var fromStep = byId[connection.From];
+                string port = TestSequenceGraph.NormalizePort(connection.FromPort, fromStep);
+                nextMap[connection.From + "|" + port] = connection.To;
+                targets.Add(connection.To);
+            }
+
+            startId = sequence.Steps.First(s => !targets.Contains(s.Id)).Id;
+        }
+
+        string? NextAfter(TestSequenceStep step, string port)
+        {
+            if (nextMap is not null)
+            {
+                return nextMap.TryGetValue(step.Id + "|" + port, out string? next) ? next : null;
+            }
+
+            int index = linearSteps!.IndexOf(step);
+            return index >= 0 && index + 1 < linearSteps.Count ? linearSteps[index + 1].Id : null;
+        }
+
+        bool HasBranch(TestSequenceStep step, string port) =>
+            nextMap is not null && nextMap.ContainsKey(step.Id + "|" + port);
+
         var stopwatch = Stopwatch.StartNew();
         var result = new TestResult { SequenceName = sequence.Name };
         int planned = sequence.Repeat;                       // <=0 表示无限循环
         string loopText = planned <= 0 ? "无限循环，取消即停" : planned == 1 ? "单次" : $"{planned} 轮";
 
-        _context.Log($"▶ 开始序列「{sequence.Name}」，共 {sequence.Steps.Count} 步 × {loopText}。");
+        _context.Log($"▶ 开始序列「{sequence.Name}」，共 {sequence.Steps.Count} 个节点 × {loopText}。");
 
         int round = 0;
         while (true)
@@ -110,20 +167,48 @@ public sealed class TestSequenceRunner
                 _context.Log($"── 第 {round} 轮 ──");
             }
 
-            for (int i = 0; i < sequence.Steps.Count; i++)
+            string? currentId = startId;
+            int stepNumber = 0;
+            while (currentId is not null)
             {
                 ct.ThrowIfCancellationRequested();
-                var step = sequence.Steps[i];
+                var step = byId[currentId];
+                stepNumber++;
                 var handler = _handlers.FirstOrDefault(h => string.Equals(h.Kind, step.Kind, StringComparison.OrdinalIgnoreCase));
                 if (handler is null)
                 {
                     throw new InvalidOperationException($"不支持的步骤类型：{step.Kind}（可用：{string.Join('/', SupportedKinds)}）");
                 }
 
-                _context.Log($"  [{i + 1}/{sequence.Steps.Count}] {Describe(step)}");
+                StepStarted?.Invoke(step);
+                _context.Log($"  [第 {stepNumber} 步] {Describe(step)}");
+                string nextPort = TestSequenceGraph.PortOut;
                 try
                 {
-                    await handler.ExecuteAsync(_context, step, ct).ConfigureAwait(false);
+                    if (handler is ISequenceDecisionHandler decision)
+                    {
+                        var (passed, message) = await decision.EvaluateAsync(_context, step, ct).ConfigureAwait(false);
+                        _context.Log($"      ↳ {message}");
+                        if (passed)
+                        {
+                            nextPort = TestSequenceGraph.PortPass;
+                        }
+                        else
+                        {
+                            if (!HasBranch(step, TestSequenceGraph.PortFail))
+                            {
+                                // 与旧版行为一致：不通过分支未连接时，判定失败直接终止序列
+                                throw new InvalidOperationException(message);
+                            }
+
+                            nextPort = TestSequenceGraph.PortFail;
+                            _context.Log("      ↳ 进入「不通过」分支");
+                        }
+                    }
+                    else
+                    {
+                        await handler.ExecuteAsync(_context, step, ct).ConfigureAwait(false);
+                    }
                 }
                 catch (OperationCanceledException)
                 {
@@ -132,14 +217,16 @@ public sealed class TestSequenceRunner
                 }
                 catch (Exception ex)
                 {
-                    result.FailedStep = i + 1;
+                    result.FailedStep = stepNumber;
                     result.Rounds = round;
                     result.Error = ex.Message;
-                    _context.Log($"✗ 第 {round} 轮第 {i + 1} 步失败：{ex.Message}");
+                    _context.Log($"✗ 第 {round} 轮第 {stepNumber} 步失败：{ex.Message}");
                     stopwatch.Stop();
                     result.Elapsed = stopwatch.Elapsed;
                     return result;
                 }
+
+                currentId = NextAfter(step, nextPort);
             }
 
             result.Rounds = round;
@@ -311,11 +398,11 @@ internal sealed class WaitUntilStepHandler : ISequenceStepHandler
     }
 }
 
-internal sealed class AssertStepHandler : ISequenceStepHandler
+internal sealed class AssertStepHandler : ISequenceStepHandler, ISequenceDecisionHandler
 {
     public string Kind => "assert";
 
-    public async Task ExecuteAsync(SequenceContext context, TestSequenceStep step, CancellationToken ct)
+    public async Task<(bool Passed, string Message)> EvaluateAsync(SequenceContext context, TestSequenceStep step, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(step.Tag))
         {
@@ -330,13 +417,20 @@ internal sealed class AssertStepHandler : ISequenceStepHandler
         }
 
         double actual = SequenceContext.Scalar(snapshot, step.Index);
-        if (!SequenceCondition.Evaluate(step.Condition, actual, expected, step.Tolerance))
-        {
-            throw new InvalidOperationException(
-                $"判定失败：{step.Tag} 当前 {actual:0.####}，期望 {step.Condition} {expected}（容差 {step.Tolerance}）。");
-        }
+        bool passed = SequenceCondition.Evaluate(step.Condition, actual, expected, step.Tolerance);
+        string message = passed
+            ? $"判定通过：{step.Tag} 当前 {actual:0.####}，满足 {step.Condition} {expected}（容差 {step.Tolerance}）"
+            : $"判定不通过：{step.Tag} 当前 {actual:0.####}，期望 {step.Condition} {expected}（容差 {step.Tolerance}）";
+        return (passed, message);
+    }
 
-        await Task.CompletedTask.ConfigureAwait(false);
+    public async Task ExecuteAsync(SequenceContext context, TestSequenceStep step, CancellationToken ct)
+    {
+        var (passed, message) = await EvaluateAsync(context, step, ct).ConfigureAwait(false);
+        if (!passed)
+        {
+            throw new InvalidOperationException(message);
+        }
     }
 }
 

@@ -9,7 +9,18 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.2.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.4.3.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "测试序列", Text = "测试序列页重做为 Nodify 流程图编辑器（采用开源 Nodify 7.3.0 / Nodify.Avalonia 2.0.0，MIT）：画布改为 4 列 × 5 行行优先网格（从左到右执行、换行正交回折），节点改为自定义圆角卡片（类型徽标 + 标题 + 编号 + 单行摘要），连线改为细线正交回折、失败分支为红色；判定（assert）节点升级为 1 进 2 出（右侧上方绿点为「通过」、下方红点为「不通过」）：不通过且不通过分支未连接时终止本轮并报错，已连接则继续执行不通过分支；左侧步骤库提供写变量、按钮脉冲、延时、等待条件、判定、日志六种节点，可拖入画布或点「+」一键追加，加载/切轴/添加后自动适配画布，右上角提示「滚轮缩放 · Shift+Home 适配」并新增「适应视图」按钮；旧版线性 JSON 自动升级为 4 列流程图格式，保存时写回 config/test-sequence-A/B.json。" },
+                new ChangelogItem { Category = "全屏与缩放", Text = "测试序列页采用固定设计画布的等比缩放布局，窗口缩小或放大时标题、轴条、工具栏、步骤库、画布与节点属性同步缩放且不被裁切；按 F11 可在最大化与还原窗口之间切换（Windows WPF 与 Linux Avalonia 双端同步）。" },
+                new ChangelogItem { Category = "运行行为", Text = "轴 A / 轴 B 仍为独立流程图、可同时并行运行；连接断开时自动取消运行中的序列且重连后不自动恢复，需手动再次点击运行；离线时运行按钮禁用并给出提示；执行器按连线从唯一起点沿「通过 / 不通过」分支动态执行，校验每个输出端口最多一条线、每个节点最多一个前驱、所有节点可达且无环，允许分支各自结束，非法流程在执行前给出中文原因。" },
+                new ChangelogItem { Category = "兼容", Text = "修正测试序列紧凑布局下节点重叠、连线伸出画布右侧的问题；新增依赖 Nodify（WPF，MIT）与 Nodify.Avalonia（MIT），已保留第三方许可声明。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.2.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面优化", Text = "变量监视页顶部“选中变量写入 / 脉冲（含新增变量）”整张卡片新增展开 / 收起按钮，默认折叠只保留标题栏，下方变量表获得更多显示空间；点击“展开 ▾”显示写入 / 脉冲与新增变量表单，点击“收起 ▴”恢复折叠。" },

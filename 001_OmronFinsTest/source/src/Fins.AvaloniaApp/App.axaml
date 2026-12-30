@@ -6,6 +6,7 @@
   <Application.Styles>
     <FluentTheme />
     <StyleInclude Source="avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml" />
+    <StyleInclude Source="avares://Nodify.Avalonia/Themes/Controls.xaml" />
 
     <Style Selector="Window">
       <Setter Property="Background" Value="{DynamicResource Brush.WindowBg}" />

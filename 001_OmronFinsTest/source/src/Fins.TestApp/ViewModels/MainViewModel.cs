@@ -167,8 +167,9 @@ public sealed class MainViewModel : ObservableObject
             _dispatcher.BeginInvoke(new Action(() => AppLogAuto($"[轴 A] {message}"))));
         var runnerB = new TestSequenceRunner(channel, message =>
             _dispatcher.BeginInvoke(new Action(() => AppLogAuto($"[轴 B] {message}"))));
-        SequenceA = new AxisSequenceViewModel("A", configDirectory, runnerA, () => IsConnected, AppLog, _dispatcher, OnSequenceStarted, OnSequenceStopped);
-        SequenceB = new AxisSequenceViewModel("B", configDirectory, runnerB, () => IsConnected, AppLog, _dispatcher, OnSequenceStarted, OnSequenceStopped);
+        SequenceA = new AxisSequenceViewModel("A", configDirectory, runnerA, () => IsConnected, AppLog, _dispatcher, OnSequenceStarted, OnSequenceStopped, SelectSequence);
+        SequenceB = new AxisSequenceViewModel("B", configDirectory, runnerB, () => IsConnected, AppLog, _dispatcher, OnSequenceStarted, OnSequenceStopped, SelectSequence);
+        SelectSequence(SequenceA);
 
         ConnectCommand = new AsyncRelayCommand(ConnectAsync, () => !IsConnected, ex => AppLog("连接异常：" + ex.Message, AppLogLevel.Error));
         DisconnectCommand = new AsyncRelayCommand(DisconnectAsync, () => IsConnected || _wantConnected, ex => AppLog("断开异常：" + ex.Message, AppLogLevel.Error));
@@ -707,6 +708,24 @@ public sealed class MainViewModel : ObservableObject
 
     /// <summary>轴 B 测试序列（独立脚本、独立运行/取消，可与轴 A 并行）。</summary>
     public AxisSequenceViewModel SequenceB { get; }
+
+    private AxisSequenceViewModel? _selectedSequence;
+
+    /// <summary>当前下方流程图编辑器正在编辑/显示的轴序列。</summary>
+    public AxisSequenceViewModel? SelectedSequence
+    {
+        get => _selectedSequence;
+        private set
+        {
+            if (SetProperty(ref _selectedSequence, value))
+            {
+                SequenceA.IsSelected = ReferenceEquals(value, SequenceA);
+                SequenceB.IsSelected = ReferenceEquals(value, SequenceB);
+            }
+        }
+    }
+
+    private void SelectSequence(AxisSequenceViewModel sequence) => SelectedSequence = sequence;
 
     public double LastCycleMs
     {

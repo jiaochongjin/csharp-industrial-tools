@@ -1,0 +1,428 @@
+using Avalonia;
+using Fins.Core.Sequencing;
+using Fins.AvaloniaApp.Infrastructure;
+
+namespace Fins.AvaloniaApp.ViewModels;
+
+/// <summary>流程图中的一个步骤节点（包装 TestSequenceStep，供 Nodify.Avalonia 绑定与属性编辑）。</summary>
+public sealed class SequenceNodeViewModel : ObservableObject
+{
+    private Point _location;
+    private Size _size;
+    private bool _isActive;
+    private bool _isSelected;
+    private bool _hasIncoming;
+    private bool _hasOutgoing;
+
+    public SequenceNodeViewModel(TestSequenceStep step)
+    {
+        Step = step;
+        step.Kind = SequenceStepCatalog.NormalizeKind(step.Kind);
+        _location = new Point(step.X, step.Y);
+        Input = new SequenceConnectorViewModel(this, isInput: true, "in", "入");
+        if (IsDecision)
+        {
+            PassOutput = new SequenceConnectorViewModel(this, isInput: false, TestSequenceGraph.PortPass, "通过");
+            FailOutput = new SequenceConnectorViewModel(this, isInput: false, TestSequenceGraph.PortFail, "不通过");
+            Output = PassOutput;
+            OutputList = new[] { PassOutput, FailOutput };
+        }
+        else
+        {
+            Output = new SequenceConnectorViewModel(this, isInput: false, TestSequenceGraph.PortOut, "出");
+            OutputList = new[] { Output };
+        }
+
+        InputList = new[] { Input };
+    }
+
+    public TestSequenceStep Step { get; }
+
+    public string Id => Step.Id;
+
+    public string Kind => Step.Kind;
+
+    public bool IsDecision => string.Equals(Step.Kind, "assert", StringComparison.OrdinalIgnoreCase);
+
+    public string KindTitle => SequenceStepCatalog.KindTitle(Step.Kind);
+
+    public string Badge => SequenceStepCatalog.Badge(Step.Kind);
+
+    public string Summary => SequenceStepCatalog.Summary(Step);
+
+    public SequenceConnectorViewModel Input { get; }
+
+    /// <summary>主输出端口（普通节点为「出」，判定节点为「通过」）。</summary>
+    public SequenceConnectorViewModel Output { get; }
+
+    /// <summary>判定节点的「通过」输出。</summary>
+    public SequenceConnectorViewModel? PassOutput { get; }
+
+    /// <summary>判定节点的「不通过」输出。</summary>
+    public SequenceConnectorViewModel? FailOutput { get; }
+
+    /// <summary>按端口键取输出连接器：out / pass / fail。</summary>
+    public SequenceConnectorViewModel? GetOutput(string? portKey)
+    {
+        string key = (portKey ?? string.Empty).Trim().ToLowerInvariant();
+        if (IsDecision)
+        {
+            if (key == TestSequenceGraph.PortFail)
+            {
+                return FailOutput;
+            }
+
+            if (key == TestSequenceGraph.PortPass || string.IsNullOrEmpty(key) || key == TestSequenceGraph.PortOut)
+            {
+                return PassOutput;
+            }
+
+            return null;
+        }
+
+        return string.IsNullOrEmpty(key) || key == TestSequenceGraph.PortOut ? Output : null;
+    }
+
+    /// <summary>供 Nodify.Avalonia Node.Input 绑定的端口列表（Node.Input/Output 属性为 IEnumerable）。</summary>
+    public IReadOnlyList<SequenceConnectorViewModel> InputList { get; }
+
+    /// <summary>供 Nodify.Avalonia Node.Output 绑定的端口列表（判定节点为「通过」「不通过」两个端口）。</summary>
+    public IReadOnlyList<SequenceConnectorViewModel> OutputList { get; }
+
+    public Point Location
+    {
+        get => _location;
+        set
+        {
+            if (SetProperty(ref _location, value))
+            {
+                Step.X = value.X;
+                Step.Y = value.Y;
+            }
+        }
+    }
+
+    public Size Size
+    {
+        get => _size;
+        set => SetProperty(ref _size, value);
+    }
+
+    public bool IsActive
+    {
+        get => _isActive;
+        set => SetProperty(ref _isActive, value);
+    }
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set => SetProperty(ref _isSelected, value);
+    }
+
+    public bool HasIncoming
+    {
+        get => _hasIncoming;
+        set => SetProperty(ref _hasIncoming, value);
+    }
+
+    public bool HasOutgoing
+    {
+        get => _hasOutgoing;
+        set => SetProperty(ref _hasOutgoing, value);
+    }
+
+    public string Tag
+    {
+        get => Step.Tag ?? string.Empty;
+        set
+        {
+            if (string.Equals(Step.Tag ?? string.Empty, value ?? string.Empty, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            Step.Tag = value ?? string.Empty;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Summary));
+        }
+    }
+
+    public string Value
+    {
+        get => Step.Value ?? string.Empty;
+        set
+        {
+            if (string.Equals(Step.Value ?? string.Empty, value ?? string.Empty, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            Step.Value = value ?? string.Empty;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Summary));
+        }
+    }
+
+    public string Note
+    {
+        get => Step.Note ?? string.Empty;
+        set
+        {
+            if (string.Equals(Step.Note ?? string.Empty, value ?? string.Empty, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            Step.Note = value ?? string.Empty;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Summary));
+        }
+    }
+
+    public string Condition
+    {
+        get => string.IsNullOrWhiteSpace(Step.Condition) ? "reached" : Step.Condition!;
+        set
+        {
+            string v = string.IsNullOrWhiteSpace(value) ? "reached" : value.Trim();
+            if (string.Equals(Condition, v, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            Step.Condition = v;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Summary));
+        }
+    }
+
+    public double Tolerance
+    {
+        get => Step.Tolerance;
+        set
+        {
+            if (Math.Abs(Step.Tolerance - value) < 1e-9)
+            {
+                return;
+            }
+
+            Step.Tolerance = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Summary));
+        }
+    }
+
+    public int Index
+    {
+        get => Step.Index;
+        set
+        {
+            if (Step.Index == value)
+            {
+                return;
+            }
+
+            Step.Index = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Summary));
+        }
+    }
+
+    public int HoldMs
+    {
+        get => Step.HoldMs;
+        set
+        {
+            if (Step.HoldMs == value) return;
+            Step.HoldMs = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Summary));
+        }
+    }
+
+    public int DelayMs
+    {
+        get => Step.DelayMs;
+        set
+        {
+            if (Step.DelayMs == value) return;
+            Step.DelayMs = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Summary));
+        }
+    }
+
+    public int TimeoutMs
+    {
+        get => Step.TimeoutMs;
+        set
+        {
+            if (Step.TimeoutMs == value) return;
+            Step.TimeoutMs = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Summary));
+        }
+    }
+
+    public int PollMs
+    {
+        get => Step.PollMs;
+        set
+        {
+            if (Step.PollMs == value) return;
+            Step.PollMs = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Summary));
+        }
+    }
+
+    public bool ShowTag => Kind is "write" or "pulse" or "waitUntil" or "assert";
+
+    public bool ShowValue => Kind is "write" or "waitUntil" or "assert";
+
+    public bool ShowCondition => Kind is "waitUntil" or "assert";
+
+    public bool ShowTolerance => Kind is "waitUntil" or "assert";
+
+    public bool ShowIndex => Kind is "waitUntil" or "assert";
+
+    public bool ShowPoll => Kind == "waitUntil";
+
+    public bool ShowTimeout => Kind == "waitUntil";
+
+    public bool ShowHold => Kind == "pulse";
+
+    public bool ShowDelay => Kind == "delay";
+
+    public bool ShowNote => Kind == "log";
+
+    public void SyncToStep()
+    {
+        Step.Id = Id;
+        Step.Kind = Kind;
+        Step.X = Location.X;
+        Step.Y = Location.Y;
+    }
+}
+
+/// <summary>节点上的输入/输出端口，Anchor 由 Nodify.Avalonia 的 NodeInput / NodeOutput 写回。</summary>
+public sealed class SequenceConnectorViewModel : ObservableObject
+{
+    private Point _anchor;
+    private bool _isConnected;
+
+    public SequenceConnectorViewModel(SequenceNodeViewModel owner, bool isInput, string portKey = TestSequenceGraph.PortOut, string? label = null)
+    {
+        Owner = owner;
+        IsInput = isInput;
+        PortKey = portKey;
+        Label = label ?? (isInput ? "入" : "出");
+    }
+
+    public SequenceNodeViewModel Owner { get; }
+
+    public bool IsInput { get; }
+
+    /// <summary>端口键：输入为 in；普通输出为 out；判定输出为 pass / fail。</summary>
+    public string PortKey { get; }
+
+    public string Label { get; }
+
+    public string PortTooltip => IsInput
+        ? "输入端口：把其他步骤的输出拖到这里"
+        : IsFailOutput
+            ? "不通过输出（红）：判定不通过时走这条分支；未连接则判定不通过直接终止本轮并报错"
+            : IsPassOutput
+                ? "通过输出（绿）：判定通过时走这条分支"
+                : "输出端口：拖到下一步的输入端口";
+
+    public bool IsDecisionOutput => !IsInput && (PortKey == TestSequenceGraph.PortPass || PortKey == TestSequenceGraph.PortFail);
+
+    public bool IsPassOutput => !IsInput && PortKey == TestSequenceGraph.PortPass;
+
+    public bool IsFailOutput => !IsInput && PortKey == TestSequenceGraph.PortFail;
+
+    public Point Anchor
+    {
+        get => _anchor;
+        set => SetProperty(ref _anchor, value);
+    }
+
+    public bool IsConnected
+    {
+        get => _isConnected;
+        set => SetProperty(ref _isConnected, value);
+    }
+}
+
+/// <summary>流程图中的一条连线：由前一步的 Output 指向后一步的 Input。</summary>
+public sealed class SequenceConnectionViewModel : ObservableObject
+{
+    public SequenceConnectionViewModel(SequenceConnectorViewModel source, SequenceConnectorViewModel target)
+    {
+        Source = source;
+        Target = target;
+    }
+
+    /// <summary>起点：前一步骤的输出端口。</summary>
+    public SequenceConnectorViewModel Source { get; }
+
+    /// <summary>终点：后一步骤的输入端口。</summary>
+    public SequenceConnectorViewModel Target { get; }
+
+    public bool IsFailBranch => Source.IsFailOutput;
+}
+
+/// <summary>拖拽连线过程中的临时连接状态。</summary>
+public sealed class PendingConnectionViewModel : ObservableObject
+{
+    private SequenceConnectorViewModel? _source;
+    private SequenceConnectorViewModel? _target;
+    private bool _isVisible;
+    private Point _targetLocation;
+
+    public SequenceConnectorViewModel? Source
+    {
+        get => _source;
+        set => SetProperty(ref _source, value);
+    }
+
+    public SequenceConnectorViewModel? Target
+    {
+        get => _target;
+        set => SetProperty(ref _target, value);
+    }
+
+    public bool IsVisible
+    {
+        get => _isVisible;
+        set => SetProperty(ref _isVisible, value);
+    }
+
+    public Point TargetLocation
+    {
+        get => _targetLocation;
+        set => SetProperty(ref _targetLocation, value);
+    }
+}
+
+/// <summary>左侧步骤库条目。</summary>
+public sealed class SequencePaletteItemViewModel
+{
+    public SequencePaletteItemViewModel(SequenceStepKindInfo info)
+    {
+        Kind = info.Kind;
+        Title = info.Title;
+        Badge = info.Badge;
+        Description = info.Description;
+    }
+
+    public string Kind { get; }
+
+    public string Title { get; }
+
+    public string Badge { get; }
+
+    public string Description { get; }
+}

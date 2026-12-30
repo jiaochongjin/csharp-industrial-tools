@@ -21,9 +21,22 @@ public sealed class TestSequence
 
     public List<TestSequenceStep> Steps { get; set; } = new();
 
+    /// <summary>
+    /// 节点连线（有向边）：From 的输出端口连接到 To 的输入端口。
+    /// 为空时按 Steps 列表顺序作为线性序列执行，兼容旧版脚本。
+    /// </summary>
+    public List<TestSequenceConnection> Connections { get; set; } = new();
+
+    /// <summary>
+    /// 是否已保存为流程图格式（含节点 ID / 坐标）。旧版线性脚本没有该字段（false），
+    /// 加载时会自动按 Steps 顺序生成默认连线和布局；保存流程图时写为 true。
+    /// </summary>
+    public bool FlowGraph { get; set; }
+
     public static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         PropertyNameCaseInsensitive = true,
         ReadCommentHandling = JsonCommentHandling.Skip,
         AllowTrailingCommas = true,
@@ -41,6 +54,15 @@ public sealed class TestSequence
 /// <summary>一步测试动作。</summary>
 public sealed class TestSequenceStep
 {
+    /// <summary>节点唯一标识（图形编辑器中用于连线，保存时自动生成）。</summary>
+    public string Id { get; set; } = string.Empty;
+
+    /// <summary>节点在流程图画布中的 X 坐标。</summary>
+    public double X { get; set; }
+
+    /// <summary>节点在流程图画布中的 Y 坐标。</summary>
+    public double Y { get; set; }
+
     /// <summary>write / pulse / delay / waitUntil / assert / log。</summary>
     public string Kind { get; set; } = "write";
 
@@ -79,6 +101,17 @@ public sealed class TestSequenceStep
 
     public override string ToString() =>
         $"{Kind}{(Tag is null ? string.Empty : " " + Tag)}{(Value is null ? string.Empty : "=" + Value)}";
+}
+
+/// <summary>测试序列节点之间的一条有向连线。</summary>
+public sealed class TestSequenceConnection
+{
+    public string From { get; set; } = string.Empty;
+
+    /// <summary>起点节点的输出端口：普通步骤为 out；判定节点为 pass（通过）或 fail（不通过）。</summary>
+    public string FromPort { get; set; } = TestSequenceGraph.PortOut;
+
+    public string To { get; set; } = string.Empty;
 }
 
 /// <summary>条件比较工具，waitUntil 与 assert 共用。</summary>

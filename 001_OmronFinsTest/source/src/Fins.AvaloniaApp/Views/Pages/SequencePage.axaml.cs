@@ -1,11 +1,113 @@
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Fins.AvaloniaApp.ViewModels;
+using Fins.Core.Sequencing;
+using Nodify.Avalonia;
 
 namespace Fins.AvaloniaApp.Views.Pages;
 
 public partial class SequencePage : UserControl
 {
+    private NodifyEditor? _editor;
+
+    private static readonly DataFormat<SequencePaletteItemViewModel> DragFormat =
+        DataFormat.CreateInProcessFormat<SequencePaletteItemViewModel>(nameof(SequencePaletteItemViewModel));
+
     public SequencePage()
     {
         InitializeComponent();
+        AddHandler(DragDrop.DropEvent, OnEditorDrop, RoutingStrategies.Bubble, handledEventsToo: true);
+        Loaded += (_, _) => FitEditor();
+    }
+
+    private void OnEditorLoaded(object? sender, RoutedEventArgs e)
+    {
+        _editor = sender as NodifyEditor;
+        FitEditor();
+    }
+
+    /// <summary>把整张流程图缩放适配到当前画布视口（窗口/轴切换/新增节点后调用）。</summary>
+    private void FitEditor()
+    {
+        var editor = _editor;
+        if (editor is null)
+        {
+            return;
+        }
+
+        Dispatcher.UIThread.Post(() =>
+        {
+            if (editor.Items.Count > 0)
+            {
+                editor.FitToScreen();
+            }
+        }, DispatcherPriority.Background);
+    }
+
+    private void OnFitViewClick(object? sender, RoutedEventArgs e) => FitEditor();
+
+    private void OnAxisCardPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(null).Properties.IsLeftButtonPressed
+            && sender is Control { Tag: AxisSequenceViewModel axis })
+        {
+            axis.SelectCommand.Execute(null);
+            FitEditor();
+        }
+    }
+
+    private void OnPaletteItemPointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.GetCurrentPoint(null).Properties.IsLeftButtonPressed
+            && sender is Control { DataContext: SequencePaletteItemViewModel item })
+        {
+            if (e.Source is Visual v && v.FindAncestorOfType<Button>(includeSelf: true) is not null)
+            {
+                return;
+            }
+            BeginPaletteDrag(e, item);
+        }
+    }
+
+    private void OnPaletteAddClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: SequencePaletteItemViewModel item }
+            && DataContext is MainViewModel { SelectedSequence: { } axis })
+        {
+            var (x, y) = TestSequenceGraph.NextFreePosition(axis.Nodes.Select(n => n.Step).ToList());
+            axis.AddNode(item.Kind, x, y);
+            FitEditor();
+            e.Handled = true;
+        }
+    }
+
+    private static async void BeginPaletteDrag(PointerPressedEventArgs pressedArgs, SequencePaletteItemViewModel item)
+    {
+        var data = new DataTransfer();
+        data.Add(DataTransferItem.Create(DragFormat, item));
+        try
+        {
+            await DragDrop.DoDragDropAsync(pressedArgs, data, DragDropEffects.Copy);
+        }
+        catch
+        {
+            // 拖放被取消或当前环境不支持时忽略，不影响画布已有操作
+        }
+    }
+
+    private void OnEditorDrop(object? sender, DragEventArgs e)
+    {
+        NodifyEditor? editor = (e.Source as Visual)?.FindAncestorOfType<NodifyEditor>(includeSelf: true);
+        if (editor?.DataContext is AxisSequenceViewModel axis
+            && e.DataTransfer.TryGetValue(DragFormat) is { } item)
+        {
+            Point location = editor.GetLocationInsideEditor(e);
+            axis.AddNode(item.Kind, location.X, location.Y);
+            e.Handled = true;
+        }
     }
 }

@@ -11,6 +11,7 @@
             <ResourceDictionary.MergedDictionaries>
                 <ui:ThemesDictionary Theme="Dark" />
                 <ui:ControlsDictionary />
+                <ResourceDictionary Source="pack://application:,,,/Nodify;component/Themes/Dark.xaml" />
             </ResourceDictionary.MergedDictionaries>
 
             <!-- ===== 颜色（默认深色 Apple 材质，运行时由 ThemeManager 按深/浅模式替换为对应画刷） ===== -->
@@ -93,6 +94,38 @@
             <SolidColorBrush x:Key="Brush.DangerDisabledBg" Color="#2A2224" />
             <SolidColorBrush x:Key="Brush.DangerDisabledBorder" Color="#35292B" />
             <SolidColorBrush x:Key="Brush.DangerDisabledText" Color="#9A8A8C" />
+
+            <!-- Nodify 流程图配色（运行时由 ApplePalette 按深浅主题同步替换） -->
+            <Color x:Key="NodifyEditor.BackgroundColor">#1A1A1F</Color>
+            <Color x:Key="NodifyEditor.ForegroundColor">#F5F5F7</Color>
+            <Color x:Key="NodifyEditor.SelectionRectangleColor">#5AAEFF</Color>
+            <Color x:Key="NodifyEditor.PushedAreaColor">#5AAEFF</Color>
+            <Color x:Key="ItemContainer.BorderColor">#3F3F4A</Color>
+            <Color x:Key="ItemContainer.SelectedColor">#5AAEFF</Color>
+            <Color x:Key="Node.BackgroundColor">#24242A</Color>
+            <Color x:Key="Node.ContentColor">#24242A</Color>
+            <Color x:Key="Node.ForegroundColor">#F5F5F7</Color>
+            <Color x:Key="Node.HeaderForegroundColor">#F5F5F7</Color>
+            <Color x:Key="Node.HeaderColor">#2E2E35</Color>
+            <Color x:Key="Node.FooterColor">#2E2E35</Color>
+            <Color x:Key="Node.BorderColor">#3F3F4A</Color>
+            <Color x:Key="Connector.BackgroundColor">#24242A</Color>
+            <Color x:Key="Connector.ForegroundColor">#F5F5F7</Color>
+            <Color x:Key="Connector.BorderColor">#5AAEFF</Color>
+            <Color x:Key="NodeInput.BackgroundColor">#1C1C21</Color>
+            <Color x:Key="NodeInput.ForegroundColor">#AEAEB8</Color>
+            <Color x:Key="NodeInput.BorderColor">#5AAEFF</Color>
+            <Color x:Key="NodeOutput.BackgroundColor">#1C1C21</Color>
+            <Color x:Key="NodeOutput.ForegroundColor">#AEAEB8</Color>
+            <Color x:Key="NodeOutput.BorderColor">#5AAEFF</Color>
+            <Color x:Key="Connection.StrokeColor">#5AAEFF</Color>
+            <Color x:Key="LineConnection.StrokeColor">#5AAEFF</Color>
+            <Color x:Key="CircuitConnection.StrokeColor">#5AAEFF</Color>
+            <Color x:Key="StepConnection.StrokeColor">#5AAEFF</Color>
+            <Color x:Key="PendingConnection.StrokeColor">#5AAEFF</Color>
+            <Color x:Key="PendingConnection.BorderColor">#1C1C21</Color>
+            <Color x:Key="PendingConnection.ForegroundColor">#F5F5F7</Color>
+            <Color x:Key="PendingConnection.BackgroundColor">#24242A</Color>
 
             <!-- 卡片阴影：浅色 / 深色由 ApplePalette 同步替换 -->
             <DropShadowEffect x:Key="Shadow.Card"

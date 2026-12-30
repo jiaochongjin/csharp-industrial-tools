@@ -9,10 +9,10 @@
     <RootNamespace>Fins.AvaloniaApp</RootNamespace>
     <AssemblyName>OmronFinsTest</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.4.2.1</Version>
-    <AssemblyVersion>1.4.2.1</AssemblyVersion>
-    <FileVersion>1.4.2.1</FileVersion>
-    <InformationalVersion>1.4.2.1</InformationalVersion>
+    <Version>1.4.3.0</Version>
+    <AssemblyVersion>1.4.3.0</AssemblyVersion>
+    <FileVersion>1.4.3.0</FileVersion>
+    <InformationalVersion>1.4.3.0</InformationalVersion>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
 
@@ -33,6 +33,7 @@
     <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
     <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.2" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.8" />
+    <PackageReference Include="Nodify.Avalonia" Version="2.0.0" />
     <PackageReference Include="ScottPlot.Avalonia" Version="5.1.59" />
     <PackageReference Include="Serilog" Version="4.4.2" />
     <PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />

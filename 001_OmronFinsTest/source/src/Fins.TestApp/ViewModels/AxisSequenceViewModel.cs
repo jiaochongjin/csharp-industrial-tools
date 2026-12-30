@@ -1,4 +1,7 @@
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.IO;
+using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Fins.Core.Sequencing;
@@ -8,11 +11,19 @@ using Tools.Wpf.Common.Logging;
 namespace Fins.TestApp.ViewModels;
 
 /// <summary>
-/// 单轴测试序列的 ViewModel：每条轴各自持有一个独立脚本与执行器，可分别启动、取消并并行运行。
-/// 脚本路径固定为 config/test-sequence-A.json / config/test-sequence-B.json（可直接编辑后重启生效）。
+/// 单轴测试序列的 ViewModel（Nodify 流程图编辑器）：每条轴各自持有一个独立脚本与执行器，可分别启动、取消并并行运行。
+/// 脚本路径固定为 config/test-sequence-A.json / config/test-sequence-B.json；旧版线性 JSON 首次加载时自动转为默认节点连线。
 /// </summary>
 public sealed class AxisSequenceViewModel : ObservableObject
 {
+    public static IReadOnlyList<string> ConditionOptions { get; } = new[]
+    {
+        "truthy", "falsy", "reached", "==", "!=", ">=", "<=", ">", "<"
+    };
+
+    public static IReadOnlyList<SequencePaletteItemViewModel> PaletteItems { get; } =
+        SequenceStepCatalog.All.Select(x => new SequencePaletteItemViewModel(x)).ToList();
+
     private readonly string _sequencePath;
     private readonly TestSequenceRunner _runner;
     private readonly Func<bool> _isConnected;
@@ -21,13 +32,17 @@ public sealed class AxisSequenceViewModel : ObservableObject
     private readonly Action _onStarted;
     private readonly Action _onStopped;
 
+    private TestSequence _sequence = new();
     private CancellationTokenSource? _cts;
     private string? _cancelReason;
     private bool _isRunning;
+    private bool _isSelected;
     private string _status = "未运行";
     private string _repeatCountText = "0";
+    private string _editorMessage = string.Empty;
     private string _runningSequenceName = string.Empty;
     private int _lastRound;
+    private SequenceNodeViewModel? _selectedNode;
 
     public AxisSequenceViewModel(
         string axis,
@@ -37,7 +52,8 @@ public sealed class AxisSequenceViewModel : ObservableObject
         Action<string, AppLogLevel> log,
         Dispatcher dispatcher,
         Action onStarted,
-        Action onStopped)
+        Action onStopped,
+        Action<AxisSequenceViewModel>? onSelected = null)
     {
         Axis = axis.Trim().ToUpperInvariant();
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
@@ -52,9 +68,23 @@ public sealed class AxisSequenceViewModel : ObservableObject
             _log($"[轴 {Axis}] 未找到序列文件，已生成默认脚本：{_sequencePath}", AppLogLevel.Info);
         }
 
+        SelectedNodes.CollectionChanged += OnSelectedNodesChanged;
+        PendingConnection = new PendingConnectionViewModel();
+
         RunCommand = new AsyncRelayCommand(RunAsync, () => _isConnected() && !IsRunning,
             ex => _log($"[轴 {Axis}] 序列异常：{ex.Message}", AppLogLevel.Error));
         CancelCommand = new RelayCommand(Cancel, () => IsRunning);
+        SaveCommand = new RelayCommand(Save, () => CanEdit,
+            ex => _log($"[轴 {Axis}] 保存序列失败：{ex.Message}", AppLogLevel.Error));
+        ValidateCommand = new RelayCommand(Validate, () => CanEdit);
+        DeleteNodeCommand = new RelayCommand(DeleteSelectedNode, () => CanEdit && SelectedNode is not null);
+        StartConnectionCommand = new RelayCommand(_ => { if (CanEdit) PendingConnection.IsVisible = true; }, _ => CanEdit);
+        CreateConnectionCommand = new RelayCommand(_ => CompletePendingConnection(), _ => CanEdit);
+        DisconnectConnectorCommand = new RelayCommand(OnDisconnectConnector, p => CanEdit && p is SequenceConnectorViewModel);
+        RemoveConnectionCommand = new RelayCommand(OnRemoveConnection, p => CanEdit && p is SequenceConnectionViewModel);
+        RemoveIncomingCommand = new RelayCommand(OnRemoveIncoming, p => CanEdit && p is SequenceNodeViewModel n && n.HasIncoming);
+        RemoveOutgoingCommand = new RelayCommand(OnRemoveOutgoing, p => CanEdit && p is SequenceNodeViewModel n && n.HasOutgoing);
+        SelectCommand = new RelayCommand(() => onSelected?.Invoke(this));
 
         _runner.RoundStarted += round => _dispatcher.BeginInvoke(new Action(() =>
         {
@@ -64,6 +94,15 @@ public sealed class AxisSequenceViewModel : ObservableObject
                 Status = $"运行中：{_runningSequenceName}（第 {round} 轮）";
             }
         }));
+        _runner.StepStarted += step => _dispatcher.BeginInvoke(new Action(() =>
+        {
+            foreach (var node in Nodes)
+            {
+                node.IsActive = ReferenceEquals(node.Step, step);
+            }
+        }));
+
+        LoadSequence();
     }
 
     /// <summary>轴标识：A / B。</summary>
@@ -75,6 +114,40 @@ public sealed class AxisSequenceViewModel : ObservableObject
 
     public string FilePath => _sequencePath;
 
+    public string Subtitle => $"流程图编辑：拖入节点、连线控制执行顺序；当前文件 {FileName}，与其他轴独立并行。";
+
+    public ObservableCollection<SequenceNodeViewModel> Nodes { get; } = new();
+
+    public ObservableCollection<SequenceConnectionViewModel> Connections { get; } = new();
+
+    public ObservableCollection<SequenceNodeViewModel> SelectedNodes { get; } = new();
+
+    public PendingConnectionViewModel PendingConnection { get; }
+
+    public SequenceNodeViewModel? SelectedNode
+    {
+        get => _selectedNode;
+        private set
+        {
+            if (SetProperty(ref _selectedNode, value))
+            {
+                OnPropertyChanged(nameof(HasSelectedNode));
+                OnPropertyChanged(nameof(NoSelectedNode));
+                CommandManager.InvalidateRequerySuggested();
+            }
+        }
+    }
+
+    public bool HasSelectedNode => SelectedNode is not null;
+
+    public bool NoSelectedNode => SelectedNode is null;
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set => SetProperty(ref _isSelected, value);
+    }
+
     public bool IsRunning
     {
         get => _isRunning;
@@ -82,15 +155,25 @@ public sealed class AxisSequenceViewModel : ObservableObject
         {
             if (SetProperty(ref _isRunning, value))
             {
+                OnPropertyChanged(nameof(CanEdit));
                 CommandManager.InvalidateRequerySuggested();
             }
         }
     }
 
+    public bool CanEdit => !IsRunning;
+
     public string Status
     {
         get => _status;
         private set => SetProperty(ref _status, value);
+    }
+
+    /// <summary>编辑器提示：校验结果、保存结果、操作失败原因等。</summary>
+    public string EditorMessage
+    {
+        get => _editorMessage;
+        private set => SetProperty(ref _editorMessage, value);
     }
 
     /// <summary>序列轮数：1 = 只跑一遍，0 = 无限循环（点取消停止），N = 跑 N 轮。</summary>
@@ -100,27 +183,29 @@ public sealed class AxisSequenceViewModel : ObservableObject
         set => SetProperty(ref _repeatCountText, value);
     }
 
-    /// <summary>测试序列脚本内容（只读展示，按轴各自的脚本文件）。</summary>
-    public string SampleText
-    {
-        get
-        {
-            try
-            {
-                return File.Exists(_sequencePath)
-                    ? File.ReadAllText(_sequencePath)
-                    : $"未找到 {_sequencePath}，可参考 README 中的步骤格式自行创建。";
-            }
-            catch (Exception ex)
-            {
-                return "读取序列文件失败：" + ex.Message;
-            }
-        }
-    }
-
     public ICommand RunCommand { get; }
 
     public ICommand CancelCommand { get; }
+
+    public ICommand SaveCommand { get; }
+
+    public ICommand ValidateCommand { get; }
+
+    public ICommand DeleteNodeCommand { get; }
+
+    public ICommand StartConnectionCommand { get; }
+
+    public ICommand CreateConnectionCommand { get; }
+
+    public ICommand DisconnectConnectorCommand { get; }
+
+    public ICommand RemoveConnectionCommand { get; }
+
+    public ICommand RemoveIncomingCommand { get; }
+
+    public ICommand RemoveOutgoingCommand { get; }
+
+    public ICommand SelectCommand { get; }
 
     /// <summary>连接断开时取消本轴正在运行的序列（重连成功后不自动重启，需手动再次点击运行）。</summary>
     public void CancelForDisconnect()
@@ -138,26 +223,334 @@ public sealed class AxisSequenceViewModel : ObservableObject
     /// <summary>窗口关闭时取消本轴正在运行的序列。</summary>
     public void CancelForShutdown() => _cts?.Cancel();
 
+    /// <summary>从步骤库添加节点到画布指定坐标（拖放落点）。</summary>
+    public void AddNode(string kind, double x, double y)
+    {
+        if (IsRunning)
+        {
+            EditorMessage = "序列运行中，停止后才能编辑流程";
+            return;
+        }
+
+        var step = SequenceStepCatalog.Create(kind, TestSequenceGraph.NextId(Nodes.Select(n => n.Step)));
+        step.X = Math.Round(x, 1);
+        step.Y = Math.Round(y, 1);
+        var node = new SequenceNodeViewModel(step);
+        Nodes.Add(node);
+        SelectedNodes.Clear();
+        SelectedNodes.Add(node);
+        EditorMessage = node.IsDecision
+            ? $"已添加「判定」：1 个输入、2 个输出（通过 / 不通过），从对应端口拖线到下一步"
+            : $"已添加「{node.KindTitle}」，从输出端口拖到下一步的输入端口完成连线";
+        _log($"[轴 {Axis}] 添加节点：{node.KindTitle}（{node.Id}）", AppLogLevel.Debug);
+        RefreshGraphState();
+    }
+
+    private void LoadSequence()
+    {
+        try
+        {
+            TestSequence loaded = File.Exists(_sequencePath) ? TestSequence.Load(_sequencePath) : new TestSequence();
+            TestSequenceGraph.Normalize(loaded);
+            _sequence = loaded;
+            RebuildGraph();
+            EditorMessage = $"已加载 {FileName}：{Nodes.Count} 个节点，{Connections.Count} 条连线";
+            _log($"[轴 {Axis}] 测试序列已加载：{Nodes.Count} 个节点，{Connections.Count} 条连线。", AppLogLevel.Debug);
+        }
+        catch (Exception ex)
+        {
+            _sequence = new TestSequence { Name = Title };
+            Nodes.Clear();
+            Connections.Clear();
+            SelectedNodes.Clear();
+            EditorMessage = "序列文件解析失败：" + ex.Message;
+            _log($"[轴 {Axis}] 测试序列解析失败：{ex.Message}", AppLogLevel.Error);
+        }
+    }
+
+    private void RebuildGraph()
+    {
+        SelectedNodes.Clear();
+        Nodes.Clear();
+        Connections.Clear();
+
+        foreach (var step in _sequence.Steps)
+        {
+            Nodes.Add(new SequenceNodeViewModel(step));
+        }
+
+        var byId = Nodes.ToDictionary(n => n.Id, StringComparer.OrdinalIgnoreCase);
+        foreach (var connection in _sequence.Connections)
+        {
+            if (!byId.TryGetValue(connection.From, out var from) || !byId.TryGetValue(connection.To, out var to))
+            {
+                continue;
+            }
+
+            var output = from.GetOutput(connection.FromPort);
+            if (output is null || output.IsConnected || to.Input.IsConnected || ReferenceEquals(from, to))
+            {
+                continue;
+            }
+
+            Connections.Add(new SequenceConnectionViewModel(output, to.Input));
+        }
+
+        RefreshGraphState();
+        if (Nodes.Count > 0)
+        {
+            SelectedNodes.Add(Nodes[0]);
+        }
+    }
+
+    private void OnSelectedNodesChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        SelectedNode = SelectedNodes.LastOrDefault();
+        foreach (var node in Nodes)
+        {
+            node.IsSelected = SelectedNodes.Contains(node);
+        }
+
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private void RefreshGraphState()
+    {
+        foreach (var node in Nodes)
+        {
+            foreach (var outputConnector in node.OutputList)
+            {
+                outputConnector.IsConnected = Connections.Any(c => ReferenceEquals(c.Source, outputConnector));
+            }
+
+            node.HasIncoming = Connections.Any(c => ReferenceEquals(c.Target, node.Input));
+            node.HasOutgoing = Connections.Any(c => ReferenceEquals(c.Source.Owner, node));
+            node.Input.IsConnected = node.HasIncoming;
+            if (!Connections.Any(c => ReferenceEquals(c.Source.Owner, node) || ReferenceEquals(c.Target.Owner, node)))
+            {
+                node.IsActive = false;
+            }
+        }
+
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    private void CompletePendingConnection()
+    {
+        var source = PendingConnection.Source;
+        var target = PendingConnection.Target;
+        PendingConnection.IsVisible = false;
+        PendingConnection.Source = null;
+        PendingConnection.Target = null;
+
+        if (!CanEdit || source is null || target is null)
+        {
+            return;
+        }
+
+        if (source.IsInput == target.IsInput)
+        {
+            EditorMessage = "连线无效：必须从「出」端口连接到下一步的「入」端口";
+            return;
+        }
+
+        var output = source.IsInput ? target : source;
+        var input = target.IsInput ? source : target;
+        if (ReferenceEquals(output.Owner, input.Owner))
+        {
+            EditorMessage = "连线无效：节点不能连接自身";
+            return;
+        }
+
+        if (output.IsConnected)
+        {
+            EditorMessage = $"连线无效：「{output.Owner.KindTitle}」的「{output.Label}」端口已有下一步，请先删除原连线";
+            return;
+        }
+
+        if (input.IsConnected)
+        {
+            EditorMessage = $"连线无效：「{input.Owner.KindTitle}」已有上一步，请先删除原连线";
+            return;
+        }
+
+        Connections.Add(new SequenceConnectionViewModel(output, input));
+        RefreshGraphState();
+        string portText = output.IsDecisionOutput ? $"（{output.Label}）" : string.Empty;
+        EditorMessage = $"已连接：「{output.Owner.KindTitle}」{portText} → 「{input.Owner.KindTitle}」";
+        _log($"[轴 {Axis}] 连线：{output.Owner.Id}[{output.PortKey}] → {input.Owner.Id}", AppLogLevel.Debug);
+    }
+
+    private void OnDisconnectConnector(object? parameter)
+    {
+        if (parameter is not SequenceConnectorViewModel connector)
+        {
+            return;
+        }
+
+        var affected = Connections.Where(c => ReferenceEquals(c.Source, connector) || ReferenceEquals(c.Target, connector)).ToList();
+        foreach (var connection in affected)
+        {
+            Connections.Remove(connection);
+        }
+
+        if (affected.Count > 0)
+        {
+            RefreshGraphState();
+            EditorMessage = "已断开连线";
+        }
+    }
+
+    private void OnRemoveConnection(object? parameter)
+    {
+        if (parameter is SequenceConnectionViewModel connection && Connections.Remove(connection))
+        {
+            RefreshGraphState();
+            EditorMessage = "已删除连线";
+        }
+    }
+
+    private void OnRemoveIncoming(object? parameter)
+    {
+        if (parameter is not SequenceNodeViewModel node)
+        {
+            return;
+        }
+
+        var affected = Connections.Where(c => ReferenceEquals(c.Target, node.Input)).ToList();
+        foreach (var connection in affected)
+        {
+            Connections.Remove(connection);
+        }
+
+        if (affected.Count > 0)
+        {
+            RefreshGraphState();
+            EditorMessage = $"已删除「{node.KindTitle}」的上一步连线";
+        }
+    }
+
+    private void OnRemoveOutgoing(object? parameter)
+    {
+        if (parameter is not SequenceNodeViewModel node)
+        {
+            return;
+        }
+
+        var affected = Connections.Where(c => ReferenceEquals(c.Source.Owner, node)).ToList();
+        foreach (var connection in affected)
+        {
+            Connections.Remove(connection);
+        }
+
+        if (affected.Count > 0)
+        {
+            RefreshGraphState();
+            EditorMessage = node.IsDecision ? $"已删除「{node.KindTitle}」两条分支连线" : $"已删除「{node.KindTitle}」的下一步连线";
+        }
+    }
+
+    private void DeleteSelectedNode()
+    {
+        if (!CanEdit || SelectedNode is null)
+        {
+            return;
+        }
+
+        var node = SelectedNode;
+        var affected = Connections.Where(c => ReferenceEquals(c.Source.Owner, node) || ReferenceEquals(c.Target.Owner, node)).ToList();
+        foreach (var connection in affected)
+        {
+            Connections.Remove(connection);
+        }
+
+        Nodes.Remove(node);
+        SelectedNodes.Remove(node);
+        RefreshGraphState();
+        SelectedNode = SelectedNodes.LastOrDefault();
+        EditorMessage = $"已删除节点「{node.KindTitle}」";
+        _log($"[轴 {Axis}] 删除节点：{node.KindTitle}（{node.Id}）", AppLogLevel.Debug);
+    }
+
+    private void Validate()
+    {
+        var sequence = BuildCurrentSequence();
+        if (TestSequenceGraph.TryValidate(sequence, out string error))
+        {
+            int decisions = Nodes.Count(n => n.IsDecision);
+            EditorMessage = decisions > 0
+                ? $"校验通过：共 {Nodes.Count} 个节点、{Connections.Count} 条连线；{decisions} 个判定节点按结果走「通过 / 不通过」分支"
+                : $"校验通过：共 {Nodes.Count} 个节点、{Connections.Count} 条连线";
+            _log($"[轴 {Axis}] 流程校验通过：{Nodes.Count} 个节点，{Connections.Count} 条连线，{decisions} 个判定节点。", AppLogLevel.Debug);
+        }
+        else
+        {
+            EditorMessage = "校验未通过：" + error;
+            _log($"[轴 {Axis}] 流程校验未通过：{error}", AppLogLevel.Warn);
+        }
+    }
+
+    private void Save()
+    {
+        if (!CanEdit)
+        {
+            return;
+        }
+
+        try
+        {
+            var sequence = BuildCurrentSequence();
+            bool valid = TestSequenceGraph.TryValidate(sequence, out string error);
+            sequence.Save(_sequencePath);
+            _sequence = sequence;
+            EditorMessage = valid
+                ? $"已保存到 {FileName}：共 {Nodes.Count} 个节点、{Connections.Count} 条连线"
+                : $"已保存草稿到 {FileName}（流程尚未通过校验：{error}）";
+            _log($"[轴 {Axis}] 测试序列已保存：{_sequencePath}（{Nodes.Count} 个节点，{Connections.Count} 条连线）。", AppLogLevel.Info);
+        }
+        catch (Exception ex)
+        {
+            EditorMessage = "保存失败：" + ex.Message;
+            _log($"[轴 {Axis}] 保存测试序列失败：{ex.Message}", AppLogLevel.Error);
+        }
+    }
+
+    private TestSequence BuildCurrentSequence()
+    {
+        foreach (var node in Nodes)
+        {
+            node.SyncToStep();
+        }
+
+        return new TestSequence
+        {
+            Name = string.IsNullOrWhiteSpace(_sequence.Name) ? Title : _sequence.Name,
+            Description = _sequence.Description,
+            Repeat = _sequence.Repeat,
+            RepeatDelayMs = _sequence.RepeatDelayMs,
+            FlowGraph = true,
+            Steps = Nodes.Select(n => n.Step).ToList(),
+            Connections = Connections
+                .Select(c => new TestSequenceConnection
+                {
+                    From = c.Source.Owner.Id,
+                    FromPort = c.Source.PortKey,
+                    To = c.Target.Owner.Id
+                })
+                .ToList()
+        };
+    }
+
     private void Cancel() => _cts?.Cancel();
 
     private async Task RunAsync()
     {
-        if (!File.Exists(_sequencePath))
+        TestSequence sequence = BuildCurrentSequence();
+        if (!TestSequenceGraph.TryValidate(sequence, out string error))
         {
-            _log($"[轴 {Axis}] 找不到测试序列文件：{_sequencePath}", AppLogLevel.Warn);
-            Status = "缺少序列文件";
-            return;
-        }
-
-        TestSequence sequence;
-        try
-        {
-            sequence = TestSequence.Load(_sequencePath);
-        }
-        catch (Exception ex)
-        {
-            _log($"[轴 {Axis}] 测试序列解析失败：{ex.Message}", AppLogLevel.Error);
-            Status = "序列解析失败";
+            Status = "校验失败：" + error;
+            EditorMessage = "校验未通过：" + error;
+            _log($"[轴 {Axis}] 无法运行测试序列：{error}", AppLogLevel.Warn);
             return;
         }
 
@@ -173,6 +566,7 @@ public sealed class AxisSequenceViewModel : ObservableObject
         _onStarted();
         _runningSequenceName = sequence.Name;
         _lastRound = 0;
+        EditorMessage = $"按流程执行 {sequence.Name}：{Nodes.Count} 个节点、{Connections.Count} 条连线";
         Status = sequence.Repeat <= 0
             ? $"运行中：{sequence.Name}（循环，点取消停止）"
             : $"运行中：{sequence.Name}（{sequence.Repeat} 轮）";
@@ -206,6 +600,11 @@ public sealed class AxisSequenceViewModel : ObservableObject
         }
         finally
         {
+            foreach (var node in Nodes)
+            {
+                node.IsActive = false;
+            }
+
             _runningSequenceName = string.Empty;
             IsRunning = false;
             _cancelReason = null;

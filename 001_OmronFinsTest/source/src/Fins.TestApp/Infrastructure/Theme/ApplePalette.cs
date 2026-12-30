@@ -215,7 +215,80 @@ internal static class ApplePalette
         shadow.Freeze();
         resources["Shadow.Card"] = shadow;
         resources["CardShadowEffect"] = shadow;
+
+        foreach (var (key, hex) in light ? NodifyLightColors : NodifyDarkColors)
+        {
+            resources[key] = (Color)ColorConverter.ConvertFromString(hex)!;
+        }
     }
+
+    private static readonly IReadOnlyDictionary<string, string> NodifyDarkColors = new Dictionary<string, string>
+    {
+        ["NodifyEditor.BackgroundColor"] = "#1A1A1F",
+        ["NodifyEditor.ForegroundColor"] = "#F5F5F7",
+        ["NodifyEditor.SelectionRectangleColor"] = "#5AAEFF",
+        ["NodifyEditor.PushedAreaColor"] = "#5AAEFF",
+        ["ItemContainer.BorderColor"] = "#3F3F4A",
+        ["ItemContainer.SelectedColor"] = "#5AAEFF",
+        ["Node.BackgroundColor"] = "#24242A",
+        ["Node.ContentColor"] = "#24242A",
+        ["Node.ForegroundColor"] = "#F5F5F7",
+        ["Node.HeaderForegroundColor"] = "#F5F5F7",
+        ["Node.HeaderColor"] = "#2E2E35",
+        ["Node.FooterColor"] = "#2E2E35",
+        ["Node.BorderColor"] = "#3F3F4A",
+        ["Connector.BackgroundColor"] = "#24242A",
+        ["Connector.ForegroundColor"] = "#F5F5F7",
+        ["Connector.BorderColor"] = "#5AAEFF",
+        ["NodeInput.BackgroundColor"] = "#1C1C21",
+        ["NodeInput.ForegroundColor"] = "#AEAEB8",
+        ["NodeInput.BorderColor"] = "#5AAEFF",
+        ["NodeOutput.BackgroundColor"] = "#1C1C21",
+        ["NodeOutput.ForegroundColor"] = "#AEAEB8",
+        ["NodeOutput.BorderColor"] = "#5AAEFF",
+        ["Connection.StrokeColor"] = "#5AAEFF",
+        ["LineConnection.StrokeColor"] = "#5AAEFF",
+        ["CircuitConnection.StrokeColor"] = "#5AAEFF",
+        ["StepConnection.StrokeColor"] = "#5AAEFF",
+        ["PendingConnection.StrokeColor"] = "#5AAEFF",
+        ["PendingConnection.BorderColor"] = "#1C1C21",
+        ["PendingConnection.ForegroundColor"] = "#F5F5F7",
+        ["PendingConnection.BackgroundColor"] = "#24242A"
+    };
+
+    private static readonly IReadOnlyDictionary<string, string> NodifyLightColors = new Dictionary<string, string>
+    {
+        ["NodifyEditor.BackgroundColor"] = "#F4F5F9",
+        ["NodifyEditor.ForegroundColor"] = "#1C1C1E",
+        ["NodifyEditor.SelectionRectangleColor"] = "#0066D6",
+        ["NodifyEditor.PushedAreaColor"] = "#0066D6",
+        ["ItemContainer.BorderColor"] = "#D5D9E2",
+        ["ItemContainer.SelectedColor"] = "#0066D6",
+        ["Node.BackgroundColor"] = "#FFFFFF",
+        ["Node.ContentColor"] = "#FFFFFF",
+        ["Node.ForegroundColor"] = "#1C1C1E",
+        ["Node.HeaderForegroundColor"] = "#1C1C1E",
+        ["Node.HeaderColor"] = "#EEF0F5",
+        ["Node.FooterColor"] = "#EEF0F5",
+        ["Node.BorderColor"] = "#D5D9E2",
+        ["Connector.BackgroundColor"] = "#FFFFFF",
+        ["Connector.ForegroundColor"] = "#1C1C1E",
+        ["Connector.BorderColor"] = "#0066D6",
+        ["NodeInput.BackgroundColor"] = "#F7F8FB",
+        ["NodeInput.ForegroundColor"] = "#595961",
+        ["NodeInput.BorderColor"] = "#0066D6",
+        ["NodeOutput.BackgroundColor"] = "#F7F8FB",
+        ["NodeOutput.ForegroundColor"] = "#595961",
+        ["NodeOutput.BorderColor"] = "#0066D6",
+        ["Connection.StrokeColor"] = "#0066D6",
+        ["LineConnection.StrokeColor"] = "#0066D6",
+        ["CircuitConnection.StrokeColor"] = "#0066D6",
+        ["StepConnection.StrokeColor"] = "#0066D6",
+        ["PendingConnection.StrokeColor"] = "#0066D6",
+        ["PendingConnection.BorderColor"] = "#D5D9E2",
+        ["PendingConnection.ForegroundColor"] = "#1C1C1E",
+        ["PendingConnection.BackgroundColor"] = "#FFFFFF"
+    };
 
     private static RadialGradientBrush CreateRadialGlow(Color center)
     {
