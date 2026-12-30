@@ -44,7 +44,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>NetScan 局域网扫描工具</h1>
-  <div class="sub">版本 v1.2.1.2 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
+  <div class="sub">版本 v1.2.1.3 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
   <div><span class="tag">网卡选择</span><span class="tag">活跃 IP 扫描</span><span class="tag">ICMP + ARP 双阶段</span><span class="tag">TCP / UDP 端口扫描</span><span class="tag">远程桌面（VNC）</span><span class="tag">SFTP 文件与文件夹上传</span><span class="tag">日志分级与筛选</span><span class="tag">日志落盘与目录设置</span><span class="tag">侧边栏搜索与快捷键</span><span class="tag">深色 / 浅色 / 跟随系统</span><span class="tag">高对比度</span><span class="tag">清空可撤销</span><span class="tag">关于页与联网更新</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -54,7 +54,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>NetScan.exe</code></td><td>主程序（自包含单文件，约 78 MB，免安装、无需预装 .NET 运行时）；运行时在软件目录写入 <code>NetScan-yyyyMMdd.log</code> 日志</td></tr>
-    <tr><td><code>NetScan-src-v1.2.1.2.zip</code></td><td>源码分发包（单层根 <code>NetScan-源码分发包/</code>，含 <code>source\</code>、<code>000_Shared</code>、README、本说明；不含 bin / obj / 日志 / 可执行产物）</td></tr>
+    <tr><td><code>NetScan-src-v1.2.1.3.zip</code></td><td>源码分发包（单层根 <code>NetScan-源码分发包/</code>，含 <code>source\</code>、<code>000_Shared</code>、README、本说明；不含 bin / obj / 日志 / 可执行产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择（深色 / 浅色 / 跟随系统）、自定义日志目录、日志筛选条件（等级多选 / 关键字）以及远程桌面 / SFTP 连接参数（VNC 目标 IP、端口、密码；SFTP SSH 端口、用户名、密码、远端目录）</td></tr>
 <tr><td><code>config\update-options.json</code></td><td>应用更新选项（自动检查 / 自动下载更新 / 显示更新通知，默认全部开启），由公共库 <code>Tools.Wpf.Common</code> 的 <code>UpdateOptionsStore</code> 读写，首次保存时生成</td></tr>
@@ -104,7 +104,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <div class="card"><h3>日志功能与筛选</h3><ul>
     <li>DEBUG（灰）/ INFO（浅色）/ WARN（黄）/ ERROR（红）四级分级着色</li>
     <li>按时间从旧到新排列，最新在底部；打开日志页、切换日志页、筛选变化或新增日志时自动滚动到底部</li>
-    <li>日志筛选：DEBUG / INFO / WARN / ERROR 等级多选（勾选即生效）；快捷组合（全部等级 / INFO 及以上（隐藏 DEBUG）/ 警告与错误（WARN+ERROR）/ 仅错误（ERROR）/ 自定义）；关键字按时间、等级、内容包含匹配（不区分大小写）；支持一键“重置筛选”，显示“显示 X / Y 条”</li>
+    <li>日志筛选：DEBUG / INFO / WARN / ERROR 等级多选（勾选即生效）；快捷组合（全部 / INFO 及以上（隐藏 DEBUG）/ 仅警告及以上（WARN+ERROR）/ 仅错误（ERROR）/ 自定义）；关键字按时间、等级、内容包含匹配（不区分大小写）；支持一键“重置筛选”，显示“显示 X / Y 条”</li>
     <li>筛选只影响界面显示，不删除界面日志、不影响日志落文件与自动滚动；筛选条件即时持久化到 <code>config\settings.json</code>，重启后保持</li>
     <li>“清空日志”按钮带说明与禁用提示：清空仅影响界面列表、不删除日志文件；清空后就地显示“已清空 N 条日志…可撤销”及“撤销 / 关闭”，撤销时把清空期间的新日志合并并按时间排序；没有可显示日志时展示“图标 + 标题 + 下一步”空状态</li>
     <li>底部状态栏左侧显示最新一条日志（<code>HH:mm:ss.fff [级别] 内容</code>）并按级别着色</li>
@@ -123,7 +123,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏与 Alt+Tab；用同名 <code>app.ico</code> 直接覆盖即可替换</li>
   </ul></div>
   <div class="card"><h3>关于页（侧边栏末项）与联网更新</h3><ul>
-    <li>侧边栏末项为“关于”：顶部标题“关于”，下方显示应用图标、软件名、简介、技术栈、当前版本号（读程序集元数据）与当前版本发布日期</li>
+    <li>侧边栏末项为“关于”：顶部标题“关于”，下方显示应用图标、软件名、简介、技术栈、当前版本号（读程序集元数据）与当前版本发布日期；发现新版本、正在下载新版本或已下载待安装时，“关于”文字右侧显示更新状态提示点（配 Tooltip 与无障碍状态文字，状态跨页面保持），无更新时隐藏</li>
     <li>功能说明区以“设备发现 / 端口扫描 / 使用边界”三条带图标摘要呈现，完整的使用说明与限制折叠在“使用说明与限制”中，默认收起，点击标题展开 / 收起</li>
     <li>应用更新：显示更新源（GitHub Releases，仓库 jiaochongjin/csharp-industrial-tools），提供“检查更新”“下载新版本 / 安装新版本”“更新内容 ▸/▾”按钮；检查结果直接显示在“检查结果”区域，并写入运行日志（成功 INFO、失败 WARN）</li>
     <li>仓库已设为公开，检查更新直接匿名访问 GitHub Releases，无需任何访问令牌；匿名访问限额每小时 60 次，404 / 401 / 403 / 限额超限分别给出明确的失败原因</li>
@@ -133,14 +133,15 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>检查更新、下载均在后台异步执行（HttpClient + 取消令牌），不阻塞界面；支持页面底部功能边界说明</li>
   </ul></div>
   <div class="card"><h3>版本号</h3><ul>
-    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.2.1.2</code>（发布日期 2026-12-29）</li>
+    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.2.1.3</code>（发布日期 2026-12-30）</li>
     <li>标题栏、底部状态栏与“关于”页均显示版本；每个版本均标注发布日期（<code>YYYY-MM-DD</code>），并标注当前版本 / 初版发布</li>
-    <li>每次版本变更后在 GitHub 仓库发布对应 Release（tag 形如 <code>NetScan-v1.2.1.2</code>，附 <code>NetScan.exe</code> 资产与更新内容），软件内“检查更新”即可发现新版本</li>
+    <li>每次版本变更后在 GitHub 仓库发布对应 Release（tag 形如 <code>NetScan-v1.2.1.3</code>，附 <code>NetScan.exe</code> 资产与更新内容），软件内“检查更新”即可发现新版本</li>
   </ul></div>
 </div>
 
 <div class="card"><h3>应用更新（公共库统一实现）</h3><ul>
     <li>“应用更新”卡片切换为公共库 <code>000_Shared\Tools.Wpf.Common</code> 的 <code>AboutUpdatePanel</code> + <code>UpdateManager</code>，与 001 / 002 / 003 / 005 共用同一套代码，不再单独维护</li>
+    <li>全局共享更新管理器：启动时按“自动检查”开关只检查一次，进入 / 返回关于页只显示缓存结果不重复请求；下载任务、进度与待安装状态跨页面保持，失败可重试并尽量断点续传；侧边栏“关于”旁显示更新提示点；修复加载开关时提前写回导致自动下载 / 通知默认写入 false 的问题，新配置三开关默认全部开启</li>
     <li>更新开关改存 <code>config\update-options.json</code>（默认全部开启）；检查 / 下载 / 通知日志通过 <code>UpdateLogHub</code> 写入运行日志；界面与交互保持不变</li>
   </ul></div>
 <div class="card"><h3>更新内容弹窗与折叠更新选项</h3><ul>
@@ -152,7 +153,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>类型</th><th>发布日期</th><th>更新内容</th></tr>
-<tr><td><code>v1.2.1.2</code></td><td>Bug 更新（当前版本）</td><td>2026-12-29</td><td>修复旧配置文件未自动更新默认连接参数的问题：应用启动加载 <code>config\settings.json</code> 时即规范化缺失、空白或无效的参数并立即写回文件（无需先打开远程桌面页）；目标 IP 为空补 192.168.1.200、VNC 密码为空补 1、SFTP 用户名空补 sinsegye、SFTP 密码空补 1、远端目录为 /、/home、/home/ 或空时自动修正为 /home/用户名/Downloads；首次运行也会立即生成包含默认值的 config\settings.json。</td></tr>
+<tr><td><code>v1.2.1.3</code></td><td>Bug 更新（当前版本）</td><td>2026-12-30</td><td>按最新项目说明接入全局共享更新管理器：启动时按自动检查开关只检查一次，进入 / 返回关于页只读取缓存结果；下载任务与进度跨页面保持；侧边栏“关于”旁新增更新状态提示点（配 Tooltip 与无障碍文字）。侧边栏搜索改用公共库 NavSearchHelper 并修正带提示点的“关于”项搜索；远程桌面刷新由 UI 线程 DispatcherTimer 改为后台 PeriodicTimer 并串行化发送；ARP 补充探测移除同步阻塞等待；配置保存改为后台合并写盘并在退出时强制落盘；日志筛选快捷组合文案对齐规范。</td></tr>
+<tr><td><code>v1.2.1.2</code></td><td>Bug 更新</td><td>2026-12-29</td><td>修复旧配置文件未自动更新默认连接参数的问题：应用启动加载 <code>config\settings.json</code> 时即规范化缺失、空白或无效的参数并立即写回文件（无需先打开远程桌面页）；目标 IP 为空补 192.168.1.200、VNC 密码为空补 1、SFTP 用户名空补 sinsegye、SFTP 密码空补 1、远端目录为 /、/home、/home/ 或空时自动修正为 /home/用户名/Downloads；首次运行也会立即生成包含默认值的 config\settings.json。</td></tr>
 <tr><td><code>v1.2.1.1</code></td><td>Bug 更新</td><td>2026-12-29</td><td>远程桌面 SFTP 面板新增独立“连接”和“断开”按钮与 SFTP 会话：连接成功后状态胶囊绿色“已连接”、启用文件与文件夹上传，断开或失败后恢复；修改目标 IP / SSH 端口 / 用户名 / 密码时自动断开旧会话；未连接时上传按钮禁用。调整远程桌面与 SFTP 默认连接参数：目标 IP 192.168.1.200、VNC 端口 5900、VNC 密码 1、SSH 端口 2224、用户名 sinsegye、密码 1、远端目录 /home/sinsegye/Downloads，配置缺失或字段为空时自动回填并保存。修复远程桌面全屏时左侧导航栏未隐藏的问题；透明输入接收控件设置 Opacity=0，避免控件模板背景遮挡远程画面。</td></tr>
 <tr><td><code>v1.2.1.0</code></td><td>功能新增</td><td>2026-12-29</td><td>Apple 风格强化：30px 大标题、半透明材质与环境光、卡片柔和投影、18px 内嵌分组、统一线性图标底座与胶囊状态标签；优化侧边栏与页面切换性能；侧边栏搜索框占位改为“搜索”，折叠时保留搜索图标。新增“远程桌面（VNC）”页：端口扫描识别 5900–5910 / VNC 后一键带入连接，支持画面缩放 50%–600%、适应窗口、全屏、鼠标键盘操作、Ctrl+Alt+Del，切换页面保持连接不断开；连接状态统一配色（已连接/成功=绿、未连接=灰、连接中/等待/上传中=黄、失败=红）；新增 SFTP 文件与整个文件夹上传（SSH 端口默认 2224，可自定义），远端目录自动修正。VNC 与 SFTP 连接参数（IP、端口、密码、SSH 端口、用户名、远端目录）自动保存到 config\settings.json 并回填；重构远程桌面键盘输入（RFB 按键事件、大小写/符号/中文/组合键/方向键，窗口失活释放按键），修复逗号 / 句号等符号键在中文输入法下触发远端帮助等异常。</td></tr>
 <tr><td><code>v1.2.0.0</code></td><td>功能新增</td><td>2026-12-29</td><td>按项目说明新增的 Apple Design Skill 完整规范重构界面：统一字号与 4/8/12/16/20/24 间距层级；设备发现页两张大卡等宽等高、底边对齐、间距 20；每页只留一个主视觉与一个强调色主按钮；高级探测参数、本机网络扫描提示、关于页使用说明默认折叠并显示摘要。可访问性：跟随 Windows 高对比度切换系统语义色并关闭 Mica；新增 OnAccent / RowSelectedText 独立 token；文本框、下拉框、复选框、Expander 补齐 2px 焦点环；日志与端口列表补充“图标 + 标题 + 下一步”空状态；页面切换改为精确 cubic-bezier(0.32,0.72,0,1)、0.34s。交互：清空日志 / 清空端口结果改为就地反馈并支持“撤销 / 关闭”，清空日志不影响文件、撤销合并新日志；新增 Ctrl+F 聚焦页面搜索、Ctrl+1..4 切换页面快捷键，导航项悬停提示显示快捷键。</td></tr>

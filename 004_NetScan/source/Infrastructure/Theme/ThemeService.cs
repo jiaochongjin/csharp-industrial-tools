@@ -45,7 +45,7 @@ public sealed class ThemeService : IThemeService
     {
         CurrentMode = mode;
         _settings.Current.Theme = mode.ToString();
-        _settings.Save();
+        _settings.QueueSave();
 
         if (_window is not null)
         {
@@ -154,7 +154,7 @@ public sealed class ThemeService : IThemeService
         if (persist)
         {
             _settings.Current.Theme = mode.ToString();
-            _settings.Save();
+            _settings.QueueSave();
         }
     }
 

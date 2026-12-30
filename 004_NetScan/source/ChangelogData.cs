@@ -9,7 +9,20 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.2.1.2", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.2.1.3", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "应用更新", Text = "按最新项目说明接入全局共享更新管理器（UpdateManager.GetShared）：应用启动时按“自动检查”开关只检查一次，进入/返回“关于”页只读取缓存结果不重复请求；下载任务、进度与待安装状态由全局实例持有，切换页面后继续；退出时释放全局更新管理器。修复更新管理器加载开关时提前写回导致“自动下载更新 / 显示更新通知”默认写入 false 的问题，首次生成更新选项时三开关默认全部开启。启动检查、下载与安装日志统一经 UpdateLogHub 同时写入文件与运行日志页列表。" },
+                new ChangelogItem { Category = "界面提示", Text = "侧边栏“关于”导航项右侧新增更新状态提示点：发现新版本、正在下载新版本或已下载待安装时显示，配 Tooltip 与无障碍状态文字；无更新或未下载时隐藏。" },
+                new ChangelogItem { Category = "公共模块", Text = "侧边栏页面搜索改用公共库 NavSearchHelper：统一过滤导航项、关键词匹配与命中高亮、回车进入首个匹配页、Esc 清空；修正带更新提示点的“关于”项无法被公共搜索识别的问题。" },
+                new ChangelogItem { Category = "并发与性能", Text = "远程桌面画面刷新由 UI 线程 DispatcherTimer 改为后台 PeriodicTimer 周期性请求（50ms），与键盘、鼠标、全帧请求共用发送锁，断开或切换连接时立即取消；活跃 IP 扫描 ARP 补充探测去掉同步阻塞等待，改为异步构建设备信息并当场上报。" },
+                new ChangelogItem { Category = "配置保存", Text = "VNC / SFTP 连接参数、日志筛选与主题设置改为后台合并写盘，避免输入时在 UI 线程同步写 config/settings.json；关闭软件时强制落盘，保留默认连接参数启动自动规范化写回逻辑。" },
+                new ChangelogItem { Category = "文案对齐", Text = "日志筛选快捷组合统一为“全部”“仅警告及以上（WARN+ERROR）”“仅错误（ERROR）”等规范名称，仍保留“INFO 及以上（隐藏 DEBUG）”与“自定义”。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.1.2", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "Bug 更新", Text = "修复旧配置文件未自动更新默认连接参数的问题：应用启动加载 config/settings.json 时即规范化缺失、空白或无效的参数并立即写回文件（无需先打开远程桌面页）；目标 IP 为空补 192.168.1.200、VNC 密码为空补 1、SFTP 用户名空补 sinsegye、SFTP 密码空补 1、远端目录为 /、/home、/home/ 或空时自动修正为 /home/用户名/Downloads；首次运行也会立即生成包含默认值的 config/settings.json。" },

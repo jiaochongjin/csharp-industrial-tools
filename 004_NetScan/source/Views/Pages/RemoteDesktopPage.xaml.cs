@@ -34,7 +34,7 @@ public partial class RemoteDesktopPage : Page
     private readonly IAppSettingsService _settings;
     private readonly Dictionary<Key, uint> _pressedKeys = new();
     private readonly object _sendSync = new();
-    private readonly DispatcherTimer _refreshTimer;
+    private CancellationTokenSource? _refreshLoopCts;
     private bool _isLoadingSettings;
     private bool _suppressInputSinkText;
     private bool _keyboardNoteLogged;
@@ -81,29 +81,72 @@ public partial class RemoteDesktopPage : Page
         SftpPasswordInput.LostFocus += OnSettingsFieldChanged;
         RemoteDirInput.TextChanged += OnSettingsFieldChanged;
         RemoteDirInput.LostFocus += OnSettingsFieldChanged;
-
-        // RFB 只在客户端请求后下发画面刷新；持续请求增量帧，远端屏幕和鼠标操作才能实时显示。
-        _refreshTimer = new DispatcherTimer(DispatcherPriority.Input)
-        {
-            Interval = TimeSpan.FromMilliseconds(50)
-        };
-        _refreshTimer.Tick += OnRefreshTimerTick;
     }
 
-    private void OnRefreshTimerTick(object? sender, EventArgs e)
+    /// <summary>后台周期性发送增量帧请求：RFB 只在客户端请求后下发刷新，保证远端屏幕持续更新。</summary>
+    private void StartRefreshLoop(RfbClient client, int generation)
     {
-        if (_client is not { IsConnected: true } client)
+        StopRefreshLoop();
+        var cts = new CancellationTokenSource();
+        _refreshLoopCts = cts;
+        _ = RunRefreshLoopAsync(client, generation, cts.Token);
+    }
+
+    private void StopRefreshLoop()
+    {
+        CancellationTokenSource? cts = _refreshLoopCts;
+        _refreshLoopCts = null;
+        if (cts is null)
         {
             return;
         }
 
         try
         {
-            client.RefreshScreen();
+            cts.Cancel();
         }
         catch
         {
-            // 连接关闭时忽略刷新请求异常
+            // 已释放或已取消
+        }
+
+        cts.Dispose();
+    }
+
+    private async Task RunRefreshLoopAsync(RfbClient client, int generation, CancellationToken token)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(50));
+            while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false))
+            {
+                if (generation != _connectionGeneration || !client.IsConnected)
+                {
+                    break;
+                }
+
+                try
+                {
+                    // 与键盘 / 鼠标 / 全帧请求共用发送锁，避免后台刷新和界面输入同时写同一个 RFB 流。
+                    lock (_sendSync)
+                    {
+                        if (generation != _connectionGeneration || !client.IsConnected)
+                        {
+                            break;
+                        }
+
+                        client.RefreshScreen();
+                    }
+                }
+                catch
+                {
+                    // 连接关闭或切换时忽略刷新请求异常，下一轮会检测到已断开并退出。
+                }
+            }
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
+        {
+            // 断开连接或切换目标时正常取消
         }
     }
 
@@ -295,7 +338,7 @@ public partial class RemoteDesktopPage : Page
         saved.SftpUsername = SftpUserInput.Text.Trim();
         saved.SftpPassword = SftpPasswordInput.Password;
         saved.SftpRemoteDirectory = RemoteDirInput.Text.Trim();
-        _settings.Save();
+        _settings.QueueSave();
     }
 
     private void OnPageUnloaded(object sender, RoutedEventArgs e)
@@ -322,6 +365,7 @@ public partial class RemoteDesktopPage : Page
     private void OnHostWindowClosing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         SaveRemoteSettings();
+        StopRefreshLoop();
         ReleaseAllKeys();
         DisposeSftpClient();
     }
@@ -432,7 +476,7 @@ public partial class RemoteDesktopPage : Page
     }
 
     /// <summary>请求一帧全量画面。VncLib 的 RefreshScreen 只发增量标志，部分服务端不会返回初始全屏帧。</summary>
-    private static void RequestFullFrame(RfbClient client)
+    private void RequestFullFrame(RfbClient client)
     {
         try
         {
@@ -440,8 +484,11 @@ public partial class RemoteDesktopPage : Page
             ushort height = client.Properties.FramebufferHeight;
             if (width > 0 && height > 0 && FramebufferUpdateRequestMethod is not null)
             {
-                FramebufferUpdateRequestMethod.Invoke(client,
-                    new object[] { false, (ushort)0, (ushort)0, width, height });
+                lock (_sendSync)
+                {
+                    FramebufferUpdateRequestMethod.Invoke(client,
+                        new object[] { false, (ushort)0, (ushort)0, width, height });
+                }
                 return;
             }
         }
@@ -450,7 +497,10 @@ public partial class RemoteDesktopPage : Page
             // 回退到公开刷新接口
         }
 
-        client.RefreshScreen();
+        lock (_sendSync)
+        {
+            client.RefreshScreen();
+        }
     }
 
     private void OnClientFailed(int generation, string host, int port, string shortMessage, string detail)
@@ -464,7 +514,7 @@ public partial class RemoteDesktopPage : Page
         ClearInputSink();
         ReleaseAllKeys(failed);
         _client = null;
-        _refreshTimer.Stop();
+        StopRefreshLoop();
         _connectionGeneration++;
         if (_isFullscreen)
         {
@@ -552,7 +602,7 @@ public partial class RemoteDesktopPage : Page
             {
                 _hasFrame = true;
                 _zoomFactor = 1.0;
-                _refreshTimer.Start();
+                StartRefreshLoop(client, generation);
                 _isConnecting = false;
                 UpdateZoomLabels();
                 UpdateViewerZoomLayout();
@@ -1178,7 +1228,7 @@ public partial class RemoteDesktopPage : Page
     private void DisconnectCore(string status, bool log)
     {
         _connectionGeneration++;
-        _refreshTimer.Stop();
+        StopRefreshLoop();
         if (_isFullscreen)
         {
             ExitFullscreen(log: false);
@@ -1239,7 +1289,10 @@ public partial class RemoteDesktopPage : Page
 
         try
         {
-            client.SendKeyCombination(KeyCombination.CtrlAltDel);
+            lock (_sendSync)
+            {
+                client.SendKeyCombination(KeyCombination.CtrlAltDel);
+            }
             _viewModel.ReportRemoteDesktopLog(AppLogLevel.Info, "已向远程桌面发送 Ctrl+Alt+Del");
         }
         catch (Exception ex)
@@ -1356,7 +1409,10 @@ public partial class RemoteDesktopPage : Page
 
         try
         {
-            client.SendMouseClick(x, y, buttonMask);
+            lock (_sendSync)
+            {
+                client.SendMouseClick(x, y, buttonMask);
+            }
         }
         catch (Exception ex)
         {

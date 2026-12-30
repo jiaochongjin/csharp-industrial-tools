@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -18,6 +19,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
     private readonly INotificationService _notification;
     private readonly UpdateOptionsStore _optionsStore;
     private readonly UpdateOptions _options;
+    private bool _isInitializingUpdateOptions;
 
     private CancellationTokenSource? _updateCts;
     private CancellationTokenSource? _downloadCts;
@@ -77,9 +79,30 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
         _optionsStore = new UpdateOptionsStore();
 
         _options = _optionsStore.Load();
-        AutoCheckOnStartup = _options.AutoCheckOnStartup;
-        AutoDownloadUpdate = _options.AutoDownloadUpdate;
-        ShowUpdateNotification = _options.ShowUpdateNotification;
+        _isInitializingUpdateOptions = true;
+        try
+        {
+            AutoCheckOnStartup = _options.AutoCheckOnStartup;
+            AutoDownloadUpdate = _options.AutoDownloadUpdate;
+            ShowUpdateNotification = _options.ShowUpdateNotification;
+        }
+        finally
+        {
+            _isInitializingUpdateOptions = false;
+        }
+
+        // 首次运行且尚无更新选项文件时，立即把默认开启的三个开关落盘，避免界面显示默认值与磁盘不一致。
+        try
+        {
+            if (!File.Exists(_optionsStore.FilePath))
+            {
+                SaveUpdateOptions();
+            }
+        }
+        catch
+        {
+            // 更新选项写入失败不影响启动
+        }
 
         UpdateSourceText = $"更新源：GitHub Releases（{_updateChecker.RepositoryText}）· 公开仓库匿名检查，无需令牌";
     }
@@ -188,6 +211,11 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
 
     private void SaveUpdateOptions()
     {
+        if (_isInitializingUpdateOptions)
+        {
+            return;
+        }
+
         _options.AutoCheckOnStartup = AutoCheckOnStartup;
         _options.AutoDownloadUpdate = AutoDownloadUpdate;
         _options.ShowUpdateNotification = ShowUpdateNotification;

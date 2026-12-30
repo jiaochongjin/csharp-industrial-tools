@@ -74,14 +74,11 @@
                 <Grid Margin="0,4,0,8">
                     <StackPanel Visibility="{Binding IsPaneOpen, ElementName=RootNavigation, Converter={StaticResource BoolToVisibility}}">
                         <ui:TextBox x:Name="NavSearchBox"
-                                    Text="{Binding NavSearchText, UpdateSourceTrigger=PropertyChanged}"
                                     PlaceholderText="搜索"
                                     ClearButtonEnabled="True"
                                     MinHeight="34"
                                     VerticalContentAlignment="Center"
                                     Margin="0,0,0,0"
-                                    TextChanged="OnNavSearchTextChanged"
-                                    KeyDown="OnNavSearchKeyDown"
                                     ToolTip="页面搜索（Ctrl+F）：输入页面名称或关键词筛选左侧导航；回车进入第一个匹配页，Esc 清空">
                             <ui:TextBox.Icon>
                                 <ui:SymbolIcon Symbol="Search24" />
@@ -117,31 +114,52 @@
                                        Icon="{ui:SymbolIcon Symbol=Search24}"
                                        ToolTip="设备发现（Ctrl+1）">
                     <ctrl:HighlightTextBlock DisplayText="设备发现"
-                                             Keyword="{Binding NavSearchText}" />
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:PortScanPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=PlugConnected24}"
                                        ToolTip="端口扫描（Ctrl+2）">
                     <ctrl:HighlightTextBlock DisplayText="端口扫描"
-                                             Keyword="{Binding NavSearchText}" />
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:RemoteDesktopPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Desktop24}"
                                        ToolTip="远程桌面（Ctrl+3）">
                     <ctrl:HighlightTextBlock DisplayText="远程桌面"
-                                             Keyword="{Binding NavSearchText}" />
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:LogPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=DocumentText24}"
                                        ToolTip="运行日志（Ctrl+4）">
                     <ctrl:HighlightTextBlock DisplayText="运行日志"
-                                             Keyword="{Binding NavSearchText}" />
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
-                <ui:NavigationViewItem TargetPageType="{x:Type pages:AboutPage}" NavigationCacheMode="Enabled"
+                <ui:NavigationViewItem x:Name="AboutNavItem" TargetPageType="{x:Type pages:AboutPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Info24}"
                                        ToolTip="关于（Ctrl+5）">
-                    <ctrl:HighlightTextBlock DisplayText="关于"
-                                             Keyword="{Binding NavSearchText}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ctrl:HighlightTextBlock Grid.Column="0" DisplayText="关于"
+                                                 Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                        <!-- 更新状态提示：发现新版本 / 正在下载 / 已下载待安装，状态由全局 UpdateManager 驱动 -->
+                        <Border x:Name="AboutUpdateIndicator"
+                                Grid.Column="1"
+                                Width="16" Height="16"
+                                Margin="8,0,2,0"
+                                VerticalAlignment="Center"
+                                Background="Transparent"
+                                Visibility="Collapsed"
+                                ToolTip="更新状态">
+                            <Ellipse x:Name="AboutUpdateDot"
+                                     Width="8" Height="8"
+                                     HorizontalAlignment="Center"
+                                     VerticalAlignment="Center"
+                                     Fill="{DynamicResource Brush.Accent}" />
+                        </Border>
+                    </Grid>
                 </ui:NavigationViewItem>
             </ui:NavigationView.MenuItems>
         </ui:NavigationView>

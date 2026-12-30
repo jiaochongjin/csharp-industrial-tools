@@ -27,9 +27,7 @@ public static class NavSearchHelper
         var entries = new List<(NavigationViewItem Item, string Label, Type? PageType)>();
         foreach (NavigationViewItem item in nav.MenuItems.OfType<NavigationViewItem>())
         {
-            string label = item.Content is HighlightTextBlock highlight
-                ? highlight.DisplayText
-                : item.Content?.ToString() ?? string.Empty;
+            string label = ResolveLabel(item);
             entries.Add((item, label, item.TargetPageType));
         }
 
@@ -77,6 +75,40 @@ public static class NavSearchHelper
         };
 
         Apply();
+    }
+
+    private static string ResolveLabel(NavigationViewItem item)
+    {
+        if (item.Content is HighlightTextBlock highlight)
+        {
+            return highlight.DisplayText;
+        }
+
+        // “关于”等导航项在文字旁带有更新状态提示时，Content 是 Grid 容器，需要递归查找其中的高亮文本块。
+        if (item.Content is DependencyObject root && FindHighlightTextBlock(root) is { } nested)
+        {
+            return nested.DisplayText;
+        }
+
+        return item.Content?.ToString() ?? string.Empty;
+    }
+
+    private static HighlightTextBlock? FindHighlightTextBlock(DependencyObject node)
+    {
+        if (node is HighlightTextBlock highlight)
+        {
+            return highlight;
+        }
+
+        foreach (object child in LogicalTreeHelper.GetChildren(node))
+        {
+            if (child is DependencyObject dependencyObject && FindHighlightTextBlock(dependencyObject) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 
     private static bool MatchesKeywords(string label, string query, IDictionary<string, string[]>? extraKeywords)

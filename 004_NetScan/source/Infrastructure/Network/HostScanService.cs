@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Net;
 using System.Net.NetworkInformation;
 using NetScan.Core.Models;
@@ -131,6 +132,18 @@ public sealed class HostScanService : IHostScanService
                 int cursor = -1;
                 int workerCount = Math.Min(arpTargetCount, Math.Min(MaxArpWorkers, Math.Max(32, concurrency * 2)));
                 Task[] workers = new Task[workerCount];
+                ConcurrentBag<Task> arpDeviceTasks = new();
+
+                async Task BuildAndReportArpDeviceAsync(int index)
+                {
+                    ActiveDevice device = await BuildDeviceAsync(
+                            index, hosts[index], adapter, "ARP", null, macs, options.ResolveHostName, hostNameTimeoutMs, cancellationToken)
+                        .ConfigureAwait(false);
+                    devices[index] = device;
+                    int active = Interlocked.Increment(ref activeCount);
+                    int shown = Volatile.Read(ref arpProcessed);
+                    progress?.Report(new HostScanProgress(arpOverallBase + shown, overallTotal, "ARP", shown, arpTargetCount, active, device));
+                }
 
                 for (int w = 0; w < workerCount; w++)
                 {
@@ -151,15 +164,9 @@ public sealed class HostScanService : IHostScanService
                                 string? resolvedMac = ArpHelper.ResolveMac(hosts[index]);
                                 if (!string.IsNullOrEmpty(resolvedMac))
                                 {
-                                    // 禁 ping 设备一旦 ARP 返回 MAC 即当场上报（专用线程内同步解析主机名，超时自动跳过）
+                                    // 禁 ping 设备一旦 ARP 返回 MAC 即异步解析主机名并当场上报，不阻塞专用 ARP 工作线程。
                                     macs[index] = resolvedMac;
-                                    ActiveDevice device = BuildDeviceAsync(
-                                        index, hosts[index], adapter, "ARP", null, macs, options.ResolveHostName, hostNameTimeoutMs, cancellationToken)
-                                        .GetAwaiter().GetResult();
-                                    devices[index] = device;
-                                    int active = Interlocked.Increment(ref activeCount);
-                                    int shown = Volatile.Read(ref arpProcessed);
-                                    progress?.Report(new HostScanProgress(arpOverallBase + shown, overallTotal, "ARP", shown, arpTargetCount, active, device));
+                                    arpDeviceTasks.Add(BuildAndReportArpDeviceAsync(index));
                                 }
 
                                 int processed = Interlocked.Increment(ref arpProcessed);
@@ -182,6 +189,7 @@ public sealed class HostScanService : IHostScanService
                 }
 
                 await Task.WhenAll(workers).ConfigureAwait(false);
+                await Task.WhenAll(arpDeviceTasks).ConfigureAwait(false);
             }
         }
 

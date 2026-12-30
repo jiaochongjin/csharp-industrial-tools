@@ -1,25 +1,29 @@
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
+using System.Windows.Shapes;
+using System.Windows.Threading;
 using NetScan.Services;
 using NetScan.ViewModels;
 using NetScan.Views.Pages;
+using Tools.Wpf.Common.Behaviors;
+using Tools.Wpf.Common.Updates;
 using Wpf.Ui.Controls;
 
 namespace NetScan.Views;
 
 public partial class MainWindow : FluentWindow
 {
+    private const string AboutDefaultToolTip = "关于（Ctrl+5）";
+
     /// <summary>侧边栏搜索项：页面、显示名与关键词（页面名称之外的别名，便于按功能搜索）。</summary>
     private sealed record NavSearchEntry(Type PageType, string Label, string[] Keywords)
     {
         public NavigationViewItem? Item { get; set; }
-
-        public bool Matches(string query) =>
-            Label.Contains(query, StringComparison.OrdinalIgnoreCase) ||
-            Keywords.Any(k => k.Contains(query, StringComparison.OrdinalIgnoreCase));
     }
 
     private static readonly NavSearchEntry[] NavEntries =
@@ -33,6 +37,7 @@ public partial class MainWindow : FluentWindow
 
     private readonly MainViewModel _viewModel;
     private readonly IThemeService _themeService;
+    private readonly UpdateManager _updateManager;
     private bool _isRemoteFullscreen;
     private WindowStyle _previousWindowStyle;
     private WindowState _previousWindowState;
@@ -44,12 +49,13 @@ public partial class MainWindow : FluentWindow
     private double _previousCompactPaneLength;
     private double _previousOpenPaneLength;
 
-    public MainWindow(MainViewModel viewModel, IServiceProvider serviceProvider, IThemeService themeService)
+    public MainWindow(MainViewModel viewModel, IServiceProvider serviceProvider, IThemeService themeService, UpdateManager updateManager)
     {
         InitializeComponent();
 
         _viewModel = viewModel;
         _themeService = themeService;
+        _updateManager = updateManager;
         DataContext = viewModel;
 
         RootNavigation.SetServiceProvider(serviceProvider);
@@ -61,21 +67,29 @@ public partial class MainWindow : FluentWindow
                 .FirstOrDefault(item => item.TargetPageType == entry.PageType);
         }
 
+        // 复用公共侧边栏搜索行为：过滤、高亮、回车进首匹配页、Esc 清空。
+        NavSearchHelper.Attach(
+            RootNavigation,
+            NavSearchBox,
+            NavSearchEmptyHint,
+            NavEntries.ToDictionary(entry => entry.Label, entry => entry.Keywords));
+
         viewModel.NavigationRequested += OnNavigationRequested;
         PreviewKeyDown += OnWindowPreviewKeyDown;
         SourceInitialized += (_, _) => _themeService.AttachWindow(this);
         Loaded += (_, _) =>
         {
-            ApplyNavSearchFilter();
+            UpdateAboutNavIndicator();
+            _updateManager.PropertyChanged += OnUpdateManagerPropertyChanged;
             if (RootNavigation.SelectedItem is null)
             {
                 RootNavigation.Navigate(typeof(DiscoveryPage));
             }
-
         };
         Closed += (_, _) =>
         {
             viewModel.NavigationRequested -= OnNavigationRequested;
+            _updateManager.PropertyChanged -= OnUpdateManagerPropertyChanged;
             _themeService.DetachWindow();
         };
     }
@@ -233,63 +247,49 @@ public partial class MainWindow : FluentWindow
         {
             NavSearchBox.Focus();
             NavSearchBox.SelectAll();
-        }, System.Windows.Threading.DispatcherPriority.Input);
+        }, DispatcherPriority.Input);
     }
 
-    private void OnNavSearchTextChanged(object sender, TextChangedEventArgs e)
-    {
-        ApplyNavSearchFilter();
-    }
+    // ===== 关于页导航更新状态提示（全局 UpdateManager 驱动，跨页面保持） =====
 
-    private void OnNavSearchKeyDown(object sender, KeyEventArgs e)
+    private void OnUpdateManagerPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.Key == Key.Escape)
+        if (e.PropertyName is nameof(UpdateManager.HasNewVersion)
+            or nameof(UpdateManager.IsDownloadingUpdate)
+            or nameof(UpdateManager.IsUpdateReadyToInstall)
+            or nameof(UpdateManager.DownloadProgressPercent)
+            or nameof(UpdateManager.UpdateNavStateText)
+            or nameof(UpdateManager.HasUpdateNavIndicator))
         {
-            if (!string.IsNullOrEmpty(_viewModel.NavSearchText))
-            {
-                _viewModel.NavSearchText = string.Empty;
-            }
+            UpdateAboutNavIndicator();
+        }
+    }
 
-            e.Handled = true;
+    private void UpdateAboutNavIndicator()
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(UpdateAboutNavIndicator);
             return;
         }
 
-        if (e.Key != Key.Enter)
+        bool visible = _updateManager.HasUpdateNavIndicator;
+        AboutUpdateIndicator.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        string stateText = _updateManager.UpdateNavStateText;
+        if (!visible)
         {
+            AboutNavItem.ToolTip = AboutDefaultToolTip;
+            AutomationProperties.SetName(AboutUpdateIndicator, "关于");
+            AutomationProperties.SetHelpText(AboutNavItem, string.Empty);
             return;
         }
 
-        NavSearchEntry? firstMatch = NavEntries.FirstOrDefault(entry => entry.Item is { Visibility: Visibility.Visible });
-        if (firstMatch is null)
-        {
-            return;
-        }
-
-        NavigateTo(firstMatch);
-        e.Handled = true;
-    }
-
-    /// <summary>按搜索关键字过滤导航项：只保留匹配项，无匹配时显示提示。</summary>
-    private void ApplyNavSearchFilter()
-    {
-        string query = (_viewModel.NavSearchText ?? string.Empty).Trim();
-        int visibleCount = 0;
-
-        foreach (NavSearchEntry entry in NavEntries)
-        {
-            if (entry.Item is null)
-            {
-                continue;
-            }
-
-            bool matched = query.Length == 0 || entry.Matches(query);
-            entry.Item.Visibility = matched ? Visibility.Visible : Visibility.Collapsed;
-            if (matched)
-            {
-                visibleCount++;
-            }
-        }
-
-        NavSearchEmptyHint.Visibility = visibleCount == 0 ? Visibility.Visible : Visibility.Collapsed;
+        // 已下载待安装用成功色；发现新版本 / 正在下载用强调色（均配 Tooltip 与无障碍文字，不只靠颜色表达）
+        bool ready = _updateManager.IsUpdateReadyToInstall;
+        AboutUpdateDot.SetResourceReference(Shape.FillProperty, ready ? "Brush.Ok" : "Brush.Accent");
+        AboutUpdateIndicator.ToolTip = stateText;
+        AutomationProperties.SetName(AboutUpdateIndicator, stateText);
+        AutomationProperties.SetHelpText(AboutNavItem, stateText);
+        AboutNavItem.ToolTip = $"{AboutDefaultToolTip} · {stateText}";
     }
 }

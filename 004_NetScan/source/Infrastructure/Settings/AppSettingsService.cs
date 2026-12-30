@@ -9,10 +9,17 @@ public interface IAppSettingsService
 {
     AppSettings Current { get; }
 
-    /// <summary>最近一次读取/保存失败的信息；成功时为 null。</summary>
+    /// <summary>上次读取/保存失败的信息；成功时为 null。</summary>
     string? LastError { get; }
 
+    /// <summary>同步写入（仅用于启动/退出等必须立即落盘的场景）。</summary>
     void Save();
+
+    /// <summary>把当前设置排队到后台合并写入，不阻塞 UI 线程；连续多次调用只写入最新状态。</summary>
+    void QueueSave();
+
+    /// <summary>异步写入当前设置，供 UI 命令 await 后检查 <see cref="LastError"/>。</summary>
+    Task SaveAsync();
 }
 
 public sealed class AppSettingsService : IAppSettingsService
@@ -23,9 +30,15 @@ public sealed class AppSettingsService : IAppSettingsService
         PropertyNameCaseInsensitive = true
     };
 
+    private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
+
     private readonly object _sync = new();
+    private readonly SemaphoreSlim _fileGate = new(1, 1);
+    private readonly SemaphoreSlim _saveSignal = new(0, 1);
     private readonly string _filePath;
     private readonly string _directory;
+    private int _saveRequested;
+    private bool _saveWorkerStarted;
 
     public AppSettingsService()
     {
@@ -40,26 +53,124 @@ public sealed class AppSettingsService : IAppSettingsService
 
     public void Save()
     {
-        lock (_sync)
+        _fileGate.Wait();
+        try
         {
-            try
+            WriteToDisk();
+            lock (_sync)
             {
-                WriteToDisk();
                 LastError = null;
             }
-            catch (Exception ex)
+        }
+        catch (Exception ex)
+        {
+            lock (_sync)
             {
                 LastError = ex.Message;
             }
+        }
+        finally
+        {
+            _fileGate.Release();
+        }
+    }
+
+    public void QueueSave()
+    {
+        EnsureSaveWorker();
+        Interlocked.Exchange(ref _saveRequested, 1);
+        try
+        {
+            _saveSignal.Release();
+        }
+        catch (SemaphoreFullException)
+        {
+            // 已有待处理信号，后台循环会被唤醒并读取最新 _saveRequested。
+        }
+    }
+
+    public Task SaveAsync() => WriteSnapshotAsync();
+
+    private void EnsureSaveWorker()
+    {
+        if (_saveWorkerStarted)
+        {
+            return;
+        }
+
+        lock (_sync)
+        {
+            if (_saveWorkerStarted)
+            {
+                return;
+            }
+
+            _saveWorkerStarted = true;
+        }
+
+        _ = Task.Run(SaveWorkerLoopAsync);
+    }
+
+    private async Task SaveWorkerLoopAsync()
+    {
+        while (true)
+        {
+            await _saveSignal.WaitAsync().ConfigureAwait(false);
+            while (Interlocked.Exchange(ref _saveRequested, 0) == 1)
+            {
+                await WriteSnapshotAsync().ConfigureAwait(false);
+            }
+        }
+    }
+
+    private async Task WriteSnapshotAsync()
+    {
+        await _fileGate.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            string json;
+            lock (_sync)
+            {
+                json = JsonSerializer.Serialize(Current, JsonOptions);
+            }
+
+            await Task.Run(() =>
+            {
+                Directory.CreateDirectory(_directory);
+                string tempPath = _filePath + ".tmp";
+                File.WriteAllText(tempPath, json, Utf8NoBom);
+                File.Move(tempPath, _filePath, overwrite: true);
+            }).ConfigureAwait(false);
+
+            lock (_sync)
+            {
+                LastError = null;
+            }
+        }
+        catch (Exception ex)
+        {
+            lock (_sync)
+            {
+                LastError = ex.Message;
+            }
+        }
+        finally
+        {
+            _fileGate.Release();
         }
     }
 
     private void WriteToDisk()
     {
+        string json;
+        lock (_sync)
+        {
+            json = JsonSerializer.Serialize(Current, JsonOptions);
+        }
+
         Directory.CreateDirectory(_directory);
         string tempPath = _filePath + ".tmp";
-        string json = JsonSerializer.Serialize(Current, JsonOptions);
-        File.WriteAllText(tempPath, json, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+        File.WriteAllText(tempPath, json, Utf8NoBom);
         File.Move(tempPath, _filePath, overwrite: true);
     }
 

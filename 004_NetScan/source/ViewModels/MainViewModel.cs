@@ -84,9 +84,9 @@ public sealed partial class MainViewModel : ObservableObject
 
         LogFilterPresets = new[]
         {
-            new LogFilterPresetOption("全部等级", true, true, true, true),
+            new LogFilterPresetOption("全部", true, true, true, true),
             new LogFilterPresetOption("INFO 及以上（隐藏 DEBUG）", false, true, true, true),
-            new LogFilterPresetOption("警告与错误（WARN+ERROR）", false, false, true, true),
+            new LogFilterPresetOption("仅警告及以上（WARN+ERROR）", false, false, true, true),
             new LogFilterPresetOption("仅错误（ERROR）", false, false, false, true),
             new LogFilterPresetOption("自定义", false, false, false, false, IsCustom: true)
         };
@@ -122,15 +122,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     public event Action<AppPage>? NavigationRequested;
 
-    /// <summary>侧边栏搜索关键字：匹配页面名称与关键词，命中项保留并高亮，未命中项隐藏。</summary>
-    [ObservableProperty]
-    private string _navSearchText = string.Empty;
-
     /// <summary>当前版本号：读程序集元数据，改 csproj 的 Version 即自动生效，界面不写死。</summary>
     public string VersionText { get; } = ReadAppVersion();
 
     /// <summary>当前版本的发布日期（版本升级时同步修改）。</summary>
-    public string VersionDateText { get; } = "2026-12-29";
+    public string VersionDateText { get; } = "2026-12-30";
 
     /// <summary>带前缀的版本号，如 v1.1.4.0。</summary>
     public string VersionDisplayText => $"v{VersionText}";
@@ -865,6 +861,9 @@ public sealed partial class MainViewModel : ObservableObject
     /// <summary>供远程桌面页写入日志。</summary>
     public void ReportRemoteDesktopLog(AppLogLevel level, string message) => AppendLog(level, message);
 
+    /// <summary>公共更新管理器等外部模块写日志：同时落文件并进入运行日志页列表。</summary>
+    public void AppendExternalLog(AppLogLevel level, string message) => AppendLog(level, message);
+
     // ===== 端口扫描 =====
 
     partial void OnSelectedPortProtocolChanged(PortProtocolOption value)
@@ -1495,7 +1494,7 @@ public sealed partial class MainViewModel : ObservableObject
         settings.LogFilterWarn = IsWarnLogEnabled;
         settings.LogFilterError = IsErrorLogEnabled;
         settings.LogFilterKeyword = LogKeyword ?? string.Empty;
-        _settings.Save();
+        _settings.QueueSave();
     }
 
     private void UpdateLogDirectoryInfo()
@@ -1506,7 +1505,7 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void ApplyLogDirectory()
+    private async Task ApplyLogDirectoryAsync()
     {
         try
         {
@@ -1515,7 +1514,7 @@ public sealed partial class MainViewModel : ObservableObject
 
             bool isDefault = string.Equals(_logService.Directory, _logService.DefaultDirectory, StringComparison.OrdinalIgnoreCase);
             _settings.Current.LogDirectory = isDefault ? string.Empty : _logService.Directory;
-            _settings.Save();
+            await _settings.SaveAsync();
             if (!string.IsNullOrEmpty(_settings.LastError))
             {
                 AppendLog(AppLogLevel.Warn, "保存日志目录设置失败：" + _settings.LastError);
@@ -1532,21 +1531,21 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void SelectLogDirectory()
+    private async Task SelectLogDirectoryAsync()
     {
         string? directory = _folderPicker.PickFolder("选择日志存储目录", _logService.Directory);
         if (directory is not null)
         {
             LogDirectoryText = directory;
-            ApplyLogDirectory();
+            await ApplyLogDirectoryAsync();
         }
     }
 
     [RelayCommand]
-    private void ResetLogDirectory()
+    private async Task ResetLogDirectoryAsync()
     {
         LogDirectoryText = _logService.DefaultDirectory;
-        ApplyLogDirectory();
+        await ApplyLogDirectoryAsync();
     }
 
     [RelayCommand]
