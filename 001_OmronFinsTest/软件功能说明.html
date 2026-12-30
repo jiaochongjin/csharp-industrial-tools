@@ -42,7 +42,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>OmronFinsTest 欧姆龙 FINS 变量测试台</h1>
-  <div class="sub">版本 v1.4.4.0 · Windows：C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0；Linux：C# / .NET 10 / Avalonia 12.1.2 / MVVM / ScottPlot.Avalonia 5.1.59 · POmronFinsTCP.Net 3.4.1 · Nodify 7.3.0 / Nodify.Avalonia 2.0.0 · Serilog 4.4.2</div>
+  <div class="sub">版本 v1.4.4.1（Windows WPF；Linux 版 v1.4.4.0）· Windows：C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0；Linux：C# / .NET 10 / Avalonia 12.1.2 / MVVM / ScottPlot.Avalonia 5.1.59 · POmronFinsTCP.Net 3.4.1 · Nodify 7.3.0 / Nodify.Avalonia 2.0.0 · Serilog 4.4.2</div>
   <div><span class="tag">FINS/TCP</span><span class="tag">Windows WPF</span><span class="tag">Linux Avalonia</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">曲线变量可配置</span><span class="tag">多变量同图</span><span class="tag">变量轮询</span><span class="tag">变量界面增删</span><span class="tag">地址诊断</span><span class="tag">测试序列流程图</span><span class="tag">自动重连</span><span class="tag">四级日志落盘</span><span class="tag">日志筛选</span><span class="tag">关键字高亮</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -51,12 +51,12 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
-    <tr><td><code>OmronFinsTest-v1.4.4.0\OmronFinsTest.exe</code></td><td>Windows 主程序（win-x64 自包含单文件发布，WPF 测试界面），运行后写入软件目录日志并生成 <code>config\</code> 运行期配置</td></tr>
+    <tr><td><code>OmronFinsTest-v1.4.4.1\OmronFinsTest.exe</code></td><td>Windows 主程序（win-x64 自包含单文件发布，WPF 测试界面），运行后写入软件目录日志并生成 <code>config\</code> 运行期配置</td></tr>
     <tr><td><code>OmronFinsTest-v1.4.4.0-linux-x64\</code></td><td>Linux 版目录：自包含单文件可执行程序 <code>OmronFinsTest</code>（Avalonia 跨平台测试界面）与默认 <code>config/</code>（A/B 轴测试序列）；需图形桌面环境（X11 / Wayland）与中文字体</td></tr>
     <tr><td><code>config\connection.json</code>（Linux 为 <code>config/connection.json</code>）</td><td>连接参数、主题选择、日志目录、日志筛选状态（等级勾选 / 快捷组合 / 关键字）、Linux 版 CPU 核心绑定（<code>CpuCores</code>，默认 <code>2,3</code>）等；界面配置与命令行配置互不影响</td></tr>
     <tr><td><code>config\tags.json</code>、<code>config\curve.json</code>、<code>test-sequence*.json</code></td><td>变量表、实时曲线监控变量配置与测试序列定义；变量表与曲线配置首次运行自动生成默认内容，也可在界面变量监视页 / 实时曲线页面手动增删变量并自动保存；序列文件随包提供，可直接编辑后重启生效</td></tr>
     <tr><td><code>FinsTest-yyyyMMdd.log</code></td><td>界面运行日志，按天滚动保留 31 天；默认写入程序所在目录，可在“运行日志”页单独设置存储目录</td></tr>
-    <tr><td><code>OmronFinsTest-src-v1.4.4.0.zip</code></td><td>完整工程源码分发包：含 <code>README.md</code>、<code>OmronFinsTest\source\</code>（WPF + Avalonia + 核心库 + 后台程序）与同级的 <code>000_Shared\Tools.Wpf.Common\</code> 公共库（排除 bin/obj），解压后可独立编译</td></tr>
+    <tr><td><code>OmronFinsTest-src-v1.4.4.1.zip</code></td><td>完整工程源码分发包：含 <code>README.md</code>、<code>OmronFinsTest\source\</code>（WPF + Avalonia + 核心库 + 后台程序）与同级的 <code>000_Shared\Tools.Wpf.Common\</code> 公共库（排除 bin/obj），解压后可独立编译</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码（解决方案 <code>OmronFinsTest.sln</code>，含 Windows 界面 <code>Fins.TestApp</code>、Linux 界面 <code>Fins.AvaloniaApp</code>、命令行 <code>Fins.BackendHost</code> 与核心库 <code>Fins.Core</code>）；<code>src\Fins.TestApp\Assets\app.ico</code> 与 <code>src\Fins.AvaloniaApp\Assets\app.ico</code> 为正式应用图标（蓝底 FINS 设备，含 16~256 多尺寸）</td></tr>
     <tr><td><code>000_Shared\Tools.Wpf.Common\</code>（源码包同级目录）</td><td>公共 WPF 类库：LogEntry、FileLogService（Serilog 按天滚动）、HighlightTextBlock（日志关键字命中高亮）、ScrollViewerHelper、CommonThemePalette（深浅色板）；<code>Fins.TestApp.csproj</code> 通过相对路径引用，<code>000_Shared</code> 与 <code>OmronFinsTest</code> 需保持同级</td></tr>
@@ -148,7 +148,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-<tr><td><code>v1.4.4.0</code></td><td>2026-12-30</td><td>功能新增（当前版本）</td><td>测试序列流程改为竖向紧凑布局（3 列 × 7 行列优先，顶部输入、底部输出、底部输出竖直连到下一节点顶部输入，端口命中区 24px），连线完成改用 Nodify 官方 StartedCommand / CompletedCommand 参数修复拖动连线提示“节点不能连接自身”而连不上的问题，旧横向布局自动迁移；测试序列页新增软件内“全屏”按钮：隐藏连接设置卡、侧边栏导航与状态栏，仅保留标题栏，测试序列编辑器占满软件内容区（非操作系统/窗口全屏），画布扩展为 1600×900 并整体放大，Esc 或 F11 退出恢复；等待条件（waitUntil）节点升级为 1 进 2 出（满足 / 超时双输出），超时 ms 设为 0 表示一直等待直到条件满足或手动取消，超时分支可接入异常处理，未连线则终止本轮并报错；分支节点统一按每端口最多一条线、单前驱、全可达、无环校验并执行，旧版等待条件 out 连线自动迁移到满足端口，旧测试序列 JSON 无需手工修改。Windows（WPF）与 Linux（Avalonia）双端同步。</td></tr>
+<tr><td><code>v1.4.4.1</code></td><td>2026-12-30</td><td>Bug 更新（当前版本）</td><td>Windows（WPF）接入全局共享 UpdateManager：启动后按“自动检查”开关只在后台检查一次，进入或返回“关于”页只显示缓存结果，不重复请求 GitHub；检查结果、下载任务与进度跨页面保持，切换页面下载不中断；下载失败明确显示原因并提供重试与断点续传；更新日志同时落文件并进入“运行日志”页列表；侧边栏“关于”项新增更新状态小圆点（新版本 / 下载中 / 待安装，配 Tooltip 与无障碍文字）；退出软件时释放更新任务。测试序列修复双输出分支端口拖动连线被误判为“节点不能连接自身”的问题（双端同步）。</td></tr>
+<tr><td><code>v1.4.4.0</code></td><td>2026-12-30</td><td>功能新增</td><td>测试序列流程改为竖向紧凑布局（3 列 × 7 行列优先，顶部输入、底部输出、底部输出竖直连到下一节点顶部输入，端口命中区 24px），连线完成改用 Nodify 官方 StartedCommand / CompletedCommand 参数修复拖动连线提示“节点不能连接自身”而连不上的问题，旧横向布局自动迁移；测试序列页新增软件内“全屏”按钮：隐藏连接设置卡、侧边栏导航与状态栏，仅保留标题栏，测试序列编辑器占满软件内容区（非操作系统/窗口全屏），画布扩展为 1600×900 并整体放大，Esc 或 F11 退出恢复；等待条件（waitUntil）节点升级为 1 进 2 出（满足 / 超时双输出），超时 ms 设为 0 表示一直等待直到条件满足或手动取消，超时分支可接入异常处理，未连线则终止本轮并报错；分支节点统一按每端口最多一条线、单前驱、全可达、无环校验并执行，旧版等待条件 out 连线自动迁移到满足端口，旧测试序列 JSON 无需手工修改。Windows（WPF）与 Linux（Avalonia）双端同步。</td></tr>
 <tr><td><code>v1.4.3.0</code></td><td>2026-12-30</td><td>功能新增</td><td>测试序列页重做为可拖拽节点 + 连线的流程图编辑器（Nodify 7.3.0 / Nodify.Avalonia 2.0.0，MIT）：画布为 4 列 × 5 行行优先网格，节点改为自定义圆角卡片，连线为细线正交回折、失败分支红色；判定（assert）节点升级为 1 进 2 出（通过 / 不通过分支，未连线不通过时终止本轮并报错，已连线则继续执行不通过分支）；六种步骤节点可从步骤库拖入画布或点「+」一键追加，加载 / 切换轴 / 添加后自动适配画布并新增「适应视图」按钮；旧版线性 JSON 自动升级为 4 列流程图格式并保存回 config/test-sequence-A/B.json。测试序列页改为固定设计画布等比缩放，窗口缩放时整页控件同步缩放不裁切，按 F11 切换最大化/还原；轴 A/B 独立并行、断线取消后手动重启等运行行为不变。Windows（WPF）与 Linux（Avalonia）双端同步。</td></tr>
 <tr><td><code>v1.4.2.1</code></td><td>2026-12-30</td><td>Bug 更新</td><td>变量监视页顶部“选中变量写入 / 脉冲（含新增变量）”整张卡片新增展开 / 收起按钮，默认折叠只保留标题栏，下方变量表获得更多显示空间；点击“展开 ▾”显示写入 / 脉冲与新增变量表单，点击“收起 ▴”恢复折叠；Windows（WPF）与 Linux（Avalonia）双端同步支持。</td></tr>
 <tr><td><code>v1.4.2.0</code></td><td>2026-12-30</td><td>功能新增</td><td>Windows（WPF）与 Linux（Avalonia）双端同步新增：变量监视页顶部增加“新增变量”表单（变量名 / 类型 / CODESYS 地址 / 数组长度 / 方向 / 区域 / 说明）与“删除选中”按钮，可手动增改变量表并自动保存 config/tags.json，删除变量时同步移除 config/curve.json 中的曲线引用；实时曲线新增监控变量配置 config/curve.json，可在左侧面板选择变量（数组按元素展开）与目标子图手动添加/删除监控变量，增删后自动保存配置、重建 2×2 子图曲线并清空旧曲线与重置监控时间；默认配置保持原有 A/B 轴定位按钮回读 / 位置 / 反馈速度 / 轴状态四图；变量目录加锁并提供快照，避免轮询线程与界面增删冲突。</td></tr>

@@ -1,6 +1,10 @@
 using Tools.Wpf.Common.Behaviors;
+using Tools.Wpf.Common.Updates;
+using System.ComponentModel;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Input;
+using System.Windows.Shapes;
 using Fins.TestApp.Services;
 using Fins.TestApp.ViewModels;
 using Fins.TestApp.Views.Pages;
@@ -10,8 +14,11 @@ namespace Fins.TestApp.Views;
 
 public partial class MainWindow : FluentWindow
 {
+    private const string AboutDefaultToolTip = "关于";
+
     private readonly MainViewModel _viewModel;
     private readonly IThemeService _themeService;
+    private readonly UpdateManager _updateManager;
     private bool _sequenceFullscreen;
 
     /// <summary>当前是否处于「测试序列编辑器」全屏模式（隐藏软件内连接设置、侧边栏与状态栏，不改变软件窗口状态和标题栏）。</summary>
@@ -82,13 +89,14 @@ public partial class MainWindow : FluentWindow
         return null;
     }
 
-    public MainWindow(MainViewModel viewModel, IServiceProvider serviceProvider, IThemeService themeService)
+    public MainWindow(MainViewModel viewModel, IServiceProvider serviceProvider, IThemeService themeService, UpdateManager updateManager)
     {
         InitializeComponent();
         NavSearchHelper.Attach(RootNavigation, NavSearchBox, NavSearchEmptyHint);
 
         _viewModel = viewModel;
         _themeService = themeService;
+        _updateManager = updateManager;
         DataContext = viewModel;
 
         RootNavigation.SetServiceProvider(serviceProvider);
@@ -96,12 +104,18 @@ public partial class MainWindow : FluentWindow
         SourceInitialized += (_, _) => _themeService.AttachWindow(this);
         Loaded += (_, _) =>
         {
+            UpdateAboutNavIndicator();
+            _updateManager.PropertyChanged += OnUpdateManagerPropertyChanged;
             if (RootNavigation.SelectedItem is null)
             {
                 RootNavigation.Navigate(typeof(AxisPage));
             }
         };
-        Closed += (_, _) => _themeService.DetachWindow();
+        Closed += (_, _) =>
+        {
+            _updateManager.PropertyChanged -= OnUpdateManagerPropertyChanged;
+            _themeService.DetachWindow();
+        };
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.Escape && _sequenceFullscreen)
@@ -125,5 +139,46 @@ public partial class MainWindow : FluentWindow
                 e.Handled = true;
             }
         };
+    }
+
+    private void OnUpdateManagerPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(UpdateManager.HasNewVersion)
+            or nameof(UpdateManager.IsDownloadingUpdate)
+            or nameof(UpdateManager.IsUpdateReadyToInstall)
+            or nameof(UpdateManager.DownloadProgressPercent)
+            or nameof(UpdateManager.UpdateNavStateText)
+            or nameof(UpdateManager.HasUpdateNavIndicator))
+        {
+            UpdateAboutNavIndicator();
+        }
+    }
+
+    private void UpdateAboutNavIndicator()
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(UpdateAboutNavIndicator);
+            return;
+        }
+
+        bool visible = _updateManager.HasUpdateNavIndicator;
+        AboutUpdateIndicator.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        string stateText = _updateManager.UpdateNavStateText;
+        if (!visible)
+        {
+            AboutNavItem.ToolTip = AboutDefaultToolTip;
+            AutomationProperties.SetName(AboutUpdateIndicator, "关于");
+            AutomationProperties.SetHelpText(AboutNavItem, string.Empty);
+            return;
+        }
+
+        // 已下载待安装用成功色；发现新版本 / 正在下载用强调色（均配 Tooltip 与无障碍文字，不只靠颜色表达）
+        bool ready = _updateManager.IsUpdateReadyToInstall;
+        AboutUpdateDot.SetResourceReference(Shape.FillProperty, ready ? "Brush.Ok" : "Brush.Accent");
+        AboutUpdateIndicator.ToolTip = stateText;
+        AutomationProperties.SetName(AboutUpdateIndicator, stateText);
+        AutomationProperties.SetHelpText(AboutNavItem, stateText);
+        AboutNavItem.ToolTip = $"{AboutDefaultToolTip} · {stateText}";
     }
 }

@@ -2118,6 +2118,9 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
+    /// <summary>公共更新管理器等外部模块写日志：同时落文件并进入运行日志页列表。</summary>
+    public void AppendExternalLog(AppLogLevel level, string message) => AppLog(message, level);
+
     /// <summary>写日志：按等级格式化并落盘（Serilog），后台线程调用时切回 UI 线程更新日志列表。</summary>
     private void AppLog(string message, AppLogLevel level = AppLogLevel.Info)
     {

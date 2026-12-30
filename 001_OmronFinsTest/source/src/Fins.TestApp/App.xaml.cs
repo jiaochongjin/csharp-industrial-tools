@@ -19,6 +19,7 @@ public partial class App : Application
 {
     private ServiceProvider? _services;
     private FileLogService? _logService;
+    private UpdateManager? _updateManager;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -26,6 +27,16 @@ public partial class App : Application
 
         _logService = new FileLogService("FinsTest");
         UpdateLogHub.Sink = _logService.Write;
+
+        // 全局共享更新管理器：启动后按“自动检查”开关只检查一次；检查结果、下载任务与进度跨页面保持。
+        var updateManager = UpdateManager.GetShared(new UpdateAppOptions
+        {
+            AppName = "OmronFinsTest",
+            DisplayName = "欧姆龙 FINS 变量测试台",
+            TagPrefix = "OmronFinsTest",
+            AssetFileName = "OmronFinsTest.exe"
+        });
+        _updateManager = updateManager;
 
         DispatcherUnhandledException += (_, args) =>
         {
@@ -38,6 +49,7 @@ public partial class App : Application
         var catalog = TagCatalog.LoadOrCreate(Path.Combine(configDirectory, "tags.json"));
 
         var services = new ServiceCollection();
+        services.AddSingleton(updateManager);
         services.AddSingleton<IFileLogService>(_ => _logService);
         services.AddSingleton<IFolderPickerService, FolderPickerService>();
         services.AddSingleton<IThemeService>(_ => new ThemeService(AppThemeMode.System));
@@ -63,12 +75,17 @@ public partial class App : Application
         var window = _services.GetRequiredService<MainWindow>();
         window.DataContext = viewModel;
         window.Closing += (_, _) => viewModel.Shutdown();
+        // 更新日志同时落文件并进入运行日志页界面列表（启动自动检查在窗口显示后开始，此时 VM 已就绪）。
+        UpdateLogHub.Sink = viewModel.AppendExternalLog;
         MainWindow = window;
         window.Show();
+        _ = updateManager.RunStartupAutoCheckAsync();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        UpdateManager.DisposeShared();
+        _updateManager = null;
         _services?.Dispose();
         _logService?.Dispose();
         _logService = null;

@@ -9,7 +9,18 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.4.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = true,
+            Version = "1.4.4.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "应用更新", Text = "接入全局共享更新管理器 UpdateManager：启动后按“自动检查”开关只在后台检查一次，进入或返回“关于”页只显示缓存结果，不重复请求 GitHub；检查、下载任务、进度与“可安装新版本”状态跨页面保持，切换页面不中断下载。" },
+                new ChangelogItem { Category = "更新下载", Text = "更新失败在关于页明确显示原因并提供重试入口，不静默失败；更新过程日志同时写入日志文件并进入“运行日志”页面列表；退出软件时释放更新管理器后台资源。" },
+                new ChangelogItem { Category = "侧边栏提示", Text = "侧边栏“关于”项新增更新状态指示点：发现新版本、正在下载、已下载待安装时显示（有新版本/下载中为强调色、待安装为成功色），无更新时隐藏，并配 Tooltip 与无障碍文字说明状态，不只靠颜色表达。" },
+                new ChangelogItem { Category = "测试序列", Text = "修复双输出分支端口（判定通过/不通过、等待满足/超时）拖动连线时被误判为“节点不能连接自身”的问题：按目标端口自身所属节点判断是否同一节点，允许将分支输出连接到同节点的其它输出或目标节点（Windows WPF 与 Linux Avalonia 同步）。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.4.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "竖向流程图", Text = "测试序列流程图改为竖向紧凑布局（3 列 × 7 行列优先，每列自上而下排列，节点宽度 190、上下间距 88，实际卡片间隙约 44px）：节点输入端口位于顶部居中、输出端口位于底部居中，判定/等待条件底部左侧绿点（通过/满足）、右侧红点（不通过/超时）双输出，普通节点底部居中一个输出；连线从上一节点底部输出竖直连接到下一节点顶部输入，列末换列时沿列间空白正交回折；端口透明命中区扩大到 24px，且允许把连线松手在目标节点卡片上自动接入其输入端口，不需要精确点中小圆点。连线完成改用 Nodify 官方 StartedCommand / CompletedCommand 参数直接传递源、目标端口，修复拖动连线时目标端口绑定更新滞后导致提示“节点不能连接自身”、无法建立连线的问题；旧版横向布局 JSON 加载时自动迁移为竖向布局并保留原有连线，保存后写入 layoutVersion=2，之后保留用户手动拖动的节点位置。Windows（WPF）与 Linux（Avalonia）双端同步。" },
