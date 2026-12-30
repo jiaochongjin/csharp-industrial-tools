@@ -385,7 +385,7 @@ public sealed class AxisSequenceViewModel : ObservableObject
         }
 
         var output = source.IsInput ? target : source;
-        var input = target.IsInput ? source : target;
+        var input = target.IsInput ? target : source;
         if (ReferenceEquals(output.Owner, input.Owner))
         {
             EditorMessage = "连线无效：节点不能连接自身";
