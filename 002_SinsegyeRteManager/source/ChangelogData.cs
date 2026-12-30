@@ -9,7 +9,17 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.6.2.2", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.6.2.3", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "应用更新", Text = "接入全局共享 UpdateManager：启动后按“自动检查”开关在后台检查一次更新；进入或返回“关于”页只显示已缓存的检查结果，不重复请求 GitHub；检查结果、后台下载任务与进度跨页面保持，切换到其它页面下载不中断，返回“关于”页仍显示当前进度或“安装新版本”。" },
+                new ChangelogItem { Category = "应用更新", Text = "下载失败时界面明确显示原因并提供“重试”（保留临时文件，服务端支持时断点续传，不支持时从头下载），重试沿用当前版本与下载上下文，不重复走检查更新流程；退出软件时释放全局更新任务。" },
+                new ChangelogItem { Category = "导航", Text = "侧边栏“关于”项新增更新状态提示：发现新版本、正在下载（显示进度）或已下载待安装时显示小圆点指示灯，并配 Tooltip 与无障碍文字（发现新版本 vX / 正在下载 N% / 可安装新版本 vX）；无新版本/未下载时不显示，状态由全局 UpdateManager 驱动并跨页面保持。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.6.2.2", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面提示", Text = "侧边栏“命令行终端”页面命令输入框下方新增危险操作提示：“请勿输入 sudo reboot命令，此命令会重启Linux系统”（红色警示图标 + 警示文字）。" },

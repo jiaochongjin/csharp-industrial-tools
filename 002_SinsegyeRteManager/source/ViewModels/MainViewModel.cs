@@ -113,7 +113,7 @@ public partial class MainViewModel : ObservableObject
     private string _navSearchText = string.Empty;
 
     /// <summary>当前版本的发布日期（版本升级时同步修改）。</summary>
-    public string VersionDateText { get; } = "2026-12-29";
+    public string VersionDateText { get; } = "2026-12-30";
 
     // ---------------- 断线自动重连状态 ----------------
 

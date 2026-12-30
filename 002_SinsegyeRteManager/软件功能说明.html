@@ -42,7 +42,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>SinsegyeRteManager RTE 控制器管理工具</h1>
-  <div class="sub">版本 v1.6.2.2 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / VncLib 2.0.0 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
+  <div class="sub">版本 v1.6.2.3 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / VncLib 2.0.0 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
   <div><span class="tag">SSH 连接</span><span class="tag">RTE 服务</span><span class="tag">DEB 安装</span><span class="tag">SN / 型号写入</span><span class="tag">CPU 分配</span><span class="tag">性能监控</span><span class="tag">控制器硬件信息</span><span class="tag">Xenomai 实时域核心占用</span><span class="tag">CPU / 内存曲线</span><span class="tag">远程桌面（VNC）</span><span class="tag">SFTP 文件传输</span><span class="tag">命令行终端</span><span class="tag">日志筛选</span><span class="tag">Apple Design 强化界面</span><span class="tag">半透明材质与环境光</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">导航搜索与快捷键</span><span class="tag">高对比度</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -53,7 +53,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>SinsegyeRteManager.exe</code></td><td>主程序（win-x64 自包含单文件发布）；运行后在软件目录写入 <code>SinsegyeRte-yyyyMMdd.log</code> 日志</td></tr>
     <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择、日志筛选状态（等级勾选 / 快捷组合 / 关键字）、性能监控刷新间隔（200–60000 ms，默认 1000 ms）、远程桌面 VNC 端口（默认 5900）与 SFTP 远端目录（默认 /home/用户名/Downloads）；不保存密码</td></tr>
-    <tr><td><code>SinsegyeRteManager-src-v1.6.2.2.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
+    <tr><td><code>SinsegyeRteManager-src-v1.6.2.3.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标；内嵌 <code>amidelnx_64</code> 工具随发布打包；性能曲线使用 ScottPlot.WPF 5.1.59</td></tr>
   </table>
@@ -123,7 +123,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>页面入场动效：0.30 秒淡入 + 6px 轻上移，缓动 cubic-bezier(0.32,0.72,0,1)；系统关闭动画（客户端区域动画 / 高对比度）时自动禁用</li>
     <li>无障碍与高对比度：按钮、输入框、下拉框、复选框统一 2px 强调色焦点环；正文与背景对比度按 WCAG AA 校准；Windows 开启高对比度时切换系统语义色板（HighContrastPalette）并关闭 Mica 与卡片阴影</li>
     <li>滚轮跟随鼠标：命令行终端、日志列表、各功能页可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）；各功能页 Page 高度约束到导航视口高度，由页面自身 ScrollViewer 滚动；性能监控页的曲线图表不拦截滚轮缩放，鼠标停在曲线上也可滚动页面</li>
-    <li>标题栏与关于页显示“软件名 · 英文名 · 版本号”（如 <code>Sinsegye RTE 控制器管理工具 · SinsegyeRteManager · v1.6.2.2</code>），版本号与关于页当前版本均读取程序集元数据动态显示，发布日期读取版本发布日期属性</li>
+    <li>标题栏与关于页显示“软件名 · 英文名 · 版本号”（如 <code>Sinsegye RTE 控制器管理工具 · SinsegyeRteManager · v1.6.2.3</code>），版本号与关于页当前版本均读取程序集元数据动态显示，发布日期读取版本发布日期属性</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏、关于页与 Alt+Tab；同名覆盖即可替换</li>
   </ul></div>
   <div class="card"><h3>日志与版本</h3><ul>
@@ -148,7 +148,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-<tr><td><code>v1.6.2.2</code></td><td>2026-12-29</td><td>Bug 更新（当前版本）</td><td>侧边栏“命令行终端”页面命令输入框下方新增一行危险操作提示：“请勿输入 sudo reboot命令，此命令会重启Linux系统”，使用警示图标与红色文字，深浅主题下均清晰可见。</td></tr>
+<tr><td><code>v1.6.2.3</code></td><td>2026-12-30</td><td>Bug 更新（当前版本）</td><td>接入全局共享 UpdateManager：启动按自动检查开关只在后台检查一次，进入/返回关于页只显示缓存结果不重复请求 GitHub；检查结果、下载任务与进度跨页面保持，切换页面下载不中断；下载失败明确显示原因并支持重试与断点续传；侧边栏“关于”项新增更新状态小圆点（新版本 / 下载中 / 待安装，配 Tooltip 与无障碍文字）；退出软件释放更新任务。</td></tr>
+<tr><td><code>v1.6.2.2</code></td><td>2026-12-29</td><td>Bug 更新</td><td>侧边栏“命令行终端”页面命令输入框下方新增一行危险操作提示：“请勿输入 sudo reboot命令，此命令会重启Linux系统”，使用警示图标与红色文字，深浅主题下均清晰可见。</td></tr>
 <tr><td><code>v1.6.2.1</code></td><td>2026-12-29</td><td>Bug 更新</td><td>“命令行终端 / 实时日志”改为侧边栏“命令行终端”功能页：点击左侧导航或按 Ctrl+` 进入，在主内容区查看实时日志与执行手动命令；移除标题栏“终端”按钮与独立终端窗口；侧边栏新增导航项与搜索关键词，快捷键顺延为 Ctrl+1..9。</td></tr>
 <tr><td><code>v1.6.2.0</code></td><td>2026-12-29</td><td>功能新增</td><td>“命令行终端 / 实时日志”从主窗口底部移出为独立终端窗口（v1.6.2.1 改为侧边栏功能页，独立窗口已移除）。</td></tr>
 <tr><td><code>v1.6.1.1</code></td><td>2026-12-29</td><td>Bug 更新</td><td>修复远程桌面页顶部 SSH 已连接但 SFTP 状态胶囊仍显示“未连接”；修复远程桌面连接后白屏（透明输入控件不再铺满并设置 Opacity=0）；修复全屏时左侧导航栏未隐藏，退出全屏后页面边距与卡片间距恢复。</td></tr>

@@ -21,6 +21,7 @@ public partial class App : Application
     private FileLogService? _logService;
     private MainViewModel? _viewModel;
     private PerformanceMonitorViewModel? _monitorViewModel;
+    private UpdateManager? _updateManager;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -36,7 +37,18 @@ public partial class App : Application
             args.Handled = true;
         };
 
+        // 全局共享更新管理器：启动后按“自动检查”开关检查一次；检查结果、下载任务与进度跨页面保持
+        var updateManager = UpdateManager.GetShared(new UpdateAppOptions
+        {
+            AppName = "SinsegyeRteManager",
+            DisplayName = "Sinsegye RTE 控制器管理工具",
+            TagPrefix = "SinsegyeRteManager",
+            AssetFileName = "SinsegyeRteManager.exe"
+        });
+        _updateManager = updateManager;
+
         var services = new ServiceCollection();
+        services.AddSingleton(updateManager);
         services.AddSingleton<IAppSettingsService>(settings);
         services.AddSingleton<IFileLogService>(_ => _logService);
         services.AddSingleton<ISshService, SshService>();
@@ -70,12 +82,15 @@ public partial class App : Application
         var window = _services.GetRequiredService<MainWindow>();
         MainWindow = window;
         window.Show();
+        _ = updateManager.RunStartupAutoCheckAsync();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         _monitorViewModel?.Shutdown();
         _viewModel?.Shutdown();
+        UpdateManager.DisposeShared();
+        _updateManager = null;
         _services?.Dispose();
         _logService?.Dispose();
         _logService = null;
