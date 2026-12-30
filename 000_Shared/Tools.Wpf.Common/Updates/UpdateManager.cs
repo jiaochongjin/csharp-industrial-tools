@@ -28,6 +28,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
     private string? _updateReleaseUrl;
     private string? _updateAssetUrl;
     private string? _updateAssetName;
+    private string? _updateAssetSha256;
     private bool _startupAutoCheckStarted;
     private bool _disposed;
 
@@ -326,6 +327,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
             _updateReleaseUrl = null;
             _updateAssetUrl = null;
             _updateAssetName = null;
+            _updateAssetSha256 = null;
             DownloadOrInstallCommand.NotifyCanExecuteChanged();
             UpdateStatusText = "检查更新失败";
             SetUpdateDetail(result.ErrorMessage ?? "未知原因");
@@ -336,6 +338,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
         _updateReleaseUrl = result.ReleaseUrl;
         _updateAssetUrl = result.AssetDownloadUrl;
         _updateAssetName = result.AssetName;
+        _updateAssetSha256 = result.AssetSha256;
         string published = result.PublishedAt?.ToLocalTime().ToString("yyyy-MM-dd") ?? "未知";
 
         if (result.HasUpdate)
@@ -464,6 +467,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
         string version = _latestVersion ?? string.Empty;
         string assetName = _updateAssetName;
         string assetUrl = _updateAssetUrl;
+        string? expectedSha256 = _updateAssetSha256;
 
         _downloadCts?.Cancel();
         _downloadCts?.Dispose();
@@ -493,7 +497,13 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
         UpdateDownloadResult result;
         try
         {
-            result = await _updateDownloader.DownloadAsync(version, assetName, assetUrl, progress, cancellationToken);
+            result = await _updateDownloader.DownloadAsync(
+                version,
+                assetName,
+                assetUrl,
+                progress,
+                cancellationToken,
+                expectedSha256);
         }
         catch (Exception ex)
         {
@@ -541,7 +551,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
             string reason = result.ErrorMessage ?? "未知原因";
             HasDownloadFailed = true;
             DownloadProgressPercent = -1;
-            SetDownloadStatus($"后台下载失败：{reason}。已保留临时文件，可点击“重试”继续下载（服务端支持时断点续传，不支持时从头下载）。", "下载新版本");
+            SetDownloadStatus($"后台下载失败：{reason}。可点击“重试”继续下载（支持断点续传；校验失败会清理损坏的临时文件）。", "下载新版本");
             UpdateLogHub.Write(AppLogLevel.Warn, $"后台下载失败：{reason}");
         }
     }

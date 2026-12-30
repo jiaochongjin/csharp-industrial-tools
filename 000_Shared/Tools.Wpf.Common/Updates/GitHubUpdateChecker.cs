@@ -109,6 +109,7 @@ public sealed class GitHubUpdateChecker : IUpdateChecker
         string? newestVersionText = null;
         string? newestAssetName = null;
         string? newestAssetUrl = null;
+        string? newestAssetSha256 = null;
 
         foreach (JsonElement release in document.RootElement.EnumerateArray())
         {
@@ -153,7 +154,7 @@ public sealed class GitHubUpdateChecker : IUpdateChecker
                 newestPublishedAt = published;
             }
 
-            (newestAssetName, newestAssetUrl) = PickAsset(release);
+            (newestAssetName, newestAssetUrl, newestAssetSha256) = PickAsset(release);
         }
 
         if (newest is null || newestVersionText is null)
@@ -162,22 +163,31 @@ public sealed class GitHubUpdateChecker : IUpdateChecker
         }
 
         bool hasUpdate = current is null ? true : newest > current;
-        return UpdateCheckResult.Ok(newestVersionText, newestPublishedAt, newestUrl, newestNotes, hasUpdate, newestAssetName, newestAssetUrl);
+        return UpdateCheckResult.Ok(
+            newestVersionText,
+            newestPublishedAt,
+            newestUrl,
+            newestNotes,
+            hasUpdate,
+            newestAssetName,
+            newestAssetUrl,
+            newestAssetSha256);
     }
 
     /// <summary>
     /// 从发布的资产里挑一个可直接下载的文件：优先本软件配置的安装包，其次本软件的 exe / zip，再次任意 exe / zip。
     /// 发布里没有上传资产时返回 null（此时只能打开发布页面手动下载）。
     /// </summary>
-    private (string? Name, string? DownloadUrl) PickAsset(JsonElement release)
+    private (string? Name, string? DownloadUrl, string? Sha256) PickAsset(JsonElement release)
     {
         if (!release.TryGetProperty("assets", out JsonElement assets) || assets.ValueKind != JsonValueKind.Array)
         {
-            return (null, null);
+            return (null, null, null);
         }
 
         string? bestName = null;
         string? bestUrl = null;
+        string? bestSha256 = null;
         int bestScore = 0;
 
         foreach (JsonElement asset in assets.EnumerateArray())
@@ -188,6 +198,12 @@ public sealed class GitHubUpdateChecker : IUpdateChecker
             {
                 continue;
             }
+
+            string? digest = asset.TryGetProperty("digest", out JsonElement digestElement) &&
+                             digestElement.ValueKind == JsonValueKind.String
+                ? digestElement.GetString()
+                : null;
+            string? sha256 = UpdateIntegrity.NormalizeSha256(digest);
 
             bool isPreferred = !string.IsNullOrWhiteSpace(_tagPrefix) &&
                                name.Contains(_tagPrefix, StringComparison.OrdinalIgnoreCase) ||
@@ -206,10 +222,11 @@ public sealed class GitHubUpdateChecker : IUpdateChecker
                 bestScore = score;
                 bestName = name;
                 bestUrl = url;
+                bestSha256 = sha256;
             }
         }
 
-        return (bestName, bestUrl);
+        return (bestName, bestUrl, bestSha256);
     }
 
     private static Version? ParseVersion(string text)

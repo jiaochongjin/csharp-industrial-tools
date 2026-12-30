@@ -34,7 +34,8 @@ public sealed record UpdateCheckResult(
     string? Notes,
     bool HasUpdate,
     string? AssetName = null,
-    string? AssetDownloadUrl = null)
+    string? AssetDownloadUrl = null,
+    string? AssetSha256 = null)
 {
     public static UpdateCheckResult Fail(string message) => new(false, message, null, null, null, null, false);
 
@@ -45,8 +46,9 @@ public sealed record UpdateCheckResult(
         string? notes,
         bool hasUpdate,
         string? assetName = null,
-        string? assetDownloadUrl = null) =>
-        new(true, null, latestVersion, publishedAt, releaseUrl, notes, hasUpdate, assetName, assetDownloadUrl);
+        string? assetDownloadUrl = null,
+        string? assetSha256 = null) =>
+        new(true, null, latestVersion, publishedAt, releaseUrl, notes, hasUpdate, assetName, assetDownloadUrl, assetSha256);
 }
 
 /// <summary>联网查询本软件的最新发布版本。</summary>
@@ -77,12 +79,14 @@ public sealed record UpdateDownloadResult(
 public interface IUpdateDownloader
 {
     /// <summary>把公开仓库发布里附带的更新资产下载到本机更新目录。</summary>
+    /// <param name="expectedSha256">GitHub Release 资产 digest 中的 SHA256（可带 sha256: 前缀）；提供时必须校验通过才交付文件。</param>
     Task<UpdateDownloadResult> DownloadAsync(
         string version,
         string assetName,
         string downloadUrl,
         IProgress<double>? progress,
-        CancellationToken cancellationToken);
+        CancellationToken cancellationToken,
+        string? expectedSha256 = null);
 }
 
 /// <summary>系统通知（Windows 托盘气泡通知）。</summary>
