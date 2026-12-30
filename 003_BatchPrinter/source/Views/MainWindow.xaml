@@ -50,7 +50,7 @@
                               SelectedItem="{Binding SelectedThemeOption, Mode=TwoWay}"
                               DisplayMemberPath="DisplayName"
                               Width="112" Margin="0" VerticalAlignment="Center"
-                              ToolTip="深色 / 浅色 / 跟随系统，选择后自动保存"
+
                               AutomationProperties.Name="主题选择" />
                 </StackPanel>
             </ui:TitleBar.TrailingContent>
@@ -82,7 +82,7 @@
                                     Margin="0,0,0,0"
                                     TextChanged="OnNavSearchTextChanged"
                                     KeyDown="OnNavSearchKeyDown"
-                                    ToolTip="页面搜索（Ctrl+F）：输入页面名称或关键词筛选左侧导航；回车进入第一个匹配页，Esc 清空">
+>
                             <ui:TextBox.Icon>
                                 <ui:SymbolIcon Symbol="Search24" />
                             </ui:TextBox.Icon>
@@ -96,7 +96,7 @@
                     </StackPanel>
                     <Button x:Name="NavSearchCompactButton"
                             Click="OnNavSearchCompactClick"
-                            ToolTip="搜索（Ctrl+F）"
+
                             AutomationProperties.Name="搜索">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource SidebarIconButtonStyle}">
@@ -115,19 +115,19 @@
             <ui:NavigationView.MenuItems>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:TasksPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Print24}"
-                                       ToolTip="打印任务（Ctrl+1）">
+>
                     <ctrl:HighlightTextBlock DisplayText="打印任务"
                                              Keyword="{Binding NavSearchText}" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:LogPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=DocumentText24}"
-                                       ToolTip="运行日志（Ctrl+2）">
+>
                     <ctrl:HighlightTextBlock DisplayText="运行日志"
                                              Keyword="{Binding NavSearchText}" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem x:Name="AboutNavItem" TargetPageType="{x:Type pages:AboutPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Info24}"
-                                       ToolTip="关于（Ctrl+3）">
+>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -143,7 +143,7 @@
                                 VerticalAlignment="Center"
                                 Background="Transparent"
                                 Visibility="Collapsed"
-                                ToolTip="更新状态">
+>
                             <Ellipse x:Name="AboutUpdateDot"
                                      Width="8" Height="8"
                                      HorizontalAlignment="Center"

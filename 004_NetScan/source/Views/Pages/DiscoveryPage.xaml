@@ -19,8 +19,6 @@
         <!-- ===== 页面大标题：标题 30 加粗 + 一行说明 13 ===== -->
         <StackPanel Grid.Row="0" Margin="8,0,0,10">
             <TextBlock Text="设备发现" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="自动识别本机网卡网段（含 DHCP 获取），也可手动输入网段进行扫描"
-                       Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <Grid Grid.Row="1">
@@ -81,12 +79,12 @@
                                                           Height="32" MinHeight="32"
                                                           Margin="0,0,6,0"
                                                           IsEnabled="{Binding CanEditAdapter}"
-                                                          ToolTip="{Binding SelectedAdapter.SummaryText}"
+                                                          
                                                           AutomationProperties.Name="网络适配器" />
                                                 <Button Grid.Column="1" Content="刷新网卡" Command="{Binding RefreshAdaptersCommand}"
                                                         Height="32" MinHeight="32"
                                                         Margin="0"
-                                                        ToolTip="DHCP 重新获取地址或网线插拔后，点击刷新当前网卡与网段"
+                                                        
                                                         AutomationProperties.Name="刷新网卡" />
                                             </Grid>
                                         </Grid>
@@ -106,7 +104,7 @@
                                                           HorizontalAlignment="Left"
                                                           Margin="0"
                                                           IsEnabled="{Binding CanEditAdapter}"
-                                                          ToolTip="{Binding SelectedScanMode.Hint}"
+                                                          
                                                           AutomationProperties.Name="扫描范围" />
                                                 <StackPanel Orientation="Horizontal"
                                                             Margin="0,6,0,0"
@@ -116,7 +114,7 @@
                                                              Width="210"
                                                              Height="32" MinHeight="32"
                                                              IsEnabled="{Binding CanEditAdapter}"
-                                                             ToolTip="支持 CIDR：192.168.1.0/24；起止范围：192.168.1.1-192.168.1.254；通配：192.168.1.*；单个 IP；最大 /16"
+                                                             
                                                              AutomationProperties.Name="目标网段或IP范围" />
                                                 </StackPanel>
                                             </StackPanel>
@@ -156,6 +154,9 @@
                                                     <Style TargetType="TextBlock">
                                                         <Setter Property="Foreground" Value="{DynamicResource Brush.Sub}" />
                                                         <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding TargetRelationText}" Value="">
+                                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                            </DataTrigger>
                                                             <DataTrigger Binding="{Binding TargetRelationIsWarning}" Value="True">
                                                                 <Setter Property="Foreground" Value="{DynamicResource Brush.Warn}" />
                                                             </DataTrigger>
@@ -173,17 +174,10 @@
                                 <Border Style="{StaticResource InsetGroupStyle}" Margin="0,0,0,8" Padding="10,4">
                                     <Expander Style="{StaticResource DisclosureExpanderStyle}" Margin="0">
                                         <Expander.Header>
-                                            <StackPanel>
-                                                <TextBlock Text="高级探测参数"
-                                                           Foreground="{DynamicResource Brush.Sub}"
-                                                           FontSize="12"
-                                                           FontWeight="SemiBold" />
-                                                <TextBlock Text="{Binding HostAdvancedSummary}"
-                                                           Foreground="{DynamicResource Brush.Sub}"
-                                                           FontSize="11"
-                                                           TextWrapping="Wrap"
-                                                           Margin="0,2,0,0" />
-                                            </StackPanel>
+                                            <TextBlock Text="高级探测参数"
+                                                       Foreground="{DynamicResource Brush.Sub}"
+                                                       FontSize="12"
+                                                       FontWeight="SemiBold" />
                                         </Expander.Header>
                                         <Border BorderBrush="{DynamicResource Brush.Line}"
                                                 BorderThickness="0,1,0,0"
@@ -203,13 +197,11 @@
                                                 <CheckBox Content="ARP 补充探测"
                                                           FontSize="12"
                                                           IsChecked="{Binding UseArpFallback}"
-                                                          IsEnabled="{Binding CanEditAdapter}"
-                                                          ToolTip="ICMP 无响应时用 Windows ARP 补充探测（仅本机网卡同网段有效，可发现禁 ping 设备）" />
+                                                          IsEnabled="{Binding CanEditAdapter}" />
                                                 <CheckBox Content="解析主机名"
                                                           FontSize="12"
                                                           IsChecked="{Binding ResolveHostName}"
-                                                          IsEnabled="{Binding CanEditAdapter}"
-                                                          ToolTip="对发现的设备反向解析主机名，超时自动跳过" />
+                                                          IsEnabled="{Binding CanEditAdapter}" />
                                             </StackPanel>
                                         </Border>
                                     </Expander>
@@ -340,27 +332,6 @@
                                            Foreground="{DynamicResource Brush.Text}" FontSize="12" />
                             </Grid>
                         </Border>
-
-                        <Border Grid.Row="5" Style="{StaticResource InsetGroupStyle}" Margin="0,8,0,0" Padding="12,4">
-                            <Expander Style="{StaticResource DisclosureExpanderStyle}" Margin="0">
-                                <Expander.Header>
-                                    <TextBlock Text="扫描提示"
-                                               Foreground="{DynamicResource Brush.Sub}"
-                                               FontSize="12"
-                                               FontWeight="SemiBold" />
-                                </Expander.Header>
-                                <Border BorderBrush="{DynamicResource Brush.Line}"
-                                        BorderThickness="0,1,0,0"
-                                        Margin="0,6,0,0"
-                                        Padding="0,8,0,0">
-                                    <TextBlock TextWrapping="Wrap"
-                                               Foreground="{DynamicResource Brush.Sub}"
-                                               FontSize="12"
-                                               LineHeight="18"
-                                               Text="不知道对方网段时：DHCP 网卡直接扫描获取到的网段；对方为其它网段静态 IP 时切换「自定义网段 / IP 范围」，跨网段需经网关可达。ICMP Ping 与 ARP 均绑定所选网卡的源 IPv4，多网卡同网段时不会走错网卡；Ping 被拦截的设备可勾选「ARP 补充探测」（仅同网段有效）。" />
-                                </Border>
-                            </Expander>
-                        </Border>
                     </Grid>
                 </Border>
             </Grid>
@@ -400,12 +371,6 @@
                                                VerticalAlignment="Center" />
                                 </StackPanel>
                             </Border>
-                            <TextBlock Text="选中一台设备后可直接进入端口扫描"
-                                       Foreground="{DynamicResource Brush.Sub}"
-                                       FontSize="12"
-                                       TextTrimming="CharacterEllipsis"
-                                       VerticalAlignment="Center"
-                                       Margin="14,0,0,0" />
                         </StackPanel>
                         <Button Grid.Column="1"
                                 Content="端口扫描选中设备"
@@ -472,13 +437,6 @@
                                    FontSize="14"
                                    FontWeight="SemiBold"
                                    HorizontalAlignment="Center" />
-                        <TextBlock Text="选择网卡与扫描范围后，点击「开始扫描活跃 IP」；发现一台即显示一台。"
-                                   Foreground="{DynamicResource Brush.Sub}"
-                                   FontSize="12"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   Margin="0,6,0,0"
-                                   MaxWidth="420" />
                     </StackPanel>
                 </Grid>
             </Border>

@@ -17,7 +17,7 @@
 
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="地址诊断" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Style="{StaticResource PageSubtitleStyle}"
+            <TextBlock Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}"
                        Text="用于核对 CODESYS %M 地址到 FINS 区域/字地址的映射：例如变量表里 fAAxisTargetPosition(%ML1001) 换算为 D 区 4004 字，可在下方直接读 D4004 校验是否同值。若整段数据错位，优先检查 PLC 侧 %M 内存映射到哪个区域（D/W/CIO）。" />
         </StackPanel>
 
@@ -97,15 +97,15 @@
                             </Border>
                             <TextBlock Text="协议自检" Style="{StaticResource SectionTitleStyle}" />
                         </StackPanel>
-                        <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0,0,0,12"
+                        <TextBlock Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" Margin="0,0,0,12"
                                    Text="当读写返回异常或数据错位时，可自动尝试“目标节点 × 源节点 × 区域代码”组合，找到能通讯的参数并回填后重连。" />
                         <Button Content="协议自检（自动试节点/区域）" Command="{Binding ProbeProtocolCommand}"
                                 Style="{StaticResource AccentButtonStyle}"
                                 HorizontalAlignment="Stretch" Margin="0,0,0,12"
-                                ToolTip="逐个尝试 目标节点 × 源节点 × 区域代码 组合，找到能通的就回填参数并重连"
+
                                 AutomationProperties.Name="协议自检" />
                         <Border Style="{StaticResource InfoStripStyle}" Padding="12,10">
-                            <TextBlock Text="只读诊断不会修改 PLC 数据；写入命令按输入框的 HEX 原样写入当前区域/字地址。"
+                            <TextBlock Visibility="Collapsed" Text="只读诊断不会修改 PLC 数据；写入命令按输入框的 HEX 原样写入当前区域/字地址。"
                                        Foreground="{DynamicResource Brush.Sub}" FontSize="12" TextWrapping="Wrap" LineHeight="18" />
                         </Border>
                     </StackPanel>
@@ -120,7 +120,7 @@
                             </Border>
                             <TextBlock Text="区域代码" Style="{StaticResource SectionTitleStyle}" />
                         </StackPanel>
-                        <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0" LineHeight="20" TextWrapping="Wrap">
+                        <TextBlock Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" Margin="0" LineHeight="20" TextWrapping="Wrap">
                             <Run Text="· D：数据存储区（DM）" /><LineBreak />
                             <Run Text="· W：内部辅助区（WR）" /><LineBreak />
                             <Run Text="· CIO：核心 IO 区" /><LineBreak />

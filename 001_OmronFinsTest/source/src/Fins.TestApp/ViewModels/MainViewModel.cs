@@ -117,7 +117,7 @@ public sealed class MainViewModel : ObservableObject
     private bool _curveAutoStopped;
     private DateTime? _curveAutoStopAt;
     private readonly Stopwatch _curveMonitorClock = new();
-    private string _curveStatusText = "未连接：请先连接控制器";
+    private string _curveStatusText = "未连接";
     private string _curveMonitorTimeText = "监控时间 00:00:00";
     private CurveSeriesRowViewModel? _selectedCurveSeries;
     private CurveTagChoice? _selectedCurveTagChoice;
@@ -131,7 +131,7 @@ public sealed class MainViewModel : ObservableObject
     private int _newTagDirectionIndex;
     private int _newTagAreaIndex;
     private string _newTagDescription = string.Empty;
-    private string _tagEditStatusText = "添加后自动保存到 config/tags.json";
+    private string _tagEditStatusText = "";
     private bool _isTagsQuickPanelExpanded;
 
     public IReadOnlyList<string> TagTypeOptions { get; } = new[] { "BOOL", "INT", "DINT", "WORD", "DWORD", "REAL", "LREAL" };
@@ -171,7 +171,7 @@ public sealed class MainViewModel : ObservableObject
     private string _probeWord = "6000";
     private string _probeCount = "12";
     private string _probeWriteValue = "0001";
-    private string _probeResult = "读取结果将显示在这里。";
+    private string _probeResult = "—";
     private bool _isLogVisible = true;
     private bool _loadingSettings;
     private bool _loadingLogFilter;
@@ -1039,7 +1039,7 @@ public sealed class MainViewModel : ObservableObject
         if (max > 0 && _reconnectAttempts >= max)
         {
             _reconnectSuppressed = true;
-            StatusText = $"自动重连已停止（已达 {max} 次），请检查网络后手动连接";
+            StatusText = $"自动重连已停止（{max} 次）";
             AppLog($"自动重连已达最大次数 {max}，已停止自动重试。", AppLogLevel.Warn);
             return;
         }
@@ -1062,7 +1062,7 @@ public sealed class MainViewModel : ObservableObject
         {
             _reconnectAttempts++;
             var counter = maxAttempts > 0 ? $"{_reconnectAttempts}/{maxAttempts}" : _reconnectAttempts.ToString();
-            StatusText = $"通讯中断，自动重连第 {counter} 次…";
+            StatusText = $"重连第 {counter} 次…";
             AppLog($"自动重连 {_channel.Options.EndpointText}（第 {counter} 次，间隔 {Math.Max(5, ReconnectIntervalSeconds)}s）…", AppLogLevel.Warn);
 
             try
@@ -1094,7 +1094,7 @@ public sealed class MainViewModel : ObservableObject
             catch (Exception ex)
             {
                 IsConnected = false;
-                StatusText = "通讯中断，等待下次自动重连…";
+                StatusText = "等待重连…";
                 AppLog($"重连失败（第 {counter} 次）：{ex.Message}", AppLogLevel.Error);
             }
         }
@@ -1177,12 +1177,12 @@ public sealed class MainViewModel : ObservableObject
                 _lastReconnectAttemptUtc = DateTime.MinValue;
                 if (AutoReconnect)
                 {
-                    StatusText = "通讯中断，准备自动重连…";
+                    StatusText = "准备重连…";
                     AppLog($"连续 {Math.Max(1, _consecutivePollFailures)} 次轮询失败，判定通讯中断，开始自动重连。", AppLogLevel.Warn);
                 }
                 else
                 {
-                    StatusText = "通讯中断（未开启自动重连）";
+                    StatusText = "通讯中断";
                     AppLog($"连续 {Math.Max(1, _consecutivePollFailures)} 次轮询失败，通讯中断；未勾选自动重连。", AppLogLevel.Error);
                 }
             }
@@ -1391,7 +1391,7 @@ public sealed class MainViewModel : ObservableObject
     {
         if (!IsConnected)
         {
-            CurveStatusText = "未连接：请先连接控制器";
+            CurveStatusText = "未连接";
             AppLog("尚未连接 PLC，无法开始实时曲线监控。", AppLogLevel.Warn);
             return;
         }
@@ -1517,7 +1517,7 @@ public sealed class MainViewModel : ObservableObject
             _curveMonitorClock.Stop();
         }
 
-        CurveStatusText = "已停止监控（测试序列停止 10 秒自动停止，保留已采集曲线）";
+        CurveStatusText = "已停止（序列结束）";
         UpdateCurveMonitorTime();
         AppLog("实时曲线监控已自动停止（测试序列停止满 10 秒，保留已采集曲线）。");
     }
@@ -1539,7 +1539,7 @@ public sealed class MainViewModel : ObservableObject
             if (_curveAutoStopAt is DateTime stopAt)
             {
                 int remain = Math.Max(0, (int)Math.Ceiling((stopAt - DateTime.Now).TotalSeconds));
-                CurveStatusText = $"监控中 · 序列已停止，{remain} 秒后自动停止";
+                CurveStatusText = $"监控中 · {remain} 秒后停止";
             }
             else
             {
@@ -1548,15 +1548,15 @@ public sealed class MainViewModel : ObservableObject
         }
         else if (!IsConnected)
         {
-            CurveStatusText = "未连接：请先连接控制器";
+            CurveStatusText = "未连接";
         }
         else if (_curveAutoStopped)
         {
-            CurveStatusText = "已停止监控（测试序列停止 10 秒自动停止，保留已采集曲线）";
+            CurveStatusText = "已停止（序列结束）";
         }
         else
         {
-            CurveStatusText = _curveHasMonitored ? "已停止监控（保留已采集曲线）" : "已连接：点击“开始监控”采集曲线";
+            CurveStatusText = _curveHasMonitored ? "已停止" : "已连接";
         }
     }
 
@@ -1693,7 +1693,7 @@ public sealed class MainViewModel : ObservableObject
             return;
         }
 
-        ProbeResult = $"自检通过：{winner.AreaName} 可读写（首字 0x{winner.Value:X4}）。已把变量表区域改为该区并重连。";
+        ProbeResult = $"自检通过：{winner.AreaName}（首字 0x{winner.Value:X4}，已切换并重连）";
         AppLog($"区域自检通过：{winner.AreaName} → {winner.Detail}");
 
         var area = ParseAreaName(winner.AreaName);
@@ -1735,7 +1735,7 @@ public sealed class MainViewModel : ObservableObject
         string address = NewTagAddress.Trim();
         if (string.IsNullOrWhiteSpace(address))
         {
-            TagEditStatusText = "添加失败：CODESYS 地址不能为空（FINS 监视变量必须有地址）。";
+            TagEditStatusText = "CODESYS 地址不能为空";
             AppLog("添加变量失败：CODESYS 地址不能为空。", AppLogLevel.Warn);
             return;
         }
@@ -1787,7 +1787,7 @@ public sealed class MainViewModel : ObservableObject
         NewTagAddress = string.Empty;
         NewTagArrayLengthText = "1";
         NewTagDescription = string.Empty;
-        TagEditStatusText = $"已添加 {tag.Name}（{tag.FinsAddressText}），并保存到 config/tags.json。";
+        TagEditStatusText = $"已添加 {tag.Name}（{tag.FinsAddressText}）";
         AppLog($"变量监视已添加变量：{tag.Name}（{tag.DataType.ToDisplayName()}，{tag.CodesysAddress} → {tag.FinsAddressText}），已保存：{_tagsPath}", AppLogLevel.Info);
     }
 

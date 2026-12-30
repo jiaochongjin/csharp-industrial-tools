@@ -19,8 +19,6 @@ namespace NetScan.Views.Pages;
 /// <summary>远程桌面页：基于 VncLib 的 VNC（RFB）客户端，负责画面合成、鼠标键盘转发与状态日志。</summary>
 public partial class RemoteDesktopPage : Page
 {
-    private const string DefaultHint = "在端口扫描结果中点击 VNC 端口的“远程桌面”，或在上方输入目标 IP、端口和 VNC 密码后连接。";
-    private const string DefaultSftpHint = "填写 SSH 端口、用户名、密码与远端目录后点击“连接”，连接成功后可上传文件或文件夹。";
 
     /// <summary>VncLib 2.0.0 只公开增量刷新；首帧必须发送非增量请求，这里复用其内部请求方法并带公开方法兜底。</summary>
     private static readonly MethodInfo? FramebufferUpdateRequestMethod =
@@ -250,14 +248,14 @@ public partial class RemoteDesktopPage : Page
             // 目标 IP、端口、用户名或密码已修改，旧会话不再对应当前参数，先断开再提示重新连接。
             DisposeSftpClient();
             UpdateSftpActionButtons();
-            SetSftpState("未连接", "SFTP 参数已修改，请重新点击“连接”。");
+            SetSftpState("未连接", "参数已修改，请重新连接");
             _viewModel.ReportRemoteDesktopLog(AppLogLevel.Info, "SFTP 连接参数已修改，已断开原 SFTP 连接");
             return;
         }
 
         DisposeSftpClient();
         UpdateSftpActionButtons();
-        SetSftpState("未连接", DefaultSftpHint);
+        SetSftpState("未连接", "");
     }
 
     private static string BuildSftpSessionKey(string host, int port, string user, string password)
@@ -300,7 +298,7 @@ public partial class RemoteDesktopPage : Page
     private void ShowSftpConnectedState()
     {
         SetSftpState("已连接",
-            $"SFTP 已连接 {_sftpSessionUser}@{_sftpSessionHost}:{_sftpSessionPort}，选择文件或文件夹即可上传（同名文件会覆盖）。");
+            $"SFTP 已连接 {_sftpSessionUser}@{_sftpSessionHost}:{_sftpSessionPort}");
     }
 
     private void DisposeSftpClient()
@@ -395,7 +393,7 @@ public partial class RemoteDesktopPage : Page
 
         if (!int.TryParse(PortInput.Text.Trim(), out int port) || port is < 1 or > 65535)
         {
-            SetInputError("端口必须是 1–65535 的整数，VNC 默认端口为 5900。");
+            SetInputError("端口必须是 1–65535 的整数");
             return;
         }
 
@@ -412,10 +410,9 @@ public partial class RemoteDesktopPage : Page
         DisconnectButton.IsEnabled = true;
         CtrlAltDelButton.IsEnabled = false;
         EmptyPanel.Visibility = Visibility.Visible;
-        EmptyTitleText.Text = "正在连接远程桌面…";
-        EmptyHintText.Text = $"正在连接 {host}:{port}，请稍候。";
+        EmptyTitleText.Text = "正在连接…";
         ConnectionStateBadge.Text = "连接中";
-        FrameInfoText.Text = "正在等待远程桌面首帧画面…";
+        FrameInfoText.Text = "等待画面…";
         StatusText.Text = $"正在连接 {host}:{port} …";
         _viewModel.ReportRemoteDesktopLog(AppLogLevel.Info, $"开始连接 VNC 远程桌面：{host}:{port}");
 
@@ -444,12 +441,12 @@ public partial class RemoteDesktopPage : Page
             _client = client;
             if (!client.IsConnected)
             {
-                OnClientFailed(generation, host, port, "连接失败", "VNC 服务未返回有效连接，请检查地址、端口、密码或目标设备状态。");
+                OnClientFailed(generation, host, port, "连接失败", "VNC 服务未返回有效连接。");
             }
             else if (generation == _connectionGeneration)
             {
                 ConnectionStateBadge.Text = "等待画面";
-                StatusText.Text = $"已完成 VNC 认证（{host}:{port}），正在请求远程画面…";
+                StatusText.Text = "正在获取远程画面…";
                 UpdateSftpIdleState();
                 _viewModel.ReportRemoteDesktopLog(AppLogLevel.Info, $"VNC 身份认证通过：{host}:{port}，正在请求全量首帧");
                 RequestFullFrame(client);
@@ -534,7 +531,6 @@ public partial class RemoteDesktopPage : Page
         string message = string.IsNullOrWhiteSpace(detail) ? shortMessage : $"{shortMessage}：{detail}";
         EmptyPanel.Visibility = Visibility.Visible;
         EmptyTitleText.Text = "连接失败";
-        EmptyHintText.Text = "请检查目标 IP、端口、VNC 密码以及远程设备是否允许 VNC 连接。";
         ConnectionStateBadge.Text = "连接失败";
         FrameInfoText.Text = "未连接";
         StatusText.Text = message;
@@ -612,7 +608,7 @@ public partial class RemoteDesktopPage : Page
                 EmptyPanel.Visibility = Visibility.Collapsed;
                 ConnectionStateBadge.Text = "已连接";
                 FrameInfoText.Text = $"已连接 · {_bitmap.PixelWidth}×{_bitmap.PixelHeight}";
-                StatusText.Text = $"已连接 {_targetHost}:{_targetPort}，点击远程画面后可用鼠标和键盘操作。";
+                StatusText.Text = $"已连接 {_targetHost}:{_targetPort}";
                 ConnectButton.IsEnabled = false;
                 DisconnectButton.IsEnabled = true;
                 CtrlAltDelButton.IsEnabled = true;
@@ -832,7 +828,7 @@ public partial class RemoteDesktopPage : Page
                     string rd = ResolveRemoteDirectory(c, remoteDir);
                     if (!c.Exists(rd))
                     {
-                        throw new DirectoryNotFoundException($"远端目录不存在：{rd}（请先在远端创建，或改用 /home/{user}/Downloads）");
+                        throw new DirectoryNotFoundException($"远端目录不存在：{rd}");
                     }
                     return (c, rd);
                 }
@@ -860,7 +856,7 @@ public partial class RemoteDesktopPage : Page
             else
             {
                 DisposeSftpClient();
-                SetSftpState("未连接", "SFTP 参数已修改，请重新点击“连接”。");
+                SetSftpState("未连接", "参数已修改，请重新连接");
             }
         }
         catch (Exception ex)
@@ -899,7 +895,7 @@ public partial class RemoteDesktopPage : Page
         SftpProgress.Visibility = Visibility.Collapsed;
         SftpProgress.IsIndeterminate = false;
         UpdateSftpActionButtons();
-        SetSftpState("未连接", "已断开 SFTP 连接。");
+        SetSftpState("未连接", "");
         _viewModel.ReportRemoteDesktopLog(AppLogLevel.Info, "已断开 SFTP 连接");
     }
 
@@ -908,7 +904,7 @@ public partial class RemoteDesktopPage : Page
         string message = ex.GetBaseException().Message;
         if (message.Contains("permission denied", StringComparison.OrdinalIgnoreCase))
         {
-            message += $"（远端目录 {remoteDir} 无写入权限，请改为 /home/{user}/Downloads 后重试）";
+            message += "（远端目录无写入权限）";
         }
         return message;
     }
@@ -919,7 +915,7 @@ public partial class RemoteDesktopPage : Page
         {
             if (!_sftpBusy && !_sftpConnecting)
             {
-                SetSftpState("未连接", "请先点击“连接”建立 SFTP 连接，再选择文件或文件夹上传。");
+                SetSftpState("未连接", "请先连接 SFTP");
             }
             return;
         }
@@ -952,7 +948,7 @@ public partial class RemoteDesktopPage : Page
             (client, resolvedDir, report) =>
             {
                 UploadFilesWithProgress(client, resolvedDir, entries, report);
-                return $"已上传 {files.Length} 个文件到 {resolvedDir}（同名文件已覆盖）。";
+                return $"已上传 {files.Length} 个文件到 {resolvedDir}";
             });
     }
 
@@ -962,7 +958,7 @@ public partial class RemoteDesktopPage : Page
         {
             if (!_sftpBusy && !_sftpConnecting)
             {
-                SetSftpState("未连接", "请先点击“连接”建立 SFTP 连接，再选择文件或文件夹上传。");
+                SetSftpState("未连接", "请先连接 SFTP");
             }
             return;
         }
@@ -1020,7 +1016,7 @@ public partial class RemoteDesktopPage : Page
                 string targetRoot = resolvedDir.TrimEnd('/') + "/" + folderName;
                 EnsureRemoteDirectory(client, targetRoot);
                 UploadFilesWithProgress(client, targetRoot, entries, report);
-                return $"已上传文件夹 {folderName}：{entries.Count} 个文件 → {targetRoot}（保留子目录结构）。";
+                return $"已上传 {folderName}：{entries.Count} 个文件";
             });
     }
 
@@ -1034,18 +1030,18 @@ public partial class RemoteDesktopPage : Page
         SaveRemoteSettings();
         if (!int.TryParse(SftpPortInput.Text.Trim(), out sftpPort) || sftpPort is < 1 or > 65535)
         {
-            SetSftpState("参数错误", "SSH 端口必须是 1–65535 的整数（例如 2224 或 22）。");
+            SetSftpState("参数错误", "SSH 端口必须是 1–65535 的整数");
             return false;
         }
         if (string.IsNullOrWhiteSpace(host) || string.IsNullOrWhiteSpace(user) || string.IsNullOrEmpty(password) || string.IsNullOrWhiteSpace(remoteDir))
         {
-            SetSftpState("参数错误", "请先填写目标 IP（上方连接设置）、SSH 端口、SFTP 用户名、密码和远端目录。");
+            SetSftpState("参数错误", "请填写完整 SFTP 参数");
             return false;
         }
         if ((remoteDir == "/" || remoteDir == "/home" || remoteDir == "/home/")
             && !user.Equals("root", StringComparison.OrdinalIgnoreCase))
         {
-            SetSftpState("参数错误", "远端目录 / 或 /home/ 对普通账号没有写入权限，请改为 /home/{user}/Downloads 或 ~/Downloads 后重试。".Replace("{user}", user));
+            SetSftpState("参数错误", "远端目录不可写，请改用 /home/{user}/Downloads 或 ~/Downloads".Replace("{user}", user));
             return false;
         }
         return true;
@@ -1072,7 +1068,7 @@ public partial class RemoteDesktopPage : Page
         {
             DisposeSftpClient();
             UpdateSftpActionButtons();
-            SetSftpState("未连接", "SFTP 连接已断开，请重新点击“连接”后再上传。");
+            SetSftpState("未连接", "SFTP 已断开，请重新连接");
             return;
         }
 
@@ -1091,7 +1087,7 @@ public partial class RemoteDesktopPage : Page
                 string resolvedDir = ResolveRemoteDirectory(session, remoteDir);
                 if (!session.Exists(resolvedDir))
                 {
-                    throw new DirectoryNotFoundException($"远端目录不存在：{resolvedDir}（请先在远端创建，或改用 /home/{user}/Downloads）");
+                    throw new DirectoryNotFoundException($"远端目录不存在：{resolvedDir}");
                 }
 
                 void Report(string text, int? percent)
@@ -1129,7 +1125,7 @@ public partial class RemoteDesktopPage : Page
                 {
                     DisposeSftpClient();
                 }
-                message += "（SFTP 连接已断开，请重新点击“连接”）";
+                message += "（连接已断开）";
             }
 
             SetSftpState("上传失败", $"上传失败：{message}");
@@ -1256,9 +1252,8 @@ public partial class RemoteDesktopPage : Page
         ScreenImage.Source = null;
         EmptyPanel.Visibility = Visibility.Visible;
         EmptyTitleText.Text = "尚未连接远程桌面";
-        EmptyHintText.Text = DefaultHint;
         ConnectionStateBadge.Text = "未连接";
-        FrameInfoText.Text = "连接后在此显示远程桌面，可直接用鼠标和键盘操作";
+        FrameInfoText.Text = "未连接";
         if (!string.IsNullOrWhiteSpace(status))
         {
             StatusText.Text = status;

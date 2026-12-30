@@ -46,12 +46,6 @@
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
                                 <TextBlock Text="欧姆龙 FINS 变量测试台" Foreground="{DynamicResource Brush.Text}"
                                            FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
-                                <TextBlock Text="OmronFinsTest · .NET 10 / WPF / MVVM · 保留 Windows 版并新增 Linux（Avalonia）版"
-                                           Foreground="{DynamicResource Brush.Sub}" FontSize="12"
-                                           TextWrapping="Wrap" Margin="0,5,0,0" />
-                                <TextBlock Text="欧姆龙 PLC FINS/TCP 变量测试、A/B 双轴控制、地址诊断、JSON 测试序列与 ScottPlot 实时曲线工具。"
-                                           Foreground="{DynamicResource Brush.Sub}" FontSize="12"
-                                           TextWrapping="Wrap" LineHeight="19" Margin="0,8,0,0" />
                             </StackPanel>
                         </Grid>
                     </Border>
@@ -71,7 +65,7 @@
                             <TextBlock Text="{Binding CurrentReleaseDateText, StringFormat=发布日期：{0}}"
                                        Foreground="{DynamicResource Brush.Sub}"
                                        FontSize="12" Margin="0,4,0,0" />
-                            <TextBlock Text="版本号格式：主版本.框架更新.功能新增.Bug更新"
+                            <TextBlock Visibility="Collapsed" Text="版本号格式：主版本.框架更新.功能新增.Bug更新"
                                        Foreground="{DynamicResource Brush.Sub}" FontSize="11"
                                        TextWrapping="Wrap" Margin="0,10,0,0" />
                         </StackPanel>
@@ -81,31 +75,11 @@
                 <!-- ===== 应用更新（公共控件 Tools.Wpf.Common） ===== -->
                 <upd:AboutUpdatePanel x:Name="UpdatePanel"
                                       Margin="0,16,0,0"
-                                      AppName="OmronFinsTest"
+                                      ShowHints="False" AppName="OmronFinsTest"
                                       DisplayName="欧姆龙 FINS 变量测试台"
                                       TagPrefix="OmronFinsTest"
                                       AssetFileName="OmronFinsTest.exe" />
 
-                <!-- ===== 功能说明 ===== -->
-                <Border Style="{StaticResource CardStyle}" Margin="0,16,0,0" VerticalAlignment="Top">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                            <Border Style="{StaticResource SectionIconChipStyle}">
-                                <ui:SymbolIcon Symbol="DocumentText24" FontSize="16"
-                                               Foreground="{DynamicResource Brush.Accent}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="功能说明" Style="{StaticResource SectionTitleStyle}" />
-                        </StackPanel>
-                        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Brush.Sub}" LineHeight="22">
-                            <Run Text="通过 FINS/TCP（默认 192.168.1.200:9600，可设目标节点 / 本机节点）连接欧姆龙 PLC；仅首次连接成功后异常断开才按设定间隔与次数自动重连。" />
-                            <LineBreak />
-                            <Run Text="功能页：轴控制（A/B 双轴使能、停止、复位、设定位置、定位移动、齿轮同步，反馈表格实时显示位置/转矩/速度/状态字）、实时曲线（ScottPlot 2×2 子图：定位按钮回读 / 位置 / 反馈速度 / 轴状态，开始监控、停止监控、清空曲线与监控时间）、变量监视（周期轮询全部变量并支持写入、脉冲 200ms）、地址诊断（按区域读写字与协议自检）、测试序列（JSON 步骤 write / pulse / delay / waitUntil / assert / log，A/B 轴独立脚本可并行运行）。" />
-                            <LineBreak />
-                            <Run Text="底部状态栏显示最新日志与连接状态汇总；连接状态统一配色（绿=已连接、灰=未连接、黄=连接中、红=失败/参数错误）；支持深色 / 浅色 / 跟随系统三套主题，首次运行默认深色。" />
-                        </TextBlock>
-                    </StackPanel>
-                </Border>
             </StackPanel>
         </ScrollViewer>
     </Grid>

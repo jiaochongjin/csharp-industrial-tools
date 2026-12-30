@@ -19,8 +19,6 @@
         <!-- ===== 页面大标题 ===== -->
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="运行日志" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="最新日志在底部并自动滚动；支持按等级、快捷组合和关键字筛选，命中片段高亮"
-                       Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <!-- ===== 唯一主视觉：日志列表 ===== -->
@@ -49,12 +47,12 @@
                                      ToolTip="{Binding LogDirectoryText}"
                                      ToolTipService.ShowOnDisabled="True" />
                             <Button Content="应用" Command="{Binding ApplyLogDirectoryCommand}" MinWidth="52"
-                                    ToolTip="应用输入框中的日志目录（目录不存在会自动创建）"
+                                    
                                     AutomationProperties.Name="应用日志目录" />
                             <Button Content="选择目录…" Command="{Binding SelectLogDirectoryCommand}" MinWidth="86"
                                     AutomationProperties.Name="选择日志目录" />
                             <Button Content="恢复默认" Command="{Binding ResetLogDirectoryCommand}" MinWidth="76"
-                                    ToolTip="恢复为软件所在目录"
+                                    
                                     AutomationProperties.Name="恢复默认日志目录" />
                             <Button Content="打开目录" Command="{Binding OpenLogDirectoryCommand}" MinWidth="76" Margin="0"
                                     AutomationProperties.Name="打开日志目录" />
@@ -64,7 +62,7 @@
                                 Command="{Binding ClearLogsCommand}"
                                 VerticalAlignment="Center"
                                 Margin="12,0,0,0"
-                                ToolTip="只清空当前界面的日志列表，日志文件保留；清空后可撤销"
+                                
                                 ToolTipService.ShowOnDisabled="True"
                                 AutomationProperties.Name="清空日志" />
                     </Grid>
@@ -77,16 +75,11 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0"
-                               Text="{Binding LogFilePathText, StringFormat='当前日志文件（按天滚动、保留 31 天）：{0}'}"
+                               Text="{Binding LogFilePathText, StringFormat='当前日志文件：{0}'}"
                                Foreground="{DynamicResource Brush.Sub}"
                                FontSize="12"
                                TextTrimming="CharacterEllipsis"
                                ToolTip="{Binding LogFilePathText}" />
-                    <TextBlock Grid.Column="1"
-                               Text="{Binding LogDirectoryModeText}"
-                               Foreground="{DynamicResource Brush.Sub}"
-                               FontSize="12"
-                               Margin="16,0,0,0" />
                 </Grid>
 
                 <!-- 日志筛选：等级多选 / 快捷组合 / 关键字，持久化到 config/settings.json -->
@@ -133,12 +126,7 @@
                             <TextBlock Text="关键字" Style="{StaticResource CaptionStyle}" />
                             <TextBox Text="{Binding LogKeyword, UpdateSourceTrigger=PropertyChanged}"
                                      Width="300"
-                                     AutomationProperties.Name="日志筛选关键字"
-                                     ToolTip="匹配时间 / 等级 / 内容，不区分大小写；命中片段高亮显示；筛选条件自动保存" />
-                            <TextBlock Text="不区分大小写，命中片段高亮显示；筛选条件自动保存"
-                                       Foreground="{DynamicResource Brush.Sub}"
-                                       FontSize="12"
-                                       VerticalAlignment="Center" />
+                                     AutomationProperties.Name="日志筛选关键字" />
                         </WrapPanel>
                     </StackPanel>
                 </Border>
@@ -212,13 +200,6 @@
                                    FontSize="14"
                                    FontWeight="SemiBold"
                                    HorizontalAlignment="Center" />
-                        <TextBlock Text="可调整等级 / 关键字筛选、点击上方「撤销」恢复清空前的日志，或等待新的运行日志写入。"
-                                   Foreground="{DynamicResource Brush.Sub}"
-                                   FontSize="12"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   Margin="0,6,0,0"
-                                   MaxWidth="500" />
                     </StackPanel>
                 </Grid>
             </Grid>

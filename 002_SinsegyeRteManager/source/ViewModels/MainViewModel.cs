@@ -682,7 +682,7 @@ public partial class MainViewModel : ObservableObject
     public ObservableCollection<CpuCoreOption> CpuCores { get; } = new();
 
     [ObservableProperty]
-    private string _cpuCoreSummary = "尚未读取：连接后自动读取，或点“读取核心与当前配置”。";
+    private string _cpuCoreSummary = "尚未读取";
 
     [ObservableProperty]
     private string _realtimeCoresText = "未选择";
@@ -814,7 +814,7 @@ public partial class MainViewModel : ObservableObject
                 CpuCores.Add(option);
             }
 
-            CpuCoreSummary = $"检测到 {coreCount} 个核心（CPU 0 ~ {coreCount - 1}），已按当前 isolcpus 预勾选，请调整实时核：";
+            CpuCoreSummary = $"检测到 {coreCount} 个核心（CPU 0 ~ {coreCount - 1}），已按 isolcpus 预勾选：";
         }
         else
         {

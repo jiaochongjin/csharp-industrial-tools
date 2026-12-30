@@ -44,8 +44,8 @@
                         <TextBox Text="{Binding Settings.Copies, UpdateSourceTrigger=PropertyChanged}"
                                  Width="80"
                                  AutomationProperties.Name="打印份数"
-                                 ToolTip="每个文档的打印份数，范围 1 ~ 99" />
-                        <TextBlock Text="1 ~ 99 份，报销识别的票据固定按 2 份打印"
+ />
+                        <TextBlock Visibility="Collapsed" Text="1 ~ 99 份，报销识别的票据固定按 2 份打印"
                                    Foreground="{DynamicResource Brush.Sub}"
                                    FontSize="12"
                                    VerticalAlignment="Center" />
@@ -100,7 +100,7 @@
                               Width="200"
                               HorizontalAlignment="Left"
                               Margin="0"
-                              ToolTip="默认单面打印；双面打印需打印机支持自动双面"
+
                               AutomationProperties.Name="单双面" />
                 </Grid>
 
@@ -114,9 +114,9 @@
                     <StackPanel Grid.Column="1">
                         <CheckBox Content="PDF 直接打印（原始文件直发，不转图）"
                                   IsChecked="{Binding Settings.DirectPdf, Mode=TwoWay}"
-                                  ToolTip="使用 PDFtoPrinter 把 PDF 原始文件直接发送到打印机，速度更快、文字更清晰"
+
                                   AutomationProperties.Name="PDF 直接打印" />
-                        <TextBlock Text="取消勾选后强制走 PDFium 渲染打印（300 DPI），适用于不支持直接打印 PDF 的打印机；直打失败时也会自动回退渲染打印。"
+                        <TextBlock Visibility="Collapsed" Text="取消勾选后强制走 PDFium 渲染打印（300 DPI），适用于不支持直接打印 PDF 的打印机；直打失败时也会自动回退渲染打印。"
                                    Foreground="{DynamicResource Brush.Sub}"
                                    FontSize="12"
                                    TextWrapping="Wrap"
@@ -131,14 +131,14 @@
                             Command="{Binding CancelCommand}"
                             MinWidth="84"
                             Margin="0,0,8,0"
-                            ToolTip="放弃修改并关闭窗口（Esc）"
+
                             AutomationProperties.Name="取消打印设置" />
                     <Button Content="确定"
                             Command="{Binding ConfirmCommand}"
                             Style="{StaticResource AccentButtonStyle}"
                             MinWidth="84"
                             Margin="0"
-                            ToolTip="保存打印设置（Enter）"
+
                             AutomationProperties.Name="保存打印设置" />
                 </StackPanel>
             </StackPanel>

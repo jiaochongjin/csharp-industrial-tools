@@ -31,6 +31,16 @@ public partial class AboutUpdatePanel : System.Windows.Controls.UserControl
     /// <summary>各版本更新内容（宿主关于页提供），点击“更新内容”时在弹窗中按版本选择显示。</summary>
     public IReadOnlyList<ChangelogEntry> ChangelogEntries { get; set; } = Array.Empty<ChangelogEntry>();
 
+    /// <summary>是否显示说明性文字与按钮悬停提示；宿主可设为 false 获得仅保留必要信息的紧凑界面。</summary>
+    public static readonly DependencyProperty ShowHintsProperty = DependencyProperty.Register(
+        nameof(ShowHints), typeof(bool), typeof(AboutUpdatePanel), new PropertyMetadata(true));
+
+    public bool ShowHints
+    {
+        get => (bool)GetValue(ShowHintsProperty);
+        set => SetValue(ShowHintsProperty, value);
+    }
+
     /// <summary>软件英文名 / exe 名（不含扩展名），如 NetScan。</summary>
     public static readonly DependencyProperty AppNameProperty = DependencyProperty.Register(
         nameof(AppName), typeof(string), typeof(AboutUpdatePanel), new PropertyMetadata(string.Empty));

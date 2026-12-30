@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.7.3.5", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.7.3.6", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面精简", Text = "界面文案精简：删除主界面、打印任务、运行日志、打印设置与关于页的说明性副标题、静态 Tooltip 与长提示；隐藏日志筛选说明与空状态第二段引导、打印设置页说明条，任务空状态与失败图例精简；关于页删除技术栈与应用介绍并启用紧凑更新面板；任务操作状态文案改为简短事实，保留必要控件标签、状态/进度、错误原因、版本与更新信息。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.7.3.5", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "应用更新", Text = "修复应用更新下载长时间卡在 0% 或下载到 95% 后提示“所有下载源均失败”的问题：公共下载器新增并优先使用实测高速的备用镜像 https://gh-proxy.org/，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底。" },

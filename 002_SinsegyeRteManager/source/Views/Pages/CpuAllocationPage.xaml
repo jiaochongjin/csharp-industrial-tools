@@ -21,7 +21,7 @@
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="CPU 分配（GRUB）" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Text="修改 /etc/default/grub 内核参数；勾选需要设为实时核的 CPU"
-                       Style="{StaticResource PageSubtitleStyle}" />
+                       Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <ScrollViewer Grid.Row="1"
@@ -63,7 +63,7 @@
                                     <TextBlock Text="{Binding CurrentCpuParams}" Style="{StaticResource MonoTextStyle}" />
                                 </StackPanel>
                                 <Button Grid.Column="1" Content="读取核心与当前配置" MinWidth="156" VerticalAlignment="Center" Margin="16,0,0,0"
-                                        ToolTip="读取 CPU 核心数量（nproc --all）、/etc/default/grub 与 /proc/cmdline，并按当前 isolcpus 预勾选"
+
                                         Command="{Binding ReadCpuConfigCommand}" />
                             </Grid>
                         </Border>
@@ -71,7 +71,7 @@
                         <!-- 实时核勾选 -->
                         <Border Style="{StaticResource InsetGroupStyle}" Margin="0,0,0,14">
                             <StackPanel>
-                                <TextBlock Text="勾选需要设为实时核的 CPU（isolcpus / nohz_full / rcu_nocbs）"
+                                <TextBlock Visibility="Collapsed" Text="勾选需要设为实时核的 CPU（isolcpus / nohz_full / rcu_nocbs）"
                                            Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
                                 <ItemsControl ItemsSource="{Binding CpuCores}">
                                     <ItemsControl.ItemsPanel>
@@ -93,7 +93,7 @@
                         <WrapPanel VerticalAlignment="Center">
                             <Button Content="应用并更新 GRUB" Style="{StaticResource AccentButtonStyle}" Width="170"
                                     Command="{Binding ApplyCpuProfileCommand}" />
-                            <TextBlock Text="应用流程：备份 /etc/default/grub → 替换旧参数 → sudo update-grub；修改后需断电重启生效。"
+                            <TextBlock Visibility="Collapsed" Text="应用流程：备份 /etc/default/grub → 替换旧参数 → sudo update-grub；修改后需断电重启生效。"
                                        Foreground="{DynamicResource Brush.Sub}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" />
                         </WrapPanel>
                     </StackPanel>
@@ -107,7 +107,7 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="0" Style="{StaticResource CardStyle}" VerticalAlignment="Stretch">
+                    <Border Grid.Column="0" Grid.ColumnSpan="3" Style="{StaticResource CardStyle}" VerticalAlignment="Stretch">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <Border Style="{StaticResource SectionIconChipStyle}">
@@ -141,7 +141,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Column="2" Style="{StaticResource CardStyle}" VerticalAlignment="Stretch">
+                    <Border Grid.Column="2" Style="{StaticResource CardStyle}" VerticalAlignment="Stretch" Visibility="Collapsed">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <Border Style="{StaticResource SectionIconChipStyle}">

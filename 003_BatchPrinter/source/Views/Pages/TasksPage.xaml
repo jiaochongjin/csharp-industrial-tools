@@ -21,7 +21,7 @@
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="打印任务" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Text="添加文档或文件夹，勾选后按列表顺序批量打印；可按文件夹自动插入空白分隔页，并识别报销票据打印 2 份"
-                       Style="{StaticResource PageSubtitleStyle}" />
+                       Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <Grid Grid.Row="1">
@@ -73,31 +73,31 @@
                                     <Button Content="添加文档"
                                             Command="{Binding AddDocumentsCommand}"
                                             MinWidth="84"
-                                            ToolTip="选择一个或多个文档（PDF / 图片 / Office / txt），重复添加的文档会自动跳过"
+
                                             ToolTipService.ShowOnDisabled="True"
                                             AutomationProperties.Name="添加文档" />
                                     <Button Content="{Binding AddFolderButtonText}"
                                             Command="{Binding AddFolderCommand}"
                                             MinWidth="92"
-                                            ToolTip="选择一个或多个文件夹，自动递归扫描子文件夹中支持格式的文档"
+
                                             ToolTipService.ShowOnDisabled="True"
                                             AutomationProperties.Name="添加文件夹" />
                                     <Button Content="全选"
                                             Command="{Binding SelectAllCommand}"
                                             MinWidth="60"
-                                            ToolTip="勾选列表中的全部文档"
+
                                             ToolTipService.ShowOnDisabled="True"
                                             AutomationProperties.Name="全选文档" />
                                     <Button Content="取消全选"
                                             Command="{Binding UnselectAllCommand}"
                                             MinWidth="72"
-                                            ToolTip="取消勾选列表中的全部文档"
+
                                             ToolTipService.ShowOnDisabled="True"
                                             AutomationProperties.Name="取消全选文档" />
                                     <Button Content="移除勾选"
                                             Command="{Binding RemoveSelectedCommand}"
                                             MinWidth="72"
-                                            ToolTip="从列表中移除已勾选的文档（可撤销）"
+
                                             ToolTipService.ShowOnDisabled="True"
                                             AutomationProperties.Name="移除勾选文档" />
                                     <Button Content="清空列表"
@@ -105,7 +105,7 @@
                                             Style="{StaticResource DangerButtonStyle}"
                                             MinWidth="72"
                                             Margin="0"
-                                            ToolTip="清空文档列表（可撤销，不会删除原文件）"
+
                                             ToolTipService.ShowOnDisabled="True"
                                             AutomationProperties.Name="清空文档列表" />
                                 </WrapPanel>
@@ -122,19 +122,19 @@
                                     <ComboBox ItemsSource="{Binding Printers}"
                                               SelectedItem="{Binding SelectedPrinter, Mode=TwoWay}"
                                               Width="280"
-                                              ToolTip="选择输出打印机；默认选中系统默认打印机"
+
                                               AutomationProperties.Name="打印机" />
                                     <Button Content="打印机属性…"
                                             Command="{Binding OpenPrinterPropertiesCommand}"
                                             MinWidth="92"
-                                            ToolTip="打开 Windows 打印机驱动属性窗口"
+
                                             ToolTipService.ShowOnDisabled="True"
                                             AutomationProperties.Name="打开打印机属性" />
                                     <Button Content="打印设置…"
                                             Command="{Binding OpenSettingsCommand}"
                                             MinWidth="84"
                                             Margin="0"
-                                            ToolTip="设置份数、纸张、方向、单双面与 PDF 发送方式"
+
                                             ToolTipService.ShowOnDisabled="True"
                                             AutomationProperties.Name="打开打印设置" />
                                 </WrapPanel>
@@ -149,8 +149,8 @@
                                 <TextBlock Grid.Column="0" Text="报销打印" Style="{StaticResource CaptionStyle}" />
                                 <CheckBox Grid.Column="1"
                                           IsChecked="{Binding IsReimbursePrint, Mode=TwoWay}"
-                                          Content="自动识别火车票 / 飞机票 / 专票，命中后该文档打印 2 份（扫描 PDF 文本，未命中回退文件名）"
-                                          ToolTip="勾选后：逐项打印前先识别票据类型；命中的文档按 2 份打印，其余文档按原份数打印，识别结果写入运行日志"
+                                          Content="报销票据 2 份"
+
                                           AutomationProperties.Name="报销打印" />
                             </Grid>
                         </StackPanel>
@@ -181,7 +181,7 @@
                                         Style="{StaticResource AccentButtonStyle}"
                                         MinWidth="104"
                                         Margin="0,0,8,0"
-                                        ToolTip="按列表顺序打印所有已勾选的文档"
+
                                         ToolTipService.ShowOnDisabled="True"
                                         AutomationProperties.Name="开始打印" />
                                 <Button Content="停止打印"
@@ -189,7 +189,7 @@
                                         Style="{StaticResource DangerButtonStyle}"
                                         MinWidth="84"
                                         Margin="0"
-                                        ToolTip="停止当前的批量打印任务（正在输出的这一份会先完成）"
+
                                         ToolTipService.ShowOnDisabled="True"
                                         AutomationProperties.Name="停止打印" />
                             </StackPanel>
@@ -245,7 +245,7 @@
                             <ui:SymbolIcon Symbol="CheckmarkCircle24" FontSize="13" Foreground="{DynamicResource Brush.Ok}" VerticalAlignment="Center" />
                             <TextBlock Text="已打印" Style="{StaticResource CaptionStyle}" Margin="4,0,12,0" />
                             <ui:SymbolIcon Symbol="DismissCircle24" FontSize="13" Foreground="{DynamicResource Brush.Err}" VerticalAlignment="Center" />
-                            <TextBlock Text="失败（悬停状态查看原因）" Style="{StaticResource CaptionStyle}" Margin="4,0,0,0" />
+                            <TextBlock Text="失败" Style="{StaticResource CaptionStyle}" Margin="4,0,0,0" />
                         </StackPanel>
                     </Grid>
 
@@ -270,7 +270,7 @@
                                     Content="撤销"
                                     Command="{Binding UndoDocumentsCommand}"
                                     Margin="12,0,8,0"
-                                    ToolTip="恢复移除 / 清空前的文档列表"
+
                                     AutomationProperties.Name="撤销文档列表操作" />
                             <Button Grid.Column="2"
                                     Content="关闭"
@@ -318,7 +318,7 @@
                                                           HorizontalAlignment="Center"
                                                           VerticalAlignment="Center"
                                                           Margin="0"
-                                                          ToolTip="勾选参与本次打印；取消勾选则跳过"
+
                                                           AutomationProperties.Name="勾选打印" />
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -417,7 +417,7 @@
                                        FontSize="14"
                                        FontWeight="SemiBold"
                                        HorizontalAlignment="Center" />
-                            <TextBlock Text="点击上方「添加文档」选择文件，或「添加文件夹」递归扫描整个文件夹；勾选需要打印的条目后点击「开始打印」。"
+                            <TextBlock Visibility="Collapsed" Text="点击上方「添加文档」选择文件，或「添加文件夹」递归扫描整个文件夹；勾选需要打印的条目后点击「开始打印」。"
                                        Foreground="{DynamicResource Brush.Sub}"
                                        FontSize="12"
                                        TextWrapping="Wrap"

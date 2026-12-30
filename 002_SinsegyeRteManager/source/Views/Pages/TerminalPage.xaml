@@ -21,7 +21,7 @@
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="命令行终端" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Text="实时查看运行日志并执行手动 SSH 命令；最新日志在底部自动滚动，命令输出与退出码实时显示"
-                       Style="{StaticResource PageSubtitleStyle}" />
+                       Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <!-- ===== 终端主卡片：日志列表 + 命令输入 ===== -->
@@ -66,8 +66,8 @@
                         </Border>
                     </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Content="复制全部" Command="{Binding CopyLogCommand}" ToolTip="复制终端中的全部日志到剪贴板" />
-                        <Button Content="清空" Command="{Binding ClearLogCommand}" Margin="0" ToolTip="清空终端显示" />
+                        <Button Content="复制全部" Command="{Binding CopyLogCommand}" />
+                        <Button Content="清空" Command="{Binding ClearLogCommand}" Margin="0" />
                     </StackPanel>
                 </Grid>
 
@@ -102,7 +102,7 @@
                                  BorderThickness="0" Padding="0" Margin="0" Height="26" FontFamily="Consolas, Microsoft YaHei UI"
                                  FontSize="12" VerticalContentAlignment="Center"
                                  IsEnabled="{Binding IsConnected}"
-                                 ToolTip="手动输入要执行的命令，回车执行；sudo 开头的命令会自动用 SSH 连接卡中的密码走 sudo；↑↓ 翻历史"
+
                                  AutomationProperties.Name="终端命令输入"
                                  KeyDown="OnCommandBoxKeyDown" />
                         <Button Grid.Column="2" Content="执行" Style="{StaticResource AccentButtonStyle}"

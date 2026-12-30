@@ -329,7 +329,7 @@ public sealed partial class MainViewModel : ObservableObject
             DismissDocumentNotice();
             if (!IsPrinting)
             {
-                CurrentProgressText = $"已添加 {added} 个文档，点击「开始打印」";
+                CurrentProgressText = $"已添加 {added} 个文档";
             }
 
             AppendLog(AppLogLevel.Info, $"添加 {added} 个文档，当前共 {Documents.Count} 个");
@@ -410,7 +410,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         Renumber();
         AppendLog(AppLogLevel.Info, $"移除 {removed.Count} 个文档，剩余 {Documents.Count} 个");
-        ShowDocumentNotice($"已移除 {removed.Count} 个文档（当前共 {Documents.Count} 个），可撤销。");
+        ShowDocumentNotice($"已移除 {removed.Count} 个文档");
     }
 
     [RelayCommand(CanExecute = nameof(CanClearAll))]
@@ -427,7 +427,7 @@ public sealed partial class MainViewModel : ObservableObject
         Renumber();
         CurrentProgressText = "就绪";
         AppendLog(AppLogLevel.Info, $"清空文档列表（{count} 个）");
-        ShowDocumentNotice($"已清空文档列表中的 {count} 个文档，可撤销。");
+        ShowDocumentNotice($"已清空 {count} 个文档");
     }
 
     [RelayCommand]
@@ -447,7 +447,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
 
         Renumber();
-        CurrentProgressText = $"已恢复 {Documents.Count} 个文档，点击「开始打印」";
+        CurrentProgressText = $"已恢复 {Documents.Count} 个文档";
         AppendLog(AppLogLevel.Info, $"已撤销，恢复 {Documents.Count} 个文档");
     }
 
@@ -769,7 +769,7 @@ public sealed partial class MainViewModel : ObservableObject
         UpdateLogFilterSummary();
         LatestLogText = string.Empty;
         LatestLogLevel = AppLogLevel.Info;
-        LogClearNotice = $"已清空当前显示的 {clearedCount:N0} 条日志（日志文件不受影响），可撤销。";
+        LogClearNotice = $"已清空 {clearedCount:N0} 条";
         HasLogClearNotice = true;
         ClearLogsCommand.NotifyCanExecuteChanged();
     }

@@ -5,7 +5,7 @@
     <StackPanel Grid.Row="0" Margin="8,0,0,16">
       <TextBlock Text="变量监视" Classes="pageTitle" />
       <TextBlock Text="按 config/tags.json 中的 FINS 地址轮询显示各变量当前值；选中一行可写入或脉冲，也可在下方手动添加/删除变量并自动保存配置"
-                 Classes="pageSubtitle" />
+                 IsVisible="False" Classes="pageSubtitle" />
     </StackPanel>
 
     <!-- 上方小卡：选中变量写入 / 脉冲 -->
@@ -23,7 +23,7 @@
                   Content="{Binding TagsQuickPanelToggleText}"
                   Command="{Binding ToggleTagsQuickPanelCommand}"
                   MinWidth="76"
-                  ToolTip.Tip="展开或收起写入 / 脉冲与新增变量区域，默认收起以扩大下方变量表" />
+ />
         </Grid>
         <StackPanel Margin="0,8,0,0" IsVisible="{Binding IsTagsQuickPanelExpanded}">
           <Border Classes="inset" Padding="14,10">
@@ -34,7 +34,7 @@
                          ToolTip.Tip="{Binding SelectedTag.Name}" />
               <TextBlock Text="写入值" Classes="caption" Margin="10,0,6,0" />
               <TextBox Text="{Binding WriteValueText, Mode=TwoWay}" Width="160"
-                       ToolTip.Tip="BOOL 用 true/false，数组用逗号分隔" />
+ />
               <Button Content="写入" Command="{Binding WriteSelectedCommand}" Classes="accent" />
               <Button Content="脉冲 200ms" Command="{Binding PulseSelectedCommand}" />
               <Button Content="读一次" Command="{Binding ReadOnceCommand}" Margin="0" />
@@ -46,15 +46,15 @@
               <WrapPanel VerticalAlignment="Center">
                 <TextBlock Text="新增变量" Classes="caption" />
                 <TextBox Text="{Binding NewTagName, Mode=TwoWay}" Width="170"
-                         ToolTip.Tip="变量名（唯一，例如 fAAxisFeedbackTorque）" />
+ />
                 <TextBlock Text="类型" Classes="caption" Margin="8,0,6,0" />
                 <ComboBox ItemsSource="{Binding TagTypeOptions}" SelectedIndex="{Binding NewTagTypeIndex, Mode=TwoWay}" Width="86" />
                 <TextBlock Text="CODESYS 地址" Classes="caption" Margin="8,0,6,0" />
                 <TextBox Text="{Binding NewTagAddress, Mode=TwoWay}" Width="108"
-                         ToolTip.Tip="例如 %ML1500、%MX100.0" />
+ />
                 <TextBlock Text="数组长度" Classes="caption" Margin="8,0,6,0" />
                 <TextBox Text="{Binding NewTagArrayLengthText, Mode=TwoWay}" Width="46"
-                         ToolTip.Tip="1 表示标量；大于 1 表示数组元素个数" />
+ />
                 <TextBlock Text="方向" Classes="caption" Margin="8,0,6,0" />
                 <ComboBox ItemsSource="{Binding TagDirectionOptions}" SelectedIndex="{Binding NewTagDirectionIndex, Mode=TwoWay}" Width="96" />
                 <TextBlock Text="区域" Classes="caption" Margin="8,0,6,0" />
@@ -63,7 +63,7 @@
                 <TextBox Text="{Binding NewTagDescription, Mode=TwoWay}" Width="210" />
                 <Button Content="添加变量" Command="{Binding AddTagCommand}" />
                 <Button Content="删除选中" Command="{Binding DeleteSelectedTagCommand}"
-                        ToolTip.Tip="从 config/tags.json 删除选中变量，并同步移除实时曲线中的引用" />
+ />
               </WrapPanel>
               <TextBlock Text="{Binding TagEditStatusText}" Classes="caption" FontSize="11"
                          TextWrapping="Wrap" Margin="0,6,0,0" />

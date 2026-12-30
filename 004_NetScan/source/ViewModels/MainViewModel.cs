@@ -180,7 +180,7 @@ public sealed partial class MainViewModel : ObservableObject
     private bool _isHostScanning;
 
     [ObservableProperty]
-    private string _hostScanStatusText = "就绪：请选择网卡后开始扫描";
+    private string _hostScanStatusText = "就绪";
 
     [ObservableProperty]
     private double _hostScanProgress;
@@ -230,7 +230,7 @@ public sealed partial class MainViewModel : ObservableObject
     private bool _isPortScanning;
 
     [ObservableProperty]
-    private string _portScanStatusText = "就绪：请先选择活跃设备";
+    private string _portScanStatusText = "就绪";
 
     [ObservableProperty]
     private double _portScanProgress;
@@ -326,8 +326,8 @@ public sealed partial class MainViewModel : ObservableObject
     public string TargetIpText => SelectedDevice?.IPAddress ?? "—";
 
     public string TargetSummaryText => SelectedDevice is null
-        ? "尚未选择活跃设备。请先到“设备发现”页扫描并选择一台设备。"
-        : $"IP {SelectedDevice.IPAddress} · MAC {SelectedDevice.MacText} · 主机名 {SelectedDevice.HostNameText} · 探测方式 {SelectedDevice.DetectionMethod}"
+        ? string.Empty
+        : $"MAC {SelectedDevice.MacText} · 主机名 {SelectedDevice.HostNameText} · 探测方式 {SelectedDevice.DetectionMethod}"
           + (SelectedDevice.IsLocal ? " · 本机" : string.Empty);
 
     public string HostScanButtonText => IsHostScanning ? "正在扫描…" : "开始扫描活跃 IP";
@@ -375,7 +375,7 @@ public sealed partial class MainViewModel : ObservableObject
 
             if (selected is null)
             {
-                HostScanStatusText = "未检测到可用的 IPv4 网络适配器，请确认网卡已连接并启用";
+                HostScanStatusText = "未检测到可用的 IPv4 网卡";
                 AppendLog(AppLogLevel.Warn, "未检测到可用的 IPv4 网络适配器（仅枚举已启用且非回环的网卡）");
             }
             else
@@ -411,8 +411,8 @@ public sealed partial class MainViewModel : ObservableObject
 
         ResetHostScanResults();
         HostScanStatusText = value is null
-            ? "就绪：未选择网卡"
-            : $"就绪：{value.RangeText}（可用主机 {value.UsableHostCount:N0} 个，{value.AddressModeText}），点击“开始扫描活跃 IP”";
+            ? "就绪"
+            : $"就绪 · {value.RangeText}（{value.UsableHostCount:N0} 个地址）";
 
         if (value is not null)
         {
@@ -462,17 +462,17 @@ public sealed partial class MainViewModel : ObservableObject
     {
         if (SelectedAdapter is null)
         {
-            HostScanStatusText = "就绪：未选择网卡";
+            HostScanStatusText = "就绪";
             return;
         }
 
         if (TryBuildCurrentTarget(out ScanTargetInfo? target, out string error) && target is not null)
         {
-            HostScanStatusText = $"就绪：{target.DisplayName} {target.RangeText}（共 {target.HostCount:N0} 个地址），点击“开始扫描活跃 IP”";
+            HostScanStatusText = $"就绪 · {target.DisplayName} {target.RangeText}（{target.HostCount:N0} 个地址）";
         }
         else
         {
-            HostScanStatusText = "目标范围待修正：" + error;
+            HostScanStatusText = "目标错误：" + error;
         }
     }
 
@@ -508,7 +508,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (adapter is null)
         {
             TargetPreviewText = "—";
-            TargetRelationText = "未检测到可用的 IPv4 网络适配器，请连接网线或启用网卡后点击「刷新网卡」";
+            TargetRelationText = "未检测到可用的 IPv4 网卡";
             TargetRelationIsWarning = true;
             return;
         }
@@ -518,8 +518,8 @@ public sealed partial class MainViewModel : ObservableObject
             ScanTargetInfo adapterTarget = ScanTargetInfo.FromAdapter(adapter);
             TargetPreviewText = adapterTarget.SummaryText;
             TargetRelationText = adapter.IsApipa
-                ? "注意：本机网卡为 169.254 自动地址（未获取 DHCP），仅能发现同链路自动地址设备；其它网段请改用「自定义网段 / IP 范围」"
-                : $"本机网卡网段 · {adapter.AddressModeText}（{adapter.IPv4Text}/{adapter.PrefixLength}）";
+                ? "169.254 自动地址，仅同链路可达"
+                : string.Empty;
             TargetRelationIsWarning = adapter.IsApipa || adapterTarget.HostCount > ScanTargetParser.MaxHostCount;
             return;
         }
@@ -527,7 +527,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (!ScanTargetParser.TryParse(CustomTargetText, out ScanTargetInfo? target, out string error) || target is null)
         {
             TargetPreviewText = "—";
-            TargetRelationText = $"目标格式有误：{error}。请修正后重新输入，例如 192.168.1.0/24。";
+            TargetRelationText = $"格式有误：{error}";
             TargetRelationIsWarning = true;
             return;
         }
@@ -535,17 +535,17 @@ public sealed partial class MainViewModel : ObservableObject
         TargetPreviewText = target.SummaryText;
         if (IsRangeInsideAdapterSubnet(target, adapter))
         {
-            TargetRelationText = $"与所选网卡同网段（{adapter.AddressModeText}），可使用 Ping + ARP 探测";
+            TargetRelationText = string.Empty;
             TargetRelationIsWarning = false;
         }
         else if (adapter.Gateway is not null)
         {
-            TargetRelationText = "注意：跨网段目标仅执行 Ping（ARP 不适用），需网关可路由到目标网段";
+            TargetRelationText = "跨网段仅 Ping，需网关可达";
             TargetRelationIsWarning = true;
         }
         else
         {
-            TargetRelationText = "注意：与所选网卡不同网段且本机无网关，通常无法到达；直连设备请将网卡改到目标网段，或连接可分配该网段的 DHCP";
+            TargetRelationText = "跨网段且无网关，无法到达";
             TargetRelationIsWarning = true;
         }
     }
@@ -682,12 +682,12 @@ public sealed partial class MainViewModel : ObservableObject
 
             if (results.Count == 0)
             {
-                HostScanStatusText = $"扫描完成：未发现活跃设备（用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒）";
+                HostScanStatusText = $"扫描完成：未发现设备（{stopwatch.Elapsed.TotalSeconds:F1} 秒）";
                 AppendLog(AppLogLevel.Warn, $"活跃 IP 扫描完成：未发现活跃设备，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒");
             }
             else
             {
-                HostScanStatusText = $"扫描完成：发现 {results.Count} 台活跃设备（用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒），请选择设备后扫描端口";
+                HostScanStatusText = $"扫描完成：发现 {results.Count} 台（{stopwatch.Elapsed.TotalSeconds:F1} 秒）";
                 AppendLog(AppLogLevel.Info, $"活跃 IP 扫描完成：发现 {results.Count} 台活跃设备，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒");
                 if (SelectedDevice is null || !ActiveDevices.Contains(SelectedDevice))
                 {
@@ -699,7 +699,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             if (generation == _hostScanGeneration)
             {
-                HostScanStatusText = $"已停止扫描：已发现 {ActiveDevices.Count} 台活跃设备";
+                HostScanStatusText = $"已停止：发现 {ActiveDevices.Count} 台";
                 AppendLog(AppLogLevel.Warn, $"活跃 IP 扫描已取消，已发现 {ActiveDevices.Count} 台设备");
             }
         }
@@ -796,8 +796,8 @@ public sealed partial class MainViewModel : ObservableObject
         PortScanProgress = 0;
         PortScanProgressText = string.Empty;
         PortScanStatusText = value is null
-            ? "就绪：请先选择活跃设备"
-            : $"就绪：目标 {value.IPAddress}（{value.HostNameText}），点击“开始扫描端口”";
+            ? "就绪"
+            : $"就绪 · {value.IPAddress}";
 
         OnPropertyChanged(nameof(TargetIpText));
         OnPropertyChanged(nameof(TargetSummaryText));
@@ -1033,7 +1033,7 @@ public sealed partial class MainViewModel : ObservableObject
         IsPortScanning = true;
         OpenPorts.Clear();
         DismissPortClearNotice();
-        PortEmptyHint = "正在扫描端口，开放端口会逐条显示在这里。";
+        PortEmptyHint = string.Empty;
         PortScanProgress = 0;
         PortScanProgressText = $"0 / {ports.Count:N0}";
         PortScanStatusText = $"正在扫描 {device.IPAddress} 的 {ports.Count:N0} 个 {protocolName} 端口...";
@@ -1090,7 +1090,7 @@ public sealed partial class MainViewModel : ObservableObject
 
             PortScanProgress = 100;
             PortScanProgressText = $"{ports.Count:N0} / {ports.Count:N0}";
-            PortEmptyHint = "未发现开放端口。可切换端口预设或协议后重新扫描。";
+            PortEmptyHint = string.Empty;
 
             if (protocol == PortScanProtocol.Udp)
             {
@@ -1100,26 +1100,26 @@ public sealed partial class MainViewModel : ObservableObject
                 {
                     if (!ShowOpenOrFiltered)
                     {
-                        listNote = "；列表仅列出确认开放端口";
+                        listNote = "";
                         if (report.OpenCount == 0)
                         {
-                            PortEmptyHint = $"未确认开放端口；开放或过滤 {report.FilteredCount:N0} 个（未列出，可勾选“显示开放或过滤”后重新扫描查看）";
+                            PortEmptyHint = string.Empty;
                         }
                     }
                     else if (shownFilteredCount < report.FilteredCount)
                     {
-                        listNote = $"；开放或过滤仅列出前 {shownFilteredCount:N0} 个";
+                        listNote = $"；过滤仅列出前 {shownFilteredCount:N0} 个";
                     }
                 }
 
                 if (report.OpenCount == 0 && report.FilteredCount == 0)
                 {
-                    PortScanStatusText = $"扫描完成：未发现开放端口（共探测 {report.Total:N0} 个 UDP 端口，关闭 {report.ClosedCount:N0} 个，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒）";
+                    PortScanStatusText = $"扫描完成：无开放端口（UDP {report.Total:N0} 个，{stopwatch.Elapsed.TotalSeconds:F1} 秒）";
                     AppendLog(AppLogLevel.Warn, $"UDP 端口扫描完成：目标 {device.IPAddress} 未发现开放端口，关闭 {report.ClosedCount:N0} 个，共探测 {report.Total:N0} 个端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒");
                 }
                 else
                 {
-                    PortScanStatusText = $"扫描完成：确认开放 {report.OpenCount:N0} 个，开放或过滤 {report.FilteredCount:N0} 个，关闭 {report.ClosedCount:N0} 个（共探测 {report.Total:N0} 个 UDP 端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒）{listNote}";
+                    PortScanStatusText = $"扫描完成：开放 {report.OpenCount:N0} · 开放或过滤 {report.FilteredCount:N0} · 关闭 {report.ClosedCount:N0}（{stopwatch.Elapsed.TotalSeconds:F1} 秒）{listNote}";
                     AppendLog(report.OpenCount > 0 ? AppLogLevel.Info : AppLogLevel.Warn,
                         $"UDP 端口扫描完成：目标 {device.IPAddress} 确认开放 {report.OpenCount:N0} 个，开放或过滤 {report.FilteredCount:N0} 个，关闭 {report.ClosedCount:N0} 个，共探测 {report.Total:N0} 个端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒{listNote}");
                     foreach (PortScanResult result in report.Results)
@@ -1133,12 +1133,12 @@ public sealed partial class MainViewModel : ObservableObject
             }
             else if (report.OpenCount == 0)
             {
-                PortScanStatusText = $"扫描完成：未发现开放端口（共探测 {report.Total:N0} 个 TCP 端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒）";
+                PortScanStatusText = $"扫描完成：无开放端口（TCP {report.Total:N0} 个，{stopwatch.Elapsed.TotalSeconds:F1} 秒）";
                 AppendLog(AppLogLevel.Warn, $"端口扫描完成：目标 {device.IPAddress} 未发现开放端口，共探测 {report.Total:N0} 个 TCP 端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒");
             }
             else
             {
-                PortScanStatusText = $"扫描完成：发现 {report.OpenCount} 个开放端口（共探测 {report.Total:N0} 个 TCP 端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒）";
+                PortScanStatusText = $"扫描完成：开放 {report.OpenCount} 个（TCP {report.Total:N0} 个，{stopwatch.Elapsed.TotalSeconds:F1} 秒）";
                 AppendLog(AppLogLevel.Info, $"端口扫描完成：目标 {device.IPAddress} 发现 {report.OpenCount} 个开放端口，共探测 {report.Total:N0} 个端口，用时 {stopwatch.Elapsed.TotalSeconds:F1} 秒");
                 foreach (PortScanResult result in report.Results)
                 {
@@ -1151,8 +1151,8 @@ public sealed partial class MainViewModel : ObservableObject
             if (generation == _portScanGeneration)
             {
                 PortScanStatusText = protocol == PortScanProtocol.Udp
-                    ? $"已停止扫描：已确认开放 {OpenPorts.Count} 个（开放或过滤结果仅在扫描完成后列出）"
-                    : $"已停止扫描：已发现 {OpenPorts.Count} 个开放端口";
+                    ? $"已停止：开放 {OpenPorts.Count} 个"
+                    : $"已停止：开放 {OpenPorts.Count} 个";
                 AppendLog(AppLogLevel.Warn, protocol == PortScanProtocol.Udp
                     ? $"UDP 端口扫描已取消，已确认开放 {OpenPorts.Count} 个"
                     : $"端口扫描已取消，已发现 {OpenPorts.Count} 个开放端口");
@@ -1205,11 +1205,9 @@ public sealed partial class MainViewModel : ObservableObject
         _clearedPortsSnapshot = OpenPorts.ToList();
         OpenPorts.Clear();
         PortEmptyHint = ResetPortEmptyHintValue();
-        PortClearNotice = $"已清空 {clearedCount:N0} 条扫描结果，可撤销。";
+        PortClearNotice = $"已清空 {clearedCount:N0} 条";
         HasPortClearNotice = true;
-        PortScanStatusText = SelectedDevice is null
-            ? "就绪：请先选择活跃设备"
-            : "扫描结果已清空：可点击「撤销」恢复，或重新扫描。";
+        PortScanStatusText = "就绪";
         ClearPortsCommand.NotifyCanExecuteChanged();
     }
 
@@ -1227,9 +1225,7 @@ public sealed partial class MainViewModel : ObservableObject
         List<PortScanResult> restored = _clearedPortsSnapshot;
         OpenPorts.ReplaceAll(restored);
         PortEmptyHint = ResetPortEmptyHintValue();
-        PortScanStatusText = SelectedDevice is null
-            ? "就绪：请先选择活跃设备"
-            : $"已恢复 {restored.Count:N0} 条扫描结果（目标 {SelectedDevice.IPAddress}）。";
+        PortScanStatusText = $"已恢复 {restored.Count:N0} 条";
         DismissPortClearNotice();
         ClearPortsCommand.NotifyCanExecuteChanged();
     }
@@ -1337,7 +1333,7 @@ public sealed partial class MainViewModel : ObservableObject
         UpdateLogFilterSummary();
         LatestLogText = string.Empty;
         LatestLogLevel = AppLogLevel.Info;
-        LogClearNotice = $"已清空当前显示的 {clearedCount:N0} 条日志（日志文件不受影响），可撤销。";
+        LogClearNotice = $"已清空 {clearedCount:N0} 条";
         HasLogClearNotice = true;
         ClearLogsCommand.NotifyCanExecuteChanged();
     }

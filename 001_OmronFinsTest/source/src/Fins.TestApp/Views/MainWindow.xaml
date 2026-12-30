@@ -52,7 +52,7 @@
                               SelectedItem="{Binding SelectedThemeOption, Mode=TwoWay}"
                               DisplayMemberPath="DisplayName"
                               Width="112" Margin="0" VerticalAlignment="Center"
-                              ToolTip="深色 / 浅色 / 跟随系统，选择后自动保存"
+
                               AutomationProperties.Name="主题选择" />
                 </StackPanel>
             </ui:TitleBar.TrailingContent>
@@ -69,7 +69,7 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <TextBlock Text="连接设置" Style="{StaticResource SectionTitleStyle}" />
-                        <TextBlock Text="欧姆龙 PLC FINS/TCP 连接 · 所有功能页共用" Foreground="{DynamicResource Brush.Sub}" FontSize="12"
+                        <TextBlock Visibility="Collapsed" Text="欧姆龙 PLC FINS/TCP 连接 · 所有功能页共用" Foreground="{DynamicResource Brush.Sub}" FontSize="12"
                                    VerticalAlignment="Center" Margin="12,0,0,0" />
                     </StackPanel>
                     <Border HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -106,7 +106,7 @@
                         <WrapPanel Margin="0,0,0,8">
                             <TextBlock Text="服务器 IP" Style="{StaticResource CaptionStyle}" />
                             <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="160" AutomationProperties.Name="服务器IP"
-                                     ToolTip="PLC 的 IP 地址，默认 192.168.1.200" />
+ />
 
                             <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
                             <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="76" AutomationProperties.Name="端口" />
@@ -116,11 +116,11 @@
 
                             <TextBlock Text="目标节点" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
                             <TextBox Text="{Binding DestinationNodeText, UpdateSourceTrigger=PropertyChanged}" Width="64"
-                                     ToolTip="PLC 的 FINS 节点号，一般等于 IP 末位" />
+ />
 
                             <TextBlock Text="本机节点" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
                             <TextBox Text="{Binding SourceNodeText, UpdateSourceTrigger=PropertyChanged}" Width="64"
-                                     ToolTip="0 表示由 PLC 自动分配" />
+ />
 
                             <TextBlock Text="轮询(ms)" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
                             <TextBox Text="{Binding PeriodText, UpdateSourceTrigger=PropertyChanged}" Width="80" Margin="0" />
@@ -128,13 +128,13 @@
 
                         <WrapPanel>
                             <CheckBox Content="自动重连" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center" Margin="0,0,12,0"
-                                      ToolTip="通讯中断后按设定间隔自动重连" />
+ />
                             <TextBlock Text="重连间隔(s)" Style="{StaticResource CaptionStyle}" />
                             <TextBox Text="{Binding ReconnectIntervalSeconds, UpdateSourceTrigger=LostFocus}" Width="70"
-                                     ToolTip="最小 5 秒，输入小于 5 会按 5 处理" />
+ />
                             <TextBlock Text="次数(0=一直尝试)" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
                             <TextBox Text="{Binding ReconnectMaxAttempts, UpdateSourceTrigger=LostFocus}" Width="70" Margin="0"
-                                     ToolTip="0 表示一直尝试；负数按 0 处理" />
+ />
                         </WrapPanel>
                     </StackPanel>
                 </Border>
@@ -149,7 +149,7 @@
                         <Button Content="保存变量表" Command="{Binding SaveTagsCommand}" Margin="0" />
                     </WrapPanel>
                     <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
-                               Text="连接成功后可在左侧各功能页进行轴控制、曲线监控、变量读写与测试序列"
+                               Visibility="Collapsed" Text="连接成功后可在左侧各功能页进行轴控制、曲线监控、变量读写与测试序列"
                                Foreground="{DynamicResource Brush.Sub}" FontSize="12" />
                 </Grid>
             </StackPanel>
@@ -179,7 +179,7 @@
                                     MinHeight="34"
                                     VerticalContentAlignment="Center"
                                     Margin="0,0,0,0"
-                                    ToolTip="页面搜索（Ctrl+F）：输入页面名称或关键词筛选左侧导航；回车进入第一个匹配页，Esc 清空">
+>
                             <ui:TextBox.Icon>
                                 <ui:SymbolIcon Symbol="Search24" />
                             </ui:TextBox.Icon>
@@ -193,7 +193,7 @@
                     </StackPanel>
                     <Button x:Name="NavSearchCompactButton"
                             Click="OnNavSearchCompactClick"
-                            ToolTip="搜索（Ctrl+F）"
+
                             AutomationProperties.Name="搜索">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource SidebarIconButtonStyle}">
@@ -236,7 +236,7 @@
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem x:Name="AboutNavItem" TargetPageType="{x:Type pages:AboutPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Info24}"
-                                       ToolTip="关于">
+>
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -251,7 +251,7 @@
                                 VerticalAlignment="Center"
                                 Background="Transparent"
                                 Visibility="Collapsed"
-                                ToolTip="更新状态">
+>
                             <Ellipse x:Name="AboutUpdateDot"
                                      Width="8" Height="8"
                                      HorizontalAlignment="Center"

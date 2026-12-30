@@ -9,7 +9,16 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.2.2.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.2.2.2", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面精简", Text = "移除各页面副标题、说明性提示、长 ToolTip、空状态第二步引导和关于页功能说明整块内容；保留必要的控件标签、状态、进度、错误原因与更新信息。" },
+                new ChangelogItem { Category = "应用更新", Text = "“应用更新”卡片在 NetScan 中以紧凑模式显示：隐藏说明性文字与按钮悬停提示，保留检查更新、下载/安装、重试、更新内容与折叠更新选项；公共更新面板新增 ShowHints 开关供各软件按需使用。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.2.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "应用更新", Text = "修复应用更新下载长时间卡在 0% 或下载到 95% 后提示“所有下载源均失败”的问题：公共下载器新增并优先使用实测高速的备用镜像 https://gh-proxy.org/，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底。" },

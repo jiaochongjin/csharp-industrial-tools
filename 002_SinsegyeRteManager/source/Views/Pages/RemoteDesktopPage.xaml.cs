@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.IO;
 using System.Reflection;
 using System.Windows;
@@ -103,7 +103,7 @@ public partial class RemoteDesktopPage : Page
         if (_viewModel.IsConnected)
         {
             string dir = string.IsNullOrWhiteSpace(RemoteDirInput.Text) ? "(未填写)" : RemoteDirInput.Text.Trim();
-            SetSftpState("已连接", $"SFTP 与顶部 SSH 共用连接（{ssh.UserName}@{ssh.Host}:{ssh.Port}），选择文件或文件夹即可上传到 {dir}。");
+            SetSftpState("已连接", $"SFTP 已连接 {ssh.UserName}@{ssh.Host}:{ssh.Port}");
         }
         else
         {
@@ -269,10 +269,9 @@ public partial class RemoteDesktopPage : Page
         DisconnectButton.IsEnabled = true;
         CtrlAltDelButton.IsEnabled = false;
         EmptyPanel.Visibility = Visibility.Visible;
-        EmptyTitleText.Text = "正在连接远程桌面…";
-        EmptyHintText.Text = $"正在连接 {host}:{port}，请稍候。";
+        EmptyTitleText.Text = "正在连接…";
         ConnectionStateBadge.Text = "连接中";
-        FrameInfoText.Text = "正在等待远程桌面首帧画面…";
+        FrameInfoText.Text = "等待画面…";
         StatusText.Text = $"正在连接 {host}:{port} …";
         ReportLog(AppLogLevel.Info, $"开始连接 VNC 远程桌面：{host}:{port}");
 
@@ -306,7 +305,7 @@ public partial class RemoteDesktopPage : Page
             else if (generation == _connectionGeneration)
             {
                 ConnectionStateBadge.Text = "等待画面";
-                StatusText.Text = $"已完成 VNC 认证（{host}:{port}），正在请求远程画面…";
+                StatusText.Text = "正在获取远程画面…";
                 ReportLog(AppLogLevel.Info, $"VNC 身份认证通过：{host}:{port}，正在请求全量首帧");
                 RequestFullFrame(client);
             }
@@ -384,7 +383,7 @@ public partial class RemoteDesktopPage : Page
         string message = string.IsNullOrWhiteSpace(detail) ? shortMessage : $"{shortMessage}：{detail}";
         EmptyPanel.Visibility = Visibility.Visible;
         EmptyTitleText.Text = "连接失败";
-        EmptyHintText.Text = "请检查顶部 SSH 连接卡片中的 IP / 密码、VNC 端口以及远程设备是否允许 VNC 连接。";
+        
         ConnectionStateBadge.Text = "连接失败";
         FrameInfoText.Text = "未连接";
         StatusText.Text = message;
@@ -461,7 +460,7 @@ public partial class RemoteDesktopPage : Page
                 EmptyPanel.Visibility = Visibility.Collapsed;
                 ConnectionStateBadge.Text = "已连接";
                 FrameInfoText.Text = $"已连接 · {_bitmap.PixelWidth}×{_bitmap.PixelHeight}";
-                StatusText.Text = $"已连接 {_targetHost}:{_targetPort}，点击远程画面后可用鼠标和键盘操作。";
+                StatusText.Text = $"已连接 {_targetHost}:{_targetPort}";
                 ConnectButton.IsEnabled = false;
                 DisconnectButton.IsEnabled = true;
                 CtrlAltDelButton.IsEnabled = true;
@@ -926,7 +925,7 @@ public partial class RemoteDesktopPage : Page
             return;
         }
 
-        DisconnectCore("已断开远程桌面连接。", log: true);
+        DisconnectCore("已断开连接", log: true);
     }
 
     private void DisconnectCore(string status, bool log)
@@ -958,9 +957,8 @@ public partial class RemoteDesktopPage : Page
         ScreenImage.Source = null;
         EmptyPanel.Visibility = Visibility.Visible;
         EmptyTitleText.Text = "尚未连接远程桌面";
-        EmptyHintText.Text = DefaultHint;
         ConnectionStateBadge.Text = "未连接";
-        FrameInfoText.Text = "连接后在此显示远程桌面，可直接用鼠标和键盘操作";
+        FrameInfoText.Text = "未连接";
         if (!string.IsNullOrWhiteSpace(status))
         {
             StatusText.Text = status;

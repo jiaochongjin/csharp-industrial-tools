@@ -18,7 +18,7 @@
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="实时曲线" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Text="按 config/curve.json 配置监控变量：每个轴 4 个子图，可手动添加/删除要绘制的变量；点击“开始监控”开始采集（ScottPlot 2×2 子图，5 分钟滑动窗口）"
-                       Style="{StaticResource PageSubtitleStyle}" />
+                       Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <Grid Grid.Row="1">
@@ -53,17 +53,17 @@
                                 </Grid.ColumnDefinitions>
                                 <Button Grid.Column="0" Content="开始监控" Command="{Binding StartCurveMonitorCommand}"
                                         Style="{StaticResource AccentButtonStyle}" HorizontalAlignment="Stretch" Margin="0,0,8,0"
-                                        ToolTip="清空旧曲线并从 00:00:00 开始监控（需先连接 PLC）" />
+ />
                                 <Button Grid.Column="1" Content="停止监控" Command="{Binding StopCurveMonitorCommand}"
                                         HorizontalAlignment="Stretch" Margin="0"
-                                        ToolTip="停止采集并保留已采集曲线与监控时间" />
+ />
                             </Grid>
                             <Button Content="清空曲线" Command="{Binding ClearCurveCommand}"
                                     HorizontalAlignment="Stretch" Margin="0,0,0,8"
-                                    ToolTip="清空曲线数据，监控中会重新从 00:00:00 计时，停止状态下监控时间归零" />
+ />
                             <CheckBox Content="自动跟随" IsChecked="{Binding SelectedCurve.AutoFollow, Mode=TwoWay}"
                                       Margin="0"
-                                      ToolTip="勾选时 5 分钟窗口随最新数据滚动并自动缩放；滚轮缩放/拖拽平移会自动取消，重新勾选恢复全览" />
+ />
                         </StackPanel>
                     </Border>
 
@@ -73,20 +73,20 @@
                             <TextBlock Text="监控变量（config/curve.json）" Style="{StaticResource CaptionStyle}" Margin="0,0,0,6" />
                             <ComboBox ItemsSource="{Binding CurveTagChoices}" SelectedItem="{Binding SelectedCurveTagChoice, Mode=TwoWay}"
                                       DisplayMemberPath="DisplayText" HorizontalAlignment="Stretch" Margin="0,0,0,8"
-                                      ToolTip="从 config/tags.json 的变量中选择要加入曲线的变量（数组变量按元素分别列出）" />
+ />
                             <Grid Margin="0,0,0,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
                                 <ComboBox Grid.Column="0" ItemsSource="{Binding CurveSlotChoices}" SelectedIndex="{Binding SelectedCurveSlotIndex}"
-                                          DisplayMemberPath="DisplayText" Margin="0,0,8,0" ToolTip="选择加入当前轴（上方“显示轴”）的哪个子图" />
+                                          DisplayMemberPath="DisplayText" Margin="0,0,8,0" />
                                 <Button Grid.Column="1" Content="添加变量" Command="{Binding AddCurveSeriesCommand}" Margin="0" />
                             </Grid>
                             <ListBox ItemsSource="{Binding CurveSeriesRows}" SelectedItem="{Binding SelectedCurveSeries, Mode=TwoWay}"
                                      DisplayMemberPath="DisplayText" Height="128" Margin="0,0,0,8"
                                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                     ToolTip="当前轴已配置的监控变量（来自 config/curve.json），选中后可删除">
+>
                                 <ListBox.ItemContainerStyle>
                                     <Style TargetType="ListBoxItem">
                                         <Setter Property="ToolTip" Value="{Binding DisplayText}" />
@@ -95,7 +95,7 @@
                             </ListBox>
                             <Button Content="删除选中变量" Command="{Binding RemoveCurveSeriesCommand}"
                                     HorizontalAlignment="Stretch" Margin="0"
-                                    ToolTip="从 config/curve.json 移除选中变量并清空旧曲线" />
+ />
                         </StackPanel>
                     </Border>
 
@@ -110,7 +110,7 @@
                     </Border>
 
                     <TextBlock Text="监控时间从 00:00:00 开始计时，停止监控后保留曲线与时长，清空曲线后时间归零 · 时间轴从 0s 开始动态计时，满 5 分钟后滑动 · 单图最多约 1 万点自动降采样，放大回原始精度 · 滚轮缩放/拖拽后自动进入手动查看"
-                               Style="{StaticResource PageSubtitleStyle}"
+                               Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}"
                                Foreground="{DynamicResource Brush.Sub}" FontSize="11"
                                Margin="0,14,0,0" />
                 </StackPanel>

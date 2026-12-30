@@ -23,7 +23,7 @@
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="性能监控" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Text="通过 SSH 读取 /proc/stat、/proc/meminfo 显示 CPU 与内存总览，读取 /proc/xenomai/sched/stat 显示各核心实时占用率（100% − [ROOT/n] %CPU）；先读取 CPU 核心数量，再按核心数量动态创建各核心图表。"
-                       Style="{StaticResource PageSubtitleStyle}" />
+                       Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <ScrollViewer Grid.Row="1"
@@ -56,14 +56,14 @@
                                 </Border>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                <TextBlock Text="CPU · 系统 · 内存（SSH 只读读取）"
+                                <TextBlock Visibility="Collapsed" Text="CPU · 系统 · 内存（SSH 只读读取）"
                                            Foreground="{DynamicResource Brush.Sub}"
                                            FontSize="12"
                                            VerticalAlignment="Center"
                                            Margin="0,0,12,0" />
                                 <Button Content="重新读取" Height="26" Padding="14,0"
                                         Command="{Binding ReadHardwareInfoCommand}"
-                                        ToolTip="重新通过 SSH 读取控制器的 CPU 型号、架构、核心、缓存、系统与内存信息" />
+ />
                             </StackPanel>
                         </Grid>
 
@@ -160,11 +160,11 @@
                                 <WrapPanel VerticalAlignment="Center" Margin="0,0,-8,-8">
                                     <Button Content="读取核心数" Width="96" Margin="0,0,8,8"
                                             Command="{Binding ReadCoreCountCommand}"
-                                            ToolTip="读取核心数量（nproc --all，回退 /proc/cpuinfo），再按数量动态创建核心图表" />
+ />
                                     <TextBlock Text="刷新间隔(ms)" Style="{StaticResource CaptionStyle}" Margin="0,0,6,8" />
                                     <TextBox Width="76" Height="26" VerticalAlignment="Center" Margin="0,0,8,8"
                                              Text="{Binding RefreshIntervalMsText, UpdateSourceTrigger=LostFocus}"
-                                             ToolTip="范围 200–60000 ms；监控中修改后离开输入框即时生效" />
+ />
                                     <Button Content="开始监控" Style="{StaticResource AccentButtonStyle}" Width="88" Margin="0,0,8,8"
                                             Command="{Binding StartMonitoringCommand}" />
                                     <Button Content="停止监控" Width="82" Margin="0,0,8,8"
@@ -267,13 +267,13 @@
                             </StackPanel>
                             <TextBlock DockPanel.Dock="Right"
                                        HorizontalAlignment="Right"
-                                       Text="Xenomai 实时域 · 每核一张实时曲线 · 最近 60 秒 · 纵轴 0–100%"
+                                       Visibility="Collapsed" Text="Xenomai 实时域 · 每核一张实时曲线 · 最近 60 秒 · 纵轴 0–100%"
                                        Foreground="{DynamicResource Brush.Sub}"
                                        FontSize="12"
                                        VerticalAlignment="Center" />
                         </DockPanel>
 
-                        <TextBlock Text="尚未读取核心数：连接控制器后会自动读取 CPU 核心数量，并按核心数量在此动态创建各核心占用率图表；也可点击上方“读取核心数”。"
+                        <TextBlock Text="尚未读取核心数"
                                    Foreground="{DynamicResource Brush.Sub}"
                                    FontSize="12"
                                    TextWrapping="Wrap"
@@ -321,7 +321,7 @@
                             </StackPanel>
                             <TextBlock DockPanel.Dock="Right"
                                        HorizontalAlignment="Right"
-                                       Text="最近 60 秒 · 纵轴 0–100%"
+                                       Visibility="Collapsed" Text="最近 60 秒 · 纵轴 0–100%"
                                        Foreground="{DynamicResource Brush.Sub}"
                                        FontSize="12"
                                        VerticalAlignment="Center" />

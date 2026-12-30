@@ -184,7 +184,7 @@
           <StackPanel Grid.Column="0">
             <TextBlock Text="测试序列" Classes="pageTitle" />
             <TextBlock Text="拖入或点步骤库「+」添加节点，从节点底部圆点拖到下一节点顶部圆点或目标节点卡片均可连线（竖向）；判定节点有「通过（绿点）/ 不通过（红点）」两个输出，等待条件节点有「满足（绿点）/ 超时（红点）」两个输出；滚轮缩放，点「适应视图」「全屏」或按 Shift+Home 查看全流程。"
-                         Classes="pageSubtitle" TextWrapping="Wrap" />
+                         IsVisible="False" Classes="pageSubtitle" TextWrapping="Wrap" />
           </StackPanel>
           <Button Grid.Column="1" Content="{Binding FullscreenButtonText}" ToolTip.Tip="{Binding FullscreenButtonTip}"
                   Click="OnToggleFullscreenClick" VerticalAlignment="Top" Margin="12,2,0,0"
@@ -270,7 +270,7 @@
                       <TextBox Text="{Binding RepeatCountText, Mode=TwoWay}" Width="46"
                                Padding="6,3" FontSize="12" MinHeight="26" Margin="0,0,8,0"
                                VerticalContentAlignment="Center"
-                               ToolTip.Tip="1 = 只跑一遍；0 = 无限循环（点取消停止）；N = 跑 N 轮" />
+ />
                       <Button Content="保存" Command="{Binding SaveCommand}"
                               Margin="0,0,6,0" Padding="10,4" FontSize="12" />
                       <Button Content="校验流程" Command="{Binding ValidateCommand}"
@@ -309,7 +309,7 @@
                                   <Button Grid.Column="1" Content="+" Width="18" Height="18" MinWidth="0" MinHeight="0" Padding="0"
                                           Margin="3,0,0,0" FontSize="12" FontWeight="SemiBold" Focusable="False"
                                           Foreground="{DynamicResource Brush.Accent}" Background="Transparent"
-                                          BorderThickness="0" Cursor="Hand" ToolTip.Tip="添加到画布（也可直接拖入画布）"
+                                          BorderThickness="0" Cursor="Hand"
                                           Click="OnPaletteAddClick" />
                                 </Grid>
                                 </Border>
@@ -375,7 +375,7 @@
                       <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,8,8,0"
                               Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.Line}"
                               BorderThickness="1" CornerRadius="8" Padding="8,3" IsHitTestVisible="False">
-                        <TextBlock Text="滚轮缩放 · Shift+Home 适配" FontSize="10.5" Foreground="{DynamicResource Brush.Sub}" />
+                        <TextBlock IsVisible="False" Text="滚轮缩放 · Shift+Home 适配" FontSize="10.5" Foreground="{DynamicResource Brush.Sub}" />
                       </Border>
                       <Button Content="适应视图" Click="OnFitViewClick" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                               Margin="0,0,9,8" Padding="10,3" FontSize="11" />
@@ -419,7 +419,7 @@
                                 <TextBlock Text="{Binding SelectedNode.WriteCountText}" FontSize="11.5" FontWeight="SemiBold"
                                            Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center" />
                                 <Button Grid.Column="1" Content="+ 添加变量" Command="{Binding SelectedNode.AddWriteItemCommand}"
-                                        Padding="7,2" FontSize="11" ToolTip.Tip="为当前写变量节点增加一个要写入的变量" />
+                                        Padding="7,2" FontSize="11" />
                               </Grid>
                               <ItemsControl ItemsSource="{Binding SelectedNode.WriteItems}">
                                 <ItemsControl.ItemTemplate>
@@ -432,16 +432,16 @@
                                           <ComboBox Classes="fieldCombo"
                                                     ItemsSource="{Binding VariableOptions}"
                                                     SelectedItem="{Binding Tag, Mode=TwoWay}"
-                                                    ToolTip.Tip="从变量监视页的变量表中选择变量" />
+ />
                                           <Button Grid.Column="1" Content="删除" Command="{Binding RemoveCommand}"
                                                   Margin="4,0,0,0" Padding="7,2" FontSize="11"
-                                                  ToolTip.Tip="删除这个写入变量（至少保留 1 个）" />
+ />
                                         </Grid>
                                         <Grid ColumnDefinitions="34,*" Margin="0,4,0,0">
                                           <TextBlock Text="值" Classes="fieldLabel" FontSize="11" />
                                           <TextBox Grid.Column="1" Classes="fieldBox" MinHeight="26" Padding="6,3"
                                                    Text="{Binding Value, Mode=TwoWay}"
-                                                   ToolTip.Tip="写入值；BOOLEAN 用 true/false，数组用逗号分隔" />
+ />
                                         </Grid>
                                       </StackPanel>
                                     </Border>
@@ -455,7 +455,7 @@
                               <ComboBox Grid.Column="1" Classes="fieldCombo"
                                         ItemsSource="{Binding SelectedNode.VariableOptions}"
                                         SelectedItem="{Binding SelectedNode.Tag, Mode=TwoWay}"
-                                        ToolTip.Tip="从变量监视页的变量表中选择变量；如列表中没有，请先到“变量监视”页添加" />
+ />
                             </Grid>
 
                             <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowCondition}">
@@ -469,7 +469,7 @@
                               <TextBlock Text="目标值" Classes="fieldLabel" />
                               <TextBox Grid.Column="1" Classes="fieldBox"
                                        Text="{Binding SelectedNode.Value, Mode=TwoWay}"
-                                       ToolTip.Tip="写入值或比较值；BOOLEAN 用 true/false，数组用逗号分隔" />
+ />
                             </Grid>
 
                             <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowTolerance}">
@@ -488,7 +488,7 @@
                               <TextBlock Text="超时 ms" Classes="fieldLabel" />
                               <TextBox Grid.Column="1" Classes="fieldBox"
                                        Text="{Binding SelectedNode.TimeoutMs, Mode=TwoWay}"
-                                       ToolTip.Tip="0 = 一直等待（直到条件满足或被取消，不会超时）；大于 0 = 等待超时毫秒数" />
+ />
                             </Grid>
 
                             <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowPoll}">
@@ -527,9 +527,8 @@
                             </WrapPanel>
                           </StackPanel>
 
-                          <TextBlock Text="在画布中单击一个节点，可在这里编辑参数；按 Delete 键、右键节点选择「删除节点」或点上方「删除选中节点」可移除节点；右键连线可选择「删除连线」。"
-                                     TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Brush.Sub}"
-                                     IsVisible="{Binding NoSelectedNode}" />
+                          <TextBlock IsVisible="False" Text="在画布中单击一个节点"
+                                     TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Brush.Sub}" />
                         </StackPanel>
                       </ScrollViewer>
                     </Border>

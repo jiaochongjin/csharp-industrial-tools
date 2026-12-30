@@ -105,7 +105,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
             // 更新选项写入失败不影响启动
         }
 
-        UpdateSourceText = $"更新源：GitHub Releases（{_updateChecker.RepositoryText}）· 公开仓库匿名检查，无需令牌";
+        UpdateSourceText = $"更新源：GitHub Releases（{_updateChecker.RepositoryText}）";
     }
 
     /// <summary>当前版本号（不含 v 前缀）。</summary>
@@ -123,7 +123,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
     // ===== 状态属性 =====
 
     [ObservableProperty]
-    private string _updateStatusText = "尚未检查更新，点击“检查更新”获取最新发布版本。";
+    private string _updateStatusText = "尚未检查";
 
     [ObservableProperty]
     private string _updateDetailText = string.Empty;

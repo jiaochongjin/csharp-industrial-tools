@@ -381,7 +381,7 @@ public sealed class AxisSequenceViewModel : ObservableObject
 
         if (target is null)
         {
-            EditorMessage = "未连接：请把出端口拖到目标节点卡片或输入端口上松手";
+            EditorMessage = "请从出端口连接到目标输入端口";
             return;
         }
 

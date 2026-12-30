@@ -50,7 +50,7 @@
                               SelectedItem="{Binding SelectedThemeOption, Mode=TwoWay}"
                               DisplayMemberPath="DisplayName"
                               Width="112" Margin="0" VerticalAlignment="Center"
-                              ToolTip="深色 / 浅色 / 跟随系统，选择后自动保存"
+                             
                               AutomationProperties.Name="主题选择" />
                 </StackPanel>
             </ui:TitleBar.TrailingContent>
@@ -78,8 +78,7 @@
                                     ClearButtonEnabled="True"
                                     MinHeight="34"
                                     VerticalContentAlignment="Center"
-                                    Margin="0,0,0,0"
-                                    ToolTip="页面搜索（Ctrl+F）：输入页面名称或关键词筛选左侧导航；回车进入第一个匹配页，Esc 清空">
+                                    Margin="0,0,0,0">
                             <ui:TextBox.Icon>
                                 <ui:SymbolIcon Symbol="Search24" />
                             </ui:TextBox.Icon>
@@ -93,7 +92,7 @@
                     </StackPanel>
                     <Button x:Name="NavSearchCompactButton"
                             Click="OnNavSearchCompactClick"
-                            ToolTip="搜索（Ctrl+F）"
+                            
                             AutomationProperties.Name="搜索">
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource SidebarIconButtonStyle}">
@@ -111,32 +110,27 @@
             </ui:NavigationView.PaneHeader>
             <ui:NavigationView.MenuItems>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:DiscoveryPage}" NavigationCacheMode="Enabled"
-                                       Icon="{ui:SymbolIcon Symbol=Search24}"
-                                       ToolTip="设备发现（Ctrl+1）">
+                                       Icon="{ui:SymbolIcon Symbol=Search24}">
                     <ctrl:HighlightTextBlock DisplayText="设备发现"
                                              Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:PortScanPage}" NavigationCacheMode="Enabled"
-                                       Icon="{ui:SymbolIcon Symbol=PlugConnected24}"
-                                       ToolTip="端口扫描（Ctrl+2）">
+                                       Icon="{ui:SymbolIcon Symbol=PlugConnected24}">
                     <ctrl:HighlightTextBlock DisplayText="端口扫描"
                                              Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:RemoteDesktopPage}" NavigationCacheMode="Enabled"
-                                       Icon="{ui:SymbolIcon Symbol=Desktop24}"
-                                       ToolTip="远程桌面（Ctrl+3）">
+                                       Icon="{ui:SymbolIcon Symbol=Desktop24}">
                     <ctrl:HighlightTextBlock DisplayText="远程桌面"
                                              Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:LogPage}" NavigationCacheMode="Enabled"
-                                       Icon="{ui:SymbolIcon Symbol=DocumentText24}"
-                                       ToolTip="运行日志（Ctrl+4）">
+                                       Icon="{ui:SymbolIcon Symbol=DocumentText24}">
                     <ctrl:HighlightTextBlock DisplayText="运行日志"
                                              Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem x:Name="AboutNavItem" TargetPageType="{x:Type pages:AboutPage}" NavigationCacheMode="Enabled"
-                                       Icon="{ui:SymbolIcon Symbol=Info24}"
-                                       ToolTip="关于（Ctrl+5）">
+                                       Icon="{ui:SymbolIcon Symbol=Info24}">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />

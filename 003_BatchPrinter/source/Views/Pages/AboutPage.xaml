@@ -22,7 +22,7 @@
         <!-- ===== 页面大标题 ===== -->
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="关于" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="版本信息、应用更新与功能说明" Style="{StaticResource PageSubtitleStyle}" />
+            <TextBlock Text="版本信息、应用更新与功能说明" Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <ScrollViewer Grid.Row="1"
@@ -58,14 +58,6 @@
                                        Foreground="{DynamicResource Brush.Text}"
                                        FontSize="20"
                                        FontWeight="Bold" />
-                            <TextBlock Text="BatchPrinter · 批量打印 / 报销识别 / 文件夹分隔页"
-                                       Foreground="{DynamicResource Brush.Sub}"
-                                       FontSize="12"
-                                       Margin="0,4,0,0" />
-                            <TextBlock Text=".NET 10 · WPF · MVVM · WPF-UI"
-                                       Foreground="{DynamicResource Brush.Sub}"
-                                       FontSize="12"
-                                       Margin="0,2,0,0" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -103,119 +95,11 @@
                 <!-- ===== 应用更新（公共控件 Tools.Wpf.Common，各软件共用） ===== -->
                 <upd:AboutUpdatePanel x:Name="UpdatePanel"
                                       Margin="0,20,0,0"
-                                      AppName="BatchPrinter"
+                                      ShowHints="False" AppName="BatchPrinter"
                                       DisplayName="批量打印工具"
                                       TagPrefix="BatchPrinter"
                                       AssetFileName="BatchPrinter.exe" />
 
-                <!-- ===== 功能说明：关键能力摘要 + 折叠的详细说明与限制 ===== -->
-                <Border Style="{StaticResource CardStyle}" Margin="0,20,0,0" VerticalAlignment="Top" Padding="24">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
-                            <Border Style="{StaticResource SectionIconChipStyle}">
-                                <ui:SymbolIcon Symbol="Info24"
-                                               FontSize="16"
-                                               Foreground="{DynamicResource Brush.Accent}"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center" />
-                            </Border>
-                            <TextBlock Text="功能说明" Style="{StaticResource SectionTitleStyle}" />
-                        </StackPanel>
-
-                        <Border Style="{StaticResource InsetGroupStyle}" Padding="0" Margin="0,0,0,14">
-                            <StackPanel>
-                                <Grid Margin="16,14">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Style="{StaticResource SectionIconChipStyle}">
-                                        <ui:SymbolIcon Symbol="Print24" FontSize="16"
-                                                       Foreground="{DynamicResource Brush.Accent}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="批量打印" Foreground="{DynamicResource Brush.Text}"
-                                                   FontSize="13" FontWeight="SemiBold" />
-                                        <TextBlock Text="添加文档或文件夹（自动递归子文件夹），统一设置份数、纸张、方向与单双面；PDF 默认原样直打（PDFtoPrinter），失败自动回退 PDFium 渲染；图片经 XPS 输出，Office / txt 走系统关联程序。"
-                                                   Foreground="{DynamicResource Brush.Sub}" FontSize="12"
-                                                   TextWrapping="Wrap" Margin="0,3,0,0" />
-                                    </StackPanel>
-                                </Grid>
-
-                                <Border Height="1" Background="{DynamicResource Brush.InsetBorder}" Margin="16,0" />
-
-                                <Grid Margin="16,14">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Style="{StaticResource SectionIconChipStyle}">
-                                        <ui:SymbolIcon Symbol="DocumentText24" FontSize="16"
-                                                       Foreground="{DynamicResource Brush.Accent}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="报销识别与文件夹分隔页" Foreground="{DynamicResource Brush.Text}"
-                                                   FontSize="13" FontWeight="SemiBold" />
-                                        <TextBlock Text="开启“报销打印”后，先扫描 PDF 文本识别火车票 / 飞机票 / 专票（未命中回退文件名），命中自动打印 2 份；同一文件夹的文档打印完且后面还有其他文件夹的文档时，自动插入 1 张空白分隔页。"
-                                                   Foreground="{DynamicResource Brush.Sub}" FontSize="12"
-                                                   TextWrapping="Wrap" Margin="0,3,0,0" />
-                                    </StackPanel>
-                                </Grid>
-
-                                <Border Height="1" Background="{DynamicResource Brush.InsetBorder}" Margin="16,0" />
-
-                                <Grid Margin="16,14">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto" />
-                                        <ColumnDefinition Width="*" />
-                                    </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Style="{StaticResource SectionIconChipStyle}">
-                                        <ui:SymbolIcon Symbol="Info24" FontSize="16"
-                                                       Foreground="{DynamicResource Brush.Accent}"
-                                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                                    </Border>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="运行日志与使用边界" Foreground="{DynamicResource Brush.Text}"
-                                                   FontSize="13" FontWeight="SemiBold" />
-                                        <TextBlock Text="四级日志（DEBUG / INFO / WARN / ERROR）分级着色并落盘，支持按等级、快捷组合与关键字筛选；Office / txt 打印依赖本机已安装的对应阅读器（Office / WPS），报销识别以运行日志记录为准。"
-                                                   Foreground="{DynamicResource Brush.Sub}" FontSize="12"
-                                                   TextWrapping="Wrap" Margin="0,3,0,0" />
-                                    </StackPanel>
-                                </Grid>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Style="{StaticResource InsetGroupStyle}" Padding="16,10">
-                            <Expander Style="{StaticResource DisclosureExpanderStyle}" Margin="0">
-                                <Expander.Header>
-                                    <TextBlock Text="使用说明与限制"
-                                               Foreground="{DynamicResource Brush.Sub}"
-                                               FontSize="12"
-                                               FontWeight="SemiBold" />
-                                </Expander.Header>
-                                <Border BorderBrush="{DynamicResource Brush.Line}"
-                                        BorderThickness="0,1,0,0"
-                                        Margin="0,8,0,0"
-                                        Padding="0,12,0,0">
-                                    <TextBlock TextWrapping="Wrap"
-                                               Foreground="{DynamicResource Brush.Sub}"
-                                               FontSize="13"
-                                               LineHeight="22">
-                                        <Run Text="PDF 直接打印依赖与主程序同目录的 PDFtoPrinter_m.exe 与 PDF-XChange Viewer Settings.dat；如打印机不支持直打，会回退 PDFium 渲染打印（300 DPI），也可在“打印设置”中取消“PDF 直接打印”。" />
-                                        <LineBreak />
-                                        <Run Text="打印前会临时应用份数 / 纸张 / 方向 / 单双面设置，打印结束后恢复打印机原有默认值；默认单面打印。文件夹分隔页为空白纸、单面 1 份，最后一个文件夹后不插页，单独添加的文档不插页。" />
-                                        <LineBreak />
-                                        <Run Text="报销票据识别基于文本关键字匹配：专票（增值税专用发票 / 专用发票 / 专票）、火车票（铁路电子客票 / 火车票 / 12306 / 中国铁路 / 铁路客票）、飞机票（航空运输电子客票行程单 / 电子客票 / 民航 / 机票 / 飞机票 / 航班）；关键字未覆盖的票据请人工核对份数。" />
-                                        <LineBreak />
-                                        <Run Text="日志文件与 config\*.json 为运行期产物，升级或移动软件时无需拷贝；需要保留配置（主题、日志目录、筛选状态）时一并备份即可。" />
-                                    </TextBlock>
-                                </Border>
-                            </Expander>
-                        </Border>
-                    </StackPanel>
-                </Border>
             </StackPanel>
         </ScrollViewer>
     </Grid>

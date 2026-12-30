@@ -21,7 +21,7 @@
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="RTE 服务操作" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Text="通过 SSH 在控制器上执行 systemctl 启停 RTE 服务，或删除 Application.app（删除不可恢复）"
-                       Style="{StaticResource PageSubtitleStyle}" />
+                       Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <ScrollViewer Grid.Row="1"
@@ -99,12 +99,12 @@
                                     <TextBlock Text="rm -rf …/PlcLogic/Application"
                                                Foreground="{DynamicResource Brush.Sub}" FontSize="12"
                                                FontFamily="Consolas, Microsoft YaHei UI" Margin="0,3,0,0"
-                                               ToolTip="rm -rf …/PlcLogic/Application/Application.app" />
+ />
                                 </StackPanel>
                             </Grid>
                         </Border>
 
-                        <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0"
+                        <TextBlock Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" Margin="0"
                                    Text="需要先连接控制器；所有命令的输出与退出码都会显示在侧边栏“命令行终端”页面（Ctrl+`）。" />
                     </StackPanel>
                 </Border>
@@ -120,7 +120,7 @@
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center" />
                             </Border>
-                            <TextBlock Text="当前连接与安全提示" Style="{StaticResource SectionTitleStyle}" />
+                            <TextBlock Text="当前连接" Style="{StaticResource SectionTitleStyle}" />
                         </StackPanel>
 
                         <Border Style="{StaticResource InsetGroupStyle}">
@@ -136,7 +136,7 @@
                                 <TextBlock Margin="0,6,0,0" Foreground="{DynamicResource Brush.Sub}" FontSize="12" TextWrapping="Wrap">
                                     <Run Text="目标：" /><Run Text="{Binding Settings.Host, Mode=OneWay}" /><Run Text=":" /><Run Text="{Binding Settings.Port, Mode=OneWay}" />
                                 </TextBlock>
-                                <TextBlock Text="顶部连接卡片用于填写 IP / 端口 / 账号 / 密码，连接成功后即可执行左侧操作。"
+                                <TextBlock Visibility="Collapsed" Text="顶部连接卡片用于填写 IP / 端口 / 账号 / 密码，连接成功后即可执行左侧操作。"
                                            Foreground="{DynamicResource Brush.Sub}"
                                            FontSize="12"
                                            TextWrapping="Wrap"
@@ -145,7 +145,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Style="{StaticResource InsetGroupStyle}" Margin="0,12,0,0">
+                        <Border Style="{StaticResource InsetGroupStyle}" Margin="0,12,0,0" Visibility="Collapsed">
                             <StackPanel>
                                 <TextBlock Text="安全提示" Foreground="{DynamicResource Brush.Text}"
                                            FontSize="13" FontWeight="SemiBold" Margin="0,0,0,6" />

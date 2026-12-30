@@ -71,7 +71,7 @@ public partial class PerformanceMonitorViewModel : ObservableObject, IDisposable
         _activeIntervalMs = savedInterval;
         _refreshIntervalMsText = savedInterval.ToString(CultureInfo.InvariantCulture);
         _intervalHintText = FormatIntervalHint(savedInterval);
-        _monitorStatusText = main.IsConnected ? "已连接：正在准备性能监控…" : "未连接：请先连接控制器";
+        _monitorStatusText = main.IsConnected ? "已连接" : "未连接";
         _coreCountText = "尚未读取";
         _lastSampleInfoText = "尚未采样";
         _hardwareInfoStatusText = main.IsConnected ? "等待读取" : "未连接";
@@ -218,7 +218,7 @@ private string _coreCountText;
         {
             if (CoreCount == 0 && !IsReadingCoreCount)
             {
-                MonitorStatusText = "已连接：读取 CPU 核心数量后创建图表…";
+                MonitorStatusText = "已连接";
             }
 
             if (_attachedPages > 0)
@@ -263,7 +263,7 @@ private string _coreCountText;
         CurrentMemoryText = "—";
         MemoryDetailText = "—";
         LastSampleInfoText = "尚未采样";
-        MonitorStatusText = "未连接：请先连接控制器";
+        MonitorStatusText = "未连接";
         ResetHardwareInfo();
 
         _cpuMonitor.ResetBaseline();
@@ -370,7 +370,7 @@ private string _coreCountText;
 
         if (!_main.IsConnected)
         {
-            MonitorStatusText = "未连接：请先连接控制器";
+            MonitorStatusText = "未连接";
             _main.ReportLog("尚未连接控制器，无法读取 CPU 核心数量。", AppLogLevel.Warn);
             return;
         }
@@ -397,7 +397,7 @@ private string _coreCountText;
 
             _cpuMonitor.ResetBaseline();
             ClearDataInternal(restartClock: true);
-            MonitorStatusText = $"已读取 {count} 个核心，已按核心数量创建 {count} 个核心占用率图表；点击“开始监控”采集数据。";
+            MonitorStatusText = $"已读取 {count} 个核心";
             _main.ReportLog($"读取到 CPU 核心数量：{count}，已动态创建 {count} 个核心占用率图表。", AppLogLevel.Info);
         }
         catch (Exception ex)
@@ -426,7 +426,7 @@ private string _coreCountText;
 
         if (!_main.IsConnected)
         {
-            MonitorStatusText = "未连接：请先连接控制器";
+            MonitorStatusText = "未连接";
             _main.ReportLog("尚未连接控制器，无法开始性能监控。", AppLogLevel.Warn);
             return;
         }
@@ -536,7 +536,7 @@ private string _coreCountText;
         string seconds = intervalMs % 1000 == 0
             ? $"{intervalMs / 1000} 秒"
             : $"{(intervalMs / 1000d).ToString("0.###", CultureInfo.InvariantCulture)} 秒";
-        return $"当前有效：{intervalMs} ms（{seconds}）";
+        return $"{intervalMs} ms";
     }
 
     // ---------------- 采样循环 ----------------

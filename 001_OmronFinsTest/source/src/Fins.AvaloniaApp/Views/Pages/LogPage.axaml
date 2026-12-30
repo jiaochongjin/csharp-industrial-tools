@@ -5,7 +5,7 @@
     <StackPanel Grid.Row="0" Margin="8,0,0,16">
       <TextBlock Text="运行日志" Classes="pageTitle" />
       <TextBlock Text="按时间从旧到新排列，最新在底部并自动滚动；按等级着色：灰=DEBUG / 浅=INFO / 黄=WARN / 红=ERROR"
-                 Classes="pageSubtitle" />
+                 IsVisible="False" Classes="pageSubtitle" />
     </StackPanel>
 
     <!-- 上方小卡：日志筛选与日志目录设置 -->
@@ -27,16 +27,16 @@
               <ComboBox Width="150"
                         ItemsSource="{Binding LogPresetOptions}"
                         SelectedIndex="{Binding SelectedLogPresetIndex, Mode=TwoWay}"
-                        ToolTip.Tip="一键切换常用等级组合：全部 / 仅警告及以上 / 仅错误" />
+ />
               <TextBlock Text="等级" Classes="caption" Margin="10,0,6,0" />
-              <CheckBox Content="DEBUG" IsChecked="{Binding LogFilterDebug, Mode=TwoWay}" ToolTip.Tip="显示 DEBUG 等级日志" />
-              <CheckBox Content="INFO" IsChecked="{Binding LogFilterInfo, Mode=TwoWay}" ToolTip.Tip="显示 INFO 等级日志" />
-              <CheckBox Content="WARN" IsChecked="{Binding LogFilterWarn, Mode=TwoWay}" ToolTip.Tip="显示 WARN 等级日志" />
-              <CheckBox Content="ERROR" IsChecked="{Binding LogFilterError, Mode=TwoWay}" ToolTip.Tip="显示 ERROR 等级日志" />
+              <CheckBox Content="DEBUG" IsChecked="{Binding LogFilterDebug, Mode=TwoWay}" />
+              <CheckBox Content="INFO" IsChecked="{Binding LogFilterInfo, Mode=TwoWay}" />
+              <CheckBox Content="WARN" IsChecked="{Binding LogFilterWarn, Mode=TwoWay}" />
+              <CheckBox Content="ERROR" IsChecked="{Binding LogFilterError, Mode=TwoWay}" />
               <TextBlock Text="关键字" Classes="caption" Margin="10,0,6,0" />
               <TextBox Width="190"
                        Text="{Binding LogKeyword, Mode=TwoWay}"
-                       ToolTip.Tip="按关键字即时过滤日志内容（不区分大小写），命中片段高亮显示" />
+ />
               <Button Content="清空关键字" MinWidth="84" Margin="0" Command="{Binding ClearLogKeywordCommand}" />
             </WrapPanel>
 
@@ -46,21 +46,21 @@
                        Width="380"
                        ToolTip.Tip="{Binding LogDirectoryText}" />
               <Button Content="应用" Command="{Binding ApplyLogDirectoryCommand}" MinWidth="52"
-                      ToolTip.Tip="应用输入框中的日志目录（目录不存在会自动创建）" />
+ />
               <Button Content="选择目录…" Command="{Binding SelectLogDirectoryCommand}" MinWidth="86" />
               <Button Content="恢复默认" Command="{Binding ResetLogDirectoryCommand}" MinWidth="76"
-                      ToolTip.Tip="恢复为软件所在目录" />
+ />
               <Button Content="打开目录" Command="{Binding OpenLogDirectoryCommand}" MinWidth="76" Margin="0" />
             </WrapPanel>
 
             <Grid Margin="2,0,2,0" ColumnDefinitions="*,Auto">
-              <TextBlock Grid.Column="0" Text="{Binding LogFilePathText, StringFormat='当前日志文件（按天滚动、保留 31 天）：{0}'}"
+              <TextBlock Grid.Column="0" Text="{Binding LogFilePathText, StringFormat='当前日志文件：{0}'}"
                          Foreground="{DynamicResource Brush.Sub}"
                          FontSize="12"
                          TextTrimming="CharacterEllipsis"
                          Margin="0,0,16,0"
                          ToolTip.Tip="{Binding LogFilePathText}" />
-              <TextBlock Grid.Column="1" Text="{Binding LogDirectoryModeText}"
+              <TextBlock Grid.Column="1" IsVisible="False" Text="{Binding LogDirectoryModeText}"
                          Foreground="{DynamicResource Brush.Sub}"
                          FontSize="12"
                          HorizontalAlignment="Right" />

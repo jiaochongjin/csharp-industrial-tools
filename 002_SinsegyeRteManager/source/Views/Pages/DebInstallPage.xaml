@@ -21,7 +21,7 @@
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="安装 DEB 包" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Text="上传本地 DEB 包到控制器 /home/用户名/ 并执行 sudo dpkg -i 安装，安装输出与退出码显示在侧边栏“命令行终端”页面"
-                       Style="{StaticResource PageSubtitleStyle}" />
+                       Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <ScrollViewer Grid.Row="1"
@@ -55,19 +55,19 @@
                                          Tag="InstallDeb"
                                          KeyDown="OnFieldKeyDown"
                                          Text="{Binding DebPackagePath, UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="例如 SF1000_MetaCore_1.0.2_amd64.deb；也可以直接粘贴本地路径，回车直接上传并安装"
+
                                          IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
                                          AutomationProperties.Name="DEB 包路径" />
                                 <Button Content="选择文件…" MinWidth="96"
                                         IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
-                                        ToolTip="选择本地 .deb 文件"
+
                                         Command="{Binding BrowseDebPackageCommand}" />
                                 <Button Content="上传并安装" Style="{StaticResource AccentButtonStyle}" MinWidth="110" Margin="0"
                                         Command="{Binding InstallDebCommand}" />
                             </WrapPanel>
                         </Border>
 
-                        <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12">
+                        <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12" Visibility="Collapsed">
                             <TextBlock TextWrapping="Wrap"
                                        Foreground="{DynamicResource Brush.Sub}"
                                        LineHeight="19"
@@ -78,7 +78,7 @@
                 </Border>
 
                 <!-- 下方两张并排卡片：等宽、等高、底边对齐 -->
-                <Grid Grid.Row="1" Margin="0,20,0,0">
+                <Grid Grid.Row="1" Margin="0,20,0,0" Visibility="Collapsed">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="20" />

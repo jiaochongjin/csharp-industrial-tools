@@ -35,7 +35,7 @@
           <ComboBox ItemsSource="{Binding ThemeOptions}"
                     SelectedItem="{Binding SelectedThemeOption, Mode=TwoWay}"
                     Width="112" MinHeight="30"
-                    ToolTip.Tip="深色 / 浅色 / 跟随系统，选择后自动保存">
+>
             <ComboBox.ItemTemplate>
               <DataTemplate>
                 <TextBlock Text="{Binding DisplayName}" Foreground="{DynamicResource Brush.Text}" />
@@ -56,7 +56,7 @@
                          HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Border>
             <TextBlock Text="连接设置" Classes="sectionTitle" />
-            <TextBlock Text="欧姆龙 PLC FINS/TCP 连接 · 所有功能页共用" Foreground="{DynamicResource Brush.Sub}" FontSize="12"
+            <TextBlock IsVisible="False" Text="欧姆龙 PLC FINS/TCP 连接 · 所有功能页共用" Foreground="{DynamicResource Brush.Sub}" FontSize="12"
                        VerticalAlignment="Center" Margin="12,0,0,0" />
           </StackPanel>
           <Border HorizontalAlignment="Right" VerticalAlignment="Center" Classes="pill" Padding="11,4"
@@ -76,28 +76,28 @@
             <WrapPanel Margin="0,0,0,8">
               <TextBlock Text="服务器 IP" Classes="caption" />
               <TextBox Text="{Binding Host, Mode=TwoWay}" Width="160"
-                       ToolTip.Tip="PLC 的 IP 地址，默认 192.168.1.200" />
+ />
               <TextBlock Text="端口" Classes="caption" Margin="12,0,6,0" />
               <TextBox Text="{Binding PortText, Mode=TwoWay}" Width="76" />
               <TextBlock Text="协议" Classes="caption" Margin="12,0,6,0" />
               <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex, Mode=TwoWay}" Width="140" />
               <TextBlock Text="目标节点" Classes="caption" Margin="12,0,6,0" />
-              <TextBox Text="{Binding DestinationNodeText, Mode=TwoWay}" Width="60" ToolTip.Tip="PLC 的 FINS 节点号，一般等于 IP 末位" />
+              <TextBox Text="{Binding DestinationNodeText, Mode=TwoWay}" Width="60" />
               <TextBlock Text="本机节点" Classes="caption" Margin="12,0,6,0" />
-              <TextBox Text="{Binding SourceNodeText, Mode=TwoWay}" Width="60" ToolTip.Tip="0 表示由 PLC 自动分配" />
+              <TextBox Text="{Binding SourceNodeText, Mode=TwoWay}" Width="60" />
               <TextBlock Text="轮询(ms)" Classes="caption" Margin="12,0,6,0" />
               <TextBox Text="{Binding PeriodText, Mode=TwoWay}" Width="76" Margin="0" />
             </WrapPanel>
 
             <WrapPanel>
               <CheckBox Content="自动重连" IsChecked="{Binding AutoReconnect, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0"
-                        ToolTip.Tip="通讯中断后按设定间隔自动重连" />
+ />
               <TextBlock Text="重连间隔(s)" Classes="caption" />
               <TextBox Text="{Binding ReconnectIntervalSeconds, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" Width="70"
-                       ToolTip.Tip="最小 5 秒，输入小于 5 会按 5 处理" />
+ />
               <TextBlock Text="次数(0=一直尝试)" Classes="caption" Margin="12,0,6,0" />
               <TextBox Text="{Binding ReconnectMaxAttempts, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" Width="70" Margin="0"
-                       ToolTip.Tip="0 表示一直尝试；负数按 0 处理" />
+ />
             </WrapPanel>
           </StackPanel>
         </Border>
@@ -117,14 +117,13 @@
             <TextBox Text="{Binding CpuCoresText, Mode=TwoWay}" Width="72" MinHeight="30"
                      ToolTip.Tip="{Binding CpuAffinityHintText}" />
             <Button Content="应用" Command="{Binding ApplyCpuAffinityCommand}"
-                    ToolTip.Tip="立即绑定到指定核心并保存到 config/connection.json；留空表示不限制" />
+ />
             <TextBlock Text="{Binding CpuAffinityStatusText}" Foreground="{DynamicResource Brush.Sub}" FontSize="12"
                        VerticalAlignment="Center" MaxWidth="320" TextTrimming="CharacterEllipsis"
                        ToolTip.Tip="{Binding CpuAffinityStatusText}" />
           </StackPanel>
           <TextBlock HorizontalAlignment="Right" VerticalAlignment="Center"
-                     IsVisible="{Binding !IsCpuAffinitySupported}"
-                     Text="连接成功后可在左侧各功能页进行轴控制、曲线监控、变量读写与测试序列"
+                     IsVisible="False"
                      Foreground="{DynamicResource Brush.Sub}" FontSize="12" />
         </Grid>
       </StackPanel>
@@ -138,7 +137,7 @@
         <Grid RowDefinitions="Auto,Auto,*">
           <TextBox x:Name="NavSearchBox" PlaceholderText="搜索页面" MinHeight="34" Margin="0,0,0,6"
                    TextChanged="OnNavSearchTextChanged" KeyDown="OnNavSearchKeyDown"
-                   ToolTip.Tip="输入页面名称或关键词筛选左侧导航；回车进入第一个匹配页，Esc 清空" />
+ />
           <TextBlock x:Name="NavSearchEmptyHint" Grid.Row="1" Text="没有匹配的页面"
                      Foreground="{DynamicResource Brush.Sub}" FontSize="12" Margin="4,4,0,0" IsVisible="False" />
           <ScrollViewer Grid.Row="2" Margin="0,4,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

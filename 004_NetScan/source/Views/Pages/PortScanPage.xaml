@@ -20,8 +20,6 @@
         <!-- ===== 页面大标题 ===== -->
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="端口扫描" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="选择目标设备后，按预设或自定义端口范围探测开放 TCP / UDP 端口"
-                       Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <!-- ===== 扫描设置卡：目标摘要 + 主流程 + 折叠的高级参数 ===== -->
@@ -58,7 +56,17 @@
                                        Foreground="{DynamicResource Brush.Sub}"
                                        FontSize="12"
                                        TextWrapping="Wrap"
-                                       Margin="0,5,0,0" />
+                                       Margin="0,5,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding TargetSummaryText}" Value="">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
                         </StackPanel>
                         <Button Grid.Column="1"
                                 Content="去设备发现页选择"
@@ -105,7 +113,7 @@
                                 <TextBox Text="{Binding PortRangeText, UpdateSourceTrigger=PropertyChanged}"
                                          Width="220"
                                          IsEnabled="{Binding IsCustomPorts}"
-                                         ToolTip="{Binding SelectedPortPreset.ToolTipText}"
+                                         
                                          AutomationProperties.Name="端口范围" />
                                 <TextBlock Text="{Binding PortCountPreviewText}"
                                            Foreground="{DynamicResource Brush.Sub}"
@@ -120,16 +128,10 @@
                 <Border Style="{StaticResource InsetGroupStyle}" Margin="0,0,0,12" Padding="16,8">
                     <Expander Style="{StaticResource DisclosureExpanderStyle}" Margin="0">
                         <Expander.Header>
-                            <StackPanel>
-                                <TextBlock Text="高级探测参数"
-                                           Foreground="{DynamicResource Brush.Sub}"
-                                           FontSize="12"
-                                           FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding PortAdvancedSummary}"
-                                           Foreground="{DynamicResource Brush.Sub}"
-                                           FontSize="12"
-                                           Margin="0,2,0,0" />
-                            </StackPanel>
+                            <TextBlock Text="高级探测参数"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold" />
                         </Expander.Header>
                         <Border BorderBrush="{DynamicResource Brush.Line}"
                                 BorderThickness="0,1,0,0"
@@ -149,7 +151,7 @@
                                 <CheckBox Content="UDP 显示开放或过滤"
                                           IsChecked="{Binding ShowOpenOrFiltered, Mode=TwoWay}"
                                           IsEnabled="{Binding CanShowOpenOrFiltered}"
-                                          ToolTip="UDP 超时无应答端口数量可能很多，默认只统计不列出；勾选后最多列出前 2000 个"
+                                          
                                           AutomationProperties.Name="UDP 显示开放或过滤" />
                             </WrapPanel>
                         </Border>
@@ -207,7 +209,7 @@
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <Grid Grid.Row="0">
+                <Grid Grid.Row="0" Margin="0,0,0,10">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Border Style="{StaticResource SectionIconChipStyle}">
                             <ui:SymbolIcon Symbol="PlugConnected24"
@@ -235,17 +237,12 @@
                             Command="{Binding ClearPortsCommand}"
                             HorizontalAlignment="Right"
                             Margin="0"
-                            ToolTip="清空后可在本卡片内点击「撤销」恢复"
+                            
                             ToolTipService.ShowOnDisabled="True"
                             AutomationProperties.Name="清空结果" />
                 </Grid>
 
-                <TextBlock Grid.Row="1"
-                           Text="{Binding PortResultHint}"
-                           Foreground="{DynamicResource Brush.Sub}"
-                           FontSize="12"
-                           TextWrapping="Wrap"
-                           Margin="0,8,0,14" />
+
 
                 <!-- 清空后就地反馈并提供撤销，不弹阻塞式确认框 -->
                 <Border Grid.Row="2"
@@ -312,7 +309,7 @@
                                                 Command="{Binding DataContext.OpenRemoteDesktopCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                 CommandParameter="{Binding}"
                                                 Height="26" MinWidth="0" Padding="10,0" Margin="0"
-                                                ToolTip="打开内置 VNC 远程桌面连接此设备"
+                                                
                                                 AutomationProperties.Name="打开远程桌面" />
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
@@ -343,13 +340,6 @@
                                    FontSize="14"
                                    FontWeight="SemiBold"
                                    HorizontalAlignment="Center" />
-                        <TextBlock Text="{Binding PortEmptyHint}"
-                                   Foreground="{DynamicResource Brush.Sub}"
-                                   FontSize="12"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   Margin="0,6,0,0"
-                                   MaxWidth="520" />
                     </StackPanel>
                     </Grid>
                 </Border>

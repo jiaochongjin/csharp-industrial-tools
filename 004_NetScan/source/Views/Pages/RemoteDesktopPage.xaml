@@ -20,8 +20,6 @@
         <!-- ===== 页面大标题 ===== -->
         <StackPanel x:Name="PageHeaderPanel" Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="远程桌面" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="通过 VNC 连接局域网设备，在工具内查看并操作远程桌面"
-                       Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <!-- ===== 连接设置卡 ===== -->
@@ -56,83 +54,80 @@
                     </Expander.Header>
 
                     <Border Style="{StaticResource InsetGroupStyle}" Padding="16,14" Margin="0,12,0,0">
-                    <StackPanel>
-                        <WrapPanel>
-                            <TextBlock Text="目标 IP" Style="{StaticResource CaptionStyle}" />
-                            <TextBox x:Name="HostInput"
-                                     Width="200"
-                                     Height="34"
-                                     MinHeight="34"
-                                     Margin="0,0,14,0"
-                                     Padding="10,0"
-                                     VerticalContentAlignment="Center"
-                                     AutomationProperties.Name="VNC 目标 IP"
-                                     ToolTip="远程设备的 IP 地址或主机名" />
-                            <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
-                            <TextBox x:Name="PortInput"
-                                     Width="80"
-                                     Height="34"
-                                     MinHeight="34"
-                                     Margin="0,0,14,0"
-                                     Padding="10,0"
-                                     VerticalContentAlignment="Center"
-                                     Text="5900"
-                                     AutomationProperties.Name="VNC 端口"
-                                     ToolTip="VNC 默认端口 5900（display :0）" />
-                            <TextBlock Text="密码" Style="{StaticResource CaptionStyle}" />
-                            <PasswordBox x:Name="PasswordInput"
-                                         Width="180"
+                        <StackPanel>
+                            <WrapPanel>
+                                <TextBlock Text="目标 IP" Style="{StaticResource CaptionStyle}" />
+                                <TextBox x:Name="HostInput"
+                                         Width="200"
                                          Height="34"
                                          MinHeight="34"
                                          Margin="0,0,14,0"
                                          Padding="10,0"
                                          VerticalContentAlignment="Center"
-                                         Background="{DynamicResource Brush.Input}"
-                                         Foreground="{DynamicResource Brush.Text}"
-                                         BorderBrush="{DynamicResource Brush.InsetBorder}"
-                                         BorderThickness="1"
-                                         AutomationProperties.Name="VNC 密码"
-                                         ToolTip="VNC 密码（最多 8 位，自动保存到本地配置文件）" />
-                        </WrapPanel>
+                                         AutomationProperties.Name="VNC 目标 IP" />
+                                <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
+                                <TextBox x:Name="PortInput"
+                                         Width="80"
+                                         Height="34"
+                                         MinHeight="34"
+                                         Margin="0,0,14,0"
+                                         Padding="10,0"
+                                         VerticalContentAlignment="Center"
+                                         Text="5900"
+                                         AutomationProperties.Name="VNC 端口" />
+                                <TextBlock Text="密码" Style="{StaticResource CaptionStyle}" />
+                                <PasswordBox x:Name="PasswordInput"
+                                             Width="180"
+                                             Height="34"
+                                             MinHeight="34"
+                                             Margin="0,0,14,0"
+                                             Padding="10,0"
+                                             VerticalContentAlignment="Center"
+                                             Background="{DynamicResource Brush.Input}"
+                                             Foreground="{DynamicResource Brush.Text}"
+                                             BorderBrush="{DynamicResource Brush.InsetBorder}"
+                                             BorderThickness="1"
+                                             AutomationProperties.Name="VNC 密码" />
+                            </WrapPanel>
 
-                        <WrapPanel Margin="0,12,0,0">
-                            <Button x:Name="ConnectButton"
-                                    Content="连接"
-                                    Click="OnConnectClick"
-                                    Style="{StaticResource AccentButtonStyle}"
-                                    Height="34"
-                                    MinWidth="92"
-                                    Padding="16,0"
-                                    Margin="0,0,8,0"
-                                    AutomationProperties.Name="连接远程桌面" />
-                            <Button x:Name="DisconnectButton"
-                                    Content="断开"
-                                    Click="OnDisconnectClick"
-                                    Height="34"
-                                    MinWidth="80"
-                                    Padding="14,0"
-                                    Margin="0,0,8,0"
-                                    IsEnabled="False"
-                                    AutomationProperties.Name="断开远程桌面" />
-                            <Button x:Name="CtrlAltDelButton"
-                                    Content="发送 Ctrl+Alt+Del"
-                                    Click="OnCtrlAltDelClick"
-                                    Height="34"
-                                    MinWidth="0"
-                                    Padding="14,0"
-                                    Margin="0,0,8,0"
-                                    IsEnabled="False"
-                                    AutomationProperties.Name="发送 Ctrl+Alt+Del" />
-                            <TextBlock x:Name="StatusText"
-                                       Text="输入目标 IP、端口与 VNC 密码后点击“连接”。连接信息与密码会自动保存到本地配置文件。"
-                                       Style="{StaticResource ConnectionStateTextStyle}"
-                                       Tag="{Binding Text, ElementName=ConnectionStateBadge}"
-                                       FontSize="12"
-                                       VerticalAlignment="Center"
-                                       TextWrapping="Wrap" />
-                        </WrapPanel>
-                    </StackPanel>
-                </Border>
+                            <WrapPanel Margin="0,12,0,0">
+                                <Button x:Name="ConnectButton"
+                                        Content="连接"
+                                        Click="OnConnectClick"
+                                        Style="{StaticResource AccentButtonStyle}"
+                                        Height="34"
+                                        MinWidth="92"
+                                        Padding="16,0"
+                                        Margin="0,0,8,0"
+                                        AutomationProperties.Name="连接远程桌面" />
+                                <Button x:Name="DisconnectButton"
+                                        Content="断开"
+                                        Click="OnDisconnectClick"
+                                        Height="34"
+                                        MinWidth="80"
+                                        Padding="14,0"
+                                        Margin="0,0,8,0"
+                                        IsEnabled="False"
+                                        AutomationProperties.Name="断开远程桌面" />
+                                <Button x:Name="CtrlAltDelButton"
+                                        Content="发送 Ctrl+Alt+Del"
+                                        Click="OnCtrlAltDelClick"
+                                        Height="34"
+                                        MinWidth="0"
+                                        Padding="14,0"
+                                        Margin="0,0,8,0"
+                                        IsEnabled="False"
+                                        AutomationProperties.Name="发送 Ctrl+Alt+Del" />
+                                <TextBlock x:Name="StatusText"
+                                           Text=""
+                                           Style="{StaticResource ConnectionStateTextStyle}"
+                                           Tag="{Binding Text, ElementName=ConnectionStateBadge}"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           TextWrapping="Wrap" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
                 </Expander>
 
                 <Expander x:Name="FileTransferExpander" Style="{StaticResource DisclosureExpanderStyle}" Margin="0,12,0,0">
@@ -150,42 +145,33 @@
                                            Tag="{Binding Text, RelativeSource={RelativeSource Self}}"
                                            VerticalAlignment="Center" />
                             </Border>
-                            <Border Style="{StaticResource PillBadgeStyle}" Margin="8,0,0,0">
-                                <TextBlock Text="需远端开启 SSH（如端口 2224）" FontSize="11" Foreground="{DynamicResource Brush.Sub}" VerticalAlignment="Center" />
-                            </Border>
                         </StackPanel>
                     </Expander.Header>
                     <Border Style="{StaticResource InsetGroupStyle}" Padding="16,14" Margin="0,4,0,0">
                         <StackPanel>
-                            <TextBlock Text="标准 VNC 协议不传输文件，这里通过 SFTP（SSH）上传到远端 Linux；远端需已运行 SSH 并开放对应端口（如 2224）。"
-                                       Foreground="{DynamicResource Brush.Sub}"
-                                       FontSize="12"
-                                       TextWrapping="Wrap"
-                                       Margin="0,0,0,10" />
                             <WrapPanel>
                                 <TextBlock Text="SSH 端口" Style="{StaticResource CaptionStyle}" />
-                                <TextBox x:Name="SftpPortInput" Width="64" Height="30" MinHeight="30" Margin="0,0,12,0" Padding="8,0" VerticalContentAlignment="Center" Text="2224" AutomationProperties.Name="SFTP SSH 端口" ToolTip="远端 SSH 端口，例如 2224 或标准 22" />
+                                <TextBox x:Name="SftpPortInput" Width="64" Height="30" MinHeight="30" Margin="0,0,12,0" Padding="8,0" VerticalContentAlignment="Center" Text="2224" AutomationProperties.Name="SFTP SSH 端口" />
                                 <TextBlock Text="用户名" Style="{StaticResource CaptionStyle}" />
-                                <TextBox x:Name="SftpUserInput" Width="120" Height="30" MinHeight="30" Margin="0,0,12,0" Padding="8,0" VerticalContentAlignment="Center" AutomationProperties.Name="SFTP 用户名" ToolTip="远端 Ubuntu 登录用户名" />
+                                <TextBox x:Name="SftpUserInput" Width="120" Height="30" MinHeight="30" Margin="0,0,12,0" Padding="8,0" VerticalContentAlignment="Center" AutomationProperties.Name="SFTP 用户名" />
                                 <TextBlock Text="密码" Style="{StaticResource CaptionStyle}" />
-                                <PasswordBox x:Name="SftpPasswordInput" Width="130" Height="30" MinHeight="30" Margin="0,0,12,0" Padding="8,0" VerticalContentAlignment="Center" Background="{DynamicResource Brush.Input}" Foreground="{DynamicResource Brush.Text}" BorderBrush="{DynamicResource Brush.InsetBorder}" BorderThickness="1" AutomationProperties.Name="SFTP 密码" ToolTip="远端 SSH 登录密码（自动保存到本地配置文件）" />
+                                <PasswordBox x:Name="SftpPasswordInput" Width="130" Height="30" MinHeight="30" Margin="0,0,12,0" Padding="8,0" VerticalContentAlignment="Center" Background="{DynamicResource Brush.Input}" Foreground="{DynamicResource Brush.Text}" BorderBrush="{DynamicResource Brush.InsetBorder}" BorderThickness="1" AutomationProperties.Name="SFTP 密码" />
                                 <TextBlock Text="远端目录" Style="{StaticResource CaptionStyle}" />
-                                <TextBox x:Name="RemoteDirInput" Width="240" Height="30" MinHeight="30" Margin="0,0,12,0" Padding="8,0" VerticalContentAlignment="Center" AutomationProperties.Name="SFTP 远端目录" ToolTip="远端可写目录，例如 /home/用户名/Downloads 或 ~/Downloads；/ 和 /home/ 本身无写入权限" />
+                                <TextBox x:Name="RemoteDirInput" Width="240" Height="30" MinHeight="30" Margin="0,0,12,0" Padding="8,0" VerticalContentAlignment="Center" AutomationProperties.Name="SFTP 远端目录" />
                             </WrapPanel>
                             <WrapPanel Margin="0,10,0,0">
-                                <Button x:Name="SftpConnectButton" Content="连接" Click="OnSftpConnectClick" Style="{StaticResource AccentButtonStyle}" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,8,0" AutomationProperties.Name="连接 SFTP" ToolTip="使用上方目标 IP 与当前 SFTP 参数建立 SSH/SFTP 连接" />
-                                <Button x:Name="SftpDisconnectButton" Content="断开" Click="OnSftpDisconnectClick" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,14,0" IsEnabled="False" AutomationProperties.Name="断开 SFTP" ToolTip="断开当前 SFTP 连接" />
-                                <Button x:Name="SftpUploadButton" Content="选择文件并上传" Click="OnSftpUploadClick" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,8,0" IsEnabled="False" ToolTip="先点击“连接”建立 SFTP 连接，再选择文件上传" />
-                                <Button x:Name="SftpUploadFolderButton" Content="选择文件夹并上传" Click="OnSftpUploadFolderClick" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,10,0" IsEnabled="False" ToolTip="先点击“连接”建立 SFTP 连接，再递归上传整个文件夹到远端目录，保留原有子目录结构并自动创建子目录" />
+                                <Button x:Name="SftpConnectButton" Content="连接" Click="OnSftpConnectClick" Style="{StaticResource AccentButtonStyle}" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,8,0" AutomationProperties.Name="连接 SFTP" />
+                                <Button x:Name="SftpDisconnectButton" Content="断开" Click="OnSftpDisconnectClick" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,14,0" IsEnabled="False" AutomationProperties.Name="断开 SFTP" />
+                                <Button x:Name="SftpUploadButton" Content="选择文件并上传" Click="OnSftpUploadClick" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,8,0" IsEnabled="False" />
+                                <Button x:Name="SftpUploadFolderButton" Content="选择文件夹并上传" Click="OnSftpUploadFolderClick" Height="30" MinWidth="0" Padding="14,0" Margin="0,0,10,0" IsEnabled="False" />
                                 <ProgressBar x:Name="SftpProgress" Width="160" Height="6" Minimum="0" Maximum="100" VerticalAlignment="Center" IsIndeterminate="False" Visibility="Collapsed" />
                             </WrapPanel>
-                            <TextBlock x:Name="SftpStatusText" Text="填写 SSH 端口、用户名、密码与远端目录后点击“连接”，连接成功后可上传文件或文件夹。" Style="{StaticResource ConnectionStateTextStyle}" Tag="未连接" FontSize="12" Margin="0,10,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            <TextBlock x:Name="SftpStatusText" Text="" Style="{StaticResource ConnectionStateTextStyle}" Tag="未连接" FontSize="12" Margin="0,10,0,0" VerticalAlignment="Center" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
                 </Expander>
             </StackPanel>
         </Border>
-
         <!-- ===== 远程画面 ===== -->
         <Border x:Name="ViewerCard" Grid.Row="2" Style="{StaticResource CardStyle}" Margin="0,16,0,0" Padding="24">
             <Grid>
@@ -209,7 +195,7 @@
                         </Border>
                         <TextBlock Text="远程画面" Style="{StaticResource SectionTitleStyle}" />
                         <TextBlock x:Name="FrameInfoText"
-                                   Text="连接后在此显示远程桌面，可直接用鼠标和键盘操作"
+                                   Text="未连接"
                                    Style="{StaticResource ConnectionStateTextStyle}"
                                    Tag="{Binding Text, ElementName=ConnectionStateBadge}"
                                    FontSize="12"
@@ -217,11 +203,11 @@
                                    VerticalAlignment="Center" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="缩小" Click="OnZoomOutClick" Height="30" MinWidth="0" Padding="10,0" Margin="0,0,4,0" ToolTip="缩小远程画面" AutomationProperties.Name="缩小远程画面" />
-                        <TextBlock x:Name="ZoomText" Text="100%" Width="48" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Sub}" FontSize="12" ToolTip="相对适应窗口的缩放比例" />
-                        <Button Content="放大" Click="OnZoomInClick" Height="30" MinWidth="0" Padding="10,0" Margin="4,0,4,0" ToolTip="放大远程画面" AutomationProperties.Name="放大远程画面" />
-                        <Button Content="适应窗口" Click="OnZoomFitClick" Height="30" MinWidth="0" Padding="10,0" Margin="0,0,4,0" ToolTip="恢复为适应窗口显示" AutomationProperties.Name="适应窗口" />
-                        <Button Content="全屏" Click="OnFullscreenClick" Height="30" MinWidth="0" Padding="10,0" Margin="0" ToolTip="全屏显示远程桌面（F11 切换，Esc 退出）" AutomationProperties.Name="全屏显示远程桌面" />
+                        <Button Content="缩小" Click="OnZoomOutClick" Height="30" MinWidth="0" Padding="10,0" Margin="0,0,4,0"  AutomationProperties.Name="缩小远程画面" />
+                        <TextBlock x:Name="ZoomText" Text="100%" Width="48" TextAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Brush.Sub}" FontSize="12"  />
+                        <Button Content="放大" Click="OnZoomInClick" Height="30" MinWidth="0" Padding="10,0" Margin="4,0,4,0"  AutomationProperties.Name="放大远程画面" />
+                        <Button Content="适应窗口" Click="OnZoomFitClick" Height="30" MinWidth="0" Padding="10,0" Margin="0,0,4,0"  AutomationProperties.Name="适应窗口" />
+                        <Button Content="全屏" Click="OnFullscreenClick" Height="30" MinWidth="0" Padding="10,0" Margin="0"  AutomationProperties.Name="全屏显示远程桌面" />
                     </StackPanel>
                 </Grid>
 
@@ -297,14 +283,6 @@
                                        FontSize="14"
                                        FontWeight="SemiBold"
                                        HorizontalAlignment="Center" />
-                            <TextBlock x:Name="EmptyHintText"
-                                       Text="在端口扫描结果中点击 VNC 端口的“远程桌面”，或在上方输入目标 IP、端口和 VNC 密码后连接。"
-                                       Foreground="{DynamicResource Brush.Sub}"
-                                       FontSize="12"
-                                       TextWrapping="Wrap"
-                                       TextAlignment="Center"
-                                       Margin="0,6,0,0"
-                                       MaxWidth="520" />
                         </StackPanel>
 
                         <Border x:Name="FullscreenOverlay"

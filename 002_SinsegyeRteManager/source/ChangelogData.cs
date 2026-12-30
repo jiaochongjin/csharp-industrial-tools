@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.6.2.5", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.6.2.6", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面精简", Text = "界面文案精简：删除主界面与各功能页（Debian 安装、资产信息、CPU 绑定、RTE 服务、性能监控、远程桌面、日志、关于）的说明性副标题、静态 Tooltip 与长操作指引，隐藏安装流程/写入说明/应用规则/安全提示等说明卡片并让主要信息卡片占满整行；关于页删除技术栈与应用介绍并启用紧凑更新面板；日志、远程连接与性能监控状态精简为必要时状态，保留控件标签、状态/进度、错误原因、版本与更新信息。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.6.2.5", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "应用更新", Text = "修复应用更新下载长时间卡在 0% 或下载到 95% 后提示“所有下载源均失败”的问题：公共下载器新增并优先使用实测高速的备用镜像 https://gh-proxy.org/，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底。" },

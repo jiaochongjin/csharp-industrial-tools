@@ -12,6 +12,7 @@
 *.dll
 *.pdb
 *.zip
+*.tar.gz
 *.7z
 *.msi
 *.nupkg

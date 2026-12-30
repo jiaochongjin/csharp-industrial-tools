@@ -21,7 +21,7 @@
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="资产信息写入" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Text="写入 BIOS / DMI（控制器上的 amidelnx_64）；产品型号同时写入 /BP 基板型号与 /SP 系统型号"
-                       Style="{StaticResource PageSubtitleStyle}" />
+                       Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <ScrollViewer Grid.Row="1"
@@ -55,7 +55,7 @@
                                          Tag="WriteSerialNumber"
                                          KeyDown="OnFieldKeyDown"
                                          Text="{Binding SerialNumber, UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="输入什么就原样写入什么，程序不添加任何前缀（如 X5100123456）；回车直接写入"
+
                                          IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
                                          AutomationProperties.Name="SN" />
                                 <Button Content="写入 SN" Style="{StaticResource AccentButtonStyle}" MinWidth="130" Margin="0"
@@ -63,14 +63,14 @@
                             </WrapPanel>
                         </Border>
 
-                        <Border Style="{StaticResource InsetGroupStyle}" Margin="0,0,0,14">
+                        <Border Style="{StaticResource InsetGroupStyle}" Margin="0,0,0,14" Visibility="Collapsed">
                             <WrapPanel VerticalAlignment="Center">
                                 <TextBlock Text="产品型号" Style="{StaticResource CaptionStyle}" />
                                 <TextBox Width="400"
                                          Tag="WriteProductModel"
                                          KeyDown="OnFieldKeyDown"
                                          Text="{Binding ProductModel, UpdateSourceTrigger=PropertyChanged}"
-                                         ToolTip="同时写入 /BP 基板型号（dmidecode -t 2）与 /SP 系统型号（dmidecode -t 1）；回车直接写入"
+
                                          IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
                                          AutomationProperties.Name="产品型号" />
                                 <Button Content="写入型号" Style="{StaticResource AccentButtonStyle}" MinWidth="130" Margin="0"
@@ -78,7 +78,7 @@
                             </WrapPanel>
                         </Border>
 
-                        <TextBlock Style="{StaticResource PageSubtitleStyle}" Margin="0"
+                        <TextBlock Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" Margin="0"
                                    Text="按回车可直接执行对应写入操作；输入内容会原样写入，不自动添加前缀。" />
                     </StackPanel>
                 </Border>
@@ -91,7 +91,7 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
-                    <Border Grid.Column="0" Style="{StaticResource CardStyle}" VerticalAlignment="Stretch">
+                    <Border Grid.Column="0" Grid.ColumnSpan="3" Style="{StaticResource CardStyle}" VerticalAlignment="Stretch">
                         <StackPanel>
                             <Grid Margin="0,0,0,12">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -105,7 +105,7 @@
                                     <TextBlock Text="当前资产信息" Style="{StaticResource SectionTitleStyle}" />
                                 </StackPanel>
                                 <Button Content="读取" MinWidth="72" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0"
-                                        ToolTip="通过 dmidecode 重新读取系统 SN、系统型号和基板型号"
+
                                         Command="{Binding ReadAssetInfoCommand}" />
                             </Grid>
                             <Border Style="{StaticResource InsetGroupStyle}">
@@ -130,7 +130,7 @@
                         </StackPanel>
                     </Border>
 
-                    <Border Grid.Column="2" Style="{StaticResource CardStyle}" VerticalAlignment="Stretch">
+                    <Border Grid.Column="2" Style="{StaticResource CardStyle}" VerticalAlignment="Stretch" Visibility="Collapsed">
                         <StackPanel>
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                                 <Border Style="{StaticResource SectionIconChipStyle}">

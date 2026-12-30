@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.5.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.4.5.3", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面精简", Text = "界面文案精简（Windows WPF 与 Linux Avalonia 双端同步）：隐藏连接区与各功能页说明性副标题、静态操作指引和长提示，测试序列画布提示、日志页与地址诊断页说明精简为必要状态；关于页删除应用介绍与整块功能说明，应用更新面板启用紧凑显示；曲线监控、自动重连、变量读写等状态文案改为简短事实，保留必要控件标签、状态/进度、错误原因、版本与更新信息。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.5.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "侧边栏搜索", Text = "修复侧边栏折叠后搜索图标消失的问题：折叠时在搜索框同一位置保留 36×36 搜索图标按钮（透明底、圆角 10、悬停浅色底、Search24 图标），点击后展开侧边栏并自动聚焦搜索框；补充 Ctrl+F 快捷键聚焦页面搜索（测试序列编辑器全屏时隐藏侧边栏不触发）；展开态搜索框占位文字统一为“搜索”。Windows（WPF）同步。" },

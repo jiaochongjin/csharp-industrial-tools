@@ -20,7 +20,7 @@
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="运行日志" Style="{StaticResource PageTitleStyle}" />
             <TextBlock Text="最新日志在底部并自动滚动；灰=DEBUG / 浅=INFO / 黄=WARN / 红=ERROR；支持等级多选、快捷组合与关键字筛选（命中高亮、状态自动保存）"
-                       Style="{StaticResource PageSubtitleStyle}" />
+                       Visibility="Collapsed" Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <!-- ===== 主视觉：日志列表卡片（目录 / 筛选 / 实时日志 紧凑单卡片，默认窗口无外层滚动） ===== -->
@@ -36,14 +36,14 @@
                 <!-- 目录工具栏 + 日志操作（同一栏统一 26px 高度并保留间距） -->
                 <DockPanel Grid.Row="0" Margin="0,0,0,10">
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="复制全部" Command="{Binding CopyLogCommand}" ToolTip="复制全部日志到剪贴板" />
-                        <Button Content="清空" Command="{Binding ClearLogCommand}" Margin="0" ToolTip="清空日志显示" />
+                        <Button Content="复制全部" Command="{Binding CopyLogCommand}" />
+                        <Button Content="清空" Command="{Binding ClearLogCommand}" Margin="0" />
                     </StackPanel>
                     <WrapPanel VerticalAlignment="Center">
                         <TextBlock Text="日志目录" Style="{StaticResource CaptionStyle}" />
                         <TextBox Width="260"
                                  Text="{Binding LogDirectoryText, UpdateSourceTrigger=PropertyChanged}"
-                                 ToolTip="默认存软件目录；输入其它目录后点“应用”，或点“选择目录…”"
+
                                  AutomationProperties.Name="日志目录" />
                         <Button Content="应用" MinWidth="56" Command="{Binding ApplyLogDirectoryCommand}" />
                         <Button Content="选择目录…" MinWidth="86" Command="{Binding SelectLogDirectoryCommand}" />
@@ -59,13 +59,13 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0"
-                               Text="{Binding LogFilePathText, StringFormat='当前日志文件（按天滚动、保留 31 天）：{0}'}"
+                               Text="{Binding LogFilePathText, StringFormat='当前日志文件：{0}'}"
                                Foreground="{DynamicResource Brush.Sub}"
                                FontSize="12"
                                TextTrimming="CharacterEllipsis"
                                ToolTip="{Binding LogFilePathText}" />
                     <TextBlock Grid.Column="1"
-                               Text="{Binding LogDirectoryModeText}"
+                               Visibility="Collapsed" Text="{Binding LogDirectoryModeText}"
                                Foreground="{DynamicResource Brush.Sub}"
                                FontSize="12"
                                Margin="16,0,0,0" />
@@ -79,17 +79,17 @@
                                   ItemsSource="{Binding LogPresetOptions}"
                                   SelectedIndex="{Binding SelectedLogPresetIndex}"
                                   AutomationProperties.Name="日志快捷筛选"
-                                  ToolTip="一键切换常用等级组合：全部 / 仅警告及以上 / 仅错误" />
+ />
                         <TextBlock Text="等级" Style="{StaticResource CaptionStyle}" />
-                        <CheckBox Content="DEBUG" IsChecked="{Binding LogFilterDebug}" ToolTip="显示 DEBUG 等级日志" />
-                        <CheckBox Content="INFO" IsChecked="{Binding LogFilterInfo}" ToolTip="显示 INFO 等级日志" />
-                        <CheckBox Content="WARN" IsChecked="{Binding LogFilterWarn}" ToolTip="显示 WARN 等级日志" />
-                        <CheckBox Content="ERROR" IsChecked="{Binding LogFilterError}" ToolTip="显示 ERROR 等级日志" />
+                        <CheckBox Content="DEBUG" IsChecked="{Binding LogFilterDebug}" />
+                        <CheckBox Content="INFO" IsChecked="{Binding LogFilterInfo}" />
+                        <CheckBox Content="WARN" IsChecked="{Binding LogFilterWarn}" />
+                        <CheckBox Content="ERROR" IsChecked="{Binding LogFilterError}" />
                         <TextBlock Text="关键字" Style="{StaticResource CaptionStyle}" />
                         <TextBox Width="160"
                                  Text="{Binding LogKeyword, UpdateSourceTrigger=PropertyChanged}"
                                  AutomationProperties.Name="日志关键字"
-                                 ToolTip="按关键字即时过滤日志内容（不区分大小写），命中片段高亮显示；筛选状态自动保存到 config\settings.json" />
+ />
                         <Button Content="清空关键字" MinWidth="84" Margin="0" Command="{Binding ClearLogKeywordCommand}" />
                     </WrapPanel>
                 </Border>
