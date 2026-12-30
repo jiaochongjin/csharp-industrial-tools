@@ -192,7 +192,7 @@
 
         <DataTemplate x:Key="PendingConnectionTemplate" DataType="{x:Type vm:PendingConnectionViewModel}">
             <nodify:PendingConnection IsVisible="{Binding IsVisible, Mode=TwoWay}"
-                                      AllowOnlyConnectors="True"
+                                      AllowOnlyConnectors="False"
                                       TargetAnchor="{Binding TargetLocation, Mode=OneWayToSource}"
                                       StartedCommand="{Binding DataContext.StartConnectionCommand, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
                                       CompletedCommand="{Binding DataContext.CreateConnectionCommand, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}" />
@@ -221,7 +221,7 @@
             </Grid.ColumnDefinitions>
             <StackPanel Grid.Column="0">
                 <TextBlock Text="测试序列" Style="{StaticResource PageTitleStyle}" />
-                <TextBlock Text="拖入或点步骤库「+」添加节点，从节点底部圆点拖到下一节点顶部圆点连线（竖向）；判定节点有「通过（绿点）/ 不通过（红点）」两个输出，等待条件节点有「满足（绿点）/ 超时（红点）」两个输出；滚轮缩放，点「适应视图」「全屏」或按 Shift+Home 查看全流程。"
+                <TextBlock Text="拖入或点步骤库「+」添加节点，从节点底部圆点拖到下一节点顶部圆点或目标节点卡片均可连线（竖向）；判定节点有「通过（绿点）/ 不通过（红点）」两个输出，等待条件节点有「满足（绿点）/ 超时（红点）」两个输出；滚轮缩放，点「适应视图」「全屏」或按 Shift+Home 查看全流程。"
                            Style="{StaticResource PageSubtitleStyle}" Margin="0,4,0,0" TextWrapping="Wrap" />
             </StackPanel>
             <Button Grid.Column="1" Content="{Binding FullscreenButtonText}" ToolTip="{Binding FullscreenButtonTip}"

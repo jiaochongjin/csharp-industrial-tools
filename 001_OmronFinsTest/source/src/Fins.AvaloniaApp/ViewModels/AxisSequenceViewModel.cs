@@ -95,9 +95,14 @@ public sealed class AxisSequenceViewModel : ObservableObject
                 return;
             }
 
-            PendingConnection.Target = p as SequenceConnectorViewModel;
+            PendingConnection.Target = p switch
+            {
+                SequenceConnectorViewModel connector => connector,
+                SequenceNodeViewModel node => PendingConnection.Source?.IsInput == true ? node.Output : node.Input,
+                _ => null
+            };
             CompletePendingConnection();
-        }, p => CanEdit && p is SequenceConnectorViewModel);
+        }, _ => CanEdit);
         DisconnectConnectorCommand = new RelayCommand(OnDisconnectConnector, p => CanEdit && p is SequenceConnectorViewModel);
         RemoveConnectionCommand = new RelayCommand(OnRemoveConnection, p => CanEdit && p is SequenceConnectionViewModel);
         RemoveIncomingCommand = new RelayCommand(OnRemoveIncoming, p => CanEdit && p is SequenceNodeViewModel n && n.HasIncoming);
@@ -360,8 +365,14 @@ public sealed class AxisSequenceViewModel : ObservableObject
         PendingConnection.Source = null;
         PendingConnection.Target = null;
 
-        if (!CanEdit || source is null || target is null)
+        if (!CanEdit || source is null)
         {
+            return;
+        }
+
+        if (target is null)
+        {
+            EditorMessage = "未连接：请把出端口拖到目标节点卡片或输入端口上松手";
             return;
         }
 

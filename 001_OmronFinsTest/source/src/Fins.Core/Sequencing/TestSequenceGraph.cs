@@ -9,10 +9,10 @@ namespace Fins.Core.Sequencing;
 /// </summary>
 public static class TestSequenceGraph
 {
-    public const double DefaultLeft = 90;
-    public const double DefaultTop = 36;
-    public const double ColumnGap = 470;
-    public const double RowGap = 100;
+    public const double DefaultLeft = 120;
+    public const double DefaultTop = 32;
+    public const double ColumnGap = 410;
+    public const double RowGap = 88;
     public const int Columns = 3;
     /// <summary>每列自上而下排列的节点数；满一列后换到下一列顶部（列优先），便于竖向连线。</summary>
     public const int RowsPerColumn = 7;
