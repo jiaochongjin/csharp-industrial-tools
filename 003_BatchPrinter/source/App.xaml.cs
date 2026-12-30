@@ -18,6 +18,7 @@ public partial class App : Application
     private ServiceProvider? _serviceProvider;
     private IFileLogService? _logService;
     private MainViewModel? _viewModel;
+    private UpdateManager? _updateManager;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -35,7 +36,18 @@ public partial class App : Application
             args.Handled = true;
         };
 
+        // 全局共享更新管理器：启动后按“自动检查”开关检查一次；检查结果、下载任务与进度跨页面保持
+        var updateManager = UpdateManager.GetShared(new UpdateAppOptions
+        {
+            AppName = "BatchPrinter",
+            DisplayName = "批量打印工具",
+            TagPrefix = "BatchPrinter",
+            AssetFileName = "BatchPrinter.exe"
+        });
+        _updateManager = updateManager;
+
         var services = new ServiceCollection();
+        services.AddSingleton(updateManager);
         services.AddSingleton<IAppSettingsService>(settings);
         services.AddSingleton<IFileLogService>(logService);
         services.AddSingleton<IFolderPickerService, FolderPickerService>();
@@ -59,11 +71,14 @@ public partial class App : Application
         _viewModel = _serviceProvider.GetRequiredService<MainViewModel>();
         MainWindow = window;
         window.Show();
+        _ = updateManager.RunStartupAutoCheckAsync();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
         _viewModel?.Shutdown();
+        UpdateManager.DisposeShared();
+        _updateManager = null;
         _serviceProvider?.Dispose();
         _logService?.Dispose();
         _logService = null;

@@ -22,6 +22,12 @@ public partial class AboutUpdatePanel : System.Windows.Controls.UserControl
         Unloaded += OnUnloaded;
     }
 
+    /// <summary>
+    /// 全局共享的更新管理器（由宿主在启动时创建并注入）：跨页面保持检查结果、下载任务、进度与完成状态。
+    /// 未显式设置时，首次加载自动从 <see cref="UpdateManager.GetShared"/> 获取同一实例。
+    /// </summary>
+    public UpdateManager? Manager { get; set; }
+
     /// <summary>各版本更新内容（宿主关于页提供），点击“更新内容”时在弹窗中按版本选择显示。</summary>
     public IReadOnlyList<ChangelogEntry> ChangelogEntries { get; set; } = Array.Empty<ChangelogEntry>();
 
@@ -77,24 +83,23 @@ public partial class AboutUpdatePanel : System.Windows.Controls.UserControl
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        if (_manager is not null)
+        if (_manager is null)
         {
-            return;
+            var options = new UpdateAppOptions
+            {
+                AppName = string.IsNullOrWhiteSpace(AppName) ? "App" : AppName.Trim(),
+                DisplayName = string.IsNullOrWhiteSpace(DisplayName) ? AppName : DisplayName.Trim(),
+                TagPrefix = string.IsNullOrWhiteSpace(TagPrefix) ? AppName : TagPrefix.Trim(),
+                AssetFileName = string.IsNullOrWhiteSpace(AssetFileName) ? null : AssetFileName.Trim()
+            };
+
+            // 使用全局共享实例：进入/返回关于页只显示已有缓存结果，不重建管理器、不重复检查
+            _manager = Manager ?? UpdateManager.GetShared(options);
+            _manager.PropertyChanged += OnManagerPropertyChanged;
+            DataContext = _manager;
         }
 
-        var options = new UpdateAppOptions
-        {
-            AppName = string.IsNullOrWhiteSpace(AppName) ? "App" : AppName.Trim(),
-            DisplayName = string.IsNullOrWhiteSpace(DisplayName) ? AppName : DisplayName.Trim(),
-            TagPrefix = string.IsNullOrWhiteSpace(TagPrefix) ? AppName : TagPrefix.Trim(),
-            AssetFileName = string.IsNullOrWhiteSpace(AssetFileName) ? null : AssetFileName.Trim()
-        };
-
-        _manager = new UpdateManager(options);
-        _manager.PropertyChanged += OnManagerPropertyChanged;
-        DataContext = _manager;
-
-        // 勾选“自动检查”时在后台检查一次更新（不阻塞界面）
+        // 自动检查只会在全局 UpdateManager 中执行一次（通常已在 App 启动时触发）；已在运行/已完成则直接跳过
         _ = _manager.RunStartupAutoCheckAsync();
     }
 

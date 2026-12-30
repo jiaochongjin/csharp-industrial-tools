@@ -9,7 +9,17 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.7.3.3", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.7.3.4", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "Bug 修复", Text = "应用更新改为全局共享 UpdateManager：启动后按“自动检查”开关只联网检查一次，进入或返回“关于”页只显示已缓存的检查结果，不再每次进入页面都请求 GitHub；切换其它页面后检查状态仍保留。" },
+                new ChangelogItem { Category = "Bug 修复", Text = "下载任务、进度与完成状态由全局 UpdateManager 持有：点击下载后切换到其它页面，下载继续在后台进行；返回“关于”页仍显示当前进度或“安装新版本”，不重新下载、不丢失进度。" },
+                new ChangelogItem { Category = "Bug 修复", Text = "下载失败时在界面明确显示原因并写运行日志，同时提供“重试”按钮；保留 .part 临时文件，重试沿用当前版本与下载地址，通过 Range 请求尽量断点续传，服务端不支持时提示并从头开始下载，不重复走检查更新流程。" },
+                new ChangelogItem { Category = "界面优化", Text = "侧边栏“关于”文字旁新增更新状态提示小圆点：发现新版本 / 正在下载显示强调色，已下载待安装显示成功色；配 Tooltip 与无障碍文字（“发现新版本 vX”“正在下载 45%”“可安装新版本”），状态由全局 UpdateManager 驱动并跨页面保持，无更新状态时隐藏。" },
+            ]
+        },        new ChangelogEntry
+        {
+            Version = "1.7.3.3", Date = "2026-12-29", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面优化", Text = "对齐最新项目说明的“Apple 风格强化规范”（自 NetScan v1.2.1.0 起的默认落地基线）：页面大标题改为 30px Bold、行高 38，说明文字 13px，页面主边距 28,18,28,26，页头与内容间距 16px。" },

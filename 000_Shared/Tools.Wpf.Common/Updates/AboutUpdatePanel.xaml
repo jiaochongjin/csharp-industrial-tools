@@ -52,6 +52,11 @@
                             Command="{Binding DownloadOrInstallCommand}"
                             MinWidth="88"
                             ToolTip="已下载时启动新版本安装包；否则下载发布资产，没有资产时打开浏览器发布页面" />
+                    <Button Content="重试"
+                            Command="{Binding RetryDownloadCommand}"
+                            Visibility="{Binding HasDownloadFailed, Converter={StaticResource BoolToVisibility}}"
+                            MinWidth="64"
+                            ToolTip="沿用当前版本与下载地址重试，保留临时文件并尽量断点续传" />
                     <Button x:Name="ChangelogButton"
                             Content="更新内容"
                             Margin="0"
@@ -72,11 +77,21 @@
                                TextWrapping="Wrap"
                                Margin="0,4,0,0" />
                     <TextBlock Text="{Binding DownloadStatusText}"
-                               Foreground="{DynamicResource Brush.Accent}"
                                FontSize="12"
                                TextWrapping="Wrap"
                                Margin="0,6,0,0"
-                               Visibility="{Binding HasDownloadStatus, Converter={StaticResource BoolToVisibility}}" />
+                               Visibility="{Binding HasDownloadStatus, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasDownloadFailed}" Value="True">
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Err}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
                 </StackPanel>
             </Border>
 

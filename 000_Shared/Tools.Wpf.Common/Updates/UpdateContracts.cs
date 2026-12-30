@@ -60,11 +60,17 @@ public interface IUpdateChecker
 }
 
 /// <summary>后台下载新版本安装包的结果。</summary>
-public sealed record UpdateDownloadResult(bool Succeeded, string? ErrorMessage, string? FilePath)
+public sealed record UpdateDownloadResult(
+    bool Succeeded,
+    string? ErrorMessage,
+    string? FilePath,
+    bool RestartedFromScratch = false,
+    long ResumedFromBytes = 0)
 {
     public static UpdateDownloadResult Fail(string message) => new(false, message, null);
 
-    public static UpdateDownloadResult Ok(string filePath) => new(true, null, filePath);
+    public static UpdateDownloadResult Ok(string filePath, bool restartedFromScratch = false, long resumedFromBytes = 0) =>
+        new(true, null, filePath, restartedFromScratch, resumedFromBytes);
 }
 
 /// <summary>后台下载新版本安装包（流式写入本地，支持进度与取消）。</summary>

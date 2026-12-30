@@ -27,6 +27,45 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
     private string? _updateAssetUrl;
     private string? _updateAssetName;
     private bool _startupAutoCheckStarted;
+    private bool _disposed;
+
+    private static readonly object SharedGate = new();
+    private static readonly Dictionary<string, UpdateManager> SharedManagers = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// 取得全局共享的更新管理器：检查结果、下载任务、进度与完成状态由它持有，跨页面保持，
+    /// 不随“关于”页面实例重建或切换页面而丢失。同一进程内同一软件只创建一个实例。
+    /// </summary>
+    public static UpdateManager GetShared(UpdateAppOptions options)
+    {
+        string key = string.IsNullOrWhiteSpace(options.AppName) ? "App" : options.AppName.Trim();
+        lock (SharedGate)
+        {
+            if (!SharedManagers.TryGetValue(key, out UpdateManager? manager))
+            {
+                manager = new UpdateManager(options);
+                SharedManagers[key] = manager;
+            }
+
+            return manager;
+        }
+    }
+
+    /// <summary>应用退出时释放全局共享的更新管理器（取消后台检查/下载并释放通知服务）。</summary>
+    public static void DisposeShared()
+    {
+        List<UpdateManager> managers;
+        lock (SharedGate)
+        {
+            managers = SharedManagers.Values.ToList();
+            SharedManagers.Clear();
+        }
+
+        foreach (UpdateManager manager in managers)
+        {
+            manager.Dispose();
+        }
+    }
 
     public UpdateManager(UpdateAppOptions options)
     {
@@ -53,6 +92,9 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
 
     /// <summary>更新源说明。</summary>
     public string UpdateSourceText { get; }
+
+    /// <summary>最近一次检查到的最新版本号（不含 v 前缀）。</summary>
+    public string? LatestVersion => _latestVersion;
 
     // ===== 状态属性 =====
 
@@ -89,6 +131,44 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _isDownloadingUpdate;
 
+    [ObservableProperty]
+    private bool _isUpdateReadyToInstall;
+
+    [ObservableProperty]
+    private double _downloadProgressPercent = -1;
+
+    [ObservableProperty]
+    private bool _hasDownloadFailed;
+
+    /// <summary>侧边栏“关于”旁是否需要显示更新状态提示（发现新版本 / 正在下载 / 已下载待安装）。</summary>
+    public bool HasUpdateNavIndicator => HasNewVersion || IsDownloadingUpdate || IsUpdateReadyToInstall;
+
+    /// <summary>侧边栏“关于”提示文字（同时用于 Tooltip 与无障碍名称）：发现新版本 vX / 正在下载 45% / 可安装新版本。</summary>
+    public string UpdateNavStateText
+    {
+        get
+        {
+            if (IsDownloadingUpdate)
+            {
+                return DownloadProgressPercent >= 0
+                    ? $"正在下载新版本 {DownloadProgressPercent:0}%"
+                    : "正在下载新版本…";
+            }
+
+            if (IsUpdateReadyToInstall)
+            {
+                return string.IsNullOrWhiteSpace(_latestVersion) ? "可安装新版本" : $"可安装新版本 v{_latestVersion}";
+            }
+
+            if (HasNewVersion)
+            {
+                return string.IsNullOrWhiteSpace(_latestVersion) ? "发现新版本" : $"发现新版本 v{_latestVersion}";
+            }
+
+            return string.Empty;
+        }
+    }
+
     // ===== 更新开关（持久化到 config\update-options.json） =====
 
     [ObservableProperty]
@@ -123,9 +203,31 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
     {
         OpenReleasePageCommand.NotifyCanExecuteChanged();
         DownloadOrInstallCommand.NotifyCanExecuteChanged();
+        NotifyNavStateChanged();
     }
 
-    partial void OnIsDownloadingUpdateChanged(bool value) => DownloadOrInstallCommand.NotifyCanExecuteChanged();
+    partial void OnIsDownloadingUpdateChanged(bool value)
+    {
+        DownloadOrInstallCommand.NotifyCanExecuteChanged();
+        RetryDownloadCommand.NotifyCanExecuteChanged();
+        NotifyNavStateChanged();
+    }
+
+    partial void OnIsUpdateReadyToInstallChanged(bool value)
+    {
+        DownloadOrInstallCommand.NotifyCanExecuteChanged();
+        NotifyNavStateChanged();
+    }
+
+    partial void OnDownloadProgressPercentChanged(double value) => OnPropertyChanged(nameof(UpdateNavStateText));
+
+    partial void OnHasDownloadFailedChanged(bool value) => RetryDownloadCommand.NotifyCanExecuteChanged();
+
+    private void NotifyNavStateChanged()
+    {
+        OnPropertyChanged(nameof(HasUpdateNavIndicator));
+        OnPropertyChanged(nameof(UpdateNavStateText));
+    }
 
     partial void OnIsChangelogVisibleChanged(bool value) =>
         UpdateNotesToggleText = value ? "更新内容 ▴" : "更新内容 ▾";
@@ -136,12 +238,18 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
     /// <summary>关于页首次加载后调用：勾选了“自动检查”时在后台检查一次更新。</summary>
     public async Task RunStartupAutoCheckAsync()
     {
-        if (_startupAutoCheckStarted || !AutoCheckOnStartup)
+        // 启动检查只评估一次：当时“自动检查”关闭则之后进入关于页也不会自动联网检查
+        if (_startupAutoCheckStarted)
         {
             return;
         }
 
         _startupAutoCheckStarted = true;
+        if (!AutoCheckOnStartup)
+        {
+            return;
+        }
+
         UpdateLogHub.Write(AppLogLevel.Info, "已开启“自动检查”，启动后在后台自动检查一次更新");
         await CheckUpdateAsync();
     }
@@ -160,6 +268,9 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
         _downloadCts = null;
         _downloadedUpdatePath = null;
         IsDownloadingUpdate = false;
+        IsUpdateReadyToInstall = false;
+        HasDownloadFailed = false;
+        DownloadProgressPercent = -1;
         SetDownloadStatus(string.Empty, "下载新版本");
 
         IsCheckingUpdate = true;
@@ -203,6 +314,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
         {
             _latestVersion = result.LatestVersion ?? string.Empty;
             HasNewVersion = true;
+            NotifyNavStateChanged();
             UpdateStatusText = $"发现新版本 v{_latestVersion}（发布日期：{published}）· 当前版本 v{CurrentVersion}";
             SetUpdateDetail(string.IsNullOrWhiteSpace(result.Notes)
                 ? "点击“下载新版本”打开 GitHub 发布页面；各版本改动见下方“更新内容”。"
@@ -238,6 +350,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
         {
             HasNewVersion = false;
             _latestVersion = result.LatestVersion ?? string.Empty;
+            NotifyNavStateChanged();
             UpdateStatusText = $"已是最新版本 v{CurrentVersion}（检查于 {DateTime.Now:HH:mm:ss}）";
             SetUpdateDetail($"GitHub 上最新的 {_appOptions.DisplayName} 发布为 v{result.LatestVersion}（发布日期：{published}）。");
             UpdateLogHub.Write(AppLogLevel.Info, $"已是最新版本 v{CurrentVersion}，GitHub 最新发布 v{result.LatestVersion}");
@@ -293,11 +406,29 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
     }
 
     private bool CanDownloadOrInstall() =>
-        !IsDownloadingUpdate && (HasNewVersion || !string.IsNullOrEmpty(_downloadedUpdatePath));
+        !IsDownloadingUpdate && (HasNewVersion || IsUpdateReadyToInstall || !string.IsNullOrEmpty(_downloadedUpdatePath));
+
+    /// <summary>下载失败后的“重试”：沿用当前版本与下载地址/上下文重试，不重复走检查更新流程。</summary>
+    [RelayCommand(CanExecute = nameof(CanRetryDownload))]
+    private async Task RetryDownloadAsync()
+    {
+        await StartUpdateDownloadAsync();
+    }
+
+    private bool CanRetryDownload() =>
+        HasDownloadFailed
+        && !IsDownloadingUpdate
+        && !string.IsNullOrWhiteSpace(_updateAssetUrl)
+        && !string.IsNullOrWhiteSpace(_updateAssetName);
 
     private async Task StartUpdateDownloadAsync()
     {
         if (string.IsNullOrWhiteSpace(_updateAssetUrl) || string.IsNullOrWhiteSpace(_updateAssetName))
+        {
+            return;
+        }
+
+        if (IsDownloadingUpdate)
         {
             return;
         }
@@ -308,15 +439,25 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
 
         _downloadCts?.Cancel();
         _downloadCts?.Dispose();
-        _downloadCts = new CancellationTokenSource();
-        CancellationToken cancellationToken = _downloadCts.Token;
+        var cts = new CancellationTokenSource();
+        _downloadCts = cts;
+        CancellationToken cancellationToken = cts.Token;
 
+        HasDownloadFailed = false;
+        IsUpdateReadyToInstall = false;
+        DownloadProgressPercent = 0;
         IsDownloadingUpdate = true;
         SetDownloadStatus($"正在后台下载 v{version}（{assetName}）… 0%", "正在下载 0%");
         UpdateLogHub.Write(AppLogLevel.Info, $"开始在后台下载新版本 v{version}：{assetName}");
 
         var progress = new Progress<double>(percent =>
         {
+            if (!ReferenceEquals(_downloadCts, cts) || cancellationToken.IsCancellationRequested || !IsDownloadingUpdate)
+            {
+                return;
+            }
+
+            DownloadProgressPercent = percent;
             string percentText = percent >= 0 ? $" {percent:0}%" : string.Empty;
             SetDownloadStatus($"正在后台下载 v{version}（{assetName}）…{percentText}", $"正在下载{percentText}");
         });
@@ -332,12 +473,32 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
         }
         finally
         {
-            IsDownloadingUpdate = false;
+            if (ReferenceEquals(_downloadCts, cts))
+            {
+                IsDownloadingUpdate = false;
+            }
+        }
+
+        // 被新一轮检查取消 / 已被新的下载任务取代：保持临时文件，不覆盖新状态
+        if (!ReferenceEquals(_downloadCts, cts) || cancellationToken.IsCancellationRequested)
+        {
+            return;
         }
 
         if (result.Succeeded && !string.IsNullOrEmpty(result.FilePath))
         {
+            if (result.ResumedFromBytes > 0)
+            {
+                UpdateLogHub.Write(AppLogLevel.Info, $"已从 {result.ResumedFromBytes} 字节处断点续传 v{version}");
+            }
+            else if (result.RestartedFromScratch)
+            {
+                UpdateLogHub.Write(AppLogLevel.Warn, $"服务器不支持断点续传，v{version} 已从头开始下载");
+            }
+
             _downloadedUpdatePath = result.FilePath;
+            DownloadProgressPercent = 100;
+            IsUpdateReadyToInstall = true;
             SetDownloadStatus($"新版本 v{version} 已下载完成：{result.FilePath}", "安装新版本");
             DownloadOrInstallCommand.NotifyCanExecuteChanged();
             UpdateLogHub.Write(AppLogLevel.Info, $"新版本 v{version} 下载完成：{result.FilePath}");
@@ -349,8 +510,11 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
         }
         else
         {
-            SetDownloadStatus("后台下载失败：" + (result.ErrorMessage ?? "未知原因") + "；可点击“下载新版本”到发布页面手动下载。", "下载新版本");
-            UpdateLogHub.Write(AppLogLevel.Warn, "后台下载失败：" + (result.ErrorMessage ?? "未知原因"));
+            string reason = result.ErrorMessage ?? "未知原因";
+            HasDownloadFailed = true;
+            DownloadProgressPercent = -1;
+            SetDownloadStatus($"后台下载失败：{reason}。已保留临时文件，可点击“重试”继续下载（服务端支持时断点续传，不支持时从头下载）。", "下载新版本");
+            UpdateLogHub.Write(AppLogLevel.Warn, $"后台下载失败：{reason}");
         }
     }
 
@@ -432,10 +596,27 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+
+        lock (SharedGate)
+        {
+            foreach (string key in SharedManagers.Where(pair => ReferenceEquals(pair.Value, this)).Select(pair => pair.Key).ToList())
+            {
+                SharedManagers.Remove(key);
+            }
+        }
+
         _updateCts?.Cancel();
         _updateCts?.Dispose();
+        _updateCts = null;
         _downloadCts?.Cancel();
         _downloadCts?.Dispose();
+        _downloadCts = null;
         (_notification as IDisposable)?.Dispose();
     }
 }

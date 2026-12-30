@@ -46,7 +46,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <header>
   <h1>C#项目 · 软件功能与程序框架说明</h1>
   <div class="sub">C# WPF MVVM 工业上位工具合集 · Windows 10/11 x64 · 各软件均含可执行程序、工程源码压缩包与本说明</div>
-  <div><span class="tag">001 OmronFinsTest v1.4.1.0</span><span class="tag">002 SinsegyeRteManager v1.6.2.2</span><span class="tag">003 BatchPrinter v1.7.3.3</span><span class="tag">004 NetScan v1.2.1.1</span><span class="tag">005 EcatTest v1.0.3.0</span></div>
+  <div><span class="tag">001 OmronFinsTest v1.4.1.0</span><span class="tag">002 SinsegyeRteManager v1.6.2.2</span><span class="tag">003 BatchPrinter v1.7.3.4</span><span class="tag">004 NetScan v1.2.1.1</span><span class="tag">005 EcatTest v1.0.3.0</span></div>
 </header>
 
 <h2>一、软件总览</h2>
@@ -88,8 +88,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <p><a href="002_SinsegyeRteManager/软件功能说明.html">查看 SinsegyeRteManager 详细说明与框架图 →</a></p>
   </div>
   <div class="card">
-    <h3 style="color:#f97316">003_BatchPrinter · 批量打印 v1.7.3.3</h3>
-    <p class="note">目录：003_BatchPrinter\ · 主程序：BatchPrinter-v1.7.3.3\BatchPrinter.exe（win-x64 自包含单文件，约 90 MB）</p>
+    <h3 style="color:#f97316">003_BatchPrinter · 批量打印 v1.7.3.4</h3>
+    <p class="note">目录：003_BatchPrinter\ · 主程序：BatchPrinter-v1.7.3.4\BatchPrinter.exe（win-x64 自包含单文件，约 90 MB）</p>
     <ul>
       <li>批量添加文档/多选文件夹并递归扫描子文件夹（DocumentScanService 后台线程扫描，不阻塞界面）</li>
       <li>打印机选择与属性；份数/纸张/方向/单双面（默认单面）</li>
@@ -97,7 +97,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
       <li>文件夹之间自动插入空白分隔页（BatchPrintService 编排）</li>
       <li>报销打印：优先扫描 PDF 文本识别火车票/飞机票/专票（未命中回退文件名），命中打 2 份（ReimburseDetector）</li>
       <li>四级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红；最新在底部自动滚动）独立成“运行日志”页；支持日志筛选（等级多选 / 快捷组合“全部 / 仅警告及以上 / 仅错误”/ 关键字包含匹配，命中片段换色加底色高亮，条件持久化到 <code>config\settings.json</code>，不影响落盘与滚底）；日志集合上限 2000 条整批刷新；Serilog 按天滚动落盘（保留 31 天），默认存软件目录，日志目录输入框显示当前生效目录并可单独设置（持久化到 <code>config\settings.json</code>）；清空日志就地提示 + 撤销</li>
-      <li>按最新项目说明《Apple 风格强化规范》（NetScan v1.2.1.0 起为默认基线）落地 Apple 风格卡片式界面：深 / 浅两套 Apple 灰阶色板（深色 <code>#18181B</code> / 浅色 <code>#F2F2F5</code> 背景，不使用纯黑 / 纯白）；页面边距 28,18,28,26，大标题 30px Bold / 行高 38，外层主卡片 28px 圆角 + <code>Shadow.Card</code> 柔和阴影（浅色 RGB(24,38,66) 13% / 深色黑色 28%，BlurRadius 18 / ShadowDepth 4 / Direction 270），卡片内设置区为 18px 圆角内嵌分组（InsetGroupStyle / InfoStripStyle）；标题栏 / 状态栏（Chrome）、胶囊、图标底座使用半透明材质，主窗口叠加两处预着色径向环境光（GlowA / GlowB，不使用实时 BlurEffect）；卡片标题配 32×32 图标底座，计数 / 状态 / 版本改为胶囊徽标（PillBadgeStyle），文档列表与日志列表放入 16px 圆角容器（表头 36 / 行高 34 / 边框 0，空列表自动折叠不显示空表头）；FluentWindow 标题栏（标题绑定版本号 + 主题下拉）+ NavigationView 侧边栏（宽 216，页面搜索 Ctrl+F、折叠时 36×36 搜索图标按钮自动展开聚焦、Frame 导航到独立 Page：打印任务 / 运行日志 / 关于、NavigationCacheMode=Enabled 缓存、Transition=None、Ctrl+1~3 切换）+ 底部固定状态栏（最新日志着色 + 打印机/文档数/状态/版本汇总）；打印任务页顶部操作卡（图标底座标题 + 胶囊摘要，文档管理 / 打印机 / 报销打印三组内嵌分组，InfoStrip 进度区 + 开始打印 · 停止打印）+ 下方文档列表 DataGrid（文件类型图标、图标+文字状态、状态图例、空状态引导）；实心蓝主按钮 + 红色 Danger 按钮、统一 2px 焦点环、页面进入动效 300ms 淡入 + 6px 上移（动画期间启用 BitmapCache，完成 / 卸载时清除）、高对比度模式适配（系统语义色并关闭阴影 / 环境光 / Mica）；清空 / 移除列表与清空日志均为就地提示 + 撤销；深/浅/跟随系统三主题持久化到 <code>config\settings.json</code>；依赖注入、滚轮跟随鼠标；四段版本号 v1.7.3.3、关于页（含更新内容与版本记录，版本/日期数据绑定）</li>
+      <li>按最新项目说明《Apple 风格强化规范》（NetScan v1.2.1.0 起为默认基线）落地 Apple 风格卡片式界面：深 / 浅两套 Apple 灰阶色板（深色 <code>#18181B</code> / 浅色 <code>#F2F2F5</code> 背景，不使用纯黑 / 纯白）；页面边距 28,18,28,26，大标题 30px Bold / 行高 38，外层主卡片 28px 圆角 + <code>Shadow.Card</code> 柔和阴影（浅色 RGB(24,38,66) 13% / 深色黑色 28%，BlurRadius 18 / ShadowDepth 4 / Direction 270），卡片内设置区为 18px 圆角内嵌分组（InsetGroupStyle / InfoStripStyle）；标题栏 / 状态栏（Chrome）、胶囊、图标底座使用半透明材质，主窗口叠加两处预着色径向环境光（GlowA / GlowB，不使用实时 BlurEffect）；卡片标题配 32×32 图标底座，计数 / 状态 / 版本改为胶囊徽标（PillBadgeStyle），文档列表与日志列表放入 16px 圆角容器（表头 36 / 行高 34 / 边框 0，空列表自动折叠不显示空表头）；FluentWindow 标题栏（标题绑定版本号 + 主题下拉）+ NavigationView 侧边栏（宽 216，页面搜索 Ctrl+F、折叠时 36×36 搜索图标按钮自动展开聚焦、Frame 导航到独立 Page：打印任务 / 运行日志 / 关于、NavigationCacheMode=Enabled 缓存、Transition=None、Ctrl+1~3 切换）+ 底部固定状态栏（最新日志着色 + 打印机/文档数/状态/版本汇总）；打印任务页顶部操作卡（图标底座标题 + 胶囊摘要，文档管理 / 打印机 / 报销打印三组内嵌分组，InfoStrip 进度区 + 开始打印 · 停止打印）+ 下方文档列表 DataGrid（文件类型图标、图标+文字状态、状态图例、空状态引导）；实心蓝主按钮 + 红色 Danger 按钮、统一 2px 焦点环、页面进入动效 300ms 淡入 + 6px 上移（动画期间启用 BitmapCache，完成 / 卸载时清除）、高对比度模式适配（系统语义色并关闭阴影 / 环境光 / Mica）；清空 / 移除列表与清空日志均为就地提示 + 撤销；深/浅/跟随系统三主题持久化到 <code>config\settings.json</code>；依赖注入、滚轮跟随鼠标；四段版本号 v1.7.3.4、关于页（含更新内容与版本记录，版本/日期数据绑定）</li>
+      <li>应用更新状态全局化：启动后按“自动检查”开关只联网检查一次，进入/返回关于页只显示缓存结果不重复请求；下载任务与进度跨页面保持，失败显示原因并可“重试”（保留临时文件、支持断点续传，不支持时提示后从头下载）；侧边栏“关于”旁以小圆点 + Tooltip/无障碍文字提示发现新版本 / 下载进度 / 可安装新版本</li>
       <li>分层架构：Core（模型 / 集合 / 文档格式）← Services（仅接口）← Infrastructure（打印、报销识别、扫描、主题、设置）← ViewModels（CommunityToolkit.Mvvm 8.4.2）← Views；.NET 10 / WPF / Microsoft.Extensions.DependencyInjection 10.0.8 / Serilog / WPF-UI 4.3.0</li>
     </ul>
     <p><a href="003_BatchPrinter/软件功能说明.html">查看 BatchPrinter 详细说明与框架图 →</a></p>
@@ -220,7 +221,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 ├─ 001_OmronFinsTest\        OmronFinsTest-v1.4.1.0\（Windows WPF exe）、OmronFinsTest-v1.4.1.0-linux-x64\（Linux Avalonia 可执行 + config）、OmronFinsTest-src-v1.4.1.0.zip、README.md、source\、软件功能说明.html
 ├─ 000_Shared\               Tools.Wpf.Common\（四款软件共用 WPF 类库源码：日志 / 关键字高亮 / 滚轮行为 / 主题色板）
 ├─ 002_SinsegyeRteManager\   SinsegyeRteManager-v1.6.2.2\（SinsegyeRteManager.exe）、SinsegyeRteManager-src-v1.6.2.2.zip、README.md、source\、软件功能说明.html、运行日志
-├─ 003_BatchPrinter\         BatchPrinter-v1.7.3.3\（BatchPrinter.exe、PDFtoPrinter_m.exe、PDF-XChange Viewer Settings.dat）、BatchPrinter-src-v1.7.3.3.zip、README.md、source\、软件功能说明.html
+├─ 003_BatchPrinter\         BatchPrinter-v1.7.3.4\（BatchPrinter.exe、PDFtoPrinter_m.exe、PDF-XChange Viewer Settings.dat）、BatchPrinter-src-v1.7.3.4.zip、README.md、source\、软件功能说明.html
 ├─ 004_NetScan\              NetScan-v1.2.1.1\（NetScan.exe）、NetScan-src-v1.2.1.1.zip、README.md、source\、软件功能说明.html
 └─ 005_EcatTest\             EcatTest-v1.0.3.0\（EcatTest.exe、soem_bridge.dll）、EcatTest-src-v1.0.3.0.zip、README.md、软件功能说明.html、soem_bridge.dll、source\、config\、esi\、运行日志</pre>
 </div>

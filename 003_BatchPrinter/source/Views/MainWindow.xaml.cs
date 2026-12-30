@@ -1,10 +1,14 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Automation;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 using BatchPrinter.Services;
 using BatchPrinter.ViewModels;
 using BatchPrinter.Views.Pages;
+using Tools.Wpf.Common.Updates;
 using Wpf.Ui.Controls;
 
 namespace BatchPrinter.Views;
@@ -30,13 +34,15 @@ public partial class MainWindow : FluentWindow
 
     private readonly MainViewModel _viewModel;
     private readonly IThemeService _themeService;
+    private readonly UpdateManager _updateManager;
 
-    public MainWindow(MainViewModel viewModel, IServiceProvider serviceProvider, IThemeService themeService)
+    public MainWindow(MainViewModel viewModel, IServiceProvider serviceProvider, IThemeService themeService, UpdateManager updateManager)
     {
         InitializeComponent();
 
         _viewModel = viewModel;
         _themeService = themeService;
+        _updateManager = updateManager;
         DataContext = viewModel;
 
         RootNavigation.SetServiceProvider(serviceProvider);
@@ -53,12 +59,18 @@ public partial class MainWindow : FluentWindow
         Loaded += (_, _) =>
         {
             ApplyNavSearchFilter();
+            UpdateAboutNavIndicator();
+            _updateManager.PropertyChanged += OnUpdateManagerPropertyChanged;
             if (RootNavigation.SelectedItem is null)
             {
                 RootNavigation.Navigate(typeof(TasksPage));
             }
         };
-        Closed += (_, _) => _themeService.DetachWindow();
+        Closed += (_, _) =>
+        {
+            _updateManager.PropertyChanged -= OnUpdateManagerPropertyChanged;
+            _themeService.DetachWindow();
+        };
     }
 
     /// <summary>桌面标准快捷键：Ctrl+F 聚焦页面搜索，Ctrl+1..3 切换三个功能页。</summary>
@@ -175,5 +187,48 @@ public partial class MainWindow : FluentWindow
         }
 
         NavSearchEmptyHint.Visibility = visibleCount == 0 ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // ===== 关于页导航更新状态提示（全局 UpdateManager 驱动，跨页面保持） =====
+
+    private void OnUpdateManagerPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(UpdateManager.HasNewVersion)
+            or nameof(UpdateManager.IsDownloadingUpdate)
+            or nameof(UpdateManager.IsUpdateReadyToInstall)
+            or nameof(UpdateManager.DownloadProgressPercent)
+            or nameof(UpdateManager.UpdateNavStateText)
+            or nameof(UpdateManager.HasUpdateNavIndicator))
+        {
+            UpdateAboutNavIndicator();
+        }
+    }
+
+    private void UpdateAboutNavIndicator()
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(UpdateAboutNavIndicator);
+            return;
+        }
+
+        bool visible = _updateManager.HasUpdateNavIndicator;
+        AboutUpdateIndicator.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        string stateText = _updateManager.UpdateNavStateText;
+        if (!visible)
+        {
+            AboutNavItem.ToolTip = "关于（Ctrl+3）";
+            AutomationProperties.SetName(AboutUpdateIndicator, "关于");
+            AutomationProperties.SetHelpText(AboutNavItem, string.Empty);
+            return;
+        }
+
+        // 已下载待安装用成功色；发现新版本 / 正在下载用强调色（均配 Tooltip 与无障碍文字，不只靠颜色表达）
+        bool ready = _updateManager.IsUpdateReadyToInstall;
+        AboutUpdateDot.SetResourceReference(Shape.FillProperty, ready ? "Brush.Ok" : "Brush.Accent");
+        AboutUpdateIndicator.ToolTip = stateText;
+        AutomationProperties.SetName(AboutUpdateIndicator, stateText);
+        AutomationProperties.SetHelpText(AboutNavItem, stateText);
+        AboutNavItem.ToolTip = $"关于（Ctrl+3） · {stateText}";
     }
 }
