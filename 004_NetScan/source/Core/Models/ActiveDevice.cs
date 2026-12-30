@@ -17,6 +17,9 @@ public sealed class ActiveDevice
 
     public bool IsLocal { get; init; }
 
+    /// <summary>本机设备备注：仅所选网卡显示“本机”，同机其他网卡显示“本机（网卡名）”。</summary>
+    public string LocalNote { get; init; } = string.Empty;
+
     public string MacText => string.IsNullOrWhiteSpace(MacAddress) ? "—" : MacAddress;
 
     public string HostNameText => string.IsNullOrWhiteSpace(HostName) ? "—" : HostName;
@@ -25,7 +28,9 @@ public sealed class ActiveDevice
         ? "—"
         : LatencyMs < 1 ? "<1 ms" : $"{LatencyMs} ms";
 
-    public string NoteText => IsLocal ? "本机" : string.Empty;
+    public string NoteText => !string.IsNullOrWhiteSpace(LocalNote)
+        ? LocalNote
+        : IsLocal ? "本机" : string.Empty;
 
     public string DisplayText => $"{IPAddress}（{HostNameText}）";
 }

@@ -183,6 +183,7 @@ public sealed class AppSettingsService : IAppSettingsService
                 if (!File.Exists(_filePath))
                 {
                     Current = new AppSettings();
+                    NormalizeConnectionDefaults(Current);
                     WriteToDisk();
                     LastError = null;
                     return;

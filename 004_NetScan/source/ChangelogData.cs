@@ -9,7 +9,18 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.2.1.3", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.2.1.4", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "扫描修复", Text = "活跃 IP 扫描的 ICMP Ping 改为 Windows IcmpSendEcho2Ex，并将源 IPv4 固定为所选网卡的地址；ARP 补充探测的 SendARP 同步传入所选网卡源 IPv4。多网卡处于同一网段时，扫描严格从所选网卡发出，不再由系统默认路由挑选网卡或扫出本机另一块网卡的地址。" },
+                new ChangelogItem { Category = "本机识别", Text = "活跃设备列表与日志支持标注同机其他网卡：所选网卡 IP 显示“本机”，本机其他网卡 IP 显示“本机（网卡名）”（如“本机（背面网口）”），并使用对应网卡的真实 MAC，不再被误认为外部设备。" },
+                new ChangelogItem { Category = "提示文案", Text = "设备发现页“扫描提示”补充说明 Ping / ARP 绑定所选网卡源地址；开始扫描日志记录当前绑定源 IP，便于核对多网卡同网段时的探测路径。" },
+                new ChangelogItem { Category = "配置修复", Text = "首次生成 config/settings.json 时同样执行默认连接参数规范化，确保 VNC 密码与 SFTP 密码默认为 1；远程桌面页尚未显示过时不再把空白密码写回配置文件，避免首次启动覆盖默认值。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.1.3", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "应用更新", Text = "按最新项目说明接入全局共享更新管理器（UpdateManager.GetShared）：应用启动时按“自动检查”开关只检查一次，进入/返回“关于”页只读取缓存结果不重复请求；下载任务、进度与待安装状态由全局实例持有，切换页面后继续；退出时释放全局更新管理器。修复更新管理器加载开关时提前写回导致“自动下载更新 / 显示更新通知”默认写入 false 的问题，首次生成更新选项时三开关默认全部开启。启动检查、下载与安装日志统一经 UpdateLogHub 同时写入文件与运行日志页列表。" },

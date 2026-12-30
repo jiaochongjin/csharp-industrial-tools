@@ -13,14 +13,14 @@ internal static class ArpHelper
     [DllImport("iphlpapi.dll", ExactSpelling = true)]
     private static extern int SendARP(uint destIp, uint srcIp, byte[] pMacAddr, ref uint phyAddrLen);
 
-    public static Task<string?> ResolveMacAsync(IPAddress ip, CancellationToken cancellationToken) =>
+    public static Task<string?> ResolveMacAsync(IPAddress ip, IPAddress sourceIp, CancellationToken cancellationToken) =>
         Task.Run(() =>
         {
             cancellationToken.ThrowIfCancellationRequested();
-            return ResolveMac(ip);
+            return ResolveMac(ip, sourceIp);
         }, cancellationToken);
 
-    internal static string? ResolveMac(IPAddress ip)
+    internal static string? ResolveMac(IPAddress ip, IPAddress sourceIp)
     {
         if (ip.AddressFamily != AddressFamily.InterNetwork)
         {
@@ -29,11 +29,15 @@ internal static class ArpHelper
 
         try
         {
-            // SendARP 的 destIp 参数为网络字节序的 DWORD；按小端内存布局转换，不能直接用主机序大端整数
+            // SendARP 的 destIp / srcIp 参数为网络字节序的 DWORD；按小端内存布局转换，不能直接用主机序大端整数。
+            // srcIp 传入所选网卡的 IPv4，让 ARP 请求从所选网卡发出，避免多网卡同网段时被系统路由到其它网卡。
             uint destination = BitConverter.ToUInt32(ip.GetAddressBytes(), 0);
+            uint source = sourceIp.AddressFamily == AddressFamily.InterNetwork
+                ? BitConverter.ToUInt32(sourceIp.GetAddressBytes(), 0)
+                : 0;
             var macBytes = new byte[6];
             uint length = (uint)macBytes.Length;
-            int result = SendARP(destination, 0, macBytes, ref length);
+            int result = SendARP(destination, source, macBytes, ref length);
             if (result != 0 || length < 6)
             {
                 return null;

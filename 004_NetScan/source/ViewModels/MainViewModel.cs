@@ -607,7 +607,7 @@ public sealed partial class MainViewModel : ObservableObject
         HostScanStatusText = $"正在扫描 {target.DisplayName} {target.RangeText}（共 {target.HostCount:N0} 个地址）...";
 
         AppendLog(AppLogLevel.Info,
-            $"开始扫描活跃 IP：{target.DisplayName} {target.RangeText}，共 {target.HostCount:N0} 个地址；所选网卡 {adapter.DisplayText}（{adapter.AddressModeText}）；Ping 超时 {timeoutMs} ms，并发 {concurrency}，ARP 补充探测={(UseArpFallback ? "开" : "关")}，解析主机名={(ResolveHostName ? "开" : "关")}");
+            $"开始扫描活跃 IP：{target.DisplayName} {target.RangeText}，共 {target.HostCount:N0} 个地址；所选网卡 {adapter.DisplayText}（{adapter.AddressModeText}），Ping/ARP 绑定源地址 {adapter.IPv4Address}；Ping 超时 {timeoutMs} ms，并发 {concurrency}，ARP 补充探测={(UseArpFallback ? "开" : "关")}，解析主机名={(ResolveHostName ? "开" : "关")}");
         if (UseArpFallback && target.HostCount > 1024)
         {
             AppendLog(AppLogLevel.Warn,
@@ -652,7 +652,7 @@ public sealed partial class MainViewModel : ObservableObject
                 ActiveDevice device = p.NewDevice;
                 ActiveDevices.Add(device);
                 AppendLog(AppLogLevel.Info,
-                    $"  发现设备 {device.IPAddress} · MAC {device.MacText} · 主机名 {device.HostNameText} · {device.LatencyText} · {device.DetectionMethod}{(device.IsLocal ? " · 本机" : string.Empty)}");
+                    $"  发现设备 {device.IPAddress} · MAC {device.MacText} · 主机名 {device.HostNameText} · {device.LatencyText} · {device.DetectionMethod}{(string.IsNullOrWhiteSpace(device.NoteText) ? string.Empty : " · " + device.NoteText)}");
             }
         });
 

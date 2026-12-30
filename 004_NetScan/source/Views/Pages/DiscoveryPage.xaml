@@ -357,7 +357,7 @@
                                                Foreground="{DynamicResource Brush.Sub}"
                                                FontSize="12"
                                                LineHeight="18"
-                                               Text="不知道对方网段时：DHCP 网卡直接扫描获取到的网段；对方为其它网段静态 IP 时切换「自定义网段 / IP 范围」，跨网段需经网关可达。Ping 被拦截的设备可勾选「ARP 补充探测」（仅同网段有效）。" />
+                                               Text="不知道对方网段时：DHCP 网卡直接扫描获取到的网段；对方为其它网段静态 IP 时切换「自定义网段 / IP 范围」，跨网段需经网关可达。ICMP Ping 与 ARP 均绑定所选网卡的源 IPv4，多网卡同网段时不会走错网卡；Ping 被拦截的设备可勾选「ARP 补充探测」（仅同网段有效）。" />
                                 </Border>
                             </Expander>
                         </Border>

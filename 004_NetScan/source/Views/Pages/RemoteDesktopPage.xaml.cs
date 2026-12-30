@@ -36,6 +36,7 @@ public partial class RemoteDesktopPage : Page
     private readonly object _sendSync = new();
     private CancellationTokenSource? _refreshLoopCts;
     private bool _isLoadingSettings;
+    private bool _hasLoaded;
     private bool _suppressInputSinkText;
     private bool _keyboardNoteLogged;
     private RfbClient? _client;
@@ -207,6 +208,7 @@ public partial class RemoteDesktopPage : Page
                 _isLoadingSettings = false;
             }
 
+            _hasLoaded = true;
             // 从端口扫描跳转带来的目标，以及自动修正后的远端目录，都写入配置。
             SaveRemoteSettings();
             UpdateSftpIdleState();
@@ -319,7 +321,7 @@ public partial class RemoteDesktopPage : Page
     /// <summary>把远程桌面与 SFTP 页面上已填写的连接参数保存到 config/settings.json。</summary>
     private void SaveRemoteSettings()
     {
-        if (_isLoadingSettings)
+        if (_isLoadingSettings || !_hasLoaded)
         {
             return;
         }
