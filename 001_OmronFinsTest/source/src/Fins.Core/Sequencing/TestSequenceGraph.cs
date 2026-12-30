@@ -73,6 +73,11 @@ public static class TestSequenceGraph
         int seed = 1;
         foreach (var step in sequence.Steps)
         {
+            if (string.Equals(step.Kind, "write", StringComparison.OrdinalIgnoreCase))
+            {
+                NormalizeWrites(step);
+            }
+
             if (string.IsNullOrWhiteSpace(step.Id) || !usedIds.Add(step.Id))
             {
                 string id;
@@ -326,6 +331,33 @@ public static class TestSequenceGraph
         }
 
         return "出";
+    }
+
+    /// <summary>规范化写变量步骤的写入项：旧版单变量 Tag/Value 自动迁移为一项，并同步首项到 Tag/Value。</summary>
+    private static void NormalizeWrites(TestSequenceStep step)
+    {
+        step.Writes = (step.Writes ?? new List<TestSequenceWriteItem>())
+            .Where(w => w is not null)
+            .ToList();
+
+        if (step.Writes.Count == 0)
+        {
+            // 旧版单变量写步骤：没有 Writes 字段，由 Tag / Value 生成一项；二者都为空时也保留一行空项供界面选择变量
+            step.Writes.Add(new TestSequenceWriteItem
+            {
+                Tag = step.Tag ?? string.Empty,
+                Value = step.Value ?? "0"
+            });
+        }
+
+        foreach (var write in step.Writes)
+        {
+            write.Tag ??= string.Empty;
+            write.Value ??= string.Empty;
+        }
+
+        step.Tag = step.Writes[0].Tag;
+        step.Value = step.Writes[0].Value;
     }
 
     private static string Describe(TestSequenceStep step) => string.IsNullOrWhiteSpace(step.Tag)

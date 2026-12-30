@@ -178,6 +178,7 @@ public sealed class MainViewModel : ObservableObject
         _channel.Log += (_, message) => AppLogAuto(message);
 
         Tags = new ObservableCollection<TagRowViewModel>(channel.Catalog.Tags.Select(t => new TagRowViewModel(t)));
+        TagNames = new ObservableCollection<string>(Tags.Select(t => t.Name));
         _rows = Tags.ToDictionary(r => r.Tag.Name, r => r, StringComparer.OrdinalIgnoreCase);
 
         AxisA = new AxisViewModel("A", channel, channel.Catalog, message => AppLogAuto(message));
@@ -195,8 +196,8 @@ public sealed class MainViewModel : ObservableObject
             _dispatcher.BeginInvoke(new Action(() => AppLogAuto($"[轴 A] {message}"))));
         var runnerB = new TestSequenceRunner(channel, message =>
             _dispatcher.BeginInvoke(new Action(() => AppLogAuto($"[轴 B] {message}"))));
-        SequenceA = new AxisSequenceViewModel("A", configDirectory, runnerA, () => IsConnected, AppLog, _dispatcher, OnSequenceStarted, OnSequenceStopped, SelectSequence);
-        SequenceB = new AxisSequenceViewModel("B", configDirectory, runnerB, () => IsConnected, AppLog, _dispatcher, OnSequenceStarted, OnSequenceStopped, SelectSequence);
+        SequenceA = new AxisSequenceViewModel("A", configDirectory, runnerA, () => IsConnected, AppLog, _dispatcher, OnSequenceStarted, OnSequenceStopped, SelectSequence, TagNames);
+        SequenceB = new AxisSequenceViewModel("B", configDirectory, runnerB, () => IsConnected, AppLog, _dispatcher, OnSequenceStarted, OnSequenceStopped, SelectSequence, TagNames);
         SelectSequence(SequenceA);
 
         ConnectCommand = new AsyncRelayCommand(ConnectAsync, () => !IsConnected, ex => AppLog("连接异常：" + ex.Message, AppLogLevel.Error));
@@ -240,6 +241,9 @@ public sealed class MainViewModel : ObservableObject
     #region 视图模型属性
 
     public ObservableCollection<TagRowViewModel> Tags { get; }
+
+    /// <summary>变量监视页变量表的变量名列表，供测试序列节点“变量名”下拉框实时选择；变量表增删时同步维护。</summary>
+    public ObservableCollection<string> TagNames { get; }
 
     public ObservableCollection<LogEntry> Logs { get; } = new();
 
@@ -1740,6 +1744,7 @@ public sealed class MainViewModel : ObservableObject
         _channel.Catalog.Add(tag);
         var row = new TagRowViewModel(tag);
         Tags.Add(row);
+        TagNames.Add(tag.Name);
         _rows[tag.Name] = row;
         _channel.Catalog.Save(_tagsPath);
         RebuildCurveTagChoices();
@@ -1775,6 +1780,7 @@ public sealed class MainViewModel : ObservableObject
         }
 
         Tags.Remove(selected);
+        TagNames.Remove(name);
         _rows.Remove(name);
         SelectedTag = null;
         _channel.Catalog.Save(_tagsPath);

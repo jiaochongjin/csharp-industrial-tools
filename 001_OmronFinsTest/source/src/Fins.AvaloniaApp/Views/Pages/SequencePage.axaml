@@ -413,11 +413,49 @@
                               <TextBlock Text="{Binding SelectedNode.BranchHint}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource Brush.Sub}" />
                             </Border>
 
+                            <!-- 写变量节点：支持一次写入多个变量（变量名从变量监视页变量表下拉选择） -->
+                            <StackPanel Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowWriteItems}">
+                              <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                                <TextBlock Text="{Binding SelectedNode.WriteCountText}" FontSize="11.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Content="+ 添加变量" Command="{Binding SelectedNode.AddWriteItemCommand}"
+                                        Padding="7,2" FontSize="11" ToolTip.Tip="为当前写变量节点增加一个要写入的变量" />
+                              </Grid>
+                              <ItemsControl ItemsSource="{Binding SelectedNode.WriteItems}">
+                                <ItemsControl.ItemTemplate>
+                                  <DataTemplate DataType="{x:Type vm:SequenceWriteItemViewModel}">
+                                    <Border Margin="0,0,0,6" Padding="6" CornerRadius="8"
+                                            Background="{DynamicResource Brush.Inset}"
+                                            BorderBrush="{DynamicResource Brush.InsetBorder}" BorderThickness="1">
+                                      <StackPanel>
+                                        <Grid ColumnDefinitions="*,Auto">
+                                          <ComboBox Classes="fieldCombo"
+                                                    ItemsSource="{Binding VariableOptions}"
+                                                    SelectedItem="{Binding Tag, Mode=TwoWay}"
+                                                    ToolTip.Tip="从变量监视页的变量表中选择变量" />
+                                          <Button Grid.Column="1" Content="删除" Command="{Binding RemoveCommand}"
+                                                  Margin="4,0,0,0" Padding="7,2" FontSize="11"
+                                                  ToolTip.Tip="删除这个写入变量（至少保留 1 个）" />
+                                        </Grid>
+                                        <Grid ColumnDefinitions="34,*" Margin="0,4,0,0">
+                                          <TextBlock Text="值" Classes="fieldLabel" FontSize="11" />
+                                          <TextBox Grid.Column="1" Classes="fieldBox" MinHeight="26" Padding="6,3"
+                                                   Text="{Binding Value, Mode=TwoWay}"
+                                                   ToolTip.Tip="写入值；BOOLEAN 用 true/false，数组用逗号分隔" />
+                                        </Grid>
+                                      </StackPanel>
+                                    </Border>
+                                  </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                              </ItemsControl>
+                            </StackPanel>
+
                             <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowTag}">
                               <TextBlock Text="变量名" Classes="fieldLabel" />
-                              <TextBox Grid.Column="1" Classes="fieldBox"
-                                       Text="{Binding SelectedNode.Tag, Mode=TwoWay}"
-                                       ToolTip.Tip="tags.json 中的变量名，例如 fAAxisTargetPosition" />
+                              <ComboBox Grid.Column="1" Classes="fieldCombo"
+                                        ItemsSource="{Binding SelectedNode.VariableOptions}"
+                                        SelectedItem="{Binding SelectedNode.Tag, Mode=TwoWay}"
+                                        ToolTip.Tip="从变量监视页的变量表中选择变量；如列表中没有，请先到“变量监视”页添加" />
                             </Grid>
 
                             <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowCondition}">
@@ -489,7 +527,7 @@
                             </WrapPanel>
                           </StackPanel>
 
-                          <TextBlock Text="在画布中单击一个节点，可在这里编辑参数；按 Delete 键或点上方「删除选中节点」可移除节点。"
+                          <TextBlock Text="在画布中单击一个节点，可在这里编辑参数；按 Delete 键、右键节点选择「删除节点」或点上方「删除选中节点」可移除节点；右键连线可选择「删除连线」。"
                                      TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Brush.Sub}"
                                      IsVisible="{Binding NoSelectedNode}" />
                         </StackPanel>

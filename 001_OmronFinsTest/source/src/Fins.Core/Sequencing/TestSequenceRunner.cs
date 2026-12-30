@@ -256,7 +256,7 @@ public sealed class TestSequenceRunner
 
     private static string Describe(TestSequenceStep step) => step.Kind.ToLowerInvariant() switch
     {
-        "write" => $"写入 {step.Tag} = {step.Value}",
+        "write" => DescribeWrite(step),
         "pulse" => $"脉冲 {step.Tag}（保持 {step.HoldMs} ms）",
         "delay" => $"等待 {step.DelayMs} ms",
         "waituntil" => $"等待 {step.Tag} {step.Condition} {step.Value}（{SequenceStepCatalog.WaitTimeoutText(step.TimeoutMs)}）",
@@ -264,6 +264,16 @@ public sealed class TestSequenceRunner
         "log" => step.Note ?? "记录",
         _ => step.ToString()
     };
+
+    private static string DescribeWrite(TestSequenceStep step)
+    {
+        var writes = step.Writes is { Count: > 0 }
+            ? step.Writes
+            : new List<TestSequenceWriteItem> { new() { Tag = step.Tag, Value = step.Value } };
+        return writes.Count == 1
+            ? $"写入 {writes[0].Tag} = {writes[0].Value}"
+            : $"写入 {writes.Count} 个变量：{string.Join("，", writes.Select(w => $"{w.Tag} = {w.Value}"))}";
+    }
 }
 
 public sealed class TestResult
@@ -290,27 +300,39 @@ internal sealed class WriteStepHandler : ISequenceStepHandler
 
     public async Task ExecuteAsync(SequenceContext context, TestSequenceStep step, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(step.Tag) || step.Value is null)
-        {
-            throw new ArgumentException("write 步骤需要 tag 与 value。");
-        }
+        var writes = step.Writes is { Count: > 0 }
+            ? step.Writes
+            : new List<TestSequenceWriteItem> { new() { Tag = step.Tag, Value = step.Value } };
 
-        var tag = context.Channel.Catalog.Find(step.Tag)
-                  ?? throw new ArgumentException($"变量表中不存在 {step.Tag}");
-        await context.Channel.WriteByNameAsync(step.Tag, step.Value, ct).ConfigureAwait(false);
-
-        // 写入后立即回读，日志显示 PLC 中实际值；不一致直接报错，避免“以为写进去了”继续等待
-        var snapshot = await context.Channel.ReadTagAsync(tag, ct).ConfigureAwait(false);
-        if (!snapshot.Ok)
+        for (int i = 0; i < writes.Count; i++)
         {
-            throw new InvalidOperationException($"写入 {step.Tag} = {step.Value} 后回读失败：{snapshot.Error}");
-        }
+            var write = writes[i];
+            string tagName = write.Tag?.Trim() ?? string.Empty;
+            string value = write.Value?.Trim() ?? string.Empty;
+            if (tagName.Length == 0 || write.Value is null)
+            {
+                throw new ArgumentException(writes.Count > 1
+                    ? $"write 步骤第 {i + 1} 个变量需要填写变量名与写入值。"
+                    : "write 步骤需要 tag 与 value。");
+            }
 
-        context.Log($"      ↳ 回读 {step.Tag} = {snapshot.Text}");
-        if (!ValuesMatch(step.Value, snapshot))
-        {
-            throw new InvalidOperationException(
-                $"写入 {step.Tag} = {step.Value} 后回读不一致，PLC 实际值为 {snapshot.Text}");
+            var tag = context.Channel.Catalog.Find(tagName)
+                      ?? throw new ArgumentException($"变量表中不存在 {tagName}");
+            await context.Channel.WriteByNameAsync(tagName, value, ct).ConfigureAwait(false);
+
+            // 写入后立即回读，日志显示 PLC 中实际值；不一致直接报错，避免“以为写进去了”继续等待
+            var snapshot = await context.Channel.ReadTagAsync(tag, ct).ConfigureAwait(false);
+            if (!snapshot.Ok)
+            {
+                throw new InvalidOperationException($"写入 {tagName} = {value} 后回读失败：{snapshot.Error}");
+            }
+
+            context.Log($"      ↳ 回读 {tagName} = {snapshot.Text}");
+            if (!ValuesMatch(value, snapshot))
+            {
+                throw new InvalidOperationException(
+                    $"写入 {tagName} = {value} 后回读不一致，PLC 实际值为 {snapshot.Text}");
+            }
         }
     }
 

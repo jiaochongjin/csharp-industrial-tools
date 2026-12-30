@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Windows;
+using System.Windows.Input;
 using Fins.Core.Sequencing;
 using Fins.TestApp.Infrastructure;
 
@@ -15,10 +16,11 @@ public sealed class SequenceNodeViewModel : ObservableObject
     private bool _hasIncoming;
     private bool _hasOutgoing;
 
-    public SequenceNodeViewModel(TestSequenceStep step)
+    public SequenceNodeViewModel(TestSequenceStep step, ObservableCollection<string>? variableOptions = null)
     {
         Step = step;
         step.Kind = SequenceStepCatalog.NormalizeKind(step.Kind);
+        VariableOptions = variableOptions ?? new ObservableCollection<string>();
         _location = new Point(step.X, step.Y);
         Input = new SequenceConnectorViewModel(this, isInput: true, "in", "入");
         if (IsBranchNode)
@@ -35,7 +37,12 @@ public sealed class SequenceNodeViewModel : ObservableObject
         }
 
         InputList = new[] { Input };
+        InitializeWriteItems();
+        AddWriteItemCommand = new RelayCommand(AddWriteItem);
     }
+
+    /// <summary>节点属性面板“变量名”下拉选项，来源为变量监视页当前变量表（与主窗口共享同一个集合）。</summary>
+    public ObservableCollection<string> VariableOptions { get; }
 
     public TestSequenceStep Step { get; }
 
@@ -148,12 +155,18 @@ public sealed class SequenceNodeViewModel : ObservableObject
         get => Step.Tag ?? string.Empty;
         set
         {
-            if (string.Equals(Step.Tag ?? string.Empty, value ?? string.Empty, StringComparison.Ordinal))
+            // 非可编辑下拉框在选项列表刷新时可能把值回推为 null；此时保留序列里原变量名，不静默清空
+            if (string.IsNullOrWhiteSpace(value))
             {
                 return;
             }
 
-            Step.Tag = value ?? string.Empty;
+            if (string.Equals(Step.Tag ?? string.Empty, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            Step.Tag = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(Summary));
         }
@@ -289,9 +302,20 @@ public sealed class SequenceNodeViewModel : ObservableObject
         }
     }
 
-    public bool ShowTag => Kind is "write" or "pulse" or "waitUntil" or "assert";
+    public bool IsWrite => string.Equals(Kind, "write", StringComparison.OrdinalIgnoreCase);
 
-    public bool ShowValue => Kind is "write" or "waitUntil" or "assert";
+    /// <summary>写变量节点支持一次写入多个变量：属性面板显示写入项列表，而不是单个变量名/目标值输入框。</summary>
+    public bool ShowWriteItems => IsWrite;
+
+    public ObservableCollection<SequenceWriteItemViewModel> WriteItems { get; } = new();
+
+    public string WriteCountText => $"写入变量（{WriteItems.Count}）";
+
+    public ICommand AddWriteItemCommand { get; }
+
+    public bool ShowTag => Kind is "pulse" or "waitUntil" or "assert";
+
+    public bool ShowValue => Kind is "waitUntil" or "assert";
 
     public bool ShowCondition => Kind is "waitUntil" or "assert";
 
@@ -309,12 +333,164 @@ public sealed class SequenceNodeViewModel : ObservableObject
 
     public bool ShowNote => Kind == "log";
 
+    private void InitializeWriteItems()
+    {
+        if (!IsWrite)
+        {
+            return;
+        }
+
+        Step.Writes = (Step.Writes ?? new List<TestSequenceWriteItem>())
+            .Where(w => w is not null)
+            .ToList();
+        if (Step.Writes.Count == 0)
+        {
+            Step.Writes.Add(new TestSequenceWriteItem { Tag = Step.Tag ?? string.Empty, Value = Step.Value ?? "0" });
+        }
+
+        foreach (var write in Step.Writes)
+        {
+            write.Tag ??= string.Empty;
+            write.Value ??= string.Empty;
+            WriteItems.Add(CreateWriteItem(write));
+        }
+
+        SyncWriteLegacyFields();
+    }
+
+    private SequenceWriteItemViewModel CreateWriteItem(TestSequenceWriteItem item) =>
+        new(this, item, VariableOptions, OnWriteItemChanged, OnWriteItemRemoved);
+
+    public void AddWriteItem()
+    {
+        if (!IsWrite)
+        {
+            return;
+        }
+
+        var item = new TestSequenceWriteItem { Tag = string.Empty, Value = "0" };
+        Step.Writes ??= new List<TestSequenceWriteItem>();
+        Step.Writes.Add(item);
+        WriteItems.Add(CreateWriteItem(item));
+        OnWriteItemsChanged();
+    }
+
+    private void OnWriteItemRemoved(SequenceWriteItemViewModel item)
+    {
+        if (WriteItems.Count <= 1)
+        {
+            return;
+        }
+
+        if (WriteItems.Remove(item) && Step.Writes is not null)
+        {
+            Step.Writes.Remove(item.Item);
+            OnWriteItemsChanged();
+        }
+    }
+
+    private void OnWriteItemsChanged()
+    {
+        OnPropertyChanged(nameof(WriteCountText));
+        OnWriteItemChanged();
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    internal void OnWriteItemChanged()
+    {
+        if (IsWrite && WriteItems.Count > 0)
+        {
+            Step.Writes ??= new List<TestSequenceWriteItem>();
+            Step.Writes.Clear();
+            foreach (var item in WriteItems)
+            {
+                Step.Writes.Add(item.Item);
+            }
+
+            // 同步第一项到 Tag/Value，保证旧版读取方式与节点描述仍可用
+            Step.Tag = WriteItems[0].Tag;
+            Step.Value = WriteItems[0].Value;
+        }
+
+        OnPropertyChanged(nameof(Summary));
+    }
+
+    private void SyncWriteLegacyFields()
+    {
+        if (IsWrite && WriteItems.Count > 0)
+        {
+            Step.Tag = WriteItems[0].Tag;
+            Step.Value = WriteItems[0].Value;
+        }
+    }
+
     public void SyncToStep()
     {
         Step.Id = Id;
         Step.Kind = Kind;
         Step.X = Location.X;
         Step.Y = Location.Y;
+    }
+}
+
+/// <summary>写变量节点中的一行“变量名 = 写入值”。变量名只能从变量监视页的变量表中选择，不能手工输入。</summary>
+public sealed class SequenceWriteItemViewModel : ObservableObject
+{
+    private readonly SequenceNodeViewModel _owner;
+    private readonly Action<SequenceWriteItemViewModel> _remove;
+    private readonly Action _changed;
+
+    public SequenceWriteItemViewModel(
+        SequenceNodeViewModel owner,
+        TestSequenceWriteItem item,
+        ObservableCollection<string> variableOptions,
+        Action changed,
+        Action<SequenceWriteItemViewModel> remove)
+    {
+        _owner = owner;
+        Item = item;
+        VariableOptions = variableOptions;
+        _changed = changed;
+        _remove = remove;
+        RemoveCommand = new RelayCommand(() => _remove(this), () => _owner.WriteItems.Count > 1);
+    }
+
+    internal TestSequenceWriteItem Item { get; }
+
+    public ObservableCollection<string> VariableOptions { get; }
+
+    public ICommand RemoveCommand { get; }
+
+    public string Tag
+    {
+        get => Item.Tag ?? string.Empty;
+        set
+        {
+            if (string.IsNullOrWhiteSpace(value) || string.Equals(Item.Tag ?? string.Empty, value, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            Item.Tag = value;
+            OnPropertyChanged();
+            _changed();
+        }
+    }
+
+    public string Value
+    {
+        get => Item.Value ?? string.Empty;
+        set
+        {
+            if (string.Equals(Item.Value ?? string.Empty, value ?? string.Empty, StringComparison.Ordinal))
+            {
+                return;
+            }
+
+            Item.Value = value ?? string.Empty;
+            OnPropertyChanged();
+            _changed();
+        }
     }
 }
 

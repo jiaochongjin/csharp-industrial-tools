@@ -9,7 +9,18 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.4.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = true,
+            Version = "1.4.5.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "右键删除", Text = "测试序列画布支持右键节点/连线弹出删除菜单：右键节点卡片选择「删除节点」、右键连线选择「删除连线」，立即移除并更新节点编号、连线与画布提示；无需先选中节点，也不影响左键选择、拖动与连线。Windows（WPF）与 Linux（Avalonia）双端同步。" },
+                new ChangelogItem { Category = "变量下拉", Text = "测试序列节点属性中的「变量名」由手动输入改为下拉选择，选项实时来自变量监视页的变量表，可避免手输拼写错误；在变量监视页新增或删除变量后，属性面板下拉选项同步刷新；旧序列中不在变量表内的变量保留原值并保持原样保存，不会因打开属性面板被静默清空。" },
+                new ChangelogItem { Category = "写变量多变量", Text = "「写变量」节点支持一次写入多个变量：属性面板可点「+ 添加变量」逐行增加「变量名下拉 + 值」条目，并单独删除不需要的行（至少保留 1 行）；节点摘要显示为「首项 = 值 等 N 个变量」；执行器按行顺序逐项写入并逐项回读校验，任意一项失败即终止该步骤。序列 JSON 新增 writes 列表持久化，旧版单变量 Tag/Value 自动迁移为第一项并继续兼容。" },
+                new ChangelogItem { Category = "兼容", Text = "Windows（WPF）与 Linux（Avalonia）双端同步上述右键删除、变量表下拉选择与写变量多变量能力；已保存的旧测试序列无需手工修改。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.4.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "竖向流程图", Text = "测试序列流程图改为竖向紧凑布局（3 列 × 7 行列优先，每列自上而下排列，节点宽度 190、上下间距 88，实际卡片间隙约 44px）：节点输入端口位于顶部居中、输出端口位于底部居中，判定/等待条件底部左侧绿点（通过/满足）、右侧红点（不通过/超时）双输出，普通节点底部居中一个输出；连线从上一节点底部输出竖直连接到下一节点顶部输入，列末换列时沿列间空白正交回折；端口透明命中区扩大到 24px，且允许把连线松手在目标节点卡片上自动接入其输入端口，不需要精确点中小圆点。连线完成改用 Nodify 官方 StartedCommand / CompletedCommand 参数直接传递源、目标端口，修复拖动连线时目标端口绑定更新滞后导致提示“节点不能连接自身”、无法建立连线的问题；旧版横向布局 JSON 加载时自动迁移为竖向布局并保留原有连线，保存后写入 layoutVersion=2，之后保留用户手动拖动的节点位置。Windows（WPF）与 Linux（Avalonia）双端同步。" },

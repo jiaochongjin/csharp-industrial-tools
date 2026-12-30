@@ -52,9 +52,11 @@ public sealed class AxisSequenceViewModel : ObservableObject
         Dispatcher dispatcher,
         Action onStarted,
         Action onStopped,
-        Action<AxisSequenceViewModel>? onSelected = null)
+        Action<AxisSequenceViewModel>? onSelected = null,
+        ObservableCollection<string>? variableOptions = null)
     {
         Axis = axis.Trim().ToUpperInvariant();
+        VariableOptions = variableOptions ?? new ObservableCollection<string>();
         _runner = runner ?? throw new ArgumentNullException(nameof(runner));
         _isConnected = isConnected ?? throw new ArgumentNullException(nameof(isConnected));
         _log = log ?? throw new ArgumentNullException(nameof(log));
@@ -76,7 +78,9 @@ public sealed class AxisSequenceViewModel : ObservableObject
         SaveCommand = new RelayCommand(Save, () => CanEdit,
             ex => _log($"[轴 {Axis}] 保存序列失败：{ex.Message}", AppLogLevel.Error));
         ValidateCommand = new RelayCommand(Validate, () => CanEdit);
-        DeleteNodeCommand = new RelayCommand(DeleteSelectedNode, () => CanEdit && SelectedNode is not null);
+        DeleteNodeCommand = new RelayCommand(
+            p => DeleteNode(p as SequenceNodeViewModel),
+            p => CanEdit && (p is SequenceNodeViewModel || SelectedNode is not null));
         StartConnectionCommand = new RelayCommand(p =>
         {
             if (!CanEdit)
@@ -130,6 +134,9 @@ public sealed class AxisSequenceViewModel : ObservableObject
 
     /// <summary>轴标识：A / B。</summary>
     public string Axis { get; }
+
+    /// <summary>变量监视页当前变量表的变量名列表（与主窗口共享，变量表增删后下拉选项实时同步）。</summary>
+    public ObservableCollection<string> VariableOptions { get; }
 
     public string Title => $"轴 {Axis} 测试序列";
 
@@ -258,7 +265,7 @@ public sealed class AxisSequenceViewModel : ObservableObject
         var step = SequenceStepCatalog.Create(kind, TestSequenceGraph.NextId(Nodes.Select(n => n.Step)));
         step.X = Math.Round(x, 1);
         step.Y = Math.Round(y, 1);
-        var node = new SequenceNodeViewModel(step);
+        var node = new SequenceNodeViewModel(step, VariableOptions);
         Nodes.Add(node);
         SelectedNodes.Clear();
         SelectedNodes.Add(node);
@@ -299,7 +306,7 @@ public sealed class AxisSequenceViewModel : ObservableObject
 
         foreach (var step in _sequence.Steps)
         {
-            Nodes.Add(new SequenceNodeViewModel(step));
+            Nodes.Add(new SequenceNodeViewModel(step, VariableOptions));
         }
 
         var byId = Nodes.ToDictionary(n => n.Id, StringComparer.OrdinalIgnoreCase);
@@ -478,14 +485,19 @@ public sealed class AxisSequenceViewModel : ObservableObject
         }
     }
 
-    private void DeleteSelectedNode()
+    private void DeleteNode(SequenceNodeViewModel? target)
     {
-        if (!CanEdit || SelectedNode is null)
+        if (!CanEdit)
         {
             return;
         }
 
-        var node = SelectedNode;
+        var node = target ?? SelectedNode;
+        if (node is null)
+        {
+            return;
+        }
+
         var affected = Connections.Where(c => ReferenceEquals(c.Source.Owner, node) || ReferenceEquals(c.Target.Owner, node)).ToList();
         foreach (var connection in affected)
         {

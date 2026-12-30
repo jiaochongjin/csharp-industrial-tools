@@ -72,11 +72,18 @@ public sealed class TestSequenceStep
     /// <summary>write / pulse / delay / waitUntil / assert / log。</summary>
     public string Kind { get; set; } = "write";
 
-    /// <summary>目标变量名（来自 tags.json）。</summary>
+    /// <summary>目标变量名（来自 tags.json）；write 多变量写入时同步保存第一个变量的名称以兼容旧版。</summary>
     public string? Tag { get; set; }
 
-    /// <summary>写入值或比较值，BOOLEAN 用 true/false，数组用逗号分隔。</summary>
+    /// <summary>写入值或比较值，BOOLEAN 用 true/false，数组用逗号分隔；write 多变量写入时同步保存第一个变量的值。</summary>
     public string? Value { get; set; }
+
+    /// <summary>
+    /// 写变量步骤（write）的多个写入项：一个节点可依次写入多个变量并逐个回读校验。
+    /// 旧版单变量 write 步骤没有该字段，加载时自动由 Tag / Value 迁移生成一项。
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<TestSequenceWriteItem>? Writes { get; set; }
 
     /// <summary>
     /// 条件：truthy / falsy / reached / == / != / &gt;= / &lt;= / &gt; / &lt;。
@@ -107,6 +114,14 @@ public sealed class TestSequenceStep
 
     public override string ToString() =>
         $"{Kind}{(Tag is null ? string.Empty : " " + Tag)}{(Value is null ? string.Empty : "=" + Value)}";
+}
+
+/// <summary>写变量步骤中的一项：目标变量名与写入值。</summary>
+public sealed class TestSequenceWriteItem
+{
+    public string? Tag { get; set; }
+
+    public string? Value { get; set; }
 }
 
 /// <summary>测试序列节点之间的一条有向连线。</summary>

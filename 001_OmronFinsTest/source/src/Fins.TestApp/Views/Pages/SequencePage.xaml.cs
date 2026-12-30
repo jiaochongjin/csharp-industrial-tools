@@ -1,6 +1,9 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using Fins.Core.Sequencing;
 using Fins.TestApp.ViewModels;
@@ -54,6 +57,68 @@ public partial class SequencePage : Page
     {
         _editor = sender as NodifyEditor;
         FitEditor();
+    }
+
+    /// <summary>在画布上右键节点/连线时弹出删除菜单（Nodify 会拦截控件自带的 ContextMenu 并用右键平移画布，故在编辑器预览按下事件中统一处理）。</summary>
+    private void OnEditorPreviewMouseRightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is not NodifyEditor editor
+            || editor.DataContext is not AxisSequenceViewModel axis
+            || FindFlowItem(e.OriginalSource as DependencyObject, editor) is not { } target)
+        {
+            return;
+        }
+
+        var menu = new ContextMenu
+        {
+            PlacementTarget = editor,
+            Placement = PlacementMode.MousePoint
+        };
+        var item = new MenuItem { Header = target is SequenceNodeViewModel ? "删除节点" : "删除连线" };
+        item.Click += (_, _) =>
+        {
+            if (target is SequenceNodeViewModel)
+            {
+                if (axis.DeleteNodeCommand.CanExecute(target))
+                {
+                    axis.DeleteNodeCommand.Execute(target);
+                }
+            }
+            else if (axis.RemoveConnectionCommand.CanExecute(target))
+            {
+                axis.RemoveConnectionCommand.Execute(target);
+            }
+        };
+        menu.Items.Add(item);
+        menu.IsOpen = true;
+        e.Handled = true;
+    }
+
+    private static object? FindFlowItem(DependencyObject? source, DependencyObject stopAt)
+    {
+        while (source is not null && !ReferenceEquals(source, stopAt))
+        {
+            if (source is FrameworkElement fe)
+            {
+                if (fe.DataContext is SequenceNodeViewModel or SequenceConnectionViewModel)
+                {
+                    return fe.DataContext;
+                }
+            }
+            else if (source is FrameworkContentElement fce)
+            {
+                if (fce.DataContext is SequenceNodeViewModel or SequenceConnectionViewModel)
+                {
+                    return fce.DataContext;
+                }
+            }
+
+            source = source is Visual or Visual3D
+                ? VisualTreeHelper.GetParent(source)
+                : LogicalTreeHelper.GetParent(source);
+        }
+
+        return null;
     }
 
     /// <summary>把整张流程图缩放适配到当前画布视口（窗口/轴切换/新增节点后调用）。</summary>

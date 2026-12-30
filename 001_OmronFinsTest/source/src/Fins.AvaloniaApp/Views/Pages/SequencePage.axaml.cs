@@ -22,6 +22,7 @@ public partial class SequencePage : UserControl
     {
         InitializeComponent();
         AddHandler(DragDrop.DropEvent, OnEditorDrop, RoutingStrategies.Bubble, handledEventsToo: true);
+        AddHandler(PointerPressedEvent, OnPagePointerPressed, RoutingStrategies.Tunnel, handledEventsToo: true);
         Loaded += OnPageLoaded;
         Unloaded += OnPageUnloaded;
     }
@@ -128,6 +129,53 @@ public partial class SequencePage : UserControl
         {
             // 拖放被取消或当前环境不支持时忽略，不影响画布已有操作
         }
+    }
+
+    /// <summary>右键节点/连线时弹出删除菜单（在隧道阶段拦截，避免被画布的右键平移/框选吞掉）。</summary>
+    private void OnPagePointerPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.Source is not Visual sourceVisual
+            || sourceVisual.FindAncestorOfType<NodifyEditor>(includeSelf: true) is not { } editor
+            || editor.DataContext is not AxisSequenceViewModel axis
+            || !e.GetCurrentPoint(editor).Properties.IsRightButtonPressed)
+        {
+            return;
+        }
+
+        object? target = null;
+        for (Visual? visual = sourceVisual; visual is not null && !ReferenceEquals(visual, editor); visual = visual.GetVisualParent())
+        {
+            if (visual is StyledElement { DataContext: SequenceNodeViewModel or SequenceConnectionViewModel } element)
+            {
+                target = element.DataContext;
+                break;
+            }
+        }
+
+        if (target is null)
+        {
+            return;
+        }
+
+        var menu = new ContextMenu { Placement = PlacementMode.Pointer };
+        var item = new MenuItem { Header = target is SequenceNodeViewModel ? "删除节点" : "删除连线" };
+        item.Click += (_, _) =>
+        {
+            if (target is SequenceNodeViewModel)
+            {
+                if (axis.DeleteNodeCommand.CanExecute(target))
+                {
+                    axis.DeleteNodeCommand.Execute(target);
+                }
+            }
+            else if (axis.RemoveConnectionCommand.CanExecute(target))
+            {
+                axis.RemoveConnectionCommand.Execute(target);
+            }
+        };
+        menu.Items.Add(item);
+        menu.Open(editor);
+        e.Handled = true;
     }
 
     private void OnEditorDrop(object? sender, DragEventArgs e)

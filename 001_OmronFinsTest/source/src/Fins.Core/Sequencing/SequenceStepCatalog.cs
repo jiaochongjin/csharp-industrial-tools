@@ -39,6 +39,10 @@ public static class SequenceStepCatalog
             case "write":
                 step.Tag = string.Empty;
                 step.Value = "0";
+                step.Writes = new List<TestSequenceWriteItem>
+                {
+                    new() { Tag = string.Empty, Value = "0" }
+                };
                 break;
             case "pulse":
                 step.Tag = string.Empty;
@@ -76,7 +80,7 @@ public static class SequenceStepCatalog
 
         return step.Kind.ToLowerInvariant() switch
         {
-            "write" => $"{T(step.Tag)} = {T(step.Value)}",
+            "write" => WriteSummary(step),
             "pulse" => $"{T(step.Tag)} · 保持 {step.HoldMs} ms",
             "delay" => $"等待 {step.DelayMs} ms",
             "waituntil" => $"{T(step.Tag)} {T(step.Condition)} {T(step.Value)} · {WaitTimeoutText(step.TimeoutMs)}",
@@ -84,6 +88,24 @@ public static class SequenceStepCatalog
             "log" => T(step.Note),
             _ => step.ToString()
         };
+    }
+
+    /// <summary>写变量节点摘要：单变量显示“变量 = 值”，多变量显示“第一个变量 = 值 等 N 个变量”。</summary>
+    private static string WriteSummary(TestSequenceStep step)
+    {
+        static string T(string? s) => string.IsNullOrWhiteSpace(s) ? "未填写" : s.Trim();
+        var writes = step.Writes;
+        if (writes is null || writes.Count == 0)
+        {
+            return $"{T(step.Tag)} = {T(step.Value)}";
+        }
+
+        if (writes.Count == 1)
+        {
+            return $"{T(writes[0].Tag)} = {T(writes[0].Value)}";
+        }
+
+        return $"{T(writes[0].Tag)} = {T(writes[0].Value)} 等 {writes.Count} 个变量";
     }
 
     /// <summary>等待条件节点摘要中的超时文本：0 或负数表示一直等待。</summary>

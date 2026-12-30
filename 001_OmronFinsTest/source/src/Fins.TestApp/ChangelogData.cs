@@ -9,7 +9,18 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.4.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.4.5.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "右键删除", Text = "测试序列画布支持右键节点/连线弹出删除菜单：右键节点卡片选择「删除节点」、右键连线选择「删除连线」，立即移除并更新节点编号、连线与画布提示；无需先选中节点，也不影响左键选择、拖动与连线。Windows（WPF）与 Linux（Avalonia）双端同步。" },
+                new ChangelogItem { Category = "变量下拉", Text = "测试序列节点属性中的「变量名」由手动输入改为下拉选择，选项实时来自变量监视页的变量表，可避免手输拼写错误；在变量监视页新增或删除变量后，属性面板下拉选项同步刷新；旧序列中不在变量表内的变量保留原值并保持原样保存，不会因打开属性面板被静默清空。" },
+                new ChangelogItem { Category = "写变量多变量", Text = "「写变量」节点支持一次写入多个变量：属性面板可点「+ 添加变量」逐行增加「变量名下拉 + 值」条目，并单独删除不需要的行（至少保留 1 行）；节点摘要显示为「首项 = 值 等 N 个变量」；执行器按行顺序逐项写入并逐项回读校验，任意一项失败即终止该步骤。序列 JSON 新增 writes 列表持久化，旧版单变量 Tag/Value 自动迁移为第一项并继续兼容。" },
+                new ChangelogItem { Category = "兼容", Text = "Windows（WPF）与 Linux（Avalonia）双端同步上述右键删除、变量表下拉选择与写变量多变量能力；已保存的旧测试序列无需手工修改。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.4.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "应用更新", Text = "接入全局共享更新管理器 UpdateManager：启动后按“自动检查”开关只在后台检查一次，进入或返回“关于”页只显示缓存结果，不重复请求 GitHub；检查、下载任务、进度与“可安装新版本”状态跨页面保持，切换页面不中断下载。" },
