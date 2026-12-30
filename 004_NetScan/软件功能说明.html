@@ -44,7 +44,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>NetScan 局域网扫描工具</h1>
-  <div class="sub">版本 v1.2.2.0 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
+  <div class="sub">版本 v1.2.2.1 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
   <div><span class="tag">网卡选择</span><span class="tag">活跃 IP 扫描</span><span class="tag">ICMP + ARP 双阶段</span><span class="tag">TCP / UDP 端口扫描</span><span class="tag">远程桌面（VNC）</span><span class="tag">SFTP 文件与文件夹上传</span><span class="tag">日志分级与筛选</span><span class="tag">日志落盘与目录设置</span><span class="tag">侧边栏搜索与快捷键</span><span class="tag">深色 / 浅色 / 跟随系统</span><span class="tag">高对比度</span><span class="tag">清空可撤销</span><span class="tag">关于页与联网更新</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -54,7 +54,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>NetScan.exe</code></td><td>主程序（自包含单文件，约 78 MB，免安装、无需预装 .NET 运行时）；运行时在软件目录写入 <code>NetScan-yyyyMMdd.log</code> 日志</td></tr>
-    <tr><td><code>NetScan-src-v1.2.2.0.zip</code></td><td>源码分发包（单层根 <code>NetScan-源码分发包/</code>，含 <code>source\</code>、<code>000_Shared</code>、README、本说明；不含 bin / obj / 日志 / 可执行产物）</td></tr>
+    <tr><td><code>NetScan-src-v1.2.2.1.zip</code></td><td>源码分发包（单层根 <code>NetScan-源码分发包/</code>，含 <code>source\</code>、<code>000_Shared</code>、README、本说明；不含 bin / obj / 日志 / 可执行产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择（深色 / 浅色 / 跟随系统）、自定义日志目录、日志筛选条件（等级多选 / 关键字）以及远程桌面 / SFTP 连接参数（VNC 目标 IP、端口、密码；SFTP SSH 端口、用户名、密码、远端目录）</td></tr>
 <tr><td><code>config\update-options.json</code></td><td>应用更新选项（自动检查 / 自动下载更新 / 显示更新通知，默认全部开启），由公共库 <code>Tools.Wpf.Common</code> 的 <code>UpdateOptionsStore</code> 读写，首次保存时生成</td></tr>
@@ -133,9 +133,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>检查更新、下载均在后台异步执行（HttpClient + 取消令牌），不阻塞界面；支持页面底部功能边界说明</li>
   </ul></div>
   <div class="card"><h3>版本号</h3><ul>
-    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.2.2.0</code>（发布日期 2026-12-30）</li>
+    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.2.2.1</code>（发布日期 2026-12-30）</li>
     <li>标题栏、底部状态栏与“关于”页均显示版本；每个版本均标注发布日期（<code>YYYY-MM-DD</code>），并标注当前版本 / 初版发布</li>
-    <li>每次版本变更后在 GitHub 仓库发布对应 Release（tag 形如 <code>NetScan-v1.2.2.0</code>，附 <code>NetScan.exe</code> 资产与更新内容），软件内“检查更新”即可发现新版本</li>
+    <li>每次版本变更后在 GitHub 仓库发布对应 Release（tag 形如 <code>NetScan-v1.2.2.1</code>，附 <code>NetScan.exe</code> 资产与更新内容），软件内“检查更新”即可发现新版本</li>
   </ul></div>
 </div>
 
@@ -154,7 +154,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>类型</th><th>发布日期</th><th>更新内容</th></tr>
-<tr><td><code>v1.2.2.0</code></td><td>功能新增（当前版本）</td><td>2026-12-30</td><td>公共 <code>UpdateDownloader</code> 升级：下载新版本时优先使用 HTTP Range 多线程分段下载（4 MB 分段、最多 6 并发），服务端不支持 Range 时自动回退单流；GitHub 直连失败、连续 15 秒无进度或直连平均速度低于 48 KB/s 时按顺序回退备用镜像（<code>gh-proxy.com</code> / <code>ghproxy.net</code>），每次切换写入运行日志；合并后按 GitHub Release 资产 <code>digest</code> 的 SHA256 校验，通过后才改名交付，校验失败清理损坏临时文件并尝试下一源；失败或取消保留已完成分段与元数据，再次下载按分段已有字节续传。</td></tr>
+<tr><td><code>v1.2.2.1</code></td><td>Bug 更新（当前版本）</td><td>2026-12-30</td><td>修复应用更新下载长时间卡在 0% 或下载到 95% 后提示“所有下载源均失败”的问题：公共下载器新增并优先使用实测高速的备用镜像 <code>https://gh-proxy.org/</code>，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底；保持 4 MB 分段、最多 6 并发与 SHA256 强校验。</td></tr>
+<tr><td><code>v1.2.2.0</code></td><td>功能新增</td><td>2026-12-30</td><td>公共 <code>UpdateDownloader</code> 升级：下载新版本时优先使用 HTTP Range 多线程分段下载（4 MB 分段、最多 6 并发），服务端不支持 Range 时自动回退单流；GitHub 直连失败、连续 15 秒无进度或直连平均速度低于 48 KB/s 时按顺序回退备用镜像（<code>gh-proxy.com</code> / <code>ghproxy.net</code>），每次切换写入运行日志；合并后按 GitHub Release 资产 <code>digest</code> 的 SHA256 校验，通过后才改名交付，校验失败清理损坏临时文件并尝试下一源；失败或取消保留已完成分段与元数据，再次下载按分段已有字节续传。</td></tr>
 <tr><td><code>v1.2.1.4</code></td><td>Bug 更新</td><td>2026-12-30</td><td>活跃 IP 扫描的 ICMP Ping 改为 Windows <code>IcmpSendEcho2Ex</code> 并绑定所选网卡源 IPv4，ARP 补充探测的 <code>SendARP</code> 同步传入所选网卡源 IPv4；多网卡同网段时严格从所选网卡发出，不再由系统默认路由挑选网卡，也不再扫出本机另一块网卡的地址。活跃设备列表与日志中同机其他网卡 IP 标注“本机（网卡名）”并使用对应网卡真实 MAC；扫描提示与开始扫描日志补充绑定源地址说明；首次生成配置文件即规范化默认连接参数（VNC / SFTP 密码默认 1），远程桌面页未显示前不写回空密码。</td></tr>
 <tr><td><code>v1.2.1.3</code></td><td>Bug 更新</td><td>2026-12-30</td><td>按最新项目说明接入全局共享更新管理器：启动时按自动检查开关只检查一次，进入 / 返回关于页只读取缓存结果；下载任务与进度跨页面保持；侧边栏“关于”旁新增更新状态提示点（配 Tooltip 与无障碍文字）。侧边栏搜索改用公共库 NavSearchHelper 并修正带提示点的“关于”项搜索；远程桌面刷新由 UI 线程 DispatcherTimer 改为后台 PeriodicTimer 并串行化发送；ARP 补充探测移除同步阻塞等待；配置保存改为后台合并写盘并在退出时强制落盘；日志筛选快捷组合文案对齐规范。</td></tr>
 <tr><td><code>v1.2.1.2</code></td><td>Bug 更新</td><td>2026-12-29</td><td>修复旧配置文件未自动更新默认连接参数的问题：应用启动加载 <code>config\settings.json</code> 时即规范化缺失、空白或无效的参数并立即写回文件（无需先打开远程桌面页）；目标 IP 为空补 192.168.1.200、VNC 密码为空补 1、SFTP 用户名空补 sinsegye、SFTP 密码空补 1、远端目录为 /、/home、/home/ 或空时自动修正为 /home/用户名/Downloads；首次运行也会立即生成包含默认值的 config\settings.json。</td></tr>

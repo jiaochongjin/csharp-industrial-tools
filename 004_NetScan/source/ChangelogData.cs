@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.2.2.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = true,
+            Version = "1.2.2.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "应用更新", Text = "修复应用更新下载长时间卡在 0% 或下载到 95% 后提示“所有下载源均失败”的问题：公共下载器新增并优先使用实测高速的备用镜像 https://gh-proxy.org/，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.2.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "应用更新", Text = "公共 UpdateDownloader 升级：下载新版本时优先使用 HTTP Range 多线程分段下载（4 MB 分段、最多 6 并发），取代原单连接顺序下载；服务端不支持 Range 时自动回退单流下载。" },

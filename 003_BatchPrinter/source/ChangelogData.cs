@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.7.3.4", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.7.3.5", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "应用更新", Text = "修复应用更新下载长时间卡在 0% 或下载到 95% 后提示“所有下载源均失败”的问题：公共下载器新增并优先使用实测高速的备用镜像 https://gh-proxy.org/，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.7.3.4", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "Bug 修复", Text = "应用更新改为全局共享 UpdateManager：启动后按“自动检查”开关只联网检查一次，进入或返回“关于”页只显示已缓存的检查结果，不再每次进入页面都请求 GitHub；切换其它页面后检查状态仍保留。" },
