@@ -9,7 +9,18 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.2.1.4", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.2.2.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "应用更新", Text = "公共 UpdateDownloader 升级：下载新版本时优先使用 HTTP Range 多线程分段下载（4 MB 分段、最多 6 并发），取代原单连接顺序下载；服务端不支持 Range 时自动回退单流下载。" },
+                new ChangelogItem { Category = "镜像回退", Text = "GitHub Release 直连失败、连续 15 秒无进度或直连平均速度低于 48 KB/s 时，自动按顺序回退到备用镜像（gh-proxy.com / ghproxy.net），每次切换均写入运行日志，改善国内环境下载更新卡在 1% 的问题。" },
+                new ChangelogItem { Category = "完整性校验", Text = "下载完成后按 GitHub Release 资产 digest 的 SHA256 校验整个安装包，校验通过后才改名为正式文件；校验失败自动清理损坏临时文件并尝试下一下载源，失败原因在关于页明确提示。" },
+                new ChangelogItem { Category = "断点续传", Text = "下载失败或取消时保留已完成分段与元数据，再次下载按分段已有字节续传；校验失败或临时文件与当前资产不匹配时自动清理重下。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.1.4", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "扫描修复", Text = "活跃 IP 扫描的 ICMP Ping 改为 Windows IcmpSendEcho2Ex，并将源 IPv4 固定为所选网卡的地址；ARP 补充探测的 SendARP 同步传入所选网卡源 IPv4。多网卡处于同一网段时，扫描严格从所选网卡发出，不再由系统默认路由挑选网卡或扫出本机另一块网卡的地址。" },
