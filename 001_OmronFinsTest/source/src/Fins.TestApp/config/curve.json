@@ -1,0 +1,207 @@
+{
+  "Note": "实时曲线配置文件：Axes 按轴保存 4 个子图（Slots），每个子图可配置多个监控变量（Series）。TagName 对应 tags.json 中的变量名，ElementIndex 为数组下标（标量填 0），Label 为图例文字，Format 为数值格式。",
+  "Axes": [
+    {
+      "Prefix": "A",
+      "Title": "轴 A",
+      "Slots": [
+        {
+          "Title": "定位按钮（回读）",
+          "Series": [
+            {
+              "TagName": "xAAxisMovePosition",
+              "ElementIndex": 0,
+              "Label": "回读",
+              "Format": "0"
+            }
+          ]
+        },
+        {
+          "Title": "位置",
+          "Series": [
+            {
+              "TagName": "fAAxisTargetPosition",
+              "ElementIndex": 0,
+              "Label": "命令位置",
+              "Format": "0.###"
+            },
+            {
+              "TagName": "fAAxisFeedbackPosition",
+              "ElementIndex": 0,
+              "Label": "反馈位置[0]",
+              "Format": "0.###"
+            },
+            {
+              "TagName": "fAAxisFeedbackPosition",
+              "ElementIndex": 1,
+              "Label": "反馈位置[1]",
+              "Format": "0.###"
+            },
+            {
+              "TagName": "fAAxisFeedbackPosition",
+              "ElementIndex": 2,
+              "Label": "反馈位置[2]",
+              "Format": "0.###"
+            }
+          ]
+        },
+        {
+          "Title": "反馈速度",
+          "Series": [
+            {
+              "TagName": "fAAxisFeedbackVelocity",
+              "ElementIndex": 0,
+              "Label": "反馈速度[0]",
+              "Format": "0.###"
+            },
+            {
+              "TagName": "fAAxisFeedbackVelocity",
+              "ElementIndex": 1,
+              "Label": "反馈速度[1]",
+              "Format": "0.###"
+            },
+            {
+              "TagName": "fAAxisFeedbackVelocity",
+              "ElementIndex": 2,
+              "Label": "反馈速度[2]",
+              "Format": "0.###"
+            }
+          ]
+        },
+        {
+          "Title": "轴状态",
+          "Series": [
+            {
+              "TagName": "iAAxisFeedbackState",
+              "ElementIndex": 0,
+              "Label": "状态字[0]",
+              "Format": "0"
+            },
+            {
+              "TagName": "iAAxisFeedbackState",
+              "ElementIndex": 1,
+              "Label": "状态字[1]",
+              "Format": "0"
+            },
+            {
+              "TagName": "iAAxisFeedbackState",
+              "ElementIndex": 2,
+              "Label": "状态字[2]",
+              "Format": "0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Prefix": "B",
+      "Title": "轴 B",
+      "Slots": [
+        {
+          "Title": "定位按钮（回读）",
+          "Series": [
+            {
+              "TagName": "xBAxisMovePosition",
+              "ElementIndex": 0,
+              "Label": "回读",
+              "Format": "0"
+            }
+          ]
+        },
+        {
+          "Title": "位置",
+          "Series": [
+            {
+              "TagName": "fBAxisTargetPosition",
+              "ElementIndex": 0,
+              "Label": "命令位置",
+              "Format": "0.###"
+            },
+            {
+              "TagName": "fBAxisFeedbackPosition",
+              "ElementIndex": 0,
+              "Label": "反馈位置[0]",
+              "Format": "0.###"
+            },
+            {
+              "TagName": "fBAxisFeedbackPosition",
+              "ElementIndex": 1,
+              "Label": "反馈位置[1]",
+              "Format": "0.###"
+            },
+            {
+              "TagName": "fBAxisFeedbackPosition",
+              "ElementIndex": 2,
+              "Label": "反馈位置[2]",
+              "Format": "0.###"
+            },
+            {
+              "TagName": "fBAxisFeedbackPosition",
+              "ElementIndex": 3,
+              "Label": "反馈位置[3]",
+              "Format": "0.###"
+            }
+          ]
+        },
+        {
+          "Title": "反馈速度",
+          "Series": [
+            {
+              "TagName": "fBAxisFeedbackVelocity",
+              "ElementIndex": 0,
+              "Label": "反馈速度[0]",
+              "Format": "0.###"
+            },
+            {
+              "TagName": "fBAxisFeedbackVelocity",
+              "ElementIndex": 1,
+              "Label": "反馈速度[1]",
+              "Format": "0.###"
+            },
+            {
+              "TagName": "fBAxisFeedbackVelocity",
+              "ElementIndex": 2,
+              "Label": "反馈速度[2]",
+              "Format": "0.###"
+            },
+            {
+              "TagName": "fBAxisFeedbackVelocity",
+              "ElementIndex": 3,
+              "Label": "反馈速度[3]",
+              "Format": "0.###"
+            }
+          ]
+        },
+        {
+          "Title": "轴状态",
+          "Series": [
+            {
+              "TagName": "iBAxisFeedbackState",
+              "ElementIndex": 0,
+              "Label": "状态字[0]",
+              "Format": "0"
+            },
+            {
+              "TagName": "iBAxisFeedbackState",
+              "ElementIndex": 1,
+              "Label": "状态字[1]",
+              "Format": "0"
+            },
+            {
+              "TagName": "iBAxisFeedbackState",
+              "ElementIndex": 2,
+              "Label": "状态字[2]",
+              "Format": "0"
+            },
+            {
+              "TagName": "iBAxisFeedbackState",
+              "ElementIndex": 3,
+              "Label": "状态字[3]",
+              "Format": "0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

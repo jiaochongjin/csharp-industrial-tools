@@ -9,7 +9,17 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.1.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = true,
+            Version = "1.4.2.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "变量监视", Text = "变量监视页新增“新增变量”表单与“删除选中”按钮：可手动填写变量名、类型、CODESYS 地址、数组长度、方向、区域与说明后添加变量，校验重名与地址后立即保存到 config/tags.json；删除选中变量时同步保存，并从实时曲线配置中移除该变量的全部引用。" },
+                new ChangelogItem { Category = "实时曲线", Text = "实时曲线新增监控变量配置（config/curve.json）：可选择变量（数组按元素展开）与目标子图后点击“添加变量”，也可选中已配置变量“删除选中变量”；增删后自动保存到 config/curve.json 并重建 2×2 子图系列、清空旧曲线并重置监控时间；每个轴 4 个子图可自由配置任意多个变量，默认配置保持原有定位按钮回读、位置、反馈速度、轴状态四图。" },
+                new ChangelogItem { Category = "跨平台", Text = "Windows 版（WPF）与 Linux 版（Avalonia）同步新增变量监视手动增删与实时曲线监控变量配置；轮询线程与界面线程通过变量表快照隔离，增删变量不会触发集合枚举异常。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.1.0", Date = "2026-12-29", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "CPU 核心绑定", Text = "Linux 版主界面连接设置卡片右下角新增“CPU 核心”输入框、应用按钮与状态提示：可指定程序运行的 CPU 核心，支持单核（如 2）或多核（如 2,3），留空表示不限制。默认绑定 2、3 核心，启动时自动应用；修改后点“应用”立即生效并保存到 config/connection.json 的 CpuCores 字段（旧配置缺少该字段时同样默认绑定 2,3）。" },

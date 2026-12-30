@@ -11,6 +11,7 @@ using Avalonia.Threading;
 using Fins.AvaloniaApp.Infrastructure;
 using Fins.AvaloniaApp.Infrastructure.Theme;
 using Fins.AvaloniaApp.ViewModels;
+using Fins.Core.Curves;
 using ScottPlot.Avalonia;
 
 namespace Fins.AvaloniaApp.Controls;
@@ -51,8 +52,8 @@ public sealed class TrendChart : UserControl
         public required WrapPanel Legend { get; init; }
         public required Border Tile { get; init; }
         public required string Name { get; init; }
-        public bool FixedBool { get; init; }
-        public bool KeepZeroMin { get; init; }
+        public bool FixedBool { get; set; }
+        public bool KeepZeroMin { get; set; }
         public List<SeriesDefinition> Series { get; } = new();
         public List<LegendRow> LegendItems { get; } = new();
         public List<ScottPlot.Plottables.Scatter> Current { get; } = new();
@@ -275,12 +276,27 @@ public sealed class TrendChart : UserControl
         if (_vm is not null)
         {
             _vm.Updated -= OnCurveUpdated;
+            _vm.DefinitionsChanged -= OnDefinitionsChanged;
         }
 
         _vm = DataContext as CurveViewModel;
         if (_vm is not null)
         {
             _vm.Updated += OnCurveUpdated;
+            _vm.DefinitionsChanged += OnDefinitionsChanged;
+        }
+
+        ConfigureSlotsForAxis(_vm);
+        _dirty = true;
+        RenderAll();
+    }
+
+    private void OnDefinitionsChanged()
+    {
+        if (!Dispatcher.UIThread.CheckAccess())
+        {
+            Dispatcher.UIThread.Post(OnDefinitionsChanged);
+            return;
         }
 
         ConfigureSlotsForAxis(_vm);
@@ -291,14 +307,35 @@ public sealed class TrendChart : UserControl
     private void ConfigureSlotsForAxis(CurveViewModel? vm)
     {
         string axisTitle = vm?.Title ?? "轴";
-        int channels = Math.Max(1, vm?.ChannelCount ?? 1);
+        var definitions = vm?.Slots ?? Array.Empty<CurveSlotDefinition>();
 
-        foreach (var slot in _slots)
+        for (int slotIndex = 0; slotIndex < _slots.Length; slotIndex++)
         {
-            slot.Title.Text = $"{axisTitle} · {slot.Name}";
+            var slot = _slots[slotIndex];
+            CurveSlotDefinition? slotDef = slotIndex < definitions.Count ? definitions[slotIndex] : null;
+            string title = string.IsNullOrWhiteSpace(slotDef?.Title) ? slot.Name : slotDef!.Title;
+            slot.Title.Text = $"{axisTitle} · {title}";
             slot.Title.Foreground = ThemeManager.GetBrush("Brush.Text");
+            slot.FixedBool = false;
+            slot.KeepZeroMin = slotIndex > 0;
+
             slot.Series.Clear();
-            slot.Series.AddRange(BuildSeries(slot.Name, channels));
+            if (slotDef is not null)
+            {
+                int colorIndex = 0;
+                foreach (var series in slotDef.Series)
+                {
+                    int valueIndex = series.SeriesIndex;
+                    string format = string.IsNullOrWhiteSpace(series.Format) ? "0.###" : series.Format;
+                    slot.Series.Add(new SeriesDefinition
+                    {
+                        Label = series.Label,
+                        ColorKey = ColorKeyAt(colorIndex++),
+                        Selector = sample => ValueAt(sample.Values, valueIndex),
+                        Format = format
+                    });
+                }
+            }
 
             slot.Legend.Children.Clear();
             slot.LegendItems.Clear();
@@ -348,71 +385,6 @@ public sealed class TrendChart : UserControl
                 });
             }
         }
-    }
-
-    private static List<SeriesDefinition> BuildSeries(string slotName, int channels)
-    {
-        var list = new List<SeriesDefinition>();
-        switch (slotName)
-        {
-            case "定位按钮（回读）":
-                list.Add(new SeriesDefinition
-                {
-                    Label = "回读",
-                    ColorKey = ColorKeyAt(0),
-                    Selector = s => s.MoveButton,
-                    Format = "0"
-                });
-                break;
-
-            case "位置":
-                list.Add(new SeriesDefinition
-                {
-                    Label = "命令位置",
-                    ColorKey = ColorKeyAt(0),
-                    Selector = s => s.CommandPosition
-                });
-                for (int i = 0; i < channels; i++)
-                {
-                    int index = i;
-                    list.Add(new SeriesDefinition
-                    {
-                        Label = $"反馈位置[{index}]",
-                        ColorKey = ColorKeyAt(i + 1),
-                        Selector = s => ValueAt(s.FeedbackPosition, index)
-                    });
-                }
-                break;
-
-            case "反馈速度":
-                for (int i = 0; i < channels; i++)
-                {
-                    int index = i;
-                    list.Add(new SeriesDefinition
-                    {
-                        Label = $"反馈速度[{index}]",
-                        ColorKey = ColorKeyAt(i),
-                        Selector = s => ValueAt(s.FeedbackVelocity, index)
-                    });
-                }
-                break;
-
-            case "轴状态":
-                for (int i = 0; i < channels; i++)
-                {
-                    int index = i;
-                    list.Add(new SeriesDefinition
-                    {
-                        Label = $"状态字[{index}]",
-                        ColorKey = ColorKeyAt(i),
-                        Selector = s => ValueAt(s.AxisState, index),
-                        Format = "0"
-                    });
-                }
-                break;
-        }
-
-        return list;
     }
 
     private static string ColorKeyAt(int index) => SeriesColorKeys[Math.Abs(index) % SeriesColorKeys.Length];

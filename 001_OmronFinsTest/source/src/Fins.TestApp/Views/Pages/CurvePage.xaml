@@ -17,7 +17,7 @@
 
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="实时曲线" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="按 A / B 轴显示定位按钮回读、位置（命令位置 + 各反馈位置）、各反馈速度与各轴状态；点击“开始监控”开始采集（ScottPlot 2×2 子图，5 分钟滑动窗口）"
+            <TextBlock Text="按 config/curve.json 配置监控变量：每个轴 4 个子图，可手动添加/删除要绘制的变量；点击“开始监控”开始采集（ScottPlot 2×2 子图，5 分钟滑动窗口）"
                        Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
@@ -28,8 +28,9 @@
             </Grid.ColumnDefinitions>
 
             <!-- 左侧小卡：曲线监控操作与监控时间 -->
-            <Border Grid.Column="0" Style="{StaticResource CompactCardStyle}" Padding="18,16">
-                <StackPanel>
+            <Border Grid.Column="0" Style="{StaticResource CompactCardStyle}" Padding="14,16">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="4,0,4,0">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                         <Border Style="{StaticResource SectionIconChipStyle}">
                             <ui:SymbolIcon Symbol="ChartMultiple24" FontSize="16"
@@ -66,6 +67,38 @@
                         </StackPanel>
                     </Border>
 
+                    <!-- 曲线监控变量：界面手动添加/删除，保存到 config/curve.json -->
+                    <Border Style="{StaticResource InsetGroupStyle}" Padding="12,10" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="监控变量（config/curve.json）" Style="{StaticResource CaptionStyle}" Margin="0,0,0,6" />
+                            <ComboBox ItemsSource="{Binding CurveTagChoices}" SelectedItem="{Binding SelectedCurveTagChoice, Mode=TwoWay}"
+                                      DisplayMemberPath="DisplayText" HorizontalAlignment="Stretch" Margin="0,0,0,8"
+                                      ToolTip="从 config/tags.json 的变量中选择要加入曲线的变量（数组变量按元素分别列出）" />
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Grid.Column="0" ItemsSource="{Binding CurveSlotChoices}" SelectedIndex="{Binding SelectedCurveSlotIndex}"
+                                          DisplayMemberPath="DisplayText" Margin="0,0,8,0" ToolTip="选择加入当前轴（上方“显示轴”）的哪个子图" />
+                                <Button Grid.Column="1" Content="添加变量" Command="{Binding AddCurveSeriesCommand}" Margin="0" />
+                            </Grid>
+                            <ListBox ItemsSource="{Binding CurveSeriesRows}" SelectedItem="{Binding SelectedCurveSeries, Mode=TwoWay}"
+                                     DisplayMemberPath="DisplayText" Height="128" Margin="0,0,0,8"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ToolTip="当前轴已配置的监控变量（来自 config/curve.json），选中后可删除">
+                                <ListBox.ItemContainerStyle>
+                                    <Style TargetType="ListBoxItem">
+                                        <Setter Property="ToolTip" Value="{Binding DisplayText}" />
+                                    </Style>
+                                </ListBox.ItemContainerStyle>
+                            </ListBox>
+                            <Button Content="删除选中变量" Command="{Binding RemoveCurveSeriesCommand}"
+                                    HorizontalAlignment="Stretch" Margin="0"
+                                    ToolTip="从 config/curve.json 移除选中变量并清空旧曲线" />
+                        </StackPanel>
+                    </Border>
+
                     <Border Style="{StaticResource InfoStripStyle}">
                         <StackPanel>
                             <TextBlock Text="监控时间" Foreground="{DynamicResource Brush.Sub}" FontSize="12" />
@@ -81,6 +114,7 @@
                                Foreground="{DynamicResource Brush.Sub}" FontSize="11"
                                Margin="0,14,0,0" />
                 </StackPanel>
+                </ScrollViewer>
             </Border>
 
             <!-- 主角卡：2×2 实时曲线 -->

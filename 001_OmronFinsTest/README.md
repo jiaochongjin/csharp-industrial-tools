@@ -1,12 +1,13 @@
 # OmronFinsTest 欧姆龙 FINS 变量测试台 · 源码分发包
 
-- 版本：v1.4.1.0
-- 发布日期：2026-12-29
-- 本次更新（v1.4.1.0）：仅 Linux 版（Avalonia）主界面连接设置卡片右下角新增 **CPU 核心** 输入框、“应用”按钮与状态提示：默认绑定 `2,3` 核心，启动时自动应用；支持单核（如 `2`）或多核（如 `2,3`），留空表示不限制；修改后点“应用”立即生效并保存到 `config/connection.json` 的 `CpuCores` 字段（旧配置缺少该字段时同样默认 `2,3`）。绑定失败（核心不存在、容器 cpuset 限制等）保持原亲和性，并在界面状态与运行日志给出原因；Windows 版界面无变化，仅同步版本号。
+- 版本：v1.4.2.0
+- 发布日期：2026-12-30
+- 本次更新（v1.4.2.0）：Windows（WPF）与 Linux（Avalonia）双端同步更新：变量监视页新增“新增变量”表单与“删除选中”按钮，可手动增删变量并保存到 `config/tags.json`（删除变量时同步移除曲线配置中的引用）；实时曲线新增监控变量配置 `config/curve.json`，可在界面选择变量与子图手动添加/删除监控变量，默认配置保持原有 A/B 轴 2×2 四图（定位按钮回读、位置、反馈速度、轴状态）。
+- 上一版更新（v1.4.1.0）：Linux 版（Avalonia）主界面新增 CPU 核心绑定（默认 `2,3`，保存到 `config/connection.json` 的 `CpuCores`），Windows 版同步版本号。
 - 上一版更新（v1.4.0.0）：按最新项目说明对齐 NetScan v1.2.1.0 Apple 强化界面基线（Windows WPF 与 Linux Avalonia 同步）：页面大标题 30px Bold、主内容卡片 28px 圆角 / 固定 20px 间距、32×32 图标胶囊 + 15px 半粗标题、细描边胶囊标签、18px 圆角内嵌分组与信息条、柔和阴影与径向渐变环境光、统一调色板与字体；新增连接状态统一配色（已连接=绿、未连接=灰、连接中=黄、连接失败/参数错误=红，状态胶囊圆点与文字同色）；默认连接 IP 调整为 `192.168.1.200`。
 - 上一版修复（v1.3.0.1）：修复全新目录仅拷贝可执行文件启动时测试序列页提示“找不到测试序列文件 / 缺少序列文件”。默认测试序列脚本（`test-sequence-A.json`、`test-sequence-B.json`、`test-sequence-axisA-once.json`）已内嵌进 Windows / Linux 可执行文件，首次运行缺少脚本时自动生成到 `config/`（已有脚本不覆盖）；分发包目录与 Linux 压缩包同样随包附带 `config/` 内三份默认脚本。
-- 跨平台（v1.3.0.0 起）：Windows 版使用 WPF 界面（`Fins.TestApp`），Linux 版使用 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两平台共用 `Fins.Core` 核心库、1.4.1.0 版本号与同一份更新记录，功能与界面规范对齐。
-- Linux 版功能：左侧侧边栏导航（轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 关于，内置页面搜索与命中高亮）、顶部连接设置卡、底部最新日志状态栏；深 / 浅 / 跟随系统三套主题；**CPU 核心绑定（默认 2,3，保存到配置）**；A/B 双轴控制与反馈表；测试序列 A/B 独立脚本并行运行，断线取消且重连后不自动恢复；ScottPlot 2×2 实时曲线（开始 / 停止监控、监控时间、清空曲线、自动跟随、峰值保留降采样）；变量读写 / 脉冲、地址诊断；四级日志落盘、筛选与关键字高亮；日志目录切换；关于页与更新记录。
+- 跨平台（v1.3.0.0 起）：Windows 版使用 WPF 界面（`Fins.TestApp`），Linux 版使用 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两平台共用 `Fins.Core` 核心库、1.4.2.0 版本号与同一份更新记录，功能与界面规范对齐。
+- Linux 版功能：左侧侧边栏导航（轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 关于，内置页面搜索与命中高亮）、顶部连接设置卡、底部最新日志状态栏；深 / 浅 / 跟随系统三套主题；**CPU 核心绑定（默认 2,3，保存到配置）**；A/B 双轴控制与反馈表；测试序列 A/B 独立脚本并行运行，断线取消且重连后不自动恢复；ScottPlot 2×2 实时曲线（开始 / 停止监控、监控时间、清空曲线、自动跟随、监控变量可在界面增删并保存到 `config/curve.json`、峰值保留降采样）；变量监视可在界面手动增删变量并保存到 `config/tags.json`；变量读写 / 脉冲、地址诊断；四级日志落盘、筛选与关键字高亮；日志目录切换；关于页与更新记录。
 - 既有功能（双端一致）：Apple 强化卡片界面、标题栏绑定软件名 / 英文名 / 版本号、侧边栏搜索、关于页联网检查更新与更新内容弹窗、A/B 双轴等宽双卡、测试序列 A/B 独立并行、2×2 实时曲线（开始/停止监控、监控时间、清空曲线）、连接状态统一配色、日志筛选与关键字高亮。
 - 目标框架：.NET 10（Windows 界面 `net10.0-windows`，Linux 界面 `net10.0`，核心库与后台程序 `net10.0`）
 - 第三方库：POmronFinsTCP.Net 3.4.1（FINS）、WPF-UI 4.3.0 / Avalonia 12.1.2、ScottPlot.WPF / ScottPlot.Avalonia 5.1.59、Serilog 4.4.2 + Serilog.Sinks.File 8.0.0
@@ -35,8 +36,8 @@ OmronFinsTest-源码分发包/
 
 ## 二、直接运行（免安装）
 
-- **Windows（WPF）**：`OmronFinsTest-v1.4.0.0\OmronFinsTest.exe` 双击即用，无需安装 .NET 运行时；后台批处理用 `Fins.BackendHost.exe`。
-- **Linux（Avalonia）**：`OmronFinsTest-v1.4.0.0-linux-x64\` 目录内含可执行文件 `OmronFinsTest` 与默认 `config\`（A/B 轴测试序列），整个目录拷到目标机器后：
+- **Windows（WPF）**：`OmronFinsTest-v1.4.2.0\OmronFinsTest.exe` 双击即用，无需安装 .NET 运行时；后台批处理用 `Fins.BackendHost.exe`。
+- **Linux（Avalonia）**：`OmronFinsTest-v1.4.2.0-linux-x64\` 目录内含可执行文件 `OmronFinsTest` 与默认 `config\`（A/B 轴测试序列），整个目录拷到目标机器后：
 
 压缩包已写入 `OmronFinsTest` 的可执行权限，在图形文件管理器中解压后双击即可运行；若通过 U 盘 / 共享目录等方式复制导致权限丢失，在终端执行：
 
@@ -72,7 +73,7 @@ dotnet publish .\OmronFinsTest\source\src\Fins.BackendHost\Fins.BackendHost.cspr
 
 | 内容 | Windows（WPF） | Linux（Avalonia） |
 | --- | --- | --- |
-| 变量表 / 连接记忆 / 测试序列 | `<软件目录>\config\` | `<程序目录>/config/` |
+| 变量表 / 连接记忆 / 测试序列 | `<软件目录>\config\`（含界面增删后自动保存的 `tags.json`、首次启动生成的 `curve.json`） | `<程序目录>/config/` |
 | 运行日志（按天滚动，保留 31 天） | `<软件目录>\FinsTest-yyyyMMdd.log` | `<程序目录>/FinsTest-yyyyMMdd.log` |
 | 日志存储目录与筛选状态 | `config\connection.json` | `config/connection.json` |
 

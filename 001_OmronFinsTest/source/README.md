@@ -1,6 +1,6 @@
 # 欧姆龙 FINS 变量测试台（C# / WPF + Avalonia / MVVM）
 
-用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。当前版本 **v1.4.1.0**：Windows 版使用 WPF 界面（`Fins.TestApp`），Linux 版使用 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两版本共用 `Fins.Core` 核心库与同一份更新记录。v1.4.1.0 仅 Linux 版新增 **CPU 核心绑定**设置（主界面“CPU 核心”输入框，默认 `2,3`，点“应用”立即生效并保存到 `config/connection.json` 的 `CpuCores` 字段，留空不限制），Windows 版仅同步版本号；v1.4.0.0 已按最新项目说明对齐 NetScan v1.2.1.0 Apple 强化界面基线并新增连接状态统一配色，默认连接 IP 为 `192.168.1.200`。
+用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。当前版本 **v1.4.2.0**：Windows 版使用 WPF 界面（`Fins.TestApp`），Linux 版使用 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两版本共用 `Fins.Core` 核心库与同一份更新记录。v1.4.2.0 双端同步新增 **变量监视界面手动增删变量**（保存到 `config/tags.json`，删除时同步清理曲线引用）与 **实时曲线监控变量配置**（`config/curve.json`，界面可按子图添加/删除变量，默认保持 A/B 轴 2×2 四图）；v1.4.1.0 仅 Linux 版新增 CPU 核心绑定（默认 `2,3`，保存到 `config/connection.json` 的 `CpuCores`）；v1.4.0.0 已对齐 Apple 强化界面基线与连接状态统一配色，默认连接 IP 为 `192.168.1.200`。
 
 ![轴控制页](docs/wpfui-axis.png)
 
@@ -10,7 +10,8 @@
 OmronFinsTest.sln
 src/Fins.Core            协议与业务核心库（无 UI 依赖，net10.0）
     Fins/                FINS 帧编解码、TCP/UDP 传输、错误码
-    Tags/                变量模型、默认变量表、值格式化
+    Tags/                变量模型、线程安全变量目录、默认变量表、值格式化
+    Curves/              实时曲线配置文件模型（config/curve.json 加载/保存/默认配置）
     Plc/                 OmronPlcChannel（读写/脉冲/批量）、PlcPollingService（后台轮询）
     Control/             AxisControlService（按 A/B 轴语义封装命令）
     Sequencing/          测试序列模型与执行器（可扩展步骤）
@@ -51,7 +52,7 @@ src\Fins.TestApp\bin\Debug\net10.0-windows\Fins.TestApp.exe
 src\Fins.BackendHost\bin\Debug\net10.0\Fins.BackendHost.exe --host 192.168.250.1 --node 1
 ```
 
-首次运行会在程序同级 `config/` 下生成 `tags.json`（变量表）与 `connection.json`（界面连接参数记忆）。
+首次运行会在程序同级 `config/` 下生成 `tags.json`（变量表）、`curve.json`（实时曲线监控变量配置）与 `connection.json`（界面连接参数记忆）。
 
 ### Linux 版本（Avalonia）
 
@@ -77,7 +78,7 @@ cd dist/linux-x64 && chmod +x OmronFinsTest && ./OmronFinsTest
 | 页签 | 用途 |
 | --- | --- |
 | 轴控制 | 轴 A / 轴 B 两张等宽卡片，界面结构一致：使能 / 故障 / 齿轮状态灯、目标位置 / 目标速度 / 下发目标值、2 行 × 3 列等宽按钮（使能、停止、复位、设定位置、移动到位置、齿轮同步）、反馈表（位置/转矩/速度/状态字）实时刷新；齿轮同步为切换开关（当前 0 写 1、当前 1 写 0），未配置该轴 InGear 变量（如 A 轴）时按钮置灰并提示原因 |
-| 变量监视 | 30 个变量的 CODESYS 地址 → FINS 地址对照、方向、当前值、更新时间；轮询会回读所有带 FINS 地址的变量（含写方向命令变量），写入后能看到实际值；可选中写入或脉冲 |
+| 变量监视 | 变量的 CODESYS 地址 → FINS 地址对照、方向、当前值、更新时间；轮询会回读所有带 FINS 地址的变量（含写方向命令变量），写入后能看到实际值；可选中写入或脉冲；页面顶部“新增变量”表单可填写变量名 / 类型 / CODESYS 地址 / 数组长度 / 方向 / 区域 / 说明手动添加变量并保存到 `config/tags.json`，“删除选中”从变量表和 `config/curve.json` 同步移除该变量 |
 | 地址诊断 | 任意区域 + 字地址读/写原始字，用于核对 PLC 实际内存映射 |
 | 测试序列 | 轴 A / 轴 B 两张等宽卡片，分别运行 `test-sequence-A.json` / `test-sequence-B.json`：各设「轮数」（1=一遍，0=一直循环，N=N 轮），各自运行 / 取消、状态显示当前轮次，两个轴的运行按钮互不锁定，可同时启动并行运行 |
 | 运行日志 | 通讯与操作日志（后台线程日志统一封送到 UI 线程），分 DEBUG/INFO/WARN/ERROR 分级着色、最新在底部并自动滚动；可配置日志存储目录（默认软件目录，按天滚动保留 31 天） |
@@ -139,6 +140,35 @@ cd dist/linux-x64 && chmod +x OmronFinsTest && ./OmronFinsTest
 - 地址自动解析 `%[IQM][XBWDL]偏移.位`，并算出字地址与字数；`fAAxisFeedbackPosition` 这类数组按 `ArrayLength` 连续读取。
 - 地址与现场不一致时，可用 `WordAddressOverride` / `BitPositionOverride` 直接写死 FINS 字地址与位号，不必改 CODESYS 地址文本。
 - 界面上"保存变量表"会把当前表写回 `config\tags.json`；改完重启界面或点"刷新"生效。
+- 变量监视页顶部表单可直接手动添加/删除变量并自动保存 `config/tags.json`（变量名不可重复，数组长度 1~1024，地址按上述规则自动校验）；删除变量时会同时从 `config/curve.json` 中移除该变量的所有曲线引用。
+
+### curve.json（实时曲线监控变量配置）
+
+首次运行自动生成 `config/curve.json`，默认复刻 A/B 轴 2×2 四图：定位按钮（回读）、位置（命令位置 + 各反馈位置）、反馈速度（各反馈速度）、轴状态（各状态字）。结构如下：
+
+```json
+{
+  "Axes": [
+    {
+      "Prefix": "A",
+      "Title": "轴 A",
+      "Slots": [
+        {
+          "Title": "位置",
+          "Series": [
+            { "TagName": "fAAxisTargetPosition", "ElementIndex": 0, "Label": "命令位置", "Format": "0.###" },
+            { "TagName": "fAAxisFeedbackPosition", "ElementIndex": 0, "Label": "反馈位置[0]", "Format": "0.###" }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+- 每轴固定 4 个子图（`Slots`），每个子图可配置任意多个监控变量（`Series`）；`TagName` 对应 `tags.json` 中的变量名，`ElementIndex` 为数组下标（标量填 0），`Label` 为图例文字，`Format` 为数值格式。
+- 实时曲线页左侧“监控变量（config/curve.json）”面板可选择变量（数组按元素展开）与目标子图后点击“添加变量”，或选中已配置变量点击“删除选中变量”；增删后立即保存 `curve.json`、重建子图曲线并清空旧曲线、重置监控时间。
+- 也可直接编辑 `curve.json` 后重启软件生效；缺少该文件或为空时按默认结构自动重建。
 
 ## 6. 测试序列脚本（test-sequence-A.json / test-sequence-B.json）
 
@@ -250,6 +280,7 @@ runner.Register(new CompareArrayStep());   // 之后 JSON 里 Kind 写 compareAr
 ## 9. 已验证内容
 
 - 三个工程编译通过（0 错误 0 警告），.NET 10 / Windows 桌面运行时。
+- v1.4.2.0 双端（WPF + Avalonia）编译 0 错误；WPF 程序冒烟启动正常并在首次运行生成默认 `config/curve.json`（A/B 轴各 4 子图，变量由 `tags.json` 数组长度推导）。
 - Linux 版（Avalonia，新增 `Fins.AvaloniaApp`）编译 0 错误 0 警告，发布 linux-x64 自包含单文件；在 Ubuntu 22.04 图形桌面实测连接模拟 FINS/TCP 服务、200 ms 轮询、实时曲线 2×2 子图绘制、页面切换后曲线继续刷新、运行日志落盘与四级着色均正常。
 - 协议层改为开源库 **POmronFinsTCP.Net 3.4.1**（MIT，github.com/ping9719/OmronFinsTCP.Net），自建模拟 FINS/TCP 服务器验证 16 项：握手与节点分配、D/W 区字读写、位读写（读字取位）、LREAL 与 INT 数组字序、EM 区拒绝提示、轴命令时序（使能锁存、移动写反馈、齿轮联动）、测试序列全流程通过。
 - 界面端到端联调：连接 → 轮询（周期 2 ms）→ 使能 → 下发目标位置 50/速度 25 → 移动到位置 → 反馈表刷新（见上方截图），后台程序同脚本 15 步全部通过、用时 0.62 s。

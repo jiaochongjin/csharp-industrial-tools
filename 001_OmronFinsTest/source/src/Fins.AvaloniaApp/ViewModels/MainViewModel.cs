@@ -8,6 +8,7 @@ using System.Text.Json.Serialization;
 
 using System.Windows.Input;
 using Avalonia.Threading;
+using Fins.Core.Curves;
 using Fins.Core.Fins;
 using Fins.Core.Plc;
 using Fins.Core.Sequencing;
@@ -39,6 +40,8 @@ public sealed class MainViewModel : ObservableObject
     private readonly string _configDirectory;
     private readonly string _tagsPath;
     private readonly string _settingsPath;
+    private readonly string _curvePath;
+    private readonly CurveConfig _curveConfig;
     private readonly Dictionary<string, TagRowViewModel> _rows;
     private readonly CurveViewModel _curveA;
     private readonly CurveViewModel _curveB;
@@ -55,6 +58,23 @@ public sealed class MainViewModel : ObservableObject
     private readonly Stopwatch _curveMonitorClock = new();
     private string _curveStatusText = "未连接：请先连接控制器";
     private string _curveMonitorTimeText = "监控时间 00:00:00";
+    private CurveSeriesRowViewModel? _selectedCurveSeries;
+    private CurveTagChoice? _selectedCurveTagChoice;
+    private int _selectedCurveSlotIndex;
+
+    // 变量监视“手动增删变量”表单（保存到 config/tags.json）
+    private string _newTagName = string.Empty;
+    private int _newTagTypeIndex = 5;
+    private string _newTagAddress = string.Empty;
+    private string _newTagArrayLengthText = "1";
+    private int _newTagDirectionIndex;
+    private int _newTagAreaIndex;
+    private string _newTagDescription = string.Empty;
+    private string _tagEditStatusText = "添加后自动保存到 config/tags.json";
+
+    public IReadOnlyList<string> TagTypeOptions { get; } = new[] { "BOOL", "INT", "DINT", "WORD", "DWORD", "REAL", "LREAL" };
+
+    public IReadOnlyList<string> TagDirectionOptions { get; } = new[] { "只读", "读写", "写 / 回读" };
 
     // 断线自动重连状态（间隔最小 5 秒；次数 0 表示一直尝试）
     private const int ReconnectFailThreshold = 3;   // 连续失败多少次判定为通讯中断
@@ -119,6 +139,8 @@ public sealed class MainViewModel : ObservableObject
         _configDirectory = configDirectory;
         _tagsPath = Path.Combine(configDirectory, "tags.json");
         _settingsPath = Path.Combine(configDirectory, "connection.json");
+        _curvePath = Path.Combine(configDirectory, "curve.json");
+        _curveConfig = CurveConfig.LoadOrCreate(_curvePath, channel.Catalog);
         DefaultSequenceFiles.EnsureExists(Path.Combine(configDirectory, "test-sequence-axisA-once.json"), typeof(MainViewModel).Assembly);
         _dispatcher = Dispatcher.UIThread;
         _logDirectoryText = _logService.Directory;
@@ -137,8 +159,8 @@ public sealed class MainViewModel : ObservableObject
         AxisA = new AxisViewModel("A", channel, channel.Catalog, message => AppLogAuto(message));
         AxisB = new AxisViewModel("B", channel, channel.Catalog, message => AppLogAuto(message));
 
-        _curveA = new CurveViewModel("A", ResolveCurveChannelCount(channel.Catalog, "A"));
-        _curveB = new CurveViewModel("B", ResolveCurveChannelCount(channel.Catalog, "B"));
+        _curveA = new CurveViewModel(_curveConfig.GetAxis("A"));
+        _curveB = new CurveViewModel(_curveConfig.GetAxis("B"));
 
         _polling = new PlcPollingService(channel);
         _polling.Updated += OnPollUpdated;
@@ -160,6 +182,10 @@ public sealed class MainViewModel : ObservableObject
         WriteSelectedCommand = new AsyncRelayCommand(WriteSelectedAsync, () => IsConnected && SelectedTag is not null, ex => AppLog("写入异常：" + ex.Message, AppLogLevel.Error));
         PulseSelectedCommand = new AsyncRelayCommand(PulseSelectedAsync, () => IsConnected && SelectedTag is not null, ex => AppLog("脉冲异常：" + ex.Message, AppLogLevel.Error));
         SaveTagsCommand = new RelayCommand(SaveTags, onError: ex => AppLog("保存变量表异常：" + ex.Message, AppLogLevel.Error));
+        AddTagCommand = new RelayCommand(AddTagFromForm, onError: ex => AppLog("添加变量异常：" + ex.Message, AppLogLevel.Error));
+        DeleteSelectedTagCommand = new RelayCommand(DeleteSelectedTag, () => SelectedTag is not null, ex => AppLog("删除变量异常：" + ex.Message, AppLogLevel.Error));
+        AddCurveSeriesCommand = new RelayCommand(AddCurveSeries, onError: ex => AppLog("添加曲线变量异常：" + ex.Message, AppLogLevel.Error));
+        RemoveCurveSeriesCommand = new RelayCommand(RemoveCurveSeries, () => SelectedCurveSeries is not null, ex => AppLog("删除曲线变量异常：" + ex.Message, AppLogLevel.Error));
         ProbeReadCommand = new AsyncRelayCommand(ProbeReadAsync, () => IsConnected, ex => AppLog("诊断读取异常：" + ex.Message, AppLogLevel.Error));
         ProbeWriteCommand = new AsyncRelayCommand(ProbeWriteAsync, () => IsConnected, ex => AppLog("诊断写入异常：" + ex.Message, AppLogLevel.Error));
         ProbeProtocolCommand = new AsyncRelayCommand(ProbeProtocolAsync, () => true, ex => AppLog("协议自检异常：" + ex.Message, AppLogLevel.Error));
@@ -175,10 +201,14 @@ public sealed class MainViewModel : ObservableObject
         ApplyCpuAffinityCommand = new RelayCommand(ApplyCpuAffinityFromUi);
 
         LoadSettings();
+        RebuildCurveTagChoices();
+        RebuildCurveSlotChoices();
+        RefreshCurveSeriesRows();
         ApplyCpuAffinityOnStartup();
         AppLog($"应用启动：欧姆龙 FINS 变量测试台 v{AppVersion}", AppLogLevel.Info);
         AppLog($"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}）；当前文件：{_logService.CurrentFilePath}", AppLogLevel.Debug);
         AppLog($"变量表已加载：{Tags.Count} 个变量（远程可读写 {Tags.Count(t => !t.Tag.IsInternal)} 个）。", AppLogLevel.Info);
+        AppLog($"实时曲线配置已加载：{_curvePath}（{_curveConfig.CountSeries()} 个监控变量）。", AppLogLevel.Info);
         AppLog($"测试序列（轴 A）：{SequenceA.FilePath}", AppLogLevel.Debug);
         AppLog($"测试序列（轴 B）：{SequenceB.FilePath}", AppLogLevel.Debug);
     }
@@ -409,6 +439,8 @@ public sealed class MainViewModel : ObservableObject
             if (SetProperty(ref _curveAxisIndex, value))
             {
                 OnPropertyChanged(nameof(SelectedCurve));
+                RebuildCurveSlotChoices();
+                RefreshCurveSeriesRows();
                 UpdateCurveMonitorTime();
             }
         }
@@ -456,6 +488,82 @@ public sealed class MainViewModel : ObservableObject
     }
 
     public IReadOnlyList<string> Areas { get; } = new[] { "D 数据区", "W 工作区", "CIO 区", "H 保持区", "A 辅助区" };
+
+    // ---------- 实时曲线监控变量配置（config/curve.json，界面可添加/删除） ----------
+    public ObservableCollection<CurveTagChoice> CurveTagChoices { get; } = new();
+
+    public ObservableCollection<CurveSlotChoice> CurveSlotChoices { get; } = new();
+
+    public ObservableCollection<CurveSeriesRowViewModel> CurveSeriesRows { get; } = new();
+
+    public CurveTagChoice? SelectedCurveTagChoice
+    {
+        get => _selectedCurveTagChoice;
+        set => SetProperty(ref _selectedCurveTagChoice, value);
+    }
+
+    public CurveSeriesRowViewModel? SelectedCurveSeries
+    {
+        get => _selectedCurveSeries;
+        set => SetProperty(ref _selectedCurveSeries, value);
+    }
+
+    public int SelectedCurveSlotIndex
+    {
+        get => _selectedCurveSlotIndex;
+        set => SetProperty(ref _selectedCurveSlotIndex, value);
+    }
+
+    public string CurveConfigPathText => _curvePath;
+
+    // ---------- 变量监视手动增删变量（config/tags.json） ----------
+    public string NewTagName
+    {
+        get => _newTagName;
+        set => SetProperty(ref _newTagName, value);
+    }
+
+    public int NewTagTypeIndex
+    {
+        get => _newTagTypeIndex;
+        set => SetProperty(ref _newTagTypeIndex, value);
+    }
+
+    public string NewTagAddress
+    {
+        get => _newTagAddress;
+        set => SetProperty(ref _newTagAddress, value);
+    }
+
+    public string NewTagArrayLengthText
+    {
+        get => _newTagArrayLengthText;
+        set => SetProperty(ref _newTagArrayLengthText, value);
+    }
+
+    public int NewTagDirectionIndex
+    {
+        get => _newTagDirectionIndex;
+        set => SetProperty(ref _newTagDirectionIndex, value);
+    }
+
+    public int NewTagAreaIndex
+    {
+        get => _newTagAreaIndex;
+        set => SetProperty(ref _newTagAreaIndex, value);
+    }
+
+    public string NewTagDescription
+    {
+        get => _newTagDescription;
+        set => SetProperty(ref _newTagDescription, value);
+    }
+
+    public string TagEditStatusText
+    {
+        get => _tagEditStatusText;
+        set => SetProperty(ref _tagEditStatusText, value);
+    }
 
     public IReadOnlyList<string> Protocols { get; } = new[] { "TCP（推荐）", "UDP" };
 
@@ -717,6 +825,14 @@ public sealed class MainViewModel : ObservableObject
     public ICommand PulseSelectedCommand { get; }
 
     public ICommand SaveTagsCommand { get; }
+
+    public ICommand AddTagCommand { get; }
+
+    public ICommand DeleteSelectedTagCommand { get; }
+
+    public ICommand AddCurveSeriesCommand { get; }
+
+    public ICommand RemoveCurveSeriesCommand { get; }
 
     public ICommand ProbeReadCommand { get; }
 
@@ -1033,64 +1149,157 @@ public sealed class MainViewModel : ObservableObject
         }
 
         var now = DateTime.Now;
-        AppendCurveSample(_curveA, "A", map, now);
-        AppendCurveSample(_curveB, "B", map, now);
+        _curveA.Append(map, now);
+        _curveB.Append(map, now);
     }
 
-    private static int ResolveCurveChannelCount(TagCatalog catalog, string prefix)
+    private void RebuildCurveTagChoices()
     {
-        var tag = catalog.Find($"f{prefix}AxisFeedbackPosition");
-        return Math.Max(1, tag?.ArrayLength ?? 1);
-    }
-
-    private static void AppendCurveSample(CurveViewModel curve, string prefix, Dictionary<string, TagSnapshot> map, DateTime now)
-    {
-        // 定位按钮取回读值（写方向变量也在轮询表内）；位置含命令位置 + 多路反馈位置，速度只采反馈速度，状态字采全部元素
-        double moveButton = ReadCurveScalar(map, $"x{prefix}AxisMovePosition", 0);
-        double commandPos = ReadCurveScalar(map, $"f{prefix}AxisTargetPosition", 0);
-        double[] feedbackPos = ReadCurveArray(map, $"f{prefix}AxisFeedbackPosition", curve.ChannelCount);
-        double[] feedbackVel = ReadCurveArray(map, $"f{prefix}AxisFeedbackVelocity", curve.ChannelCount);
-        double[] axisState = ReadCurveArray(map, $"i{prefix}AxisFeedbackState", curve.ChannelCount);
-
-        if (double.IsNaN(moveButton) && double.IsNaN(commandPos) &&
-            feedbackPos.All(double.IsNaN) && feedbackVel.All(double.IsNaN) && axisState.All(double.IsNaN))
+        CurveTagChoices.Clear();
+        foreach (var tag in _channel.Catalog.Snapshot())
         {
+            if (tag.IsInternal)
+            {
+                continue;
+            }
+
+            int count = tag.IsArray ? Math.Max(1, tag.ArrayLength) : 1;
+            for (int i = 0; i < count; i++)
+            {
+                string indexText = tag.IsArray ? $"[{i}]" : string.Empty;
+                string desc = string.IsNullOrWhiteSpace(tag.Description) ? tag.Name : tag.Description;
+                string format = tag.DataType is PlcDataType.Bool or PlcDataType.Int16 or PlcDataType.Int32 or PlcDataType.Word or PlcDataType.DWord ? "0" : "0.###";
+                CurveTagChoices.Add(new CurveTagChoice
+                {
+                    TagName = tag.Name,
+                    ElementIndex = i,
+                    DefaultLabel = tag.IsArray ? $"{tag.Name}[{i}]" : tag.Name,
+                    DefaultFormat = format,
+                    DisplayText = $"{tag.Name}{indexText} · {desc}"
+                });
+            }
+        }
+
+        SelectedCurveTagChoice = CurveTagChoices.FirstOrDefault();
+    }
+
+    private void RebuildCurveSlotChoices()
+    {
+        var axis = _curveConfig.GetAxis(CurveAxisIndex == 1 ? "B" : "A");
+        int previous = SelectedCurveSlotIndex;
+        CurveSlotChoices.Clear();
+        for (int i = 0; i < axis.Slots.Count && i < 4; i++)
+        {
+            CurveSlotChoices.Add(new CurveSlotChoice
+            {
+                Index = i,
+                DisplayText = $"图 {i + 1} · {axis.Slots[i].Title}"
+            });
+        }
+
+        SelectedCurveSlotIndex = previous >= 0 && previous < CurveSlotChoices.Count ? previous : 0;
+    }
+
+    private void RefreshCurveSeriesRows()
+    {
+        var axis = _curveConfig.GetAxis(CurveAxisIndex == 1 ? "B" : "A");
+        CurveSeriesRows.Clear();
+        for (int slotIndex = 0; slotIndex < axis.Slots.Count && slotIndex < 4; slotIndex++)
+        {
+            var slot = axis.Slots[slotIndex];
+            foreach (var series in slot.Series)
+            {
+                string label = string.IsNullOrWhiteSpace(series.Label)
+                    ? (series.ElementIndex > 0 ? $"{series.TagName}[{series.ElementIndex}]" : series.TagName)
+                    : series.Label;
+                string indexText = series.ElementIndex > 0 ? $"[{series.ElementIndex}]" : string.Empty;
+                CurveSeriesRows.Add(new CurveSeriesRowViewModel
+                {
+                    AxisPrefix = axis.Prefix,
+                    SlotIndex = slotIndex,
+                    Series = series,
+                    DisplayText = $"图{slotIndex + 1} {slot.Title} · {label} ← {series.TagName}{indexText}"
+                });
+            }
+        }
+
+        SelectedCurveSeries = null;
+    }
+
+    private void AddCurveSeries()
+    {
+        if (SelectedCurveTagChoice is not { } choice)
+        {
+            AppLog("请先在“变量”下拉中选择要添加到曲线的变量。", AppLogLevel.Warn);
             return;
         }
 
-        curve.Append(new CurveSample
+        var axis = _curveConfig.GetAxis(CurveAxisIndex == 1 ? "B" : "A");
+        int slotIndex = Math.Clamp(SelectedCurveSlotIndex, 0, Math.Min(3, axis.Slots.Count - 1));
+        var slot = axis.Slots[slotIndex];
+        if (slot.Series.Any(s => string.Equals(s.TagName, choice.TagName, StringComparison.OrdinalIgnoreCase) && s.ElementIndex == choice.ElementIndex))
         {
-            Time = now,
-            MoveButton = moveButton,
-            CommandPosition = commandPos,
-            FeedbackPosition = feedbackPos,
-            FeedbackVelocity = feedbackVel,
-            AxisState = axisState
+            AppLog($"实时曲线「{axis.Title} · {slot.Title}」已包含变量 {choice.TagName}[{choice.ElementIndex}]，无需重复添加。", AppLogLevel.Warn);
+            return;
+        }
+
+        slot.Series.Add(new CurveSeriesConfig
+        {
+            TagName = choice.TagName,
+            ElementIndex = choice.ElementIndex,
+            Label = choice.DefaultLabel,
+            Format = choice.DefaultFormat
         });
+        SaveCurveConfig();
+        ApplyCurveConfig(resetMonitorClock: true);
+        AppLog($"已添加曲线监控变量：{axis.Title} · {slot.Title} ← {choice.TagName}[{choice.ElementIndex}]（已保存到 config/curve.json）。", AppLogLevel.Info);
     }
 
-    private static double ReadCurveScalar(Dictionary<string, TagSnapshot> map, string tagName, int index)
+    private void RemoveCurveSeries()
     {
-        return map.TryGetValue(tagName, out var snapshot) && snapshot.Ok
-            ? SequenceContext.Scalar(snapshot, index)
-            : double.NaN;
+        if (SelectedCurveSeries is not { } row)
+        {
+            AppLog("请先在曲线变量列表中选中要删除的变量。", AppLogLevel.Warn);
+            return;
+        }
+
+        var axis = _curveConfig.GetAxis(row.AxisPrefix);
+        bool removed = row.SlotIndex >= 0 && row.SlotIndex < axis.Slots.Count &&
+                       axis.Slots[row.SlotIndex].Series.Remove(row.Series);
+        if (!removed)
+        {
+            AppLog("未找到要删除的曲线变量（配置可能已被修改），已刷新列表。", AppLogLevel.Warn);
+            RefreshCurveSeriesRows();
+            return;
+        }
+
+        SaveCurveConfig();
+        ApplyCurveConfig(resetMonitorClock: true);
+        AppLog($"已删除曲线监控变量：轴 {axis.Prefix} · {row.DisplayText}（已保存到 config/curve.json）。", AppLogLevel.Info);
     }
 
-    private static double[] ReadCurveArray(Dictionary<string, TagSnapshot> map, string tagName, int count)
+    private void SaveCurveConfig() => _curveConfig.Save(_curvePath);
+
+    private void ApplyCurveConfig(bool resetMonitorClock)
     {
-        var values = new double[count];
-        Array.Fill(values, double.NaN);
-        if (!map.TryGetValue(tagName, out var snapshot) || !snapshot.Ok)
+        _curveA.ApplyConfig(_curveConfig.GetAxis("A"));
+        _curveB.ApplyConfig(_curveConfig.GetAxis("B"));
+        if (resetMonitorClock)
         {
-            return values;
+            if (IsCurveMonitoring)
+            {
+                _curveMonitorClock.Restart();
+            }
+            else
+            {
+                _curveMonitorClock.Reset();
+            }
+
+            UpdateCurveMonitorTime();
         }
 
-        for (int i = 0; i < count; i++)
-        {
-            values[i] = SequenceContext.Scalar(snapshot, i);
-        }
-
-        return values;
+        RebuildCurveSlotChoices();
+        RefreshCurveSeriesRows();
     }
 
     private void StartCurveMonitoring()
@@ -1418,6 +1627,127 @@ public sealed class MainViewModel : ObservableObject
     {
         _channel.Catalog.Save(_tagsPath);
         AppLog($"变量表已保存：{_tagsPath}");
+    }
+
+    /// <summary>从变量监视页表单添加变量并保存到 config/tags.json。</summary>
+    private void AddTagFromForm()
+    {
+        string name = NewTagName.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            TagEditStatusText = "添加失败：变量名不能为空。";
+            AppLog("添加变量失败：变量名不能为空。", AppLogLevel.Warn);
+            return;
+        }
+
+        if (_channel.Catalog.Find(name) is not null)
+        {
+            TagEditStatusText = $"添加失败：变量 {name} 已存在。";
+            AppLog($"添加变量失败：变量 {name} 已存在。", AppLogLevel.Warn);
+            return;
+        }
+
+        string address = NewTagAddress.Trim();
+        if (string.IsNullOrWhiteSpace(address))
+        {
+            TagEditStatusText = "添加失败：CODESYS 地址不能为空（FINS 监视变量必须有地址）。";
+            AppLog("添加变量失败：CODESYS 地址不能为空。", AppLogLevel.Warn);
+            return;
+        }
+
+        if (!int.TryParse(NewTagArrayLengthText.Trim(), out int arrayLength) || arrayLength < 1 || arrayLength > 1024)
+        {
+            TagEditStatusText = "添加失败：数组长度需为 1~1024 的整数。";
+            AppLog("添加变量失败：数组长度需为 1~1024 的整数。", AppLogLevel.Warn);
+            return;
+        }
+
+        int typeIndex = Math.Clamp(NewTagTypeIndex, 0, TagTypeOptions.Count - 1);
+        PlcDataType dataType = PlcDataTypeText.Parse(TagTypeOptions[typeIndex]);
+        TagDirection direction = NewTagDirectionIndex switch
+        {
+            0 => TagDirection.Read,
+            1 => TagDirection.ReadWrite,
+            _ => TagDirection.Write
+        };
+        var area = ParseAreaName(Areas[Math.Clamp(NewTagAreaIndex, 0, Areas.Count - 1)]);
+
+        var tag = new PlcTag
+        {
+            Name = name,
+            DataType = dataType,
+            CodesysAddress = address,
+            Area = area,
+            ArrayLength = arrayLength,
+            Direction = direction,
+            Description = NewTagDescription.Trim()
+        };
+        tag.Refresh();
+        if (!string.IsNullOrWhiteSpace(tag.AddressError))
+        {
+            TagEditStatusText = $"添加失败：{tag.AddressError}";
+            AppLog($"添加变量失败：{tag.AddressError}", AppLogLevel.Warn);
+            return;
+        }
+
+        _channel.Catalog.Add(tag);
+        var row = new TagRowViewModel(tag);
+        Tags.Add(row);
+        _rows[tag.Name] = row;
+        _channel.Catalog.Save(_tagsPath);
+        RebuildCurveTagChoices();
+
+        NewTagName = string.Empty;
+        NewTagAddress = string.Empty;
+        NewTagArrayLengthText = "1";
+        NewTagDescription = string.Empty;
+        TagEditStatusText = $"已添加 {tag.Name}（{tag.FinsAddressText}），并保存到 config/tags.json。";
+        AppLog($"变量监视已添加变量：{tag.Name}（{tag.DataType.ToDisplayName()}，{tag.CodesysAddress} → {tag.FinsAddressText}），已保存：{_tagsPath}", AppLogLevel.Info);
+    }
+
+    /// <summary>删除变量监视中选中的变量，并从 config/tags.json 和 config/curve.json 中移除引用。</summary>
+    private void DeleteSelectedTag()
+    {
+        if (SelectedTag is not { } selected)
+        {
+            AppLog("请先选中要删除的变量。", AppLogLevel.Warn);
+            return;
+        }
+
+        string name = selected.Name;
+        var removed = _channel.Catalog.Remove(name);
+        if (removed is null)
+        {
+            TagEditStatusText = $"删除失败：未找到变量 {name}。";
+            return;
+        }
+
+        Tags.Remove(selected);
+        _rows.Remove(name);
+        SelectedTag = null;
+        _channel.Catalog.Save(_tagsPath);
+        RebuildCurveTagChoices();
+
+        bool curveChanged = false;
+        foreach (var axis in _curveConfig.Axes)
+        {
+            foreach (var slot in axis.Slots)
+            {
+                int count = slot.Series.RemoveAll(s => string.Equals(s.TagName, name, StringComparison.OrdinalIgnoreCase));
+                curveChanged |= count > 0;
+            }
+        }
+
+        if (curveChanged)
+        {
+            SaveCurveConfig();
+            ApplyCurveConfig(resetMonitorClock: true);
+        }
+
+        TagEditStatusText = curveChanged
+            ? $"已删除变量 {name}，并同步移除曲线中的引用。"
+            : $"已删除变量 {name}。";
+        AppLog($"变量监视已删除变量：{name}（已保存：{_tagsPath}）" + (curveChanged ? "，并同步更新 config/curve.json。" : "。"), AppLogLevel.Warn);
     }
 
     #endregion

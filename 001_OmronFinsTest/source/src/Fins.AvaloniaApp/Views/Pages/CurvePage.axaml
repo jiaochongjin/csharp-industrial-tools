@@ -5,14 +5,15 @@
   <Grid Margin="28,18,28,26" RowDefinitions="Auto,*">
     <StackPanel Grid.Row="0" Margin="8,0,0,16">
       <TextBlock Text="实时曲线" Classes="pageTitle" />
-      <TextBlock Text="按 A / B 轴显示定位按钮回读、位置（命令位置 + 各反馈位置）、各反馈速度与各轴状态；点击“开始监控”开始采集（ScottPlot 2×2 子图，5 分钟滑动窗口）"
+      <TextBlock Text="按 config/curve.json 配置监控变量：每个轴 4 个子图，可手动添加/删除要绘制的变量；点击“开始监控”开始采集（ScottPlot 2×2 子图，5 分钟滑动窗口）"
                  Classes="pageSubtitle" />
     </StackPanel>
 
     <Grid Grid.Row="1" ColumnDefinitions="320,*">
       <!-- 左侧小卡：曲线监控操作与监控时间 -->
-      <Border Grid.Column="0" Classes="compact" Padding="18,16">
-        <StackPanel>
+      <Border Grid.Column="0" Classes="compact" Padding="14,16">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="4,0,4,0">
           <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
             <Border Classes="iconChip">
               <TextBlock Text="≈" FontSize="15" Foreground="{DynamicResource Brush.Accent}"
@@ -44,6 +45,48 @@
             </StackPanel>
           </Border>
 
+          <!-- 曲线监控变量：界面手动添加/删除，保存到 config/curve.json -->
+          <Border Classes="inset" Padding="12,10" Margin="0,0,0,12">
+            <StackPanel>
+              <TextBlock Text="监控变量（config/curve.json）" Classes="caption" Margin="0,0,0,6" />
+              <ComboBox ItemsSource="{Binding CurveTagChoices}" SelectedItem="{Binding SelectedCurveTagChoice, Mode=TwoWay}"
+                        HorizontalAlignment="Stretch" Margin="0,0,0,8"
+                        ToolTip.Tip="从 config/tags.json 的变量中选择要加入曲线的变量（数组变量按元素分别列出）">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding DisplayText}" TextTrimming="CharacterEllipsis" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+              <Grid Margin="0,0,0,8" ColumnDefinitions="*,Auto">
+                <ComboBox Grid.Column="0" ItemsSource="{Binding CurveSlotChoices}" SelectedIndex="{Binding SelectedCurveSlotIndex, Mode=TwoWay}"
+                          HorizontalAlignment="Stretch" Margin="0,0,8,0"
+                          ToolTip.Tip="选择加入当前轴（上方“显示轴”）的哪个子图">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding DisplayText}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Button Grid.Column="1" Content="添加变量" Command="{Binding AddCurveSeriesCommand}" Margin="0" />
+              </Grid>
+              <ListBox ItemsSource="{Binding CurveSeriesRows}" SelectedItem="{Binding SelectedCurveSeries, Mode=TwoWay}"
+                       Height="128" Margin="0,0,0,8"
+                       ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                       ToolTip.Tip="当前轴已配置的监控变量（来自 config/curve.json），选中后可删除">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding DisplayText}" TextTrimming="CharacterEllipsis"
+                               ToolTip.Tip="{Binding DisplayText}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <Button Content="删除选中变量" Command="{Binding RemoveCurveSeriesCommand}"
+                      HorizontalAlignment="Stretch" Margin="0"
+                      ToolTip.Tip="从 config/curve.json 移除选中变量并清空旧曲线" />
+            </StackPanel>
+          </Border>
+
           <Border Classes="info">
             <StackPanel>
               <TextBlock Text="监控时间" Foreground="{DynamicResource Brush.Sub}" FontSize="12" />
@@ -57,6 +100,7 @@
           <TextBlock Text="监控时间从 00:00:00 开始计时，停止监控后保留曲线与时长，清空曲线后时间归零 · 时间轴从 0s 开始动态计时，满 5 分钟后滑动 · 单图最多约 1 万点自动降采样，放大回原始精度 · 滚轮缩放/拖拽后自动进入手动查看"
                      Classes="pageSubtitle" FontSize="11" Margin="0,14,0,0" />
         </StackPanel>
+        </ScrollViewer>
       </Border>
 
       <!-- 主角卡：2×2 实时曲线 -->

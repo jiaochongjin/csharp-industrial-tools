@@ -22,22 +22,86 @@ public sealed class TagCatalog
         "FINS 地址默认按 CODESYS 直接地址的字节偏移 ÷ 2 换算（%MX100.0 → 字 50 位 0，%ML1500 → 字 6000），" +
         "并按 D 数据区访问。若控制器把 %M 映射到其他区域，请修改每个变量的 Area 或 WordAddressOverride。";
 
+    private readonly object _sync = new();
+
     public List<PlcTag> Tags { get; set; } = new();
 
-    public PlcTag? Find(string name) =>
-        Tags.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
+    public PlcTag? Find(string name)
+    {
+        lock (_sync)
+        {
+            return Tags.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
+        }
+    }
 
-    /// <summary>全部有 FINS 地址的变量（含写方向命令变量，写入后回读实际值供监视）。</summary>
-    public IEnumerable<PlcTag> ReadableTags => Tags.Where(t => !t.IsInternal);
+    /// <summary>全部有 FINS 地址的变量（含写方向命令变量，写入后回读实际值供监视）；返回快照，避免轮询时界面增删变量导致枚举异常。</summary>
+    [JsonIgnore]
+    public IEnumerable<PlcTag> ReadableTags
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return Tags.Where(t => !t.IsInternal).ToArray();
+            }
+        }
+    }
 
-    public IEnumerable<PlcTag> WritableTags => Tags.Where(t => t.IsWritable && !t.IsInternal);
+    [JsonIgnore]
+    public IEnumerable<PlcTag> WritableTags
+    {
+        get
+        {
+            lock (_sync)
+            {
+                return Tags.Where(t => t.IsWritable && !t.IsInternal).ToArray();
+            }
+        }
+    }
 
     /// <summary>重新计算全部变量的 FINS 地址。</summary>
     public void Refresh()
     {
-        foreach (var tag in Tags)
+        lock (_sync)
+        {
+            foreach (var tag in Tags)
+            {
+                tag.Refresh();
+            }
+        }
+    }
+
+    /// <summary>添加变量（界面手动新增，调用方负责校验重名与地址）。</summary>
+    public void Add(PlcTag tag)
+    {
+        lock (_sync)
         {
             tag.Refresh();
+            Tags.Add(tag);
+        }
+    }
+
+    /// <summary>按变量名删除变量；返回被删除的变量定义，未找到返回 null。</summary>
+    public PlcTag? Remove(string name)
+    {
+        lock (_sync)
+        {
+            var tag = Tags.FirstOrDefault(t => string.Equals(t.Name, name, StringComparison.OrdinalIgnoreCase));
+            if (tag is not null)
+            {
+                Tags.Remove(tag);
+            }
+
+            return tag;
+        }
+    }
+
+    /// <summary>获取全部变量的快照（界面展示、曲线变量下拉使用）。</summary>
+    public IReadOnlyList<PlcTag> Snapshot()
+    {
+        lock (_sync)
+        {
+            return Tags.ToArray();
         }
     }
 
@@ -154,7 +218,10 @@ public sealed class TagCatalog
             Directory.CreateDirectory(directory);
         }
 
-        File.WriteAllText(path, JsonSerializer.Serialize(this, JsonOptions));
+        lock (_sync)
+        {
+            File.WriteAllText(path, JsonSerializer.Serialize(this, JsonOptions));
+        }
     }
 
     public static string Serialize(TagCatalog catalog) => JsonSerializer.Serialize(catalog, JsonOptions);

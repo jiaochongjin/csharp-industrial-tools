@@ -1,50 +1,51 @@
+using System.Windows.Input;
+using Fins.Core.Curves;
+using Fins.Core.Sequencing;
+using Fins.Core.Tags;
 using Fins.TestApp.Infrastructure;
 
 namespace Fins.TestApp.ViewModels;
 
-/// <summary>曲线上的一个采样点：定位按钮回读、命令位置、各反馈位置、各反馈速度、各轴状态字。</summary>
+/// <summary>曲线上的一个采样点：Values 按当前曲线配置的 SeriesIndex 顺序保存各监控变量值，不可用元素为 NaN。</summary>
 public sealed class CurveSample
 {
     public DateTime Time { get; init; }
 
-    public double MoveButton { get; init; }
-
-    public double CommandPosition { get; init; }
-
-    /// <summary>反馈位置数组（按轴变量长度，如轴 A 3 路、轴 B 4 路），不可用元素为 NaN。</summary>
-    public double[] FeedbackPosition { get; init; } = Array.Empty<double>();
-
-    /// <summary>反馈速度数组，不可用元素为 NaN。</summary>
-    public double[] FeedbackVelocity { get; init; } = Array.Empty<double>();
-
-    /// <summary>轴状态字数组，不可用元素为 NaN。</summary>
-    public double[] AxisState { get; init; } = Array.Empty<double>();
+    public double[] Values { get; init; } = Array.Empty<double>();
 }
 
-/// <summary>单轴实时曲线数据缓存，按时间滑动窗口给 TrendChart 绘制。</summary>
+/// <summary>单轴实时曲线数据缓存，按时间滑动窗口给 TrendChart 绘制；监控变量由 config/curve.json 配置。</summary>
 public sealed class CurveViewModel : ObservableObject
 {
     private readonly object _sync = new();
     private readonly List<CurveSample> _samples = new();
+    private volatile IReadOnlyList<CurveSlotDefinition> _slots = Array.Empty<CurveSlotDefinition>();
     private DateTime? _epoch;
     private bool _isPaused;
     private bool _autoFollow = true;
 
-    public CurveViewModel(string prefix, int channelCount = 1)
+    public CurveViewModel(CurveAxisConfig axisConfig)
     {
-        Prefix = prefix;
-        ChannelCount = Math.Max(1, channelCount);
+        Prefix = axisConfig.Prefix;
+        Title = string.IsNullOrWhiteSpace(axisConfig.Title) ? $"轴 {axisConfig.Prefix}" : axisConfig.Title;
+        ApplyConfig(axisConfig);
     }
 
-    public string Prefix { get; }
+    public string Prefix { get; private set; }
 
-    public string Title => $"轴 {Prefix}";
+    public string Title { get; private set; }
 
-    /// <summary>轴反馈数组的通道数（反馈位置 / 反馈速度 / 轴状态字同长度）。</summary>
-    public int ChannelCount { get; }
+    /// <summary>当前 4 个子图及其监控变量定义（不可变，配置变化时整体替换）。</summary>
+    public IReadOnlyList<CurveSlotDefinition> Slots => _slots;
+
+    /// <summary>监控变量总数。</summary>
+    public int SeriesCount => _slots.Sum(s => s.Series.Count);
 
     /// <summary>数据有更新时触发，曲线控件收到后重绘。</summary>
     public event Action? Updated;
+
+    /// <summary>曲线监控变量/子图配置变化时触发，曲线控件据此重建图例与系列。</summary>
+    public event Action? DefinitionsChanged;
 
     public bool IsPaused
     {
@@ -97,8 +98,106 @@ public sealed class CurveViewModel : ObservableObject
         }
     }
 
-    public void Append(CurveSample sample)
+    /// <summary>应用新的轴曲线配置：重建系列定义并清空旧数据（旧数据的变量集合不同，不能混用）。</summary>
+    public void ApplyConfig(CurveAxisConfig axisConfig)
     {
+        Prefix = axisConfig.Prefix;
+        Title = string.IsNullOrWhiteSpace(axisConfig.Title) ? $"轴 {axisConfig.Prefix}" : axisConfig.Title;
+        _slots = BuildDefinitions(axisConfig);
+
+        lock (_sync)
+        {
+            _samples.Clear();
+            _epoch = null;
+        }
+
+        CommandManager.InvalidateRequerySuggested();
+        DefinitionsChanged?.Invoke();
+        Updated?.Invoke();
+    }
+
+    private static IReadOnlyList<CurveSlotDefinition> BuildDefinitions(CurveAxisConfig axisConfig)
+    {
+        var result = new List<CurveSlotDefinition>(4);
+        int seriesIndex = 0;
+        var slots = axisConfig.Slots ?? new List<CurveSlotConfig>();
+        for (int i = 0; i < 4; i++)
+        {
+            CurveSlotConfig? slot = i < slots.Count ? slots[i] : null;
+            var definitions = new List<CurveSeriesDefinition>();
+            if (slot is not null)
+            {
+                foreach (var series in slot.Series)
+                {
+                    if (string.IsNullOrWhiteSpace(series.TagName))
+                    {
+                        continue;
+                    }
+
+                    string label = string.IsNullOrWhiteSpace(series.Label)
+                        ? (series.ElementIndex > 0 ? $"{series.TagName}[{series.ElementIndex}]" : series.TagName)
+                        : series.Label;
+                    definitions.Add(new CurveSeriesDefinition
+                    {
+                        SlotIndex = i,
+                        SeriesIndex = seriesIndex++,
+                        TagName = series.TagName.Trim(),
+                        ElementIndex = Math.Max(0, series.ElementIndex),
+                        Label = label,
+                        Format = string.IsNullOrWhiteSpace(series.Format) ? "0.###" : series.Format
+                    });
+                }
+            }
+
+            result.Add(new CurveSlotDefinition
+            {
+                Index = i,
+                Title = string.IsNullOrWhiteSpace(slot?.Title) ? $"子图 {i + 1}" : slot!.Title,
+                Series = definitions
+            });
+        }
+
+        return result;
+    }
+
+    /// <summary>按当前轮询结果生成采样点并追加；全部变量本轮都读取失败时不追加。</summary>
+    public void Append(Dictionary<string, TagSnapshot> map, DateTime now)
+    {
+        var slots = _slots;
+        var definitions = new List<CurveSeriesDefinition>();
+        foreach (var slot in slots)
+        {
+            definitions.AddRange(slot.Series);
+        }
+
+        if (definitions.Count == 0)
+        {
+            return;
+        }
+
+        var values = new double[definitions.Count];
+        bool hasValid = false;
+        foreach (var definition in definitions)
+        {
+            double value = double.NaN;
+            if (map.TryGetValue(definition.TagName, out var snapshot) && snapshot.Ok)
+            {
+                value = SequenceContext.Scalar(snapshot, definition.ElementIndex);
+            }
+
+            values[definition.SeriesIndex] = value;
+            if (!double.IsNaN(value))
+            {
+                hasValid = true;
+            }
+        }
+
+        if (!hasValid)
+        {
+            return;
+        }
+
+        var sample = new CurveSample { Time = now, Values = values };
         lock (_sync)
         {
             _epoch ??= sample.Time;
