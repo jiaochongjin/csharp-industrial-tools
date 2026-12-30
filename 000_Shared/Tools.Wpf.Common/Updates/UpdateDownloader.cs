@@ -23,12 +23,13 @@ public sealed class UpdateDownloader : IUpdateDownloader
     private const int StallTimeoutMs = 15000;
     private const int HeaderTimeoutMs = 15000;
     private const int DirectSpeedCheckDelayMs = 10000;
-    private const long DirectMinSpeedBytesPerSecond = 48 * 1024;
+    private const long DirectMinSpeedBytesPerSecond = 512 * 1024;
     private const long SegmentedThresholdBytes = 1024 * 1024;
 
     /// <summary>GitHub 直连不可用/过慢时按顺序尝试的备用镜像前缀（已实测支持 Range 206）。</summary>
     private static readonly string[] DefaultMirrorPrefixes =
     {
+        "https://gh-proxy.org/",
         "https://gh-proxy.com/",
         "https://ghproxy.net/"
     };
@@ -96,58 +97,83 @@ public sealed class UpdateDownloader : IUpdateDownloader
 
             foreach (DownloadSource source in sources)
             {
-                cancellationToken.ThrowIfCancellationRequested();
-                UpdateLogHub.Write(AppLogLevel.Info, $"开始下载更新包（{source.Label}，{(source.UseSpeedLimit ? "直连失败或过慢时切换备用镜像" : "当前下载源")}）");
-
-                var tracker = new ProgressTracker();
-                using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-                Task watchdogTask = RunWatchdogAsync(tracker, source.UseSpeedLimit, attemptCts);
                 string? sourceError = null;
-
-                try
+                // 镜像已下载出较多分段后偶发某一连接卡死时，优先重试当前镜像一次（分段会续传）；
+                // 直连受测速限制，不原地重试，避免在慢直连上多耗一个观察窗口。
+                int maxAttempts = source.UseSpeedLimit ? 1 : 2;
+                for (int attempt = 1; attempt <= maxAttempts; attempt++)
                 {
-                    SourceOutcome outcome = await TryDownloadFromSourceAsync(
-                        source,
-                        version,
-                        targetPath,
-                        partPath,
-                        metaPath,
-                        expectedHash,
-                        tracker,
-                        progress,
-                        attemptCts.Token).ConfigureAwait(false);
-
-                    if (outcome.Success)
+                    cancellationToken.ThrowIfCancellationRequested();
+                    if (attempt == 1)
                     {
-                        UpdateLogHub.Write(AppLogLevel.Info, $"更新包下载完成（{source.Label}）");
-                        return UpdateDownloadResult.Ok(targetPath, restartedFromScratch: false, resumedFromBytes: tracker.InitialResumedBytes);
+                        UpdateLogHub.Write(AppLogLevel.Info, $"开始下载更新包（{source.Label}，{(source.UseSpeedLimit ? "直连失败或过慢时切换备用镜像" : "当前下载源")}）");
+                    }
+                    else
+                    {
+                        UpdateLogHub.Write(AppLogLevel.Info, $"重试当前下载源（{source.Label}，从已下载分段继续）");
                     }
 
-                    sourceError = outcome.Error;
-                }
-                catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
-                {
-                    return UpdateDownloadResult.Fail("下载已取消。");
-                }
-                catch (OperationCanceledException)
-                {
-                    sourceError = tracker.AbortReason ?? "连接或下载超时";
-                }
-                catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or TimeoutException)
-                {
-                    sourceError = ex.Message;
-                }
-                finally
-                {
-                    attemptCts.Cancel();
+                    var tracker = new ProgressTracker();
+                    using var attemptCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                    Task watchdogTask = RunWatchdogAsync(tracker, source.UseSpeedLimit, attemptCts);
+
                     try
                     {
-                        await watchdogTask.ConfigureAwait(false);
+                        SourceOutcome outcome = await TryDownloadFromSourceAsync(
+                            source,
+                            version,
+                            targetPath,
+                            partPath,
+                            metaPath,
+                            expectedHash,
+                            tracker,
+                            progress,
+                            attemptCts.Token).ConfigureAwait(false);
+
+                        if (outcome.Success)
+                        {
+                            UpdateLogHub.Write(AppLogLevel.Info, $"更新包下载完成（{source.Label}）");
+                            return UpdateDownloadResult.Ok(targetPath, restartedFromScratch: false, resumedFromBytes: tracker.InitialResumedBytes);
+                        }
+
+                        sourceError = outcome.Error;
                     }
-                    catch
+                    catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
                     {
-                        // 看门狗任务已内部吞掉取消异常
+                        return UpdateDownloadResult.Fail("下载已取消。");
                     }
+                    catch (OperationCanceledException)
+                    {
+                        sourceError = tracker.AbortReason ?? "连接或下载超时";
+                    }
+                    catch (Exception ex) when (ex is HttpRequestException or IOException or UnauthorizedAccessException or TimeoutException)
+                    {
+                        sourceError = ex.Message;
+                    }
+                    finally
+                    {
+                        attemptCts.Cancel();
+                        try
+                        {
+                            await watchdogTask.ConfigureAwait(false);
+                        }
+                        catch
+                        {
+                            // 看门狗任务已内部吞掉取消异常
+                        }
+                    }
+
+                    if (attempt < maxAttempts &&
+                        tracker.SessionBytes >= 4 * 1024 * 1024 &&
+                        !cancellationToken.IsCancellationRequested)
+                    {
+                        UpdateLogHub.Write(
+                            AppLogLevel.Warn,
+                            $"{source.Label} 下载中断（{sourceError ?? "未知错误"}），已下载 {tracker.SessionBytes / 1024 / 1024} MB，将重试当前源");
+                        continue;
+                    }
+
+                    break;
                 }
 
                 sourceError ??= "未知错误";
@@ -612,6 +638,8 @@ public sealed class UpdateDownloader : IUpdateDownloader
         if (sources.Count > 1)
         {
             sources[0] = sources[0] with { UseSpeedLimit = true };
+            // 所有备用镜像也不可用时，最后再回退到不限速的 GitHub 直连，避免“明明直连能下却整体失败”。
+            sources.Add(new DownloadSource("直连（不限速回退）", downloadUrl, false));
         }
 
         return sources;

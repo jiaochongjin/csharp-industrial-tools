@@ -46,14 +46,14 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <header>
   <h1>C#项目 · 软件功能与程序框架说明</h1>
   <div class="sub">C# WPF MVVM 工业上位工具合集 · Windows 10/11 x64 · 各软件均含可执行程序、工程源码压缩包与本说明</div>
-  <div><span class="tag">001 OmronFinsTest v1.4.4.1</span><span class="tag">002 SinsegyeRteManager v1.6.2.4</span><span class="tag">003 BatchPrinter v1.7.3.4</span><span class="tag">004 NetScan v1.2.2.0</span><span class="tag">005 EcatTest v1.0.3.0</span></div>
+  <div><span class="tag">001 OmronFinsTest v1.4.5.2</span><span class="tag">002 SinsegyeRteManager v1.6.2.5</span><span class="tag">003 BatchPrinter v1.7.3.4</span><span class="tag">004 NetScan v1.2.2.0</span><span class="tag">005 EcatTest v1.0.3.0</span></div>
 </header>
 
 <h2>一、软件总览</h2>
 <div class="grid">
   <div class="card">
-    <h3 style="color:#4fc1ff">001_OmronFinsTest · 欧姆龙 FINS 测试台 v1.4.4.1</h3>
-    <p class="note">目录：001_OmronFinsTest\ · Windows 主程序：OmronFinsTest-v1.4.4.1\OmronFinsTest.exe（win-x64 自包含单文件，WPF）；Linux 版：OmronFinsTest-v1.4.4.0-linux-x64\OmronFinsTest（linux-x64 自包含单文件，Avalonia）；source\ 内含 Windows 界面（Fins.TestApp）、Linux 界面（Fins.AvaloniaApp）、命令行（Fins.BackendHost）与核心库（Fins.Core）工程源码；v1.4.4.1 接入全局应用更新管理器、侧边栏关于更新提示与测试序列双输出端口连线修复</p>
+    <h3 style="color:#4fc1ff">001_OmronFinsTest · 欧姆龙 FINS 测试台 v1.4.5.2</h3>
+    <p class="note">目录：001_OmronFinsTest\ · Windows 主程序：OmronFinsTest-v1.4.5.2\OmronFinsTest.exe（win-x64 自包含单文件，WPF）；Linux 版：OmronFinsTest-v1.4.5.1-linux-x64\OmronFinsTest（linux-x64 自包含单文件，Avalonia）；source\ 内含 Windows 界面（Fins.TestApp）、Linux 界面（Fins.AvaloniaApp）、命令行（Fins.BackendHost）与核心库（Fins.Core）工程源码；v1.4.5.2 修复 Windows 应用更新下载到 95% 失败（公共下载器新增 gh-proxy.org 镜像、镜像原地重试续传与直连兜底）；v1.4.5.0/1.4.5.1 含测试序列右键删除、变量下拉、多变量写入、侧边栏折叠搜索与测试序列布局修复</p>
     <ul>
       <li>Windows 保留 WPF / WPF-UI 界面，Linux 新增 Avalonia 12 跨平台界面，共用 Fins.Core 协议 / 轮询 / 轴控制 / 测试序列核心与同一份更新记录；两平台界面均为侧边栏导航（轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 关于）与 Apple 卡片式布局</li>
       <li>FINS/TCP 连接与自动重连（间隔最小 5s，次数 0 = 一直尝试，仅异常断开重连；按本轮全部变量读取失败累计，连续 3 次判定通讯中断，个别变量失败不误判）</li>
@@ -69,8 +69,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <p><a href="001_OmronFinsTest/软件功能说明.html">查看 OmronFinsTest 详细说明与框架图 →</a></p>
   </div>
   <div class="card">
-    <h3 style="color:#2f6fed">002_SinsegyeRteManager · RTE 控制器管理 v1.6.2.4</h3>
-    <p class="note">目录：002_SinsegyeRteManager\ · 主程序：SinsegyeRteManager.exe · v1.6.2.4 修复性能监控页“监控控制”区域按钮与输入框换行后紧贴的问题（控件横向 / 纵向统一 8px 间距）</p>
+    <h3 style="color:#2f6fed">002_SinsegyeRteManager · RTE 控制器管理 v1.6.2.5</h3>
+    <p class="note">目录：002_SinsegyeRteManager\ · 主程序：SinsegyeRteManager.exe · v1.6.2.5 修复应用更新下载卡 0% / 95% 失败：新增高速镜像 gh-proxy.org 优先回退、镜像原地重试续传与直连兜底（公共 UpdateDownloader 同步升级）</p>
     <ul>
       <li>SSH 连接控制器，支持异常断开自动重连；连接状态统一配色（已连接绿 / 未连接灰 / 连接中黄 / 连接失败红），主窗口状态胶囊与 RTE 服务页当前连接标题同步状态色</li>
       <li>重启/停止 RTE、删除 Application.app</li>
@@ -219,9 +219,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
 <pre style="margin:0;color:#a9bad2;font-family:Consolas,monospace;font-size:13px;line-height:1.8">C#项目\
 ├─ 软件功能说明.html
-├─ 001_OmronFinsTest\        OmronFinsTest-v1.4.4.1\（Windows WPF exe）、OmronFinsTest-v1.4.4.0-linux-x64\（Linux Avalonia 可执行 + config）、OmronFinsTest-src-v1.4.4.1.zip、README.md、source\、软件功能说明.html
+├─ 001_OmronFinsTest\        OmronFinsTest-v1.4.5.2\（Windows WPF exe）、OmronFinsTest-v1.4.5.1-linux-x64\（Linux Avalonia 可执行 + config）、OmronFinsTest-src-v1.4.5.2.zip、README.md、source\、软件功能说明.html
 ├─ 000_Shared\               Tools.Wpf.Common\（四款软件共用 WPF 类库源码：日志 / 关键字高亮 / 滚轮行为 / 主题色板）
-├─ 002_SinsegyeRteManager\   SinsegyeRteManager-v1.6.2.4\（SinsegyeRteManager.exe）、SinsegyeRteManager-src-v1.6.2.4.zip、README.md、source\、软件功能说明.html、运行日志
+├─ 002_SinsegyeRteManager\   SinsegyeRteManager-v1.6.2.5\（SinsegyeRteManager.exe）、SinsegyeRteManager-src-v1.6.2.5.zip、README.md、source\、软件功能说明.html、运行日志
 ├─ 003_BatchPrinter\         BatchPrinter-v1.7.3.4\（BatchPrinter.exe、PDFtoPrinter_m.exe、PDF-XChange Viewer Settings.dat）、BatchPrinter-src-v1.7.3.4.zip、README.md、source\、软件功能说明.html
 ├─ 004_NetScan\              NetScan-v1.2.2.0\（NetScan.exe）、NetScan-src-v1.2.2.0.zip、README.md、source\、软件功能说明.html
 └─ 005_EcatTest\             EcatTest-v1.0.3.0\（EcatTest.exe、soem_bridge.dll）、EcatTest-src-v1.0.3.0.zip、README.md、软件功能说明.html、soem_bridge.dll、source\、config\、esi\、运行日志</pre>

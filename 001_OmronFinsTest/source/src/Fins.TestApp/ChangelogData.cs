@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.5.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.4.5.2", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "应用更新", Text = "修复 Windows 版应用更新下载到 95% 左右后提示“所有下载源均失败”或长时间无进度的问题：公共下载器新增并优先使用实测高速的备用镜像 https://gh-proxy.org/，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.5.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "侧边栏搜索", Text = "修复侧边栏折叠后搜索图标消失的问题：折叠时在搜索框同一位置保留 36×36 搜索图标按钮（透明底、圆角 10、悬停浅色底、Search24 图标），点击后展开侧边栏并自动聚焦搜索框；补充 Ctrl+F 快捷键聚焦页面搜索（测试序列编辑器全屏时隐藏侧边栏不触发）；展开态搜索框占位文字统一为“搜索”。Windows（WPF）同步。" },

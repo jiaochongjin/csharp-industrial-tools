@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.6.2.4", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.6.2.5", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "应用更新", Text = "修复应用更新下载长时间卡在 0% 或下载到 95% 后提示“所有下载源均失败”的问题：公共下载器新增并优先使用实测高速的备用镜像 https://gh-proxy.org/，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.6.2.4", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面布局", Text = "性能监控页“监控控制”区域按钮与输入控件补充统一间距（按钮之间、按钮与输入框之间横向 ≥8px，换行后的上下两行之间纵向 ≥8px），修复小窗口换行时“停止监控”“清空曲线”与上一行控件紧贴的问题。" },
