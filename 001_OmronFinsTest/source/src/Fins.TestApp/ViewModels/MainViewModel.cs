@@ -70,6 +70,7 @@ public sealed class MainViewModel : ObservableObject
     private int _newTagAreaIndex;
     private string _newTagDescription = string.Empty;
     private string _tagEditStatusText = "添加后自动保存到 config/tags.json";
+    private bool _isTagsQuickPanelExpanded;
 
     public IReadOnlyList<string> TagTypeOptions { get; } = new[] { "BOOL", "INT", "DINT", "WORD", "DWORD", "REAL", "LREAL" };
 
@@ -179,6 +180,7 @@ public sealed class MainViewModel : ObservableObject
         SaveTagsCommand = new RelayCommand(SaveTags, onError: ex => AppLog("保存变量表异常：" + ex.Message, AppLogLevel.Error));
         AddTagCommand = new RelayCommand(AddTagFromForm, onError: ex => AppLog("添加变量异常：" + ex.Message, AppLogLevel.Error));
         DeleteSelectedTagCommand = new RelayCommand(DeleteSelectedTag, () => SelectedTag is not null, ex => AppLog("删除变量异常：" + ex.Message, AppLogLevel.Error));
+        ToggleTagsQuickPanelCommand = new RelayCommand(ToggleTagsQuickPanel);
         AddCurveSeriesCommand = new RelayCommand(AddCurveSeries, onError: ex => AppLog("添加曲线变量异常：" + ex.Message, AppLogLevel.Error));
         RemoveCurveSeriesCommand = new RelayCommand(RemoveCurveSeries, () => SelectedCurveSeries is not null, ex => AppLog("删除曲线变量异常：" + ex.Message, AppLogLevel.Error));
         ProbeReadCommand = new AsyncRelayCommand(ProbeReadAsync, () => IsConnected, ex => AppLog("诊断读取异常：" + ex.Message, AppLogLevel.Error));
@@ -540,6 +542,21 @@ public sealed class MainViewModel : ObservableObject
         set => SetProperty(ref _tagEditStatusText, value);
     }
 
+    /// <summary>变量监视页顶部“选中变量写入 / 脉冲（含新增变量）”卡片是否展开；默认折叠以给下方变量表留出更多空间。</summary>
+    public bool IsTagsQuickPanelExpanded
+    {
+        get => _isTagsQuickPanelExpanded;
+        private set
+        {
+            if (SetProperty(ref _isTagsQuickPanelExpanded, value))
+            {
+                OnPropertyChanged(nameof(TagsQuickPanelToggleText));
+            }
+        }
+    }
+
+    public string TagsQuickPanelToggleText => IsTagsQuickPanelExpanded ? "收起 ▴" : "展开 ▾";
+
     public IReadOnlyList<string> Protocols { get; } = new[] { "TCP（推荐）", "UDP" };
 
     public string Host
@@ -810,6 +827,8 @@ public sealed class MainViewModel : ObservableObject
     public ICommand AddTagCommand { get; }
 
     public ICommand DeleteSelectedTagCommand { get; }
+
+    public ICommand ToggleTagsQuickPanelCommand { get; }
 
     public ICommand AddCurveSeriesCommand { get; }
 
@@ -1684,6 +1703,11 @@ public sealed class MainViewModel : ObservableObject
         NewTagDescription = string.Empty;
         TagEditStatusText = $"已添加 {tag.Name}（{tag.FinsAddressText}），并保存到 config/tags.json。";
         AppLog($"变量监视已添加变量：{tag.Name}（{tag.DataType.ToDisplayName()}，{tag.CodesysAddress} → {tag.FinsAddressText}），已保存：{_tagsPath}", AppLogLevel.Info);
+    }
+
+    private void ToggleTagsQuickPanel()
+    {
+        IsTagsQuickPanelExpanded = !IsTagsQuickPanelExpanded;
     }
 
     /// <summary>删除变量监视中选中的变量，并从 config/tags.json 和 config/curve.json 中移除引用。</summary>

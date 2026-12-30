@@ -9,7 +9,16 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.2.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = true,
+            Version = "1.4.2.1", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面优化", Text = "变量监视页顶部“选中变量写入 / 脉冲（含新增变量）”整张卡片新增展开 / 收起按钮，默认折叠只保留标题栏，下方变量表获得更多显示空间；点击“展开 ▾”显示写入 / 脉冲与新增变量表单，点击“收起 ▴”恢复折叠。" },
+                new ChangelogItem { Category = "跨平台", Text = "Windows（WPF）与 Linux（Avalonia）同步支持顶部卡片折叠交互，启动进入变量监视页时默认折叠。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.2.0", Date = "2026-12-30", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "变量监视", Text = "变量监视页新增“新增变量”表单与“删除选中”按钮：可手动填写变量名、类型、CODESYS 地址、数组长度、方向、区域与说明后添加变量，校验重名与地址后立即保存到 config/tags.json；删除选中变量时同步保存，并从实时曲线配置中移除该变量的全部引用。" },

@@ -1,6 +1,6 @@
 # 欧姆龙 FINS 变量测试台（C# / WPF + Avalonia / MVVM）
 
-用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。当前版本 **v1.4.2.0**：Windows 版使用 WPF 界面（`Fins.TestApp`），Linux 版使用 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两版本共用 `Fins.Core` 核心库与同一份更新记录。v1.4.2.0 双端同步新增 **变量监视界面手动增删变量**（保存到 `config/tags.json`，删除时同步清理曲线引用）与 **实时曲线监控变量配置**（`config/curve.json`，界面可按子图添加/删除变量，默认保持 A/B 轴 2×2 四图）；v1.4.1.0 仅 Linux 版新增 CPU 核心绑定（默认 `2,3`，保存到 `config/connection.json` 的 `CpuCores`）；v1.4.0.0 已对齐 Apple 强化界面基线与连接状态统一配色，默认连接 IP 为 `192.168.1.200`。
+用于按 CODESYS `GVL_Fins` 变量表读写欧姆龙 PLC（NJ/NX 或带 FINS 服务的控制器），包含**图形测试界面**与**配套后台控制程序**，共用同一套 FINS 协议栈与测试序列引擎。当前版本 **v1.4.2.1**：Windows 版使用 WPF 界面（`Fins.TestApp`），Linux 版使用 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两版本共用 `Fins.Core` 核心库与同一份更新记录。v1.4.2.1 双端同步支持变量监视页顶部“选中变量写入 / 脉冲（含新增变量）”整张卡片展开 / 收起（默认折叠，只保留标题栏以扩大下方变量表）；v1.4.2.0 双端同步新增 **变量监视界面手动增删变量**（保存到 `config/tags.json`，删除时同步清理曲线引用）与 **实时曲线监控变量配置**（`config/curve.json`，界面可按子图添加/删除变量，默认保持 A/B 轴 2×2 四图）；v1.4.1.0 仅 Linux 版新增 CPU 核心绑定（默认 `2,3`，保存到 `config/connection.json` 的 `CpuCores`）；v1.4.0.0 已对齐 Apple 强化界面基线与连接状态统一配色，默认连接 IP 为 `192.168.1.200`。
 
 ![轴控制页](docs/wpfui-axis.png)
 
@@ -280,6 +280,7 @@ runner.Register(new CompareArrayStep());   // 之后 JSON 里 Kind 写 compareAr
 ## 9. 已验证内容
 
 - 三个工程编译通过（0 错误 0 警告），.NET 10 / Windows 桌面运行时。
+- v1.4.2.1 双端（WPF + Avalonia）编译 0 错误；Linux 版（Avalonia）在图形桌面实测变量监视页顶部“选中变量写入 / 脉冲（含新增变量）”卡片默认折叠只显示标题栏、点击“展开 ▾”显示写入/脉冲与新增变量表单、点击“收起 ▴”恢复折叠，下方变量表可见行数由展开时约 4 行增至折叠时 10 行以上；Windows 版（WPF）发布包冒烟启动正常。
 - v1.4.2.0 双端（WPF + Avalonia）编译 0 错误；WPF 程序冒烟启动正常并在首次运行生成默认 `config/curve.json`（A/B 轴各 4 子图，变量由 `tags.json` 数组长度推导）。
 - Linux 版（Avalonia，新增 `Fins.AvaloniaApp`）编译 0 错误 0 警告，发布 linux-x64 自包含单文件；在 Ubuntu 22.04 图形桌面实测连接模拟 FINS/TCP 服务、200 ms 轮询、实时曲线 2×2 子图绘制、页面切换后曲线继续刷新、运行日志落盘与四级着色均正常。
 - 协议层改为开源库 **POmronFinsTCP.Net 3.4.1**（MIT，github.com/ping9719/OmronFinsTCP.Net），自建模拟 FINS/TCP 服务器验证 16 项：握手与节点分配、D/W 区字读写、位读写（读字取位）、LREAL 与 INT 数组字序、EM 区拒绝提示、轴命令时序（使能锁存、移动写反馈、齿轮联动）、测试序列全流程通过。

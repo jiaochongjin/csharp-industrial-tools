@@ -25,58 +25,73 @@
         <!-- 上方小卡：选中变量写入 / 脉冲 -->
         <Border Grid.Row="1" Style="{StaticResource CompactCardStyle}" Margin="0,0,0,16" Padding="18,14">
             <StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
-                    <Border Style="{StaticResource SectionIconChipStyle}">
-                        <ui:SymbolIcon Symbol="Edit24" FontSize="16"
-                                       Foreground="{DynamicResource Brush.Accent}"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                    <TextBlock Text="选中变量写入 / 脉冲" Style="{StaticResource SectionTitleStyle}" />
-                </StackPanel>
-                <Border Style="{StaticResource InsetGroupStyle}" Padding="14,10">
-                    <WrapPanel VerticalAlignment="Center">
-                        <TextBlock Text="选中变量" Style="{StaticResource CaptionStyle}" />
-                        <TextBlock Text="{Binding SelectedTag.Name, FallbackValue=—, TargetNullValue=—}"
-                                   Style="{StaticResource ValueTextStyle}" Width="200" TextTrimming="CharacterEllipsis"
-                                   ToolTip="{Binding SelectedTag.Name}" />
-                        <TextBlock Text="写入值" Style="{StaticResource CaptionStyle}" Margin="10,0,6,0" />
-                        <TextBox Text="{Binding WriteValueText, UpdateSourceTrigger=PropertyChanged}" Width="160"
-                                 ToolTip="BOOL 用 true/false，数组用逗号分隔" />
-                        <Button Content="写入" Command="{Binding WriteSelectedCommand}" Style="{StaticResource AccentButtonStyle}" />
-                        <Button Content="脉冲 200ms" Command="{Binding PulseSelectedCommand}" />
-                        <Button Content="读一次" Command="{Binding ReadOnceCommand}" Margin="0" />
-                    </WrapPanel>
-                </Border>
-
-                <Border Style="{StaticResource InsetGroupStyle}" Padding="14,10" Margin="0,10,0,0">
-                    <StackPanel>
-                        <WrapPanel VerticalAlignment="Center">
-                            <TextBlock Text="新增变量" Style="{StaticResource CaptionStyle}" />
-                            <TextBox Text="{Binding NewTagName, UpdateSourceTrigger=PropertyChanged}" Width="170"
-                                     ToolTip="变量名（唯一，例如 fAAxisFeedbackTorque）" />
-                            <TextBlock Text="类型" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
-                            <ComboBox ItemsSource="{Binding TagTypeOptions}" SelectedIndex="{Binding NewTagTypeIndex}" Width="86" />
-                            <TextBlock Text="CODESYS 地址" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
-                            <TextBox Text="{Binding NewTagAddress, UpdateSourceTrigger=PropertyChanged}" Width="108"
-                                     ToolTip="例如 %ML1500、%MX100.0" />
-                            <TextBlock Text="数组长度" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
-                            <TextBox Text="{Binding NewTagArrayLengthText, UpdateSourceTrigger=PropertyChanged}" Width="46"
-                                     ToolTip="1 表示标量；大于 1 表示数组元素个数" />
-                            <TextBlock Text="方向" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
-                            <ComboBox ItemsSource="{Binding TagDirectionOptions}" SelectedIndex="{Binding NewTagDirectionIndex}" Width="96" />
-                            <TextBlock Text="区域" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
-                            <ComboBox ItemsSource="{Binding Areas}" SelectedIndex="{Binding NewTagAreaIndex}" Width="108" />
-                            <TextBlock Text="说明" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
-                            <TextBox Text="{Binding NewTagDescription, UpdateSourceTrigger=PropertyChanged}" Width="210" />
-                            <Button Content="添加变量" Command="{Binding AddTagCommand}" />
-                            <Button Content="删除选中" Command="{Binding DeleteSelectedTagCommand}"
-                                    ToolTip="从 config/tags.json 删除选中变量，并同步移除实时曲线中的引用" />
-                        </WrapPanel>
-                        <TextBlock Text="{Binding TagEditStatusText}" Style="{StaticResource PageSubtitleStyle}"
-                                   Foreground="{DynamicResource Brush.Sub}" FontSize="11" Margin="0,6,0,0"
-                                   TextWrapping="Wrap" />
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource SectionIconChipStyle}">
+                            <ui:SymbolIcon Symbol="Edit24" FontSize="16"
+                                           Foreground="{DynamicResource Brush.Accent}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="选中变量写入 / 脉冲" Style="{StaticResource SectionTitleStyle}" />
                     </StackPanel>
-                </Border>
+                    <Button Grid.Column="1"
+                            Content="{Binding TagsQuickPanelToggleText}"
+                            Command="{Binding ToggleTagsQuickPanelCommand}"
+                            MinWidth="76"
+                            ToolTip="展开或收起写入 / 脉冲与新增变量区域，默认收起以扩大下方变量表"
+                            AutomationProperties.Name="展开或收起写入脉冲与新增变量区域" />
+                </Grid>
+                <StackPanel Margin="0,8,0,0"
+                            Visibility="{Binding IsTagsQuickPanelExpanded, Converter={StaticResource BoolToVisibility}}">
+                    <Border Style="{StaticResource InsetGroupStyle}" Padding="14,10">
+                        <WrapPanel VerticalAlignment="Center">
+                            <TextBlock Text="选中变量" Style="{StaticResource CaptionStyle}" />
+                            <TextBlock Text="{Binding SelectedTag.Name, FallbackValue=—, TargetNullValue=—}"
+                                       Style="{StaticResource ValueTextStyle}" Width="200" TextTrimming="CharacterEllipsis"
+                                       ToolTip="{Binding SelectedTag.Name}" />
+                            <TextBlock Text="写入值" Style="{StaticResource CaptionStyle}" Margin="10,0,6,0" />
+                            <TextBox Text="{Binding WriteValueText, UpdateSourceTrigger=PropertyChanged}" Width="160"
+                                     ToolTip="BOOL 用 true/false，数组用逗号分隔" />
+                            <Button Content="写入" Command="{Binding WriteSelectedCommand}" Style="{StaticResource AccentButtonStyle}" />
+                            <Button Content="脉冲 200ms" Command="{Binding PulseSelectedCommand}" />
+                            <Button Content="读一次" Command="{Binding ReadOnceCommand}" Margin="0" />
+                        </WrapPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource InsetGroupStyle}" Padding="14,10" Margin="0,10,0,0">
+                        <StackPanel>
+                            <WrapPanel VerticalAlignment="Center">
+                                <TextBlock Text="新增变量" Style="{StaticResource CaptionStyle}" />
+                                <TextBox Text="{Binding NewTagName, UpdateSourceTrigger=PropertyChanged}" Width="170"
+                                         ToolTip="变量名（唯一，例如 fAAxisFeedbackTorque）" />
+                                <TextBlock Text="类型" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
+                                <ComboBox ItemsSource="{Binding TagTypeOptions}" SelectedIndex="{Binding NewTagTypeIndex}" Width="86" />
+                                <TextBlock Text="CODESYS 地址" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
+                                <TextBox Text="{Binding NewTagAddress, UpdateSourceTrigger=PropertyChanged}" Width="108"
+                                         ToolTip="例如 %ML1500、%MX100.0" />
+                                <TextBlock Text="数组长度" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
+                                <TextBox Text="{Binding NewTagArrayLengthText, UpdateSourceTrigger=PropertyChanged}" Width="46"
+                                         ToolTip="1 表示标量；大于 1 表示数组元素个数" />
+                                <TextBlock Text="方向" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
+                                <ComboBox ItemsSource="{Binding TagDirectionOptions}" SelectedIndex="{Binding NewTagDirectionIndex}" Width="96" />
+                                <TextBlock Text="区域" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
+                                <ComboBox ItemsSource="{Binding Areas}" SelectedIndex="{Binding NewTagAreaIndex}" Width="108" />
+                                <TextBlock Text="说明" Style="{StaticResource CaptionStyle}" Margin="8,0,6,0" />
+                                <TextBox Text="{Binding NewTagDescription, UpdateSourceTrigger=PropertyChanged}" Width="210" />
+                                <Button Content="添加变量" Command="{Binding AddTagCommand}" />
+                                <Button Content="删除选中" Command="{Binding DeleteSelectedTagCommand}"
+                                        ToolTip="从 config/tags.json 删除选中变量，并同步移除实时曲线中的引用" />
+                            </WrapPanel>
+                            <TextBlock Text="{Binding TagEditStatusText}" Style="{StaticResource PageSubtitleStyle}"
+                                       Foreground="{DynamicResource Brush.Sub}" FontSize="11" Margin="0,6,0,0"
+                                       TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </StackPanel>
         </Border>
 
