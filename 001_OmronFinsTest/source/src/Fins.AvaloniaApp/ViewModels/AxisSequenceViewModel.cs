@@ -44,6 +44,8 @@ public sealed class AxisSequenceViewModel : ObservableObject
     private string _editorMessage = string.Empty;
     private string _runningSequenceName = string.Empty;
     private int _lastRound;
+    private int _totalRounds;
+    private int _currentStepIndex;
     private SequenceNodeViewModel? _selectedNode;
 
     public AxisSequenceViewModel(
@@ -117,13 +119,19 @@ public sealed class AxisSequenceViewModel : ObservableObject
             {
                 Status = $"运行中：{_runningSequenceName}（第 {round} 轮）";
             }
+
+            NotifyRunProgress();
         }));
         _runner.StepStarted += step => _dispatcher.Post(new Action(() =>
         {
+            var activeNode = Nodes.FirstOrDefault(n => ReferenceEquals(n.Step, step));
+            _currentStepIndex = activeNode is null ? 0 : Nodes.IndexOf(activeNode) + 1;
             foreach (var node in Nodes)
             {
                 node.IsActive = ReferenceEquals(node.Step, step);
             }
+
+            OnPropertyChanged(nameof(CurrentStepText));
         }));
     }
 
@@ -199,9 +207,35 @@ public sealed class AxisSequenceViewModel : ObservableObject
             {
                 OnPropertyChanged(nameof(CanEdit));
                 OnPropertyChanged(nameof(CanManageSequence));
+                OnPropertyChanged(nameof(RunCountText));
+                OnPropertyChanged(nameof(CurrentStepText));
                 CommandRequery.Refresh();
             }
         }
+    }
+
+    /// <summary>卡片停止按钮后显示：已运行次数 / 本轮总次数（循环时标明循环），空闲时显示“运行 0 次”。</summary>
+    public string RunCountText
+    {
+        get
+        {
+            if (IsRunning)
+            {
+                int current = Math.Max(_lastRound, 1);
+                return _totalRounds > 0 ? $"运行 {current}/{_totalRounds} 次" : $"运行 {current} 次（循环）";
+            }
+
+            return _lastRound > 0 ? $"运行 {_lastRound} 次" : "运行 0 次";
+        }
+    }
+
+    /// <summary>卡片停止按钮后显示：当前正在执行第几步（共 N 步）；未运行时显示“当前步骤 -”。</summary>
+    public string CurrentStepText => IsRunning && _currentStepIndex > 0 ? $"当前第 {_currentStepIndex}/{Nodes.Count} 步" : "当前步骤 -";
+
+    private void NotifyRunProgress()
+    {
+        OnPropertyChanged(nameof(RunCountText));
+        OnPropertyChanged(nameof(CurrentStepText));
     }
 
     /// <summary>编辑/保存/校验等操作需要已打开或新建测试序列，且当前未在运行。</summary>
@@ -322,9 +356,12 @@ public sealed class AxisSequenceViewModel : ObservableObject
             _displayName = name;
             _runningSequenceName = string.Empty;
             _lastRound = 0;
+            _totalRounds = 0;
+            _currentStepIndex = 0;
             Status = "未运行";
             _hasSequence = true;
             NotifySequenceStateChanged();
+            NotifyRunProgress();
             RebuildGraph();
             EditorMessage = "空白测试序列已创建：右键序列卡片选择“编辑”添加步骤并保存";
             _log($"[轴 {Axis}] 已创建测试序列「{name}」：{_sequencePath}", AppLogLevel.Info);
@@ -364,9 +401,12 @@ public sealed class AxisSequenceViewModel : ObservableObject
             _sequencePath = Path.GetFullPath(path);
             _runningSequenceName = string.Empty;
             _lastRound = 0;
+            _totalRounds = 0;
+            _currentStepIndex = 0;
             Status = "未运行";
             _hasSequence = true;
             NotifySequenceStateChanged();
+            NotifyRunProgress();
             RebuildGraph();
             EditorMessage = $"已载入 {FileName}：{Nodes.Count} 个节点，{Connections.Count} 条连线";
             _log(fromLibrary
@@ -429,6 +469,34 @@ public sealed class AxisSequenceViewModel : ObservableObject
             _log($"[轴 {Axis}] 保存测试序列失败：{ex.Message}", AppLogLevel.Error);
             return false;
         }
+    }
+
+    /// <summary>右键卡片“重命名”：更新显示标题并写回当前序列 JSON 文件。</summary>
+    public bool RenameSequence(string newTitle)
+    {
+        if (!CanEdit)
+        {
+            return false;
+        }
+
+        string name = newTitle.Trim();
+        if (name.Length == 0)
+        {
+            EditorMessage = "序列名称不能为空";
+            return false;
+        }
+
+        string oldName = Title;
+        _displayName = name;
+        OnPropertyChanged(nameof(Title));
+        if (!SaveSequence())
+        {
+            _displayName = oldName;
+            OnPropertyChanged(nameof(Title));
+            return false;
+        }
+
+        return true;
     }
 
     private void NotifySequenceStateChanged()
@@ -744,6 +812,9 @@ public sealed class AxisSequenceViewModel : ObservableObject
         _onStarted();
         _runningSequenceName = sequence.Name;
         _lastRound = 0;
+        _totalRounds = sequence.Repeat > 0 ? sequence.Repeat : 0;
+        _currentStepIndex = 0;
+        NotifyRunProgress();
         EditorMessage = $"按流程执行 {sequence.Name}：{Nodes.Count} 个节点、{Connections.Count} 条连线";
         Status = sequence.Repeat <= 0
             ? $"运行中：{sequence.Name}（循环，点停止结束）"
@@ -753,6 +824,7 @@ public sealed class AxisSequenceViewModel : ObservableObject
         try
         {
             TestResult result = await Task.Run(() => _runner.RunAsync(sequence, token), token);
+            _lastRound = result.Rounds;
             Status = result.Success
                 ? $"通过：{result.SequenceName}（{result.Rounds} 轮，{result.Elapsed.TotalSeconds:F2} s）"
                 : $"第 {result.Rounds} 轮第 {result.FailedStep} 步失败：{result.Error}";

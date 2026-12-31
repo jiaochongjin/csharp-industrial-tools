@@ -9,7 +9,18 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.7.0", Date = "2026-12-31", Type = "功能新增", IsCurrent = true,
+            Version = "1.4.7.1", Date = "2026-12-31", Type = "Bug更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "界面修复", Text = "测试序列页不再显示“测试序列列表”占位提示卡片，未编辑时仅显示序列卡片列表；页面外边距、标题间距统一为其他页面规范。" },
+                new ChangelogItem { Category = "交互调整", Text = "序列卡片右键菜单支持“编辑 / 重命名 / 删除”：编辑直接弹出独立流程编辑窗口（支持全屏 F11 / Esc 关闭），重命名同步写回 JSON，删除确认后移除卡片并删除对应文件。" },
+                new ChangelogItem { Category = "运行信息", Text = "卡片与编辑窗口的“停止”按钮后显示运行次数与当前步骤（如“运行 2/5 次 · 当前第 3/19 步”）。" },
+                new ChangelogItem { Category = "双端同步", Text = "以上调整在 Windows WPF 与 Linux Avalonia 双端同步实现。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.7.0", Date = "2026-12-31", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "动态序列库", Text = "测试序列改为动态卡片列表（Windows WPF 与 Linux Avalonia 双端同步）：不再固定只有轴 A / 轴 B，可点击顶部“新建序列”输入自定义名称创建任意多个序列（自动分配 A、B、C、D… 轴代号），也可点击“打开序列”把已有 JSON 文件加入列表；新建序列保存在 config/sequences/ 下，序列清单持久化到 config/test-sequence-library.json，启动时自动恢复卡片；旧版 config 下的 test-sequence-A/B.json 仍自动显示为卡片。" },

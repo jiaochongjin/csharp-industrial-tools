@@ -1,0 +1,452 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:nodify="clr-namespace:Nodify.Avalonia;assembly=Nodify.Avalonia"
+             xmlns:nodes="clr-namespace:Nodify.Avalonia.Nodes;assembly=Nodify.Avalonia"
+             xmlns:connections="clr-namespace:Nodify.Avalonia.Connections;assembly=Nodify.Avalonia"
+             xmlns:vm="clr-namespace:Fins.AvaloniaApp.ViewModels"
+             x:Class="Fins.AvaloniaApp.Views.Controls.SequenceEditorView">
+  <UserControl.Resources>
+    <ControlTemplate x:Key="PortDotTemplate" TargetType="TemplatedControl">
+      <Grid Width="24" Height="24" Background="Transparent">
+        <Ellipse Width="11" Height="11" Fill="{TemplateBinding Background}"
+                 Stroke="{TemplateBinding BorderBrush}" StrokeThickness="2" />
+      </Grid>
+    </ControlTemplate>
+
+    <DataTemplate x:Key="SeqInputConnectorTemplate" DataType="{x:Type vm:SequenceConnectorViewModel}">
+      <nodes:NodeInput Orientation="Vertical" />
+    </DataTemplate>
+    <DataTemplate x:Key="SeqOutputConnectorTemplate" DataType="{x:Type vm:SequenceConnectorViewModel}">
+      <nodes:NodeOutput Orientation="Vertical" Classes.pass="{Binding IsPassOutput}" Classes.fail="{Binding IsFailOutput}" />
+    </DataTemplate>
+
+    <ControlTheme x:Key="SequenceNodeTheme" TargetType="nodes:Node"
+                  BasedOn="{StaticResource {x:Type nodes:Node}}">
+      <Setter Property="Width" Value="190" />
+      <Setter Property="MinWidth" Value="190" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+      <Setter Property="Background" Value="{DynamicResource Brush.Panel2}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.InsetBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="InputConnectorTemplate" Value="{StaticResource SeqInputConnectorTemplate}" />
+      <Setter Property="OutputConnectorTemplate" Value="{StaticResource SeqOutputConnectorTemplate}" />
+      <Setter Property="Template">
+        <ControlTemplate TargetType="nodes:Node">
+          <Grid>
+            <Border x:Name="Card" CornerRadius="12"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    Padding="9,5">
+              <ContentPresenter Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Center" />
+            </Border>
+            <ItemsControl ItemsSource="{TemplateBinding Input}"
+                          ItemTemplate="{TemplateBinding InputConnectorTemplate}"
+                          HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,-12,0,0">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Vertical" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{TemplateBinding Output}"
+                          ItemTemplate="{TemplateBinding OutputConnectorTemplate}"
+                          HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,-12">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+            </ItemsControl>
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="FlowItemContainerTheme" TargetType="nodify:ItemContainer"
+                  BasedOn="{StaticResource {x:Type nodify:ItemContainer}}">
+      <Setter Property="Location" Value="{Binding Location, Mode=TwoWay}" />
+      <Setter Property="ActualSize" Value="{Binding Size, Mode=TwoWay}" />
+    </ControlTheme>
+
+    <DataTemplate x:Key="ConnectionTemplate" DataType="{x:Type vm:SequenceConnectionViewModel}">
+      <connections:StepConnection Source="{Binding Source.Anchor}" Target="{Binding Target.Anchor}"
+                                  SourcePosition="Bottom" TargetPosition="Top"
+                                  Spacing="10" StrokeThickness="2" ArrowSize="9,8"
+                                  Classes.fail="{Binding IsFailBranch}" />
+    </DataTemplate>
+
+    <DataTemplate x:Key="PendingConnectionTemplate" DataType="{x:Type vm:PendingConnectionViewModel}">
+      <connections:PendingConnection IsVisible="{Binding IsVisible, Mode=TwoWay}"
+                                     AllowOnlyConnectors="False"
+                                     TargetAnchor="{Binding TargetLocation, Mode=TwoWay}"
+                                     StartedCommand="{Binding DataContext.StartConnectionCommand, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}"
+                                     CompletedCommand="{Binding DataContext.CreateConnectionCommand, RelativeSource={RelativeSource AncestorType={x:Type nodify:NodifyEditor}}}" />
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="Border.paletteItem">
+      <Setter Property="Background" Value="{DynamicResource Brush.BtnBg}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.BtnBorder}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Padding" Value="7,5" />
+      <Setter Property="Margin" Value="0,0,0,5" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.paletteItem:pointerover">
+      <Setter Property="Background" Value="{DynamicResource Brush.BtnHover}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentBorder}" />
+    </Style>
+
+    <Style Selector="TextBlock.fieldLabel">
+      <Setter Property="Foreground" Value="{DynamicResource Brush.Sub}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox.fieldBox">
+      <Setter Property="Padding" Value="8,5" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="ComboBox.fieldCombo">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="MinHeight" Value="30" />
+    </Style>
+
+    <Style Selector="nodes|Node.selected /template/ Border#Card">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+      <Setter Property="BorderThickness" Value="1.8" />
+    </Style>
+    <Style Selector="nodes|Node.active /template/ Border#Card">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Ok}" />
+      <Setter Property="BorderThickness" Value="1.8" />
+    </Style>
+
+    <Style Selector="nodes|NodeInput">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Sub}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="ConnectorTemplate" Value="{StaticResource PortDotTemplate}" />
+      <Setter Property="ToolTip.Tip" Value="{Binding PortTooltip}" />
+      <Setter Property="IsConnected" Value="{Binding IsConnected}" />
+      <Setter Property="Anchor" Value="{Binding Anchor, Mode=TwoWay}" />
+    </Style>
+    <Style Selector="nodes|NodeOutput">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Accent}" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="ConnectorTemplate" Value="{StaticResource PortDotTemplate}" />
+      <Setter Property="ToolTip.Tip" Value="{Binding PortTooltip}" />
+      <Setter Property="IsConnected" Value="{Binding IsConnected}" />
+      <Setter Property="Anchor" Value="{Binding Anchor, Mode=TwoWay}" />
+    </Style>
+    <Style Selector="nodes|NodeOutput.pass">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Ok}" />
+    </Style>
+    <Style Selector="nodes|NodeOutput.fail">
+      <Setter Property="BorderBrush" Value="{DynamicResource Brush.Err}" />
+    </Style>
+
+    <Style Selector="connections|StepConnection">
+      <Setter Property="Stroke" Value="{DynamicResource Brush.Accent}" />
+      <Setter Property="Fill" Value="{DynamicResource Brush.Accent}" />
+    </Style>
+    <Style Selector="connections|StepConnection.fail">
+      <Setter Property="Stroke" Value="{DynamicResource Brush.Err}" />
+      <Setter Property="Fill" Value="{DynamicResource Brush.Err}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid Margin="16,12,16,12" RowDefinitions="Auto,*,Auto">
+    <!-- 顶部工具栏：关闭、当前序列、运行/停止、运行次数与当前步骤 -->
+    <Grid Grid.Row="0" Margin="0,0,0,10" ColumnDefinitions="Auto,*">
+      <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Spacing="6">
+        <Button Content="关闭" Click="OnCloseClick" Padding="10,4" FontSize="12"
+                ToolTip.Tip="关闭编辑窗口" />
+        <Border Width="28" Height="28" CornerRadius="8"
+                Background="{DynamicResource Brush.IconChipBg}"
+                BorderBrush="{DynamicResource Brush.IconChipBorder}" BorderThickness="1">
+          <TextBlock Text="▶" FontSize="13" Foreground="{DynamicResource Brush.Accent}"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+        <TextBlock Text="{Binding Axis}" FontSize="12" FontWeight="Bold"
+                   Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center" />
+        <TextBlock Text="{Binding Title}" Classes="sectionTitle" FontSize="15"
+                   VerticalAlignment="Center" />
+        <Border Classes="pill" Padding="9,2" VerticalAlignment="Center">
+          <TextBlock Text="{Binding FileName}" Foreground="{DynamicResource Brush.Sub}"
+                     FontSize="11" FontFamily="Consolas,DejaVu Sans Mono,monospace" />
+        </Border>
+      </StackPanel>
+
+      <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
+        <Button Content="运行序列" Command="{Binding RunCommand}" Classes="accent"
+                Margin="0,0,6,0" Padding="10,4" FontSize="12" />
+        <Button Content="停止" Command="{Binding CancelCommand}"
+                Margin="0,0,6,0" Padding="10,4" FontSize="12" />
+        <TextBlock Text="{Binding RunCountText}" Classes="caption"
+                   VerticalAlignment="Center" Margin="4,0,0,0" />
+        <TextBlock Text="{Binding CurrentStepText}" Classes="caption"
+                   VerticalAlignment="Center" Margin="8,0,0,0" />
+        <TextBlock Text="轮数" Classes="caption" VerticalAlignment="Center" Margin="12,0,4,0" />
+        <TextBox Text="{Binding RepeatCountText, Mode=TwoWay}" Width="46"
+                 Padding="6,3" FontSize="12" MinHeight="26" Margin="0,0,8,0"
+                 VerticalContentAlignment="Center" />
+        <Button Content="保存" Click="OnSaveSequenceClick" IsEnabled="{Binding CanEdit}"
+                Margin="0,0,6,0" Padding="10,4" FontSize="12" />
+        <Button Content="校验流程" Command="{Binding ValidateCommand}"
+                Margin="0,0,6,0" Padding="10,4" FontSize="12" />
+        <Button Content="删除选中节点" Command="{Binding DeleteNodeCommand}"
+                Margin="0,0,6,0" Padding="10,4" FontSize="12" />
+        <Button Content="全屏 (F11)" Click="OnFullscreenClick" Padding="10,4" FontSize="12" />
+      </WrapPanel>
+    </Grid>
+
+    <Grid Grid.Row="1" ColumnDefinitions="136,8,*,8,248">
+      <!-- 步骤库 -->
+      <Border Grid.Column="0" Classes="inset" Padding="8,8,8,3">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="步骤库" Classes="sectionTitle"
+                     FontSize="12.5" Margin="2,0,0,6" />
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{x:Static vm:AxisSequenceViewModel.PaletteItems}" Margin="0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="{x:Type vm:SequencePaletteItemViewModel}">
+                  <Border Classes="paletteItem" ToolTip.Tip="{Binding Description}"
+                          PointerPressed="OnPaletteItemPointerPressed">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Grid.Column="0" Orientation="Horizontal">
+                        <Border Width="24" Height="24" CornerRadius="7"
+                                Background="{DynamicResource Brush.IconChipBg}"
+                                BorderBrush="{DynamicResource Brush.IconChipBorder}"
+                                BorderThickness="1" Margin="0,0,6,0">
+                          <TextBlock Text="{Binding Badge}" FontSize="11.5" FontWeight="SemiBold"
+                                     Foreground="{DynamicResource Brush.Accent}"
+                                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource Brush.Text}"
+                                   VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <Button Grid.Column="1" Content="+" Width="18" Height="18" MinWidth="0" MinHeight="0" Padding="0"
+                              Margin="3,0,0,0" FontSize="12" FontWeight="SemiBold" Focusable="False"
+                              Foreground="{DynamicResource Brush.Accent}" Background="Transparent"
+                              BorderThickness="0" Cursor="Hand"
+                              Click="OnPaletteAddClick" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- 流程图画布 -->
+      <Border Grid.Column="2" Classes="inset" Padding="1" ClipToBounds="True">
+        <Grid>
+          <nodify:NodifyEditor x:Name="Editor"
+                               Loaded="OnEditorLoaded"
+                               ItemsSource="{Binding Nodes}"
+                               Connections="{Binding Connections}"
+                               SelectedItems="{Binding SelectedNodes}"
+                               DisconnectConnectorCommand="{Binding DisconnectConnectorCommand}"
+                               PendingConnection="{Binding PendingConnection}"
+                               PendingConnectionTemplate="{StaticResource PendingConnectionTemplate}"
+                               ConnectionTemplate="{StaticResource ConnectionTemplate}"
+                               ItemContainerTheme="{StaticResource FlowItemContainerTheme}"
+                               Background="{DynamicResource Brush.ChartDataBg}"
+                               GridCellSize="15"
+                               DragDrop.AllowDrop="True">
+            <nodify:NodifyEditor.KeyBindings>
+              <KeyBinding Gesture="Delete" Command="{Binding DeleteNodeCommand}" />
+            </nodify:NodifyEditor.KeyBindings>
+            <nodify:NodifyEditor.DataTemplates>
+              <DataTemplate DataType="{x:Type vm:SequenceNodeViewModel}">
+                <nodes:Node Theme="{StaticResource SequenceNodeTheme}" Content="{Binding}"
+                            Input="{Binding InputList}" Output="{Binding OutputList}"
+                            Classes.selected="{Binding IsSelected}" Classes.active="{Binding IsActive}">
+                  <nodes:Node.ContentTemplate>
+                    <DataTemplate DataType="{x:Type vm:SequenceNodeViewModel}">
+                      <StackPanel>
+                        <Grid ColumnDefinitions="Auto,*,Auto">
+                          <Border Grid.Column="0" Width="18" Height="18" CornerRadius="5"
+                                  Background="{DynamicResource Brush.IconChipBg}"
+                                  BorderBrush="{DynamicResource Brush.IconChipBorder}"
+                                  BorderThickness="1">
+                            <TextBlock Text="{Binding Badge}" FontSize="10" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource Brush.Accent}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          </Border>
+                          <TextBlock Grid.Column="1" Text="{Binding KindTitle}" FontSize="11.5" FontWeight="SemiBold"
+                                     Foreground="{DynamicResource Brush.Text}" Margin="5,0,2,0"
+                                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Grid.Column="2" Text="{Binding Id}" FontSize="9"
+                                     Foreground="{DynamicResource Brush.Sub}" VerticalAlignment="Center" />
+                        </Grid>
+                        <TextBlock Text="{Binding Summary}" ToolTip.Tip="{Binding Summary}" Margin="0,2,0,0"
+                                   FontSize="9.8" Foreground="{DynamicResource Brush.Sub}"
+                                   TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </nodes:Node.ContentTemplate>
+                </nodes:Node>
+              </DataTemplate>
+            </nodify:NodifyEditor.DataTemplates>
+          </nodify:NodifyEditor>
+          <Button Content="适应视图" Click="OnFitViewClick" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                  Margin="0,0,9,8" Padding="10,3" FontSize="11" />
+        </Grid>
+      </Border>
+
+      <!-- 选中节点属性 -->
+      <Border Grid.Column="4" Classes="inset" Padding="12,10">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <StackPanel>
+            <TextBlock Text="节点属性" Classes="sectionTitle" FontSize="12.5" Margin="0,0,0,8" />
+
+            <StackPanel IsVisible="{Binding HasSelectedNode}">
+              <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <Border Width="26" Height="26" CornerRadius="8"
+                        Background="{DynamicResource Brush.IconChipBg}"
+                        BorderBrush="{DynamicResource Brush.IconChipBorder}"
+                        BorderThickness="1">
+                  <TextBlock Text="{Binding SelectedNode.Badge}" FontSize="12.5" FontWeight="SemiBold"
+                             Foreground="{DynamicResource Brush.Accent}"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <StackPanel Margin="7,0,0,0">
+                  <TextBlock Text="{Binding SelectedNode.KindTitle}" FontWeight="SemiBold"
+                             Foreground="{DynamicResource Brush.Text}" />
+                  <TextBlock Text="{Binding SelectedNode.Id}" FontSize="11"
+                             Foreground="{DynamicResource Brush.Sub}" />
+                </StackPanel>
+              </StackPanel>
+
+              <Border Margin="0,0,0,8" Padding="8,6" CornerRadius="8"
+                      Background="{DynamicResource Brush.Inset}"
+                      BorderBrush="{DynamicResource Brush.InsetBorder}" BorderThickness="1"
+                      IsVisible="{Binding SelectedNode.IsBranchNode}">
+                <TextBlock Text="{Binding SelectedNode.BranchHint}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource Brush.Sub}" />
+              </Border>
+
+              <StackPanel Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowWriteItems}">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,4">
+                  <TextBlock Text="{Binding SelectedNode.WriteCountText}" FontSize="11.5" FontWeight="SemiBold"
+                             Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Content="+ 添加变量" Command="{Binding SelectedNode.AddWriteItemCommand}"
+                          Padding="7,2" FontSize="11" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding SelectedNode.WriteItems}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="{x:Type vm:SequenceWriteItemViewModel}">
+                      <Border Margin="0,0,0,6" Padding="6" CornerRadius="8"
+                              Background="{DynamicResource Brush.Inset}"
+                              BorderBrush="{DynamicResource Brush.InsetBorder}" BorderThickness="1">
+                        <StackPanel>
+                          <Grid ColumnDefinitions="*,Auto">
+                            <ComboBox Classes="fieldCombo"
+                                      ItemsSource="{Binding VariableOptions}"
+                                      SelectedItem="{Binding Tag, Mode=TwoWay}" />
+                            <Button Grid.Column="1" Content="删除" Command="{Binding RemoveCommand}"
+                                    Margin="4,0,0,0" Padding="7,2" FontSize="11" />
+                          </Grid>
+                          <Grid ColumnDefinitions="34,*" Margin="0,4,0,0">
+                            <TextBlock Text="值" Classes="fieldLabel" FontSize="11" />
+                            <TextBox Grid.Column="1" Classes="fieldBox" MinHeight="26" Padding="6,3"
+                                     Text="{Binding Value, Mode=TwoWay}" />
+                          </Grid>
+                        </StackPanel>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+
+              <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowTag}">
+                <TextBlock Text="变量名" Classes="fieldLabel" />
+                <ComboBox Grid.Column="1" Classes="fieldCombo"
+                          ItemsSource="{Binding SelectedNode.VariableOptions}"
+                          SelectedItem="{Binding SelectedNode.Tag, Mode=TwoWay}" />
+              </Grid>
+
+              <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowCondition}">
+                <TextBlock Text="条件" Classes="fieldLabel" />
+                <ComboBox Grid.Column="1" Classes="fieldCombo"
+                          ItemsSource="{x:Static vm:AxisSequenceViewModel.ConditionOptions}"
+                          SelectedItem="{Binding SelectedNode.Condition, Mode=TwoWay}" />
+              </Grid>
+
+              <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowValue}">
+                <TextBlock Text="目标值" Classes="fieldLabel" />
+                <TextBox Grid.Column="1" Classes="fieldBox"
+                         Text="{Binding SelectedNode.Value, Mode=TwoWay}" />
+              </Grid>
+
+              <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowTolerance}">
+                <TextBlock Text="容差" Classes="fieldLabel" />
+                <TextBox Grid.Column="1" Classes="fieldBox"
+                         Text="{Binding SelectedNode.Tolerance, Mode=TwoWay}" />
+              </Grid>
+
+              <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowIndex}">
+                <TextBlock Text="数组下标" Classes="fieldLabel" />
+                <TextBox Grid.Column="1" Classes="fieldBox"
+                         Text="{Binding SelectedNode.Index, Mode=TwoWay}" />
+              </Grid>
+
+              <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowTimeout}">
+                <TextBlock Text="超时 ms" Classes="fieldLabel" />
+                <TextBox Grid.Column="1" Classes="fieldBox"
+                         Text="{Binding SelectedNode.TimeoutMs, Mode=TwoWay}" />
+              </Grid>
+
+              <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowPoll}">
+                <TextBlock Text="轮询 ms" Classes="fieldLabel" />
+                <TextBox Grid.Column="1" Classes="fieldBox"
+                         Text="{Binding SelectedNode.PollMs, Mode=TwoWay}" />
+              </Grid>
+
+              <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowHold}">
+                <TextBlock Text="保持 ms" Classes="fieldLabel" />
+                <TextBox Grid.Column="1" Classes="fieldBox"
+                         Text="{Binding SelectedNode.HoldMs, Mode=TwoWay}" />
+              </Grid>
+
+              <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowDelay}">
+                <TextBlock Text="延时 ms" Classes="fieldLabel" />
+                <TextBox Grid.Column="1" Classes="fieldBox"
+                         Text="{Binding SelectedNode.DelayMs, Mode=TwoWay}" />
+              </Grid>
+
+              <Grid ColumnDefinitions="56,*" Margin="0,0,0,6" IsVisible="{Binding SelectedNode.ShowNote}">
+                <TextBlock Text="日志文本" Classes="fieldLabel" />
+                <TextBox Grid.Column="1" Classes="fieldBox"
+                         Text="{Binding SelectedNode.Note, Mode=TwoWay}" />
+              </Grid>
+
+              <WrapPanel Margin="0,4,0,0">
+                <Button Content="删除入线" Command="{Binding RemoveIncomingCommand}"
+                        CommandParameter="{Binding SelectedNode}"
+                        Margin="0,0,6,6" Padding="9,4" FontSize="12"
+                        IsVisible="{Binding SelectedNode.HasIncoming}" />
+                <Button Content="删除出线" Command="{Binding RemoveOutgoingCommand}"
+                        CommandParameter="{Binding SelectedNode}"
+                        Margin="0,0,0,6" Padding="9,4" FontSize="12"
+                        IsVisible="{Binding SelectedNode.HasOutgoing}" />
+              </WrapPanel>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+    </Grid>
+
+    <TextBlock Grid.Row="2" Text="{Binding EditorMessage}" Margin="2,8,2,0"
+               FontSize="11.5" Foreground="{DynamicResource Brush.Sub}"
+               TextWrapping="Wrap" />
+  </Grid>
+</UserControl>

@@ -962,8 +962,8 @@ public sealed class MainViewModel : ObservableObject
 
         Sequences.Add(viewModel);
         SaveSequenceLibraryIndex();
-        SequenceMessage = $"已创建「{name}」，右键点击卡片选择“编辑”可设计流程";
-        AppLog($"测试序列已创建：{name}（轴 {code}，{path}）；编辑请右键卡片选择“编辑”。", AppLogLevel.Info);
+        SequenceMessage = $"已创建「{name}」";
+        AppLog($"测试序列已创建：{name}（轴 {code}，{path}）。", AppLogLevel.Info);
         return viewModel;
     }
 
@@ -989,7 +989,7 @@ public sealed class MainViewModel : ObservableObject
         var existing = Sequences.FirstOrDefault(s => string.Equals(s.FilePath, fullPath, StringComparison.OrdinalIgnoreCase));
         if (existing is not null)
         {
-            SequenceMessage = $"序列已存在：{existing.Title}（右键点击卡片选择“编辑”）";
+            SequenceMessage = $"序列已存在：{existing.Title}";
             return true;
         }
 
@@ -1003,11 +1003,11 @@ public sealed class MainViewModel : ObservableObject
 
         Sequences.Add(viewModel);
         SaveSequenceLibraryIndex();
-        SequenceMessage = $"已添加到序列列表：{viewModel.Title}（右键点击卡片选择“编辑”可打开画布）";
+        SequenceMessage = $"已添加到序列列表：{viewModel.Title}";
         return true;
     }
 
-    /// <summary>右键卡片选择“编辑”后显示该序列的流程图画布。</summary>
+    /// <summary>右键卡片选择“编辑”后标记为当前编辑序列并弹出独立编辑窗口。</summary>
     public void EditSequence(AxisSequenceViewModel sequence)
     {
         if (!Sequences.Contains(sequence))
@@ -1016,14 +1016,79 @@ public sealed class MainViewModel : ObservableObject
         }
 
         SelectedSequence = sequence;
-        SequenceMessage = $"正在编辑：{sequence.Title}";
     }
 
-    /// <summary>关闭流程图画布，回到只显示序列卡片的概览。</summary>
+    /// <summary>关闭独立编辑窗口后清除当前编辑状态。</summary>
     public void CloseSequenceEditor()
     {
         SelectedSequence = null;
-        SequenceMessage = HasSequences ? "右键点击序列卡片，选择“编辑”可再次打开流程图画布" : string.Empty;
+        SequenceMessage = string.Empty;
+    }
+
+    /// <summary>右键卡片“删除”：从序列库移除并删除对应 JSON 文件；运行中禁止删除。</summary>
+    public bool DeleteSequence(AxisSequenceViewModel sequence)
+    {
+        if (sequence is null || !Sequences.Contains(sequence))
+        {
+            return false;
+        }
+
+        if (sequence.IsRunning)
+        {
+            SequenceMessage = "运行中，无法删除";
+            return false;
+        }
+
+        string title = sequence.Title;
+        string path = sequence.FilePath;
+        Sequences.Remove(sequence);
+        if (ReferenceEquals(SelectedSequence, sequence))
+        {
+            SelectedSequence = null;
+        }
+
+        bool fileDeleteFailed = false;
+        if (!string.IsNullOrWhiteSpace(path) && File.Exists(path))
+        {
+            try
+            {
+                File.Delete(path);
+            }
+            catch (Exception ex)
+            {
+                fileDeleteFailed = true;
+                SequenceMessage = $"已从列表移除，但删除文件失败：{ex.Message}";
+                AppLog($"测试序列已删除但文件删除失败：{title}（{path}）：{ex.Message}", AppLogLevel.Warn);
+            }
+        }
+
+        SaveSequenceLibraryIndex();
+        if (!fileDeleteFailed)
+        {
+            SequenceMessage = $"已删除「{title}」";
+            AppLog($"测试序列已删除：{title}（{path}）。", AppLogLevel.Info);
+        }
+
+        return true;
+    }
+
+    /// <summary>右键卡片“重命名”：修改序列名称并保存到对应 JSON 文件。</summary>
+    public bool RenameSequence(AxisSequenceViewModel sequence, string newTitle)
+    {
+        if (sequence is null || !Sequences.Contains(sequence))
+        {
+            return false;
+        }
+
+        if (!sequence.RenameSequence(newTitle))
+        {
+            SequenceMessage = string.IsNullOrWhiteSpace(sequence.EditorMessage) ? "重命名失败" : sequence.EditorMessage;
+            return false;
+        }
+
+        SequenceMessage = $"已重命名为「{sequence.Title}」";
+        AppLog($"测试序列已重命名：{sequence.Title}（轴 {sequence.Axis}，{sequence.FilePath}）。", AppLogLevel.Info);
+        return true;
     }
 
     public double LastCycleMs
