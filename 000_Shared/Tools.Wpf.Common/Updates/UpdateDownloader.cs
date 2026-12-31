@@ -10,10 +10,11 @@ namespace Tools.Wpf.Common.Updates;
 
 /// <summary>
 /// 后台下载新版本安装包（公共实现）：
-/// 1. 优先用 HTTP Range 多线程分段下载到 %LOCALAPPDATA%\{AppName}\updates\v版本\ 下的临时分段文件；
-/// 2. GitHub 直连失败或明显过慢时，按顺序回退到备用镜像；
-/// 3. 合并后校验 GitHub Release 资产 digest 中的 SHA256，校验通过才改名为正式安装包；
-/// 4. 失败或取消时保留已完成分段，再次下载时从已有字节继续（服务端不支持 Range 时自动回退单流下载）。
+/// 1. 默认下载到 %LOCALAPPDATA%\{AppName}\updates\v版本\；用户在更新选项中选择了下载目录时，直接保存到所选目录；
+/// 2. 优先用 HTTP Range 多线程分段下载到临时分段文件；
+/// 3. GitHub 直连失败或明显过慢时，按顺序回退到备用镜像；
+/// 4. 合并后校验 GitHub Release 资产 digest 中的 SHA256，校验通过才改名为正式安装包；
+/// 5. 失败或取消时保留已完成分段，再次下载时从已有字节继续（服务端不支持 Range 时自动回退单流下载）。
 /// </summary>
 public sealed class UpdateDownloader : IUpdateDownloader
 {
@@ -39,7 +40,7 @@ public sealed class UpdateDownloader : IUpdateDownloader
     private readonly string _appName;
     private readonly IReadOnlyList<string> _mirrorPrefixes;
 
-    /// <param name="appName">软件英文名，作为 %LOCALAPPDATA% 下的更新目录名，如 NetScan。</param>
+    /// <param name="appName">软件英文名，作为默认更新目录 %LOCALAPPDATA%\{appName}\updates 的目录名。</param>
     /// <param name="mirrorPrefixes">可选的自定义镜像前缀；为 null 时使用内置镜像列表，传空数组可禁用镜像回退。</param>
     public UpdateDownloader(string appName, IEnumerable<string>? mirrorPrefixes = null)
     {
@@ -51,13 +52,48 @@ public sealed class UpdateDownloader : IUpdateDownloader
             .ToArray();
     }
 
+    /// <summary>
+    /// 未选择自定义目录时保持原默认位置：%LOCALAPPDATA%\{AppName}\updates\v版本\；
+    /// 用户选择了下载目录时，直接保存到所选目录并确认目录可写。
+    /// </summary>
+    private string ResolveUpdateDirectory(string version, string? customDirectory)
+    {
+        string directory;
+        if (!string.IsNullOrWhiteSpace(customDirectory))
+        {
+            directory = customDirectory.Trim();
+        }
+        else
+        {
+            directory = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                _appName,
+                "updates",
+                "v" + version);
+        }
+
+        Directory.CreateDirectory(directory);
+        string probe = Path.Combine(directory, ".write-test-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            File.WriteAllBytes(probe, Array.Empty<byte>());
+        }
+        finally
+        {
+            try { if (File.Exists(probe)) File.Delete(probe); } catch { /* 忽略测试文件删除异常 */ }
+        }
+
+        return directory;
+    }
+
     public async Task<UpdateDownloadResult> DownloadAsync(
         string version,
         string assetName,
         string downloadUrl,
         IProgress<double>? progress,
         CancellationToken cancellationToken,
-        string? expectedSha256 = null)
+        string? expectedSha256 = null,
+        string? downloadDirectory = null)
     {
         try
         {
@@ -67,12 +103,8 @@ public sealed class UpdateDownloader : IUpdateDownloader
                 return UpdateDownloadResult.Fail("发布资产文件名为空，无法自动下载。");
             }
 
-            string directory = Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                _appName,
-                "updates",
-                "v" + version);
-            Directory.CreateDirectory(directory);
+            string directory = ResolveUpdateDirectory(version, downloadDirectory);
+            UpdateLogHub.Write(AppLogLevel.Info, $"更新包下载目录：{directory}");
 
             string targetPath = Path.Combine(directory, safeName);
             string partPath = targetPath + ".part";

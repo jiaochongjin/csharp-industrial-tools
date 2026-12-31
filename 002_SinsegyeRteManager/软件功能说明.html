@@ -42,7 +42,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>SinsegyeRteManager RTE 控制器管理工具</h1>
-  <div class="sub">版本 v1.6.2.7 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / VncLib 2.0.0 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
+  <div class="sub">版本 v1.6.2.8 · C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0 / SSH.NET 2026.0.1 / VncLib 2.0.0 / ScottPlot.WPF 5.1.59 / Serilog 4.4.2 · Windows 10/11 x64</div>
   <div><span class="tag">SSH 连接</span><span class="tag">RTE 服务</span><span class="tag">DEB 安装</span><span class="tag">SN / 型号写入</span><span class="tag">CPU 分配</span><span class="tag">性能监控</span><span class="tag">控制器硬件信息</span><span class="tag">Xenomai 实时域核心占用</span><span class="tag">CPU / 内存曲线</span><span class="tag">远程桌面（VNC）</span><span class="tag">SFTP 文件传输</span><span class="tag">命令行终端</span><span class="tag">日志筛选</span><span class="tag">Apple Design 强化界面</span><span class="tag">半透明材质与环境光</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">导航搜索与快捷键</span><span class="tag">高对比度</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -53,7 +53,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>SinsegyeRteManager.exe</code></td><td>主程序（win-x64 自包含单文件发布）；运行后在软件目录写入 <code>SinsegyeRte-yyyyMMdd.log</code> 日志</td></tr>
     <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择、日志筛选状态（等级勾选 / 快捷组合 / 关键字）、性能监控刷新间隔（200–60000 ms，默认 1000 ms）、远程桌面 VNC 端口（默认 5900）与 SFTP 远端目录（默认 /home/用户名/Downloads）；不保存密码</td></tr>
-    <tr><td><code>SinsegyeRteManager-src-v1.6.2.7.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
+    <tr><td><code>config\update-options.json</code></td><td>运行时生成：保存“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关与“下载目录”设置</td></tr>
+    <tr><td><code>SinsegyeRteManager-src-v1.6.2.8.zip</code></td><td>源码分发包（含 README、<code>000_Shared\Tools.Wpf.Common</code> 公共库与完整 <code>source\</code>，不含 bin/obj/日志/构建产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标；内嵌 <code>amidelnx_64</code> 工具随发布打包；性能曲线使用 ScottPlot.WPF 5.1.59</td></tr>
   </table>
@@ -124,7 +125,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>无障碍与高对比度：按钮、输入框、下拉框、复选框统一 2px 强调色焦点环；正文与背景对比度按 WCAG AA 校准；Windows 开启高对比度时切换系统语义色板（HighContrastPalette）并关闭 Mica 与卡片阴影</li>
     <li>滚轮跟随鼠标：命令行终端、日志列表、各功能页可滚动区域先滚动自身，到边界后再冒泡外层（统一附加行为 <code>ScrollViewerHelper</code>）；各功能页 Page 高度约束到导航视口高度，由页面自身 ScrollViewer 滚动；性能监控页的曲线图表不拦截滚轮缩放，鼠标停在曲线上也可滚动页面</li>
     <li>连接成功后连接参数灰显锁定（v1.6.2.7）：SSH 连接区的 IP 地址、端口、用户名、密码、自动重连、重连间隔、重连次数以及远程桌面 VNC 端口，在连接中、连接成功及断线自动重连期间均灰显不可修改，只有手动断开或连接失败后才恢复可编辑。</li>
-<li>标题栏与关于页显示“软件名 · 英文名 · 版本号”（如 <code>Sinsegye RTE 控制器管理工具 · SinsegyeRteManager · v1.6.2.7</code>），版本号与关于页当前版本均读取程序集元数据动态显示，发布日期读取版本发布日期属性</li>
+<li>标题栏与关于页显示“软件名 · 英文名 · 版本号”（如 <code>Sinsegye RTE 控制器管理工具 · SinsegyeRteManager · v1.6.2.8</code>），版本号与关于页当前版本均读取程序集元数据动态显示，发布日期读取版本发布日期属性</li>
     <li>应用图标使用 <code>Assets\app.ico</code> 占位文件，接入 exe、任务栏、标题栏、关于页与 Alt+Tab；同名覆盖即可替换</li>
   </ul></div>
   <div class="card"><h3>日志与版本</h3><ul>
@@ -138,18 +139,20 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>侧边栏末项为“关于”：顶部软件信息卡显示应用图标、软件名、当前版本号与发布日期（动态读取程序集版本）；其下为“应用更新”（公共库 <code>000_Shared\Tools.Wpf.Common</code> 的 <code>AboutUpdatePanel</code> 统一提供）；底部功能说明卡片先列关键能力摘要，折叠区为“使用说明与限制”；关于页仅保留软件关于与更新入口，不承载控制器硬件信息功能</li>
     <li>应用更新：匿名读取 GitHub Releases 发布列表（公开仓库，无需令牌；按软件对应 tag 前缀过滤本软件发布），支持检查更新、后台下载 / 安装新版本、检查结果写入运行日志；发布附带 exe 资产时可后台下载，流量计费网络不自动下载</li>
     <li>三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）持久化到 <code>config\update-options.json</code>；发现新版本或下载完成时用系统通知提醒，同一版本只提醒一次</li>
+    <li>下载目录两种选择（v1.6.2.8）：默认仍下载到 <code>%LOCALAPPDATA%\SinsegyeRteManager\updates\v&lt;版本&gt;\</code>；在“更新选项”中新增“下载目录”，显示当前保存位置，点击“选择目录…”自选文件夹后更新包直接保存到所选目录，点击“恢复默认”回到默认目录；选择结果持久化到 <code>config\update-options.json</code>，下载过程中禁止切换下载目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载</li>
     <li>侧边栏顶部搜索框占位文字统一为“搜索”，折叠时显示搜索图标按钮（SidebarIconButtonStyle）；按页面名称或关键词过滤左侧导航项并高亮命中文字，无匹配时提示“没有匹配的页面”，回车进入第一个匹配页，Esc 清空；<code>Ctrl+F</code> 聚焦搜索、<code>Ctrl+1..9</code> 快捷切换页面、<code>Ctrl+`</code> 直达命令行终端</li>
   </ul></div>
 <div class="card"><h3>更新内容弹窗与折叠更新选项</h3><ul>
     <li>“应用更新”卡片提供“检查更新”“下载 / 安装新版本”“更新内容”按钮；点击“更新内容”弹出窗口，顶部下拉框按版本倒序列出所有版本，选择任一版本即可查看该版本的更新内容（版本号、发布日期、类型与具体说明）</li>
-    <li>“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关折叠在“应用更新”卡片内的“更新选项”中，默认收起，点击标题展开 / 收起</li>
+    <li>“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关与“下载目录”（选择目录… / 恢复默认）折叠在“应用更新”卡片内的“更新选项”中，默认收起，点击标题展开 / 收起</li>
     <li>各版本更新内容统一定义在源码 <code>ChangelogData.cs</code>（公共模型 <code>Tools.Wpf.Common.Updates.ChangelogEntry / ChangelogItem</code>），弹窗由公共库 <code>ChangelogDialog</code> 提供，五款软件共用</li>
   </ul></div>
 <h2>三、版本记录</h2>
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-<tr><td><code>v1.6.2.7</code></td><td>2026-12-31</td><td>Bug 更新（当前版本）</td><td>修复 SSH 连接成功后 IP 地址、端口、用户名、密码、自动重连、重连间隔与重连次数仍可编辑的问题：点击连接进入连接中即灰显禁用，连接成功及断线自动重连期间保持灰色不可修改，手动断开或首次连接失败后恢复可编辑；远程桌面 VNC 端口同步在连接中/已连接期间灰显锁定，断开或失败后恢复。该规则已写入项目说明，作为所有软件统一的界面规范。</td></tr>
+<tr><td><code>v1.6.2.8</code></td><td>2026-12-31</td><td>Bug 更新（当前版本）</td><td>应用更新下载目录支持两种选择：默认仍下载到 <code>%LOCALAPPDATA%\SinsegyeRteManager\updates\v版本\</code>；在“更新选项”中新增下载目录设置，可点击“选择目录…”自选文件夹，更新包直接保存到所选目录，并可一键“恢复默认”；选择结果持久化到 <code>config\update-options.json</code>，下载过程中禁止切换目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载。</td></tr>
+<tr><td><code>v1.6.2.7</code></td><td>2026-12-31</td><td>Bug 更新</td><td>修复 SSH 连接成功后 IP 地址、端口、用户名、密码、自动重连、重连间隔与重连次数仍可编辑的问题：点击连接进入连接中即灰显禁用，连接成功及断线自动重连期间保持灰色不可修改，手动断开或首次连接失败后恢复可编辑；远程桌面 VNC 端口同步在连接中/已连接期间灰显锁定，断开或失败后恢复。该规则已写入项目说明，作为所有软件统一的界面规范。</td></tr>
 <tr><td><code>v1.6.2.6</code></td><td>2026-12-30</td><td>Bug 更新</td><td>界面文案精简：删除主界面与各功能页（Debian 安装、资产信息、CPU 绑定、RTE 服务、性能监控、远程桌面、日志、关于）的说明性副标题、静态 Tooltip 与长操作指引，隐藏安装流程/写入说明/应用规则/安全提示等说明卡片并让主要信息卡片占满整行；关于页删除技术栈与应用介绍并启用紧凑更新面板；日志、远程连接与性能监控状态精简为必要状态，保留控件标签、状态/进度、错误原因、版本与更新信息。</td></tr>
 <tr><td><code>v1.6.2.5</code></td><td>2026-12-30</td><td>Bug 更新</td><td>修复应用更新下载长时间卡在 0% 或下载到 95% 后提示“所有下载源均失败”的问题：公共下载器新增并优先使用实测高速的备用镜像 <code>https://gh-proxy.org/</code>，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底。</td></tr>
 <tr><td><code>v1.6.2.4</code></td><td>2026-12-30</td><td>Bug 更新</td><td>性能监控页“监控控制”区域按钮与输入控件补充统一间距：横向 8px、换行后的上下两行之间纵向 8px，修复小窗口换行时“停止监控”“清空曲线”与上一行控件紧贴的问题。</td></tr>

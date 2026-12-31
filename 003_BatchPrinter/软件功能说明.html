@@ -42,7 +42,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>BatchPrinter 批量打印软件</h1>
-  <div class="sub">版本 v1.7.3.6 · C# / .NET 10 / WPF / MVVM（CommunityToolkit.Mvvm 8.4.2）/ WPF-UI 4.3.0 / PDFtoPrinter 1.5.6 / Serilog 4.4.2 · Windows 10/11 x64</div>
+  <div class="sub">版本 v1.7.3.7 · C# / .NET 10 / WPF / MVVM（CommunityToolkit.Mvvm 8.4.2）/ WPF-UI 4.3.0 / PDFtoPrinter 1.5.6 / Serilog 4.4.2 · Windows 10/11 x64</div>
   <div><span class="tag">批量打印</span><span class="tag">PDF 原样直打</span><span class="tag">文件夹递归扫描</span><span class="tag">报销票据识别</span><span class="tag">四级日志落盘</span><span class="tag">日志关键字高亮</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span><span class="tag">Apple 风格强化界面</span><span class="tag">预着色环境光</span><span class="tag">半透明材质</span><span class="tag">胶囊徽标与内嵌分组</span><span class="tag">操作可撤销</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -53,9 +53,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>BatchPrinter.exe</code></td><td>主程序（win-x64 自包含单文件发布）；运行后在软件目录写入 <code>BatchPrinter-yyyyMMdd.log</code> 日志</td></tr>
     <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择（深色 / 浅色 / 跟随系统）、打印设置、日志存储目录与日志筛选状态（等级勾选 / 快捷组合 / 关键字）</td></tr>
-    <tr><td><code>config\update-options.json</code></td><td>运行时生成：保存“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关</td></tr>
+    <tr><td><code>config\update-options.json</code></td><td>运行时生成：保存“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关与“下载目录”设置</td></tr>
     <tr><td><code>PDFtoPrinter_m.exe</code>、<code>PDF-XChange Viewer Settings.dat</code></td><td>PDF 直打依赖，必须与主程序同目录</td></tr>
-    <tr><td><code>BatchPrinter-src-v1.7.3.6.zip</code></td><td>完整工程源码压缩包（含 README、公共库与软件源码，不含 bin/obj 等构建产物）</td></tr>
+    <tr><td><code>BatchPrinter-src-v1.7.3.7.zip</code></td><td>完整工程源码压缩包（含 README、公共库与软件源码，不含 bin/obj 等构建产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码，含 <code>Assets\app.ico</code> 占位图标与项目文件</td></tr>
   </table>
@@ -109,6 +109,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>侧边栏末项为“关于”：显示应用图标、软件名、当前版本号与发布日期；下方的“应用更新”由公共库 <code>000_Shared\Tools.Wpf.Common</code> 的 <code>AboutUpdatePanel</code> 统一提供（各软件共用同一套实现）</li>
     <li>应用更新：匿名读取 GitHub Releases 发布列表（公开仓库，无需令牌；按软件对应 tag 前缀过滤本软件发布），支持检查更新、后台下载 / 安装新版本、检查结果写入运行日志；发布附带 exe 资产时可后台下载，流量计费网络不自动下载</li>
     <li>三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）持久化到 <code>config\update-options.json</code>；发现新版本或下载完成时用系统通知提醒，同一版本只提醒一次</li>
+    <li>下载目录两种选择（v1.7.3.7）：默认仍下载到 <code>%LOCALAPPDATA%\BatchPrinter\updates\v&lt;版本&gt;\</code>；在“更新选项”中新增“下载目录”，显示当前保存位置，点击“选择目录…”自选文件夹后更新包直接保存到所选目录，点击“恢复默认”回到默认目录；选择结果持久化到 <code>config\update-options.json</code>，下载过程中禁止切换下载目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载</li>
     <li>检查时机与状态保持：<code>UpdateManager</code> 为全局共享实例，启动后按“自动检查”开关只检查一次；进入 / 返回“关于”页只显示已缓存结果，切换其它页面不重复请求 GitHub；下载任务与进度在后台持续，返回“关于”页仍显示当前进度或“安装新版本”</li>
     <li>下载失败处理：显示失败原因并写运行日志，提供“重试”按钮；保留 <code>.part</code> 临时文件并支持断点续传，服务端不支持时提示后从头下载；重试沿用当前版本与下载地址，不重复走检查更新流程</li>
     <li>侧边栏“关于”旁更新状态提示：发现新版本 / 正在下载时显示强调色小圆点，已下载待安装显示成功色，配 Tooltip 与无障碍文字（发现新版本 vX / 正在下载 45% / 可安装新版本），状态跨页面保持，无更新状态不显示</li>
@@ -116,14 +117,15 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   </ul></div>
 <div class="card"><h3>更新内容弹窗与折叠更新选项</h3><ul>
     <li>“应用更新”卡片提供“检查更新”“下载 / 安装新版本”“更新内容”按钮；点击“更新内容”弹出窗口，顶部下拉框按版本倒序列出所有版本，选择任一版本即可查看该版本的更新内容（版本号、发布日期、类型与具体说明）</li>
-    <li>“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关折叠在“应用更新”卡片内的“更新选项”中，默认收起，点击标题展开 / 收起</li>
+    <li>“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关与“下载目录”（选择目录… / 恢复默认）折叠在“应用更新”卡片内的“更新选项”中，默认收起，点击标题展开 / 收起</li>
     <li>各版本更新内容统一定义在源码 <code>ChangelogData.cs</code>（公共模型 <code>Tools.Wpf.Common.Updates.ChangelogEntry / ChangelogItem</code>），弹窗由公共库 <code>ChangelogDialog</code> 提供，五款软件共用</li>
   </ul></div>
 <h2>三、版本记录</h2>
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-<tr><td><code>v1.7.3.6</code></td><td>2026-12-30</td><td>Bug 更新（当前版本）</td><td>界面文案精简：删除主界面、打印任务、运行日志、打印设置与关于页的说明性副标题、静态 Tooltip 与长提示；隐藏日志筛选说明与空状态第二段引导、打印设置页说明条，任务空状态与失败图例精简；关于页删除技术栈与应用介绍并启用紧凑更新面板；任务操作状态文案改为简短事实，保留必要控件标签、状态/进度、错误原因、版本与更新信息。</td></tr>
+<tr><td><code>v1.7.3.7</code></td><td>2026-12-31</td><td>Bug 更新（当前版本）</td><td>应用更新下载目录支持两种选择：默认仍下载到 <code>%LOCALAPPDATA%\BatchPrinter\updates\v版本\</code>；在“更新选项”中新增下载目录设置，可点击“选择目录…”自选文件夹，更新包直接保存到所选目录，并可一键“恢复默认”；选择结果持久化到 <code>config\update-options.json</code>，下载过程中禁止切换目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载。</td></tr>
+<tr><td><code>v1.7.3.6</code></td><td>2026-12-30</td><td>Bug 更新</td><td>界面文案精简：删除主界面、打印任务、运行日志、打印设置与关于页的说明性副标题、静态 Tooltip 与长提示；隐藏日志筛选说明与空状态第二段引导、打印设置页说明条，任务空状态与失败图例精简；关于页删除技术栈与应用介绍并启用紧凑更新面板；任务操作状态文案改为简短事实，保留必要控件标签、状态/进度、错误原因、版本与更新信息。</td></tr>
 <tr><td><code>v1.7.3.5</code></td><td>2026-12-30</td><td>Bug 更新</td><td>修复应用更新下载长时间卡在 0% 或下载到 95% 后提示“所有下载源均失败”的问题：公共下载器新增并优先使用实测高速的备用镜像 <code>https://gh-proxy.org/</code>，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底。</td></tr>
 <tr><td><code>v1.7.3.4</code></td><td>2026-12-30</td><td>Bug 更新</td><td><b>应用更新状态全局化</b>：<code>UpdateManager</code> 改为全局共享实例，启动后按“自动检查”开关只联网检查一次；进入 / 返回“关于”页只显示已缓存结果，不再每次进入都请求 GitHub。<b>下载跨页面持续</b>：下载任务、进度与完成状态由全局持有，切换页面后后台继续，返回仍显示进度或“安装新版本”，不重新下载、不丢失进度。<b>失败重试与断点续传</b>：下载失败明确显示原因并写运行日志，提供“重试”按钮；保留 <code>.part</code> 临时文件并通过 Range 请求尽量续传，服务端不支持时提示后从头下载；重试沿用当前版本与下载地址，不重复走检查更新流程。<b>关于导航状态提示</b>：发现新版本 / 正在下载时“关于”旁显示强调色小圆点，已下载待安装显示成功色，配 Tooltip 与无障碍文字（发现新版本 vX / 正在下载 45% / 可安装新版本），状态跨页面保持，无状态隐藏。</td></tr>
 <tr><td><code>v1.7.3.3</code></td><td>2026-12-29</td><td>Bug 更新</td><td>按最新项目说明《Apple 风格强化规范》（自 NetScan v1.2.1.0 起的默认落地基线）更新软件与界面：<b>排版</b>——页面大标题 30px Bold、行高 38，说明文字 13px，页面主边距 28,18,28,26，页头与内容间距 16px；外层主卡片保留 28px 圆角，卡片内设置项 / 信息项 / 功能说明改为 18px 圆角内嵌分组（InsetGroupStyle / InfoStripStyle）；<b>列表与徽标</b>——卡片标题配 32×32 淡蓝图标底座，计数、筛选统计、版本号与发布日期改为胶囊标签（PillBadgeStyle），文档列表与日志列表改为 16px 圆角容器（表头 36、行高 34、边框 0，空状态折叠列表不显示空表头）；<b>材质与阴影</b>——卡片统一 Shadow.Card（BlurRadius 18、ShadowDepth 4、Direction 270、Performance；浅色 RGB(24,38,66) 13%，深色黑色 28%），窗口、标题栏 / 状态栏、内嵌分组、胶囊与图标底座使用半透明色，主窗口加入两处预着色径向环境光（不使用实时 BlurEffect），高对比度下关闭阴影 / 环境光 / Mica 并回落系统语义色；<b>导航与动效</b>——NavigationCacheMode=Enabled 复用页面实例，NavigationView 设 Transition=None、TransitionDuration=0，侧边栏宽 216、搜索占位统一为“搜索”，折叠时显示 36×36 搜索图标按钮（点击展开并自动聚焦搜索框，与 Ctrl+F 一致）；页面入场动效 300ms 淡入 + 6px 上移，动画期间启用 DPI 对齐 BitmapCache 并在完成或卸载时清除；打印任务页、运行日志页、关于页与打印设置窗口同步新规范。批量打印、报销识别、文件夹分隔页等业务逻辑保持不变。</td></tr>

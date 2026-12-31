@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.2.2.3", Date = "2026-12-31", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.2.2.4", Date = "2026-12-31", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "应用更新", Text = "应用更新下载目录支持两种选择：默认仍下载到原目录 %LOCALAPPDATA%\\NetScan\\updates\\v版本\\；在“更新选项”中新增下载目录设置，可点击“选择目录…”自选文件夹，更新包直接保存到所选目录，并可一键“恢复默认”；选择结果持久化到 config\\update-options.json，下载过程中禁止切换目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.2.3", Date = "2026-12-31", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "连接参数锁定", Text = "连接成功后连接参数灰显锁定：远程桌面页 VNC 目标 IP、端口、密码与 SFTP 目标 IP、端口、用户名、密码在各自连接中/已连接期间灰显不可修改，手动断开或失败后恢复；VNC 与 SFTP 共用目标 IP 时任一连接占用期间共享 IP 锁定；远端目录仅在上传/连接过程中临时禁用，连接成功后可继续修改上传目录。该规则已写入项目说明，作为所有软件统一的界面规范。" },

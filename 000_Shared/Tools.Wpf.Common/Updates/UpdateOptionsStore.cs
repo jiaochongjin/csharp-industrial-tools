@@ -15,6 +15,9 @@ public sealed class UpdateOptions
     /// <summary>显示更新通知：发现新版本或下载完成时通过系统通知提醒。</summary>
     public bool ShowUpdateNotification { get; set; } = true;
 
+    /// <summary>用户选择的更新下载目录；为空时使用默认目录 %LOCALAPPDATA%\{AppName}\updates\v版本\。</summary>
+    public string DownloadDirectory { get; set; } = string.Empty;
+
     /// <summary>上次已通知的版本，同一版本只提醒一次。</summary>
     public string LastNotifiedUpdateVersion { get; set; } = string.Empty;
 }

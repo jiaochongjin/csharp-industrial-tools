@@ -42,7 +42,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>OmronFinsTest 欧姆龙 FINS 变量测试台</h1>
-  <div class="sub">版本 v1.4.5.4（Windows WPF 与 Linux Avalonia 双端同步）· Windows：C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0；Linux：C# / .NET 10 / Avalonia 12.1.2 / MVVM / ScottPlot.Avalonia 5.1.59 · POmronFinsTCP.Net 3.4.1 · Nodify 7.3.0 / Nodify.Avalonia 2.0.0 · Serilog 4.4.2</div>
+  <div class="sub">版本 v1.4.5.5（本次改动 Windows WPF；Linux Avalonia 同步版本号）· Windows：C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0；Linux：C# / .NET 10 / Avalonia 12.1.2 / MVVM / ScottPlot.Avalonia 5.1.59 · POmronFinsTCP.Net 3.4.1 · Nodify 7.3.0 / Nodify.Avalonia 2.0.0 · Serilog 4.4.2</div>
   <div><span class="tag">FINS/TCP</span><span class="tag">Windows WPF</span><span class="tag">Linux Avalonia</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">曲线变量可配置</span><span class="tag">多变量同图</span><span class="tag">变量轮询</span><span class="tag">变量界面增删</span><span class="tag">地址诊断</span><span class="tag">测试序列流程图</span><span class="tag">自动重连</span><span class="tag">四级日志落盘</span><span class="tag">日志筛选</span><span class="tag">关键字高亮</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -51,12 +51,12 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
-    <tr><td><code>OmronFinsTest-v1.4.5.4\OmronFinsTest.exe</code></td><td>Windows 主程序（win-x64 自包含单文件发布，WPF 测试界面），运行后写入软件目录日志并生成 <code>config\</code> 运行期配置</td></tr>
-    <tr><td><code>OmronFinsTest-v1.4.5.4-linux-x64\</code></td><td>Linux 版目录：自包含单文件可执行程序 <code>OmronFinsTest</code>（Avalonia 跨平台测试界面）与默认 <code>config/</code>（A/B 轴测试序列）；需图形桌面环境（X11 / Wayland）与中文字体</td></tr>
+    <tr><td><code>OmronFinsTest-v1.4.5.5\OmronFinsTest.exe</code></td><td>Windows 主程序（win-x64 自包含单文件发布，WPF 测试界面），运行后写入软件目录日志并生成 <code>config\</code> 运行期配置</td></tr>
+    <tr><td><code>OmronFinsTest-v1.4.5.5-linux-x64\</code></td><td>Linux 版目录：自包含单文件可执行程序 <code>OmronFinsTest</code>（Avalonia 跨平台测试界面）与默认 <code>config/</code>（A/B 轴测试序列）；需图形桌面环境（X11 / Wayland）与中文字体</td></tr>
     <tr><td><code>config\connection.json</code>（Linux 为 <code>config/connection.json</code>）</td><td>连接参数、主题选择、日志目录、日志筛选状态（等级勾选 / 快捷组合 / 关键字）、Linux 版 CPU 核心绑定（<code>CpuCores</code>，默认 <code>2,3</code>）等；界面配置与命令行配置互不影响</td></tr>
     <tr><td><code>config\tags.json</code>、<code>config\curve.json</code>、<code>test-sequence*.json</code></td><td>变量表、实时曲线监控变量配置与测试序列定义；变量表与曲线配置首次运行自动生成默认内容，也可在界面变量监视页 / 实时曲线页面手动增删变量并自动保存；序列文件随包提供，可直接编辑后重启生效</td></tr>
     <tr><td><code>FinsTest-yyyyMMdd.log</code></td><td>界面运行日志，按天滚动保留 31 天；默认写入程序所在目录，可在“运行日志”页单独设置存储目录</td></tr>
-    <tr><td><code>OmronFinsTest-src-v1.4.5.4.zip</code></td><td>完整工程源码分发包：含 <code>README.md</code>、<code>OmronFinsTest\source\</code>（WPF + Avalonia + 核心库 + 后台程序）与同级的 <code>000_Shared\Tools.Wpf.Common\</code> 公共库（排除 bin/obj），解压后可独立编译</td></tr>
+    <tr><td><code>OmronFinsTest-src-v1.4.5.5.zip</code></td><td>完整工程源码分发包：含 <code>README.md</code>、<code>OmronFinsTest\source\</code>（WPF + Avalonia + 核心库 + 后台程序）与同级的 <code>000_Shared\Tools.Wpf.Common\</code> 公共库（排除 bin/obj），解压后可独立编译</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码（解决方案 <code>OmronFinsTest.sln</code>，含 Windows 界面 <code>Fins.TestApp</code>、Linux 界面 <code>Fins.AvaloniaApp</code>、命令行 <code>Fins.BackendHost</code> 与核心库 <code>Fins.Core</code>）；<code>src\Fins.TestApp\Assets\app.ico</code> 与 <code>src\Fins.AvaloniaApp\Assets\app.ico</code> 为正式应用图标（蓝底 FINS 设备，含 16~256 多尺寸）</td></tr>
     <tr><td><code>000_Shared\Tools.Wpf.Common\</code>（源码包同级目录）</td><td>公共 WPF 类库：LogEntry、FileLogService（Serilog 按天滚动）、HighlightTextBlock（日志关键字命中高亮）、ScrollViewerHelper、CommonThemePalette（深浅色板）；<code>Fins.TestApp.csproj</code> 通过相对路径引用，<code>000_Shared</code> 与 <code>OmronFinsTest</code> 需保持同级</td></tr>
@@ -95,6 +95,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>右键删除 / 变量下拉 / 写变量多变量（v1.4.5.0 新增，双端同步）：右键节点卡片选择「删除节点」、右键连线选择「删除连线」，无需先选中即可删除并立即刷新节点编号、连线与提示；右侧属性面板「变量名」由输入框改为下拉选择，选项实时来自变量监视页变量表，变量监视新增/删除变量后同步刷新，旧序列中不在变量表内的变量保留原值；「写变量」节点支持一次写入多个变量：点「+ 添加变量」逐行增加「变量名下拉 + 值」，每行可删除（至少保留 1 行），节点摘要显示「首项 = 值 等 N 个变量」，执行器按行逐项写入并回读校验，序列 JSON 用 <code>writes</code> 列表保存并兼容旧版单变量 <code>tag/value</code> 字段</li>
     <li>界面文案精简（v1.4.5.3，双端同步）：删除页面说明性副标题、静态 Tooltip 与长操作指引，关于页移除应用介绍和功能说明卡片，日志/曲线/地址诊断/序列状态改为简短事实，只保留必要控件标签、状态/进度、错误原因与版本更新信息。</li>
 <li>连接参数锁定（v1.4.5.4，双端同步）：连接成功后连接区服务器 IP、端口、协议、目标节点、本机节点、轮询周期、自动重连开关及重连间隔/次数自动灰显禁用不可修改，点击连接进入连接中即锁定，手动断开或首次连接失败后恢复可编辑。</li>
+<li>应用更新下载目录两种选择（v1.4.5.5，Windows WPF）：默认仍下载到 <code>%LOCALAPPDATA%\OmronFinsTest\updates\v&lt;版本&gt;\</code>；在“更新选项”中新增“下载目录”，显示当前保存位置，点击“选择目录…”自选文件夹后更新包直接保存到所选目录，点击“恢复默认”回到默认目录；选择结果持久化到 <code>config\update-options.json</code>，下载过程中禁止切换下载目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载</li>
 <li>应用更新下载器修复（v1.4.5.2，Windows WPF）：公共下载器新增并优先使用实测高速的备用镜像 <code>https://gh-proxy.org/</code>，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底，修复更新包下载到 95% 左右后提示“所有下载源均失败”或长时间无进度的问题</li>
     <li>侧边栏折叠搜索图标与测试序列布局修复（v1.4.5.1，双端同步）：侧边栏折叠后在搜索框同一位置保留 36×36 搜索图标按钮（透明底、圆角 10、悬停浅色底、Search24 图标），点击展开侧边栏并自动聚焦搜索框，同时支持 Ctrl+F 聚焦页面搜索，展开态搜索框占位文字统一为“搜索”；测试序列页普通模式设计画布不再固定 1080×520 居中留白，改为按页面可用区域动态等比缩放并铺满宽高，窗口缩放和侧边栏展开/折叠时自动贴合内容区并重新适应视图，控件仍随窗口等比缩小，测试序列编辑器全屏保持 1600×900</li>
     <li>等待条件节点 1 进 2 出（v1.4.4.0 新增）：等待条件（waitUntil）节点顶部为输入，底部左侧绿点为“满足”、右侧红点为“超时”；超时 ms 设为 0 表示一直等待，直到条件满足或手动取消；超时大于 0 时超时后走“超时”分支，未连线则终止本轮并报错；节点摘要与属性面板对 0 超时显示“一直等待”，旧流程中等待条件的 out 连线自动迁移到“满足”端口</li>
@@ -142,18 +143,20 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>侧边栏末项为“关于”：显示应用图标、软件名、当前版本号与发布日期；下方的“应用更新”由公共库 <code>000_Shared\Tools.Wpf.Common</code> 的 <code>AboutUpdatePanel</code> 统一提供（各软件共用同一套实现）</li>
     <li>应用更新：匿名读取 GitHub Releases 发布列表（公开仓库，无需令牌；按软件对应 tag 前缀过滤本软件发布），支持检查更新、后台下载 / 安装新版本、检查结果写入运行日志；发布附带 exe 资产时可后台下载，流量计费网络不自动下载</li>
     <li>三个更新开关（自动检查 / 自动下载更新 / 显示更新通知）持久化到 <code>config\update-options.json</code>；发现新版本或下载完成时用系统通知提醒，同一版本只提醒一次</li>
+    <li>下载目录两种选择（v1.4.5.5，Windows WPF）：默认仍下载到 <code>%LOCALAPPDATA%\OmronFinsTest\updates\v&lt;版本&gt;\</code>；在“更新选项”中新增“下载目录”，显示当前保存位置，点击“选择目录…”自选文件夹后更新包直接保存到所选目录，点击“恢复默认”回到默认目录；选择结果持久化到 <code>config\update-options.json</code>，下载过程中禁止切换下载目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载</li>
     <li>侧边栏顶部“搜索页面”输入框：按页面名称或关键词过滤左侧导航项并高亮命中文字，无匹配时提示“没有匹配的页面”，回车进入第一个匹配页，Esc 清空；输入框 MinHeight 34、内容垂直居中，占位文字不被裁切</li>
   </ul></div>
 <div class="card"><h3>更新内容弹窗与折叠更新选项</h3><ul>
     <li>“应用更新”卡片提供“检查更新”“下载 / 安装新版本”“更新内容”按钮；点击“更新内容”弹出窗口，顶部下拉框按版本倒序列出所有版本，选择任一版本即可查看该版本的更新内容（版本号、发布日期、类型与具体说明）</li>
-    <li>“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关折叠在“应用更新”卡片内的“更新选项”中，默认收起，点击标题展开 / 收起</li>
+    <li>“自动检查 / 自动下载更新 / 显示更新通知”三个更新开关与“下载目录”（选择目录… / 恢复默认，Windows WPF）折叠在“应用更新”卡片内的“更新选项”中，默认收起，点击标题展开 / 收起</li>
     <li>各版本更新内容统一定义在源码 <code>ChangelogData.cs</code>（公共模型 <code>Tools.Wpf.Common.Updates.ChangelogEntry / ChangelogItem</code>），弹窗由公共库 <code>ChangelogDialog</code> 提供，五款软件共用</li>
   </ul></div>
 <h2>三、版本记录</h2>
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-<tr><td><code>v1.4.5.4</code></td><td>2026-12-31</td><td>Bug 更新（当前版本）</td><td>连接成功后连接参数灰显锁定（Windows WPF 与 Linux Avalonia 双端同步）：服务器 IP、端口、协议、目标节点、本机节点、轮询周期、自动重连开关及重连间隔/次数在点击连接进入连接中即灰显禁用，连接成功及断线自动重连期间保持灰色不可修改，手动断开或首次连接失败后恢复可编辑；该规则已写入项目说明，作为所有软件统一的界面规范。</td></tr>
+<tr><td><code>v1.4.5.5</code></td><td>2026-12-31</td><td>Bug 更新（当前版本，Windows WPF）</td><td>应用更新下载目录支持两种选择：默认仍下载到 <code>%LOCALAPPDATA%\OmronFinsTest\updates\v版本\</code>；在“更新选项”中新增下载目录设置，可点击“选择目录…”自选文件夹，更新包直接保存到所选目录，并可一键“恢复默认”；选择结果持久化到 <code>config\update-options.json</code>，下载过程中禁止切换目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载。Linux Avalonia 同步版本号。</td></tr>
+<tr><td><code>v1.4.5.4</code></td><td>2026-12-31</td><td>Bug 更新</td><td>连接成功后连接参数灰显锁定（Windows WPF 与 Linux Avalonia 双端同步）：服务器 IP、端口、协议、目标节点、本机节点、轮询周期、自动重连开关及重连间隔/次数在点击连接进入连接中即灰显禁用，连接成功及断线自动重连期间保持灰色不可修改，手动断开或首次连接失败后恢复可编辑；该规则已写入项目说明，作为所有软件统一的界面规范。</td></tr>
 <tr><td><code>v1.4.5.3</code></td><td>2026-12-30</td><td>Bug 更新</td><td>界面文案精简（Windows WPF 与 Linux Avalonia 双端同步）：隐藏连接区与各功能页说明性副标题、静态操作指引和长提示，测试序列画布提示、日志页与地址诊断页说明精简为必要状态；关于页删除应用介绍与整块功能说明，应用更新面板启用紧凑显示；曲线监控、自动重连、变量读写等状态文案改为简短事实，保留必要控件标签、状态/进度、错误原因、版本与更新信息。</td></tr>
 <tr><td><code>v1.4.5.2</code></td><td>2026-12-30</td><td>Bug 更新（Windows）</td><td>修复 Windows 版应用更新下载到 95% 左右后提示“所有下载源均失败”或长时间无进度的问题：公共下载器新增并优先使用实测高速的备用镜像 <code>https://gh-proxy.org/</code>，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底。Linux 版保持 v1.4.5.1。</td></tr>
 <tr><td><code>v1.4.5.1</code></td><td>2026-12-30</td><td>Bug 更新</td><td>修复侧边栏折叠后搜索图标消失：折叠态保留 36×36 搜索图标按钮（透明底、圆角 10、悬停浅色底、Search24 图标），点击展开侧边栏并自动聚焦搜索框，补充 Ctrl+F 聚焦页面搜索，展开态搜索框占位文字统一为“搜索”；修复测试序列页与其它页面不一致、左侧及两侧大块空白的问题：普通模式设计画布由固定 1080×520 改为按可用区域动态等比缩放并铺满宽高，窗口缩放和侧边栏展开/折叠时自动贴合内容区并重新适应视图，控件仍随窗口等比缩小，编辑器全屏保持 1600×900。Windows（WPF）与 Linux（Avalonia）双端同步。</td></tr>
@@ -258,7 +261,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>测试序列中的定位、使能、同步等命令会直接驱动轴动作，请在设备安全状态下运行，确认急停与限位有效。</li>
     <li>日志文件与 <code>connection.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可。</li>
     <li>替换软件图标：用新的多尺寸 <code>app.ico</code> 覆盖 <code>source\src\Fins.TestApp\Assets\app.ico</code>（Linux 版同时覆盖 <code>source\src\Fins.AvaloniaApp\Assets\app.ico</code>）后重新编译发布即可，exe、标题栏、任务栏图标会同步更新。</li>
-    <li>Linux 版运行：将 <code>OmronFinsTest-v1.4.5.4-linux-x64\</code>（或压缩包）拷到目标机器，压缩包已带可执行权限，图形文件管理器中解压后双击 <code>OmronFinsTest</code> 即可；若复制过程丢失执行权限，终端执行 <code>chmod +x OmronFinsTest &amp;&amp; ./OmronFinsTest</code>。需图形桌面环境（X11 / Wayland）与中文字体（如 Noto CJK）。</li>
+    <li>Linux 版运行：将 <code>OmronFinsTest-v1.4.5.5-linux-x64\</code>（或压缩包）拷到目标机器，压缩包已带可执行权限，图形文件管理器中解压后双击 <code>OmronFinsTest</code> 即可；若复制过程丢失执行权限，终端执行 <code>chmod +x OmronFinsTest &amp;&amp; ./OmronFinsTest</code>。需图形桌面环境（X11 / Wayland）与中文字体（如 Noto CJK）。</li>
   </ul>
 </div>
 <footer>AI生成软件 · 软件功能与程序框架说明</footer>

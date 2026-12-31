@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Windows;
+using Microsoft.Win32;
 
 namespace Tools.Wpf.Common.Updates;
 
@@ -9,7 +10,7 @@ namespace Tools.Wpf.Common.Updates;
 /// <c>&lt;upd:AboutUpdatePanel x:Name="UpdatePanel" AppName="NetScan" DisplayName="局域网扫描工具"
 /// TagPrefix="NetScan" AssetFileName="NetScan.exe" /&gt;</c>
 /// 宿主关于页在代码里设置 <see cref="ChangelogEntries"/>（各版本更新内容），点击“更新内容”按钮弹出窗口按版本查看；
-/// 三个更新开关默认折叠在卡片内的“更新选项”中。
+/// 三个更新开关与下载目录选择默认折叠在卡片内的“更新选项”中。
 /// </summary>
 public partial class AboutUpdatePanel : System.Windows.Controls.UserControl
 {
@@ -122,6 +123,32 @@ public partial class AboutUpdatePanel : System.Windows.Controls.UserControl
     {
         var owner = Window.GetWindow(this);
         ChangelogDialog.Show(owner, DisplayName, ChangelogEntries);
+    }
+
+    private void OnChooseDownloadDirectoryClick(object sender, RoutedEventArgs e)
+    {
+        if (_manager is null || !_manager.IsDownloadDirectoryEditable)
+        {
+            return;
+        }
+
+        var dialog = new OpenFolderDialog
+        {
+            Title = "选择更新下载目录",
+            Multiselect = false,
+            InitialDirectory = _manager.GetInitialDownloadDirectoryForPicker()
+        };
+        Window? owner = Window.GetWindow(this);
+        bool? accepted = owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner);
+        if (accepted == true && !string.IsNullOrWhiteSpace(dialog.FolderName))
+        {
+            _manager.SetDownloadDirectory(dialog.FolderName);
+        }
+    }
+
+    private void OnResetDownloadDirectoryClick(object sender, RoutedEventArgs e)
+    {
+        _manager?.ResetDownloadDirectory();
     }
 
     private void OnUnloaded(object sender, RoutedEventArgs e)

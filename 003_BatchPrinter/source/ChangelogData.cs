@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.7.3.6", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.7.3.7", Date = "2026-12-31", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "应用更新", Text = "应用更新下载目录支持两种选择：默认仍下载到原目录 %LOCALAPPDATA%\\BatchPrinter\\updates\\v版本\\；在“更新选项”中新增下载目录设置，可点击“选择目录…”自选文件夹，更新包直接保存到所选目录，并可一键“恢复默认”；选择结果持久化到 config\\update-options.json，下载过程中禁止切换目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.7.3.6", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面精简", Text = "界面文案精简：删除主界面、打印任务、运行日志、打印设置与关于页的说明性副标题、静态 Tooltip 与长提示；隐藏日志筛选说明与空状态第二段引导、打印设置页说明条，任务空状态与失败图例精简；关于页删除技术栈与应用介绍并启用紧凑更新面板；任务操作状态文案改为简短事实，保留必要控件标签、状态/进度、错误原因、版本与更新信息。" },

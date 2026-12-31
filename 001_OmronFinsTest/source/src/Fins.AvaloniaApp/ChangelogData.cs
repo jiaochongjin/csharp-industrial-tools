@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.5.4", Date = "2026-12-31", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.4.5.5", Date = "2026-12-31", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "应用更新", Text = "应用更新下载目录支持两种选择（Windows WPF）：默认仍下载到原目录 %LOCALAPPDATA%\\OmronFinsTest\\updates\\v版本\\；在“更新选项”中新增下载目录设置，可点击“选择目录…”自选文件夹，更新包直接保存到所选目录，并可一键“恢复默认”；选择结果持久化到 config\\update-options.json，下载过程中禁止切换目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.5.4", Date = "2026-12-31", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "连接参数锁定", Text = "连接成功后连接参数灰显锁定（Windows WPF 与 Linux Avalonia 双端同步）：服务器 IP、端口、协议、目标节点、本机节点、轮询周期、自动重连开关及重连间隔/次数在点击连接进入连接中即灰显禁用，连接成功及断线自动重连期间保持灰色不可修改，手动断开或首次连接失败后恢复可编辑；该规则已写入项目说明，作为所有软件统一的界面规范。" },

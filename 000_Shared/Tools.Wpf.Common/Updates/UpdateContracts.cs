@@ -80,13 +80,15 @@ public interface IUpdateDownloader
 {
     /// <summary>把公开仓库发布里附带的更新资产下载到本机更新目录。</summary>
     /// <param name="expectedSha256">GitHub Release 资产 digest 中的 SHA256（可带 sha256: 前缀）；提供时必须校验通过才交付文件。</param>
+    /// <param name="downloadDirectory">用户选择的下载目录；为空时使用默认的 %LOCALAPPDATA%\{AppName}\updates\v版本\。</param>
     Task<UpdateDownloadResult> DownloadAsync(
         string version,
         string assetName,
         string downloadUrl,
         IProgress<double>? progress,
         CancellationToken cancellationToken,
-        string? expectedSha256 = null);
+        string? expectedSha256 = null,
+        string? downloadDirectory = null);
 }
 
 /// <summary>系统通知（Windows 托盘气泡通知）。</summary>

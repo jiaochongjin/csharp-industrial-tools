@@ -8,7 +8,7 @@ using Tools.Wpf.Common.Logging;
 namespace Tools.Wpf.Common.Updates;
 
 /// <summary>
-/// 公共“应用更新”控制器：检查更新、下载 / 安装新版本、三个更新开关、更新日志写入，
+/// 公共“应用更新”控制器：检查更新、下载 / 安装新版本、更新开关与下载目录、更新日志写入，
 /// 与界面无关；各软件的关于页通过公共控件 <see cref="AboutUpdatePanel"/> 直接绑定本类。
 /// </summary>
 public sealed partial class UpdateManager : ObservableObject, IDisposable
@@ -86,6 +86,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
             AutoCheckOnStartup = _options.AutoCheckOnStartup;
             AutoDownloadUpdate = _options.AutoDownloadUpdate;
             ShowUpdateNotification = _options.ShowUpdateNotification;
+            DownloadDirectory = _options.DownloadDirectory ?? string.Empty;
         }
         finally
         {
@@ -204,11 +205,114 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
     [ObservableProperty]
     private bool _showUpdateNotification;
 
+    /// <summary>用户选择的下载目录；为空表示使用默认的 %LOCALAPPDATA%\{AppName}\updates\v版本\。</summary>
+    [ObservableProperty]
+    private string _downloadDirectory = string.Empty;
+
     partial void OnAutoCheckOnStartupChanged(bool value) => SaveUpdateOptions();
 
     partial void OnAutoDownloadUpdateChanged(bool value) => SaveUpdateOptions();
 
     partial void OnShowUpdateNotificationChanged(bool value) => SaveUpdateOptions();
+
+    partial void OnDownloadDirectoryChanged(string value)
+    {
+        SaveUpdateOptions();
+        OnPropertyChanged(nameof(HasCustomDownloadDirectory));
+        OnPropertyChanged(nameof(DownloadDirectoryDisplayText));
+        if (_isInitializingUpdateOptions)
+        {
+            return;
+        }
+
+        UpdateLogHub.Write(
+            AppLogLevel.Info,
+            HasCustomDownloadDirectory
+                ? $"更新下载目录已设置：{DownloadDirectoryDisplayText}"
+                : "更新下载目录已恢复默认");
+
+        // 修改下载目录后，旧的已下载文件/失败状态不再对应新目录：允许重新下载到新目录。
+        if (IsUpdateReadyToInstall || !string.IsNullOrEmpty(_downloadedUpdatePath) || HasDownloadFailed)
+        {
+            _downloadedUpdatePath = null;
+            IsUpdateReadyToInstall = false;
+            HasDownloadFailed = false;
+            DownloadProgressPercent = -1;
+            if (HasNewVersion)
+            {
+                SetDownloadStatus($"下载目录已改为：{DownloadDirectoryDisplayText}", "下载新版本");
+            }
+            else
+            {
+                SetDownloadStatus(string.Empty, "下载新版本");
+            }
+            DownloadOrInstallCommand.NotifyCanExecuteChanged();
+        }
+    }
+
+    /// <summary>是否使用用户自定义下载目录（false 时使用默认 LocalAppData 目录）。</summary>
+    public bool HasCustomDownloadDirectory => !string.IsNullOrWhiteSpace(DownloadDirectory);
+
+    /// <summary>下载中禁止切换下载目录，避免同一任务写入位置变化。</summary>
+    public bool IsDownloadDirectoryEditable => !IsDownloadingUpdate;
+
+    /// <summary>界面显示的当前下载目录：自定义目录原样显示，默认目录展开为完整本地路径。</summary>
+    public string DownloadDirectoryDisplayText
+    {
+        get
+        {
+            if (HasCustomDownloadDirectory)
+            {
+                return DownloadDirectory.Trim();
+            }
+
+            string version = string.IsNullOrWhiteSpace(_latestVersion) ? "v<版本>" : $"v{_latestVersion}";
+            return Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                _appOptions.AppName,
+                "updates",
+                version) + Path.DirectorySeparatorChar;
+        }
+    }
+
+    /// <summary>下载目录选择框的初始目录：自定义目录存在时用自定义目录，否则用默认更新根目录。</summary>
+    public string GetInitialDownloadDirectoryForPicker()
+    {
+        if (HasCustomDownloadDirectory && Directory.Exists(DownloadDirectory.Trim()))
+        {
+            return DownloadDirectory.Trim();
+        }
+
+        string root = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            _appOptions.AppName,
+            "updates");
+        if (Directory.Exists(root))
+        {
+            return root;
+        }
+
+        string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        return Directory.Exists(localAppData) ? localAppData : AppContext.BaseDirectory;
+    }
+
+    /// <summary>设置用户自定义下载目录；传空字符串表示恢复默认目录。下载进行中忽略修改。</summary>
+    public void SetDownloadDirectory(string? directory)
+    {
+        if (IsDownloadingUpdate)
+        {
+            return;
+        }
+
+        string normalized = string.IsNullOrWhiteSpace(directory) ? string.Empty : directory.Trim();
+        if (!string.Equals(DownloadDirectory, normalized, StringComparison.Ordinal))
+        {
+            DownloadDirectory = normalized;
+        }
+    }
+
+    /// <summary>恢复默认下载目录（%LOCALAPPDATA%\{AppName}\updates\v版本\）。</summary>
+    public void ResetDownloadDirectory() => SetDownloadDirectory(string.Empty);
 
     private void SaveUpdateOptions()
     {
@@ -220,6 +324,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
         _options.AutoCheckOnStartup = AutoCheckOnStartup;
         _options.AutoDownloadUpdate = AutoDownloadUpdate;
         _options.ShowUpdateNotification = ShowUpdateNotification;
+        _options.DownloadDirectory = DownloadDirectory?.Trim() ?? string.Empty;
         if (!_optionsStore.Save(_options))
         {
             UpdateLogHub.Write(AppLogLevel.Warn, "保存更新设置失败：" + _optionsStore.FilePath);
@@ -232,6 +337,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
     {
         OpenReleasePageCommand.NotifyCanExecuteChanged();
         DownloadOrInstallCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(DownloadDirectoryDisplayText));
         NotifyNavStateChanged();
     }
 
@@ -239,6 +345,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
     {
         DownloadOrInstallCommand.NotifyCanExecuteChanged();
         RetryDownloadCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(IsDownloadDirectoryEditable));
         NotifyNavStateChanged();
     }
 
@@ -344,6 +451,7 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
         if (result.HasUpdate)
         {
             _latestVersion = result.LatestVersion ?? string.Empty;
+            OnPropertyChanged(nameof(DownloadDirectoryDisplayText));
             HasNewVersion = true;
             NotifyNavStateChanged();
             UpdateStatusText = $"发现新版本 v{_latestVersion}（发布日期：{published}）· 当前版本 v{CurrentVersion}";
@@ -503,7 +611,8 @@ public sealed partial class UpdateManager : ObservableObject, IDisposable
                 assetUrl,
                 progress,
                 cancellationToken,
-                expectedSha256);
+                expectedSha256,
+                DownloadDirectory);
         }
         catch (Exception ex)
         {

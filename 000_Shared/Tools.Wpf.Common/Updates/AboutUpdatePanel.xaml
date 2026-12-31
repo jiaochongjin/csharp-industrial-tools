@@ -191,6 +191,44 @@
                                              VerticalAlignment="Center"
                                              AutomationProperties.Name="显示更新通知" />
                         </Grid>
+
+                        <Border BorderBrush="{DynamicResource Brush.Line}" BorderThickness="0,1,0,0" Margin="0,6,0,0" />
+
+                        <Grid Margin="0,8,0,2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                                <TextBlock Text="下载目录"
+                                           Foreground="{DynamicResource Brush.Text}"
+                                           FontSize="13"
+                                           FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding DownloadDirectoryDisplayText}"
+                                           Foreground="{DynamicResource Brush.Sub}"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,12,0" />
+                                <TextBlock Text="默认保存到 LocalAppData；可另选文件夹，更新包将直接下载到所选目录"
+                                           Foreground="{DynamicResource Brush.Sub}"
+                                           FontSize="12"
+                                           TextWrapping="Wrap"
+                                           Margin="0,2,12,0"
+                                           Visibility="{Binding ShowHints, ElementName=Root, Converter={StaticResource BoolToVisibility}}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Content="选择目录…"
+                                        Click="OnChooseDownloadDirectoryClick"
+                                        IsEnabled="{Binding IsDownloadDirectoryEditable}"
+                                        AutomationProperties.Name="选择下载目录" />
+                                <Button Content="恢复默认"
+                                        Margin="8,0,0,0"
+                                        Click="OnResetDownloadDirectoryClick"
+                                        IsEnabled="{Binding IsDownloadDirectoryEditable}"
+                                        Visibility="{Binding HasCustomDownloadDirectory, Converter={StaticResource BoolToVisibility}}"
+                                        AutomationProperties.Name="恢复默认下载目录" />
+                            </StackPanel>
+                        </Grid>
                     </StackPanel>
                 </Border>
             </Expander>
