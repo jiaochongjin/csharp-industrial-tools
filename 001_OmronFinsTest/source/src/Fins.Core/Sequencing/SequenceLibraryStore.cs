@@ -109,7 +109,8 @@ public static class SequenceLibraryStore
             return Path.GetFullPath(fullPath);
         }
 
-        return relative;
+        // 清单统一保存为 POSIX 风格相对路径，Windows 与 Linux 共用同一份 config 目录时不混淆分隔符。
+        return relative.Replace(Path.DirectorySeparatorChar, '/').Replace('\\', '/');
     }
 
     public static string ResolveStoredPath(string configDirectory, string storedPath) =>

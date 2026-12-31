@@ -1,0 +1,460 @@
+{
+  "name": "轴A 0-100 往返循环",
+  "description": "轴 A 0 → 100 → 0 往返（使能由手动控制，序列不做使能操作）：运动前先把定位按钮写 0，再写目标位置并将定位按钮写 1，到位后按钮写 0，等待 1 s 再发下一个位置；速度 10，repeat=0 无限循环。",
+  "repeat": 0,
+  "repeatDelayMs": 200,
+  "steps": [
+    {
+      "id": "n1",
+      "x": 120,
+      "y": 32,
+      "kind": "log",
+      "tag": null,
+      "value": null,
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": "=== 轴A 一轮开始：往返运动 ==="
+    },
+    {
+      "id": "n2",
+      "x": 120,
+      "y": 120,
+      "kind": "assert",
+      "tag": "xAAxisError",
+      "value": null,
+      "condition": "falsy",
+      "tolerance": 0.5,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": "A 轴不允许有故障"
+    },
+    {
+      "id": "n3",
+      "x": 120,
+      "y": 208,
+      "kind": "write",
+      "tag": "fAAxisTargetVelocity",
+      "value": "10",
+      "writes": [
+        {
+          "tag": "fAAxisTargetVelocity",
+          "value": "10"
+        }
+      ],
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": null
+    },
+    {
+      "id": "n4",
+      "x": 120,
+      "y": 296,
+      "kind": "log",
+      "tag": null,
+      "value": null,
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": "--- 目标位置 100 ---"
+    },
+    {
+      "id": "n5",
+      "x": 120,
+      "y": 384,
+      "kind": "write",
+      "tag": "xAAxisMovePosition",
+      "value": "0",
+      "writes": [
+        {
+          "tag": "xAAxisMovePosition",
+          "value": "0"
+        }
+      ],
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": null
+    },
+    {
+      "id": "n6",
+      "x": 120,
+      "y": 472,
+      "kind": "write",
+      "tag": "fAAxisTargetPosition",
+      "value": "100",
+      "writes": [
+        {
+          "tag": "fAAxisTargetPosition",
+          "value": "100"
+        }
+      ],
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": null
+    },
+    {
+      "id": "n7",
+      "x": 120,
+      "y": 560,
+      "kind": "write",
+      "tag": "xAAxisMovePosition",
+      "value": "1",
+      "writes": [
+        {
+          "tag": "xAAxisMovePosition",
+          "value": "1"
+        }
+      ],
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": null
+    },
+    {
+      "id": "n8",
+      "x": 530,
+      "y": 32,
+      "kind": "waitUntil",
+      "tag": "fAAxisFeedbackPosition",
+      "value": "100",
+      "condition": "reached",
+      "tolerance": 0.5,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 50,
+      "note": null
+    },
+    {
+      "id": "n9",
+      "x": 530,
+      "y": 120,
+      "kind": "write",
+      "tag": "xAAxisMovePosition",
+      "value": "0",
+      "writes": [
+        {
+          "tag": "xAAxisMovePosition",
+          "value": "0"
+        }
+      ],
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": null
+    },
+    {
+      "id": "n10",
+      "x": 530,
+      "y": 208,
+      "kind": "delay",
+      "tag": null,
+      "value": null,
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 1000,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": null
+    },
+    {
+      "id": "n11",
+      "x": 530,
+      "y": 296,
+      "kind": "log",
+      "tag": null,
+      "value": null,
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": "--- 目标位置 0 ---"
+    },
+    {
+      "id": "n12",
+      "x": 530,
+      "y": 384,
+      "kind": "write",
+      "tag": "xAAxisMovePosition",
+      "value": "0",
+      "writes": [
+        {
+          "tag": "xAAxisMovePosition",
+          "value": "0"
+        }
+      ],
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": null
+    },
+    {
+      "id": "n13",
+      "x": 530,
+      "y": 472,
+      "kind": "write",
+      "tag": "fAAxisTargetPosition",
+      "value": "0",
+      "writes": [
+        {
+          "tag": "fAAxisTargetPosition",
+          "value": "0"
+        }
+      ],
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": null
+    },
+    {
+      "id": "n14",
+      "x": 530,
+      "y": 560,
+      "kind": "write",
+      "tag": "xAAxisMovePosition",
+      "value": "1",
+      "writes": [
+        {
+          "tag": "xAAxisMovePosition",
+          "value": "1"
+        }
+      ],
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": null
+    },
+    {
+      "id": "n15",
+      "x": 940,
+      "y": 32,
+      "kind": "waitUntil",
+      "tag": "fAAxisFeedbackPosition",
+      "value": "0",
+      "condition": "reached",
+      "tolerance": 0.5,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 50,
+      "note": null
+    },
+    {
+      "id": "n16",
+      "x": 940,
+      "y": 120,
+      "kind": "write",
+      "tag": "xAAxisMovePosition",
+      "value": "0",
+      "writes": [
+        {
+          "tag": "xAAxisMovePosition",
+          "value": "0"
+        }
+      ],
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": null
+    },
+    {
+      "id": "n17",
+      "x": 940,
+      "y": 208,
+      "kind": "delay",
+      "tag": null,
+      "value": null,
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 1000,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": null
+    },
+    {
+      "id": "n18",
+      "x": 940,
+      "y": 296,
+      "kind": "assert",
+      "tag": "xAAxisError",
+      "value": null,
+      "condition": "falsy",
+      "tolerance": 0.5,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": "回到 0 位后 A 轴无故障"
+    },
+    {
+      "id": "n19",
+      "x": 940,
+      "y": 384,
+      "kind": "log",
+      "tag": null,
+      "value": null,
+      "condition": null,
+      "tolerance": 0.01,
+      "index": 0,
+      "holdMs": 200,
+      "delayMs": 500,
+      "timeoutMs": 100000,
+      "pollMs": 100,
+      "note": "=== 轴A 一轮完成 ==="
+    }
+  ],
+  "connections": [
+    {
+      "from": "n1",
+      "fromPort": "out",
+      "to": "n2"
+    },
+    {
+      "from": "n2",
+      "fromPort": "pass",
+      "to": "n3"
+    },
+    {
+      "from": "n3",
+      "fromPort": "out",
+      "to": "n4"
+    },
+    {
+      "from": "n4",
+      "fromPort": "out",
+      "to": "n5"
+    },
+    {
+      "from": "n5",
+      "fromPort": "out",
+      "to": "n6"
+    },
+    {
+      "from": "n6",
+      "fromPort": "out",
+      "to": "n7"
+    },
+    {
+      "from": "n7",
+      "fromPort": "out",
+      "to": "n8"
+    },
+    {
+      "from": "n8",
+      "fromPort": "pass",
+      "to": "n9"
+    },
+    {
+      "from": "n9",
+      "fromPort": "out",
+      "to": "n10"
+    },
+    {
+      "from": "n10",
+      "fromPort": "out",
+      "to": "n11"
+    },
+    {
+      "from": "n11",
+      "fromPort": "out",
+      "to": "n12"
+    },
+    {
+      "from": "n12",
+      "fromPort": "out",
+      "to": "n13"
+    },
+    {
+      "from": "n13",
+      "fromPort": "out",
+      "to": "n14"
+    },
+    {
+      "from": "n14",
+      "fromPort": "out",
+      "to": "n15"
+    },
+    {
+      "from": "n15",
+      "fromPort": "pass",
+      "to": "n16"
+    },
+    {
+      "from": "n16",
+      "fromPort": "out",
+      "to": "n17"
+    },
+    {
+      "from": "n17",
+      "fromPort": "out",
+      "to": "n18"
+    },
+    {
+      "from": "n18",
+      "fromPort": "pass",
+      "to": "n19"
+    }
+  ],
+  "flowGraph": true,
+  "layoutVersion": 2
+}

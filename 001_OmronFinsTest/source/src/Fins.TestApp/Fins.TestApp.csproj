@@ -10,10 +10,10 @@
     <RootNamespace>Fins.TestApp</RootNamespace>
     <AssemblyName>OmronFinsTest</AssemblyName>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.4.7.1</Version>
-    <AssemblyVersion>1.4.7.1</AssemblyVersion>
-    <FileVersion>1.4.7.1</FileVersion>
-    <InformationalVersion>1.4.7.1</InformationalVersion>
+    <Version>1.4.7.2</Version>
+    <AssemblyVersion>1.4.7.2</AssemblyVersion>
+    <FileVersion>1.4.7.2</FileVersion>
+    <InformationalVersion>1.4.7.2</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <None Update="config\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="config\sequences\*.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="config\*.json" />
   </ItemGroup>
 

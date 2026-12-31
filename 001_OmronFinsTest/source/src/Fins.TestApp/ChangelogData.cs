@@ -9,7 +9,17 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.7.1", Date = "2026-12-31", Type = "Bug更新", IsCurrent = true,
+            Version = "1.4.7.2", Date = "2026-12-31", Type = "Bug更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "配置整理", Text = "随包 A/B 轴测试序列配置迁移到 config/sequences/ 并通过 config/test-sequence-library.json 清单加载（轴A 0-100 往返循环.json、轴B 0-100 往返循环.json），与新建的 C/D… 序列保持一致；A/B 脚本同时规范化为当前流程图 JSON 格式，旧版根目录 test-sequence-A/B.json 不再随包保留。" },
+                new ChangelogItem { Category = "跨平台修复", Text = "测试序列库清单统一保存正斜杠相对路径，Windows 与 Linux 共用配置目录时路径解析一致。" },
+                new ChangelogItem { Category = "双端同步", Text = "Windows WPF 与 Linux Avalonia 随包配置同步更新。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.7.1", Date = "2026-12-31", Type = "Bug更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面修复", Text = "测试序列页不再显示“测试序列列表”占位提示卡片，未编辑时仅显示序列卡片列表；页面外边距、标题间距统一为其他页面规范。" },
