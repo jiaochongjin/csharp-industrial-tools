@@ -1,7 +1,9 @@
+using System.IO;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Fins.AvaloniaApp.ViewModels;
@@ -114,6 +116,97 @@ public partial class SequencePage : UserControl
     }
 
     private void OnFitViewClick(object? sender, RoutedEventArgs e) => FitEditor();
+
+    private void OnNewSequenceClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control { DataContext: AxisSequenceViewModel axis })
+        {
+            axis.NewSequence();
+            FitEditor();
+            e.Handled = true;
+        }
+    }
+
+    private async void OnOpenSequenceClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: AxisSequenceViewModel axis } || !axis.CanManageSequence
+            || TopLevel.GetTopLevel(this) is not { } top)
+        {
+            return;
+        }
+
+        IStorageFolder? startFolder = Directory.Exists(axis.ConfigDirectory)
+            ? await top.StorageProvider.TryGetFolderFromPathAsync(axis.ConfigDirectory)
+            : null;
+        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "打开测试序列",
+            AllowMultiple = false,
+            SuggestedStartLocation = startFolder,
+            FileTypeFilter = new[]
+            {
+                new FilePickerFileType("测试序列") { Patterns = new[] { "*.json" } }
+            }
+        });
+        if (files.Count == 0)
+        {
+            return;
+        }
+
+        string? path = files[0].TryGetLocalPath();
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            axis.OpenSequence(path);
+            FitEditor();
+        }
+
+        e.Handled = true;
+    }
+
+    private async void OnSaveSequenceClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Control { DataContext: AxisSequenceViewModel axis } || !axis.CanEdit)
+        {
+            return;
+        }
+
+        if (!axis.IsUntitled)
+        {
+            axis.SaveSequence();
+            FitEditor();
+            e.Handled = true;
+            return;
+        }
+
+        if (TopLevel.GetTopLevel(this) is not { } top)
+        {
+            return;
+        }
+
+        IStorageFolder? startFolder = Directory.Exists(axis.ConfigDirectory)
+            ? await top.StorageProvider.TryGetFolderFromPathAsync(axis.ConfigDirectory)
+            : null;
+        IStorageFile? file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "保存测试序列",
+            SuggestedFileName = axis.DefaultSuggestedFileName,
+            DefaultExtension = "json",
+            SuggestedStartLocation = startFolder,
+            ShowOverwritePrompt = true,
+            FileTypeChoices = new[]
+            {
+                new FilePickerFileType("测试序列") { Patterns = new[] { "*.json" } }
+            }
+        });
+        string? path = file?.TryGetLocalPath();
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            axis.SaveSequence(path);
+            FitEditor();
+        }
+
+        e.Handled = true;
+    }
 
     private void OnAxisCardPointerPressed(object? sender, PointerPressedEventArgs e)
     {

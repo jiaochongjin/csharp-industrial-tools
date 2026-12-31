@@ -275,8 +275,8 @@ public sealed class MainViewModel : ObservableObject
         AppLog($"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}）；当前文件：{_logService.CurrentFilePath}", AppLogLevel.Debug);
         AppLog($"变量表已加载：{Tags.Count} 个变量（远程可读写 {Tags.Count(t => !t.Tag.IsInternal)} 个）。", AppLogLevel.Info);
         AppLog($"实时曲线配置已加载：{_curvePath}（{_curveConfig.CountSeries()} 个监控变量）。", AppLogLevel.Info);
-        AppLog($"测试序列（轴 A）：{SequenceA.FilePath}", AppLogLevel.Debug);
-        AppLog($"测试序列（轴 B）：{SequenceB.FilePath}", AppLogLevel.Debug);
+        AppLog($"测试序列（轴 A）：{(string.IsNullOrWhiteSpace(SequenceA.FilePath) ? "未打开" : SequenceA.FilePath)}", AppLogLevel.Debug);
+        AppLog($"测试序列（轴 B）：{(string.IsNullOrWhiteSpace(SequenceB.FilePath) ? "未打开" : SequenceB.FilePath)}", AppLogLevel.Debug);
     }
 
     #region 视图模型属性

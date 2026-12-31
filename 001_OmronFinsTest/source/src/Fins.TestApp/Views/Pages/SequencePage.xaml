@@ -331,23 +331,55 @@
                                 </StackPanel>
 
                                 <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                    <Button Content="运行序列" Command="{Binding RunCommand}" Style="{StaticResource AccentButtonStyle}"
-                                            Margin="0,0,6,0" Padding="10,4" FontSize="12" />
-                                    <Button Content="取消" Command="{Binding CancelCommand}" Style="{StaticResource EditorToolButtonStyle}" />
-                                    <TextBlock Text="轮数" Style="{StaticResource CaptionStyle}" Margin="4,0,4,0" />
-                                    <TextBox Text="{Binding RepeatCountText, UpdateSourceTrigger=PropertyChanged}" Width="46"
-                                             Padding="6,3" FontSize="12" MinHeight="26" Margin="0,0,8,0"
-                                             VerticalContentAlignment="Center"
-                                             AutomationProperties.Name="循环轮数"
+                                    <Button Content="新建" Click="OnNewSequenceClick" IsEnabled="{Binding CanManageSequence}"
+                                            Style="{StaticResource EditorToolButtonStyle}" />
+                                    <Button Content="打开" Click="OnOpenSequenceClick" IsEnabled="{Binding CanManageSequence}"
+                                            Style="{StaticResource EditorToolButtonStyle}" />
+                                    <StackPanel Orientation="Horizontal"
+                                                Visibility="{Binding HasSequence, Converter={StaticResource BoolToVis}}">
+                                        <Button Content="运行序列" Command="{Binding RunCommand}" Style="{StaticResource AccentButtonStyle}"
+                                                Margin="0,0,6,0" Padding="10,4" FontSize="12" />
+                                        <Button Content="取消" Command="{Binding CancelCommand}" Style="{StaticResource EditorToolButtonStyle}" />
+                                        <TextBlock Text="轮数" Style="{StaticResource CaptionStyle}" Margin="4,0,4,0" />
+                                        <TextBox Text="{Binding RepeatCountText, UpdateSourceTrigger=PropertyChanged}" Width="46"
+                                                 Padding="6,3" FontSize="12" MinHeight="26" Margin="0,0,8,0"
+                                                 VerticalContentAlignment="Center"
+                                                 AutomationProperties.Name="循环轮数"
  />
-                                    <Button Content="保存" Command="{Binding SaveCommand}" Style="{StaticResource EditorToolButtonStyle}" />
-                                    <Button Content="校验流程" Command="{Binding ValidateCommand}" Style="{StaticResource EditorToolButtonStyle}" />
-                                    <Button Content="删除选中节点" Command="{Binding DeleteNodeCommand}"
-                                            Padding="10,4" FontSize="12" />
+                                        <Button Content="保存" Click="OnSaveSequenceClick" IsEnabled="{Binding CanEdit}"
+                                                Style="{StaticResource EditorToolButtonStyle}" />
+                                        <Button Content="校验流程" Command="{Binding ValidateCommand}" Style="{StaticResource EditorToolButtonStyle}" />
+                                        <Button Content="删除选中节点" Command="{Binding DeleteNodeCommand}"
+                                                Padding="10,4" FontSize="12" />
+                                    </StackPanel>
                                 </WrapPanel>
                             </Grid>
 
-                            <Grid Grid.Row="1">
+                            <!-- 未新建/未打开测试序列时的空状态：默认不显示任何流程图 -->
+                            <Border Grid.Row="1" Style="{StaticResource InsetGroupStyle}" Padding="24"
+                                    Visibility="{Binding HasNoSequence, Converter={StaticResource BoolToVis}}">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <Border Width="56" Height="56" CornerRadius="16" HorizontalAlignment="Center"
+                                            Background="{DynamicResource Brush.IconChipBg}"
+                                            BorderBrush="{DynamicResource Brush.IconChipBorder}" BorderThickness="1">
+                                        <TextBlock Text="＋" FontSize="26" FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource Brush.Accent}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <TextBlock Text="尚未打开测试序列" Style="{StaticResource SectionTitleStyle}"
+                                               FontSize="16" HorizontalAlignment="Center" Margin="0,14,0,4" />
+                                    <TextBlock Text="新建空白测试序列，或打开已保存的测试序列文件" FontSize="12.5"
+                                               Foreground="{DynamicResource Brush.Sub}" HorizontalAlignment="Center" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,18,0,0">
+                                        <Button Content="新建测试序列" Click="OnNewSequenceClick" IsEnabled="{Binding CanManageSequence}"
+                                                Style="{StaticResource AccentButtonStyle}" Margin="0,0,8,0" Padding="14,6" FontSize="12.5" />
+                                        <Button Content="打开测试序列" Click="OnOpenSequenceClick" IsEnabled="{Binding CanManageSequence}"
+                                                Padding="14,6" FontSize="12.5" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <Grid Grid.Row="1" Visibility="{Binding HasSequence, Converter={StaticResource BoolToVis}}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="136" />
                                     <ColumnDefinition Width="8" />

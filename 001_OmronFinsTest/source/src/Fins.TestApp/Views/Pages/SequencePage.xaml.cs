@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -7,6 +8,7 @@ using System.Windows.Media.Media3D;
 using System.Windows.Threading;
 using Fins.Core.Sequencing;
 using Fins.TestApp.ViewModels;
+using Microsoft.Win32;
 using Nodify;
 
 namespace Fins.TestApp.Views.Pages;
@@ -172,6 +174,74 @@ public partial class SequencePage : Page
     }
 
     private void OnFitViewClick(object sender, RoutedEventArgs e) => FitEditor();
+
+    private void OnNewSequenceClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: AxisSequenceViewModel axis })
+        {
+            axis.NewSequence();
+            FitEditor();
+            e.Handled = true;
+        }
+    }
+
+    private void OnOpenSequenceClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: AxisSequenceViewModel axis } || !axis.CanManageSequence)
+        {
+            return;
+        }
+
+        var dialog = new OpenFileDialog
+        {
+            Title = "打开测试序列",
+            Filter = "测试序列 (*.json)|*.json|所有文件 (*.*)|*.*",
+            InitialDirectory = Directory.Exists(axis.ConfigDirectory) ? axis.ConfigDirectory : string.Empty,
+            CheckFileExists = true,
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(Window.GetWindow(this)) == true)
+        {
+            axis.OpenSequence(dialog.FileName);
+            FitEditor();
+        }
+
+        e.Handled = true;
+    }
+
+    private void OnSaveSequenceClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is not FrameworkElement { DataContext: AxisSequenceViewModel axis } || !axis.CanEdit)
+        {
+            return;
+        }
+
+        if (!axis.IsUntitled)
+        {
+            axis.SaveSequence();
+            FitEditor();
+            e.Handled = true;
+            return;
+        }
+
+        var dialog = new SaveFileDialog
+        {
+            Title = "保存测试序列",
+            Filter = "测试序列 (*.json)|*.json|所有文件 (*.*)|*.*",
+            InitialDirectory = Directory.Exists(axis.ConfigDirectory) ? axis.ConfigDirectory : string.Empty,
+            FileName = axis.DefaultSuggestedFileName,
+            DefaultExt = ".json",
+            AddExtension = true,
+            OverwritePrompt = true
+        };
+        if (dialog.ShowDialog(Window.GetWindow(this)) == true)
+        {
+            axis.SaveSequence(dialog.FileName);
+            FitEditor();
+        }
+
+        e.Handled = true;
+    }
 
     private void OnAxisCardMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {

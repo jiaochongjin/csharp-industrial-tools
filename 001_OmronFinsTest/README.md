@@ -1,8 +1,9 @@
 # OmronFinsTest 欧姆龙 FINS 变量测试台 · 源码分发包
 
-- 版本：v1.4.5.5（Windows WPF 更新；Linux Avalonia 同步版本号）
+- 版本：v1.4.6.0（Windows WPF 与 Linux Avalonia 双端同步）
 - 发布日期：2026-12-31
-- 本次更新（v1.4.5.5，Bug 更新，Windows WPF）：应用更新下载目录支持两种选择：默认仍下载到原目录 `%LOCALAPPDATA%\OmronFinsTest\updates\v版本\`；在“更新选项”中新增下载目录设置，可点击“选择目录…”自选文件夹，更新包直接保存到所选目录，并可一键“恢复默认”；选择结果持久化到 `config/update-options.json`，下载过程中禁止切换目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载。
+- 本次更新（v1.4.6.0，功能新增，双端同步）：测试序列页默认不显示、不自动载入任何测试序列，轴 A / 轴 B 初始为空状态（不再自动生成或加载默认 `test-sequence-A/B.json`）；新增“新建 / 打开 / 保存”：可新建空白测试序列并进入流程图编辑器，可打开已保存的测试序列 JSON 文件，首次保存时选择文件名与位置、之后直接写回当前文件；已有序列文件仍保留在 `config/`，需要时可手动打开。
+- 上一版更新（v1.4.5.5，Bug 更新，Windows WPF）：应用更新下载目录支持两种选择：默认仍下载到原目录 `%LOCALAPPDATA%\OmronFinsTest\updates\v版本\`；在“更新选项”中新增下载目录设置，可点击“选择目录…”自选文件夹，更新包直接保存到所选目录，并可一键“恢复默认”；选择结果持久化到 `config/update-options.json`，下载过程中禁止切换目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载。
 - 上一版更新（v1.4.5.4，Bug 更新，Windows WPF 与 Linux Avalonia 双端同步）：连接成功后连接参数灰显锁定：服务器 IP、端口、协议、目标节点、本机节点、轮询周期、自动重连开关及重连间隔/次数在点击连接进入连接中即灰显禁用，连接成功及断线自动重连期间保持灰色不可修改，手动断开或首次连接失败后恢复可编辑；该规则已写入项目说明，作为所有软件统一的界面规范。
 - 上一版更新（v1.4.5.3，Bug 更新，Windows WPF 与 Linux Avalonia 双端同步）：界面文案精简：隐藏连接区与各功能页说明性副标题、静态操作指引和长提示，测试序列画布提示、日志页与地址诊断页说明精简为必要状态；关于页删除应用介绍与整块功能说明，应用更新面板启用紧凑显示；曲线监控、自动重连、变量读写等状态文案改为简短事实，保留必要控件标签、状态/进度、错误原因、版本与更新信息。
 - 上一版更新（v1.4.5.2，Bug 更新，Windows WPF）：修复应用更新下载到 95% 左右后提示“所有下载源均失败”或长时间无进度的问题——公共下载器新增并优先使用实测高速的备用镜像 `https://gh-proxy.org/`，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底。
@@ -16,7 +17,7 @@
 - 上一版更新（v1.4.1.0）：Linux 版（Avalonia）主界面新增 CPU 核心绑定（默认 `2,3`，保存到 `config/connection.json` 的 `CpuCores`），Windows 版同步版本号。
 - 上一版更新（v1.4.0.0）：按最新项目说明对齐 NetScan v1.2.1.0 Apple 强化界面基线（Windows WPF 与 Linux Avalonia 同步）：页面大标题 30px Bold、主内容卡片 28px 圆角 / 固定 20px 间距、32×32 图标胶囊 + 15px 半粗标题、细描边胶囊标签、18px 圆角内嵌分组与信息条、柔和阴影与径向渐变环境光、统一调色板与字体；新增连接状态统一配色（已连接=绿、未连接=灰、连接中=黄、连接失败/参数错误=红，状态胶囊圆点与文字同色）；默认连接 IP 调整为 `192.168.1.200`。
 - 上一版修复（v1.3.0.1）：修复全新目录仅拷贝可执行文件启动时测试序列页提示“找不到测试序列文件 / 缺少序列文件”。默认测试序列脚本（`test-sequence-A.json`、`test-sequence-B.json`、`test-sequence-axisA-once.json`）已内嵌进 Windows / Linux 可执行文件，首次运行缺少脚本时自动生成到 `config/`（已有脚本不覆盖）；分发包目录与 Linux 压缩包同样随包附带 `config/` 内三份默认脚本。
-- 跨平台（v1.3.0.0 起）：Windows 版使用 WPF 界面（`Fins.TestApp`），Linux 版使用 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两平台共用 `Fins.Core` 核心库与同一份更新记录（当前版本号均为 v1.4.5.5；v1.4.5.5 / v1.4.5.2 为 Windows 更新下载功能改动），功能与界面规范对齐。
+- 跨平台（v1.3.0.0 起）：Windows 版使用 WPF 界面（`Fins.TestApp`），Linux 版使用 Avalonia 跨平台界面（`Fins.AvaloniaApp`），两平台共用 `Fins.Core` 核心库与同一份更新记录（当前版本号均为 v1.4.6.0；v1.4.6.0 起测试序列默认空状态、支持新建/打开/编辑/保存，双端同步），功能与界面规范对齐。
 - Linux 版功能：左侧侧边栏导航（轴控制 / 实时曲线 / 变量监视 / 地址诊断 / 测试序列 / 运行日志 / 关于，内置页面搜索与命中高亮）、顶部连接设置卡、底部最新日志状态栏；深 / 浅 / 跟随系统三套主题；**CPU 核心绑定（默认 2,3，保存到配置）**；A/B 双轴控制与反馈表；测试序列为可拖拽节点与连线的流程图编辑器（Nodify），A/B 独立流程图可并行运行，支持全屏 / 等比缩放，断线取消且重连后不自动恢复；ScottPlot 2×2 实时曲线（开始 / 停止监控、监控时间、清空曲线、自动跟随、监控变量可在界面增删并保存到 `config/curve.json`、峰值保留降采样）；变量监视可在界面手动增删变量并保存到 `config/tags.json`；变量读写 / 脉冲、地址诊断；四级日志落盘、筛选与关键字高亮；日志目录切换；关于页与更新记录。
 - 既有功能（双端一致）：Apple 强化卡片界面、标题栏绑定软件名 / 英文名 / 版本号、侧边栏搜索、关于页联网检查更新与更新内容弹窗、A/B 双轴等宽双卡、测试序列流程图（节点拖拽 / 连线 / 全屏缩放，A/B 独立并行）、2×2 实时曲线（开始/停止监控、监控时间、清空曲线）、连接状态统一配色、日志筛选与关键字高亮。
 - 目标框架：.NET 10（Windows 界面 `net10.0-windows`，Linux 界面 `net10.0`，核心库与后台程序 `net10.0`）
@@ -46,8 +47,8 @@ OmronFinsTest-源码分发包/
 
 ## 二、直接运行（免安装）
 
-- **Windows（WPF）**：`OmronFinsTest-v1.4.5.5\OmronFinsTest.exe` 双击即用，无需安装 .NET 运行时；后台批处理用 `Fins.BackendHost.exe`。
-- **Linux（Avalonia）**：`OmronFinsTest-v1.4.5.5-linux-x64\` 目录内含可执行文件 `OmronFinsTest` 与默认 `config\`（A/B 轴测试序列），整个目录拷到目标机器后：
+- **Windows（WPF）**：`OmronFinsTest-v1.4.6.0\OmronFinsTest.exe` 双击即用，无需安装 .NET 运行时；后台批处理用 `Fins.BackendHost.exe`。
+- **Linux（Avalonia）**：`OmronFinsTest-v1.4.6.0-linux-x64\` 目录内含可执行文件 `OmronFinsTest` 与随包 `config\`（测试序列页默认空状态，可新建或打开其中的样例/已有序列文件），整个目录拷到目标机器后：
 
 压缩包已写入 `OmronFinsTest` 的可执行权限，在图形文件管理器中解压后双击即可运行；若通过 U 盘 / 共享目录等方式复制导致权限丢失，在终端执行：
 
@@ -83,7 +84,7 @@ dotnet publish .\OmronFinsTest\source\src\Fins.BackendHost\Fins.BackendHost.cspr
 
 | 内容 | Windows（WPF） | Linux（Avalonia） |
 | --- | --- | --- |
-| 变量表 / 连接记忆 / 测试序列 | `<软件目录>\config\`（含界面增删后自动保存的 `tags.json`、首次启动生成的 `curve.json`） | `<程序目录>/config/` |
+| 变量表 / 连接记忆 / 测试序列 | `<软件目录>\config\`（含界面增删后自动保存的 `tags.json`、首次启动生成的 `curve.json`；测试序列启动默认不加载，新建/打开后保存到所选位置，默认定位 `config\`） | `<程序目录>/config/` |
 | 运行日志（按天滚动，保留 31 天） | `<软件目录>\FinsTest-yyyyMMdd.log` | `<程序目录>/FinsTest-yyyyMMdd.log` |
 | 日志存储目录与筛选状态 | `config\connection.json` | `config/connection.json` |
 

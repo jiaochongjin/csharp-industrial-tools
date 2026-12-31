@@ -11,7 +11,7 @@ namespace Fins.AvaloniaApp.ViewModels;
 
 /// <summary>
 /// 单轴测试序列的 ViewModel（Nodify.Avalonia 流程图编辑器）：每条轴各自持有一个独立脚本与执行器，可分别启动、取消并并行运行。
-/// 脚本路径固定为 config/test-sequence-A.json / config/test-sequence-B.json；旧版线性 JSON 首次加载时自动转为默认节点连线。
+/// 启动后默认不加载任何测试序列，需由用户新建或打开已有序列文件后再编辑、保存、运行。
 /// </summary>
 public sealed class AxisSequenceViewModel : ObservableObject
 {
@@ -23,7 +23,9 @@ public sealed class AxisSequenceViewModel : ObservableObject
     public static IReadOnlyList<SequencePaletteItemViewModel> PaletteItems { get; } =
         SequenceStepCatalog.All.Select(x => new SequencePaletteItemViewModel(x)).ToList();
 
-    private readonly string _sequencePath;
+    private readonly string _configDirectory;
+    private string _sequencePath = string.Empty;
+    private bool _hasSequence;
     private readonly TestSequenceRunner _runner;
     private readonly Func<bool> _isConnected;
     private readonly Action<string, AppLogLevel> _log;
@@ -63,19 +65,15 @@ public sealed class AxisSequenceViewModel : ObservableObject
         _dispatcher = dispatcher ?? throw new ArgumentNullException(nameof(dispatcher));
         _onStarted = onStarted ?? throw new ArgumentNullException(nameof(onStarted));
         _onStopped = onStopped ?? throw new ArgumentNullException(nameof(onStopped));
-        _sequencePath = Path.Combine(configDirectory, $"test-sequence-{Axis}.json");
-        if (DefaultSequenceFiles.EnsureExists(_sequencePath, typeof(AxisSequenceViewModel).Assembly))
-        {
-            _log($"[轴 {Axis}] 未找到序列文件，已生成默认脚本：{_sequencePath}", AppLogLevel.Info);
-        }
+        _configDirectory = configDirectory ?? throw new ArgumentNullException(nameof(configDirectory));
 
         SelectedNodes.CollectionChanged += OnSelectedNodesChanged;
         PendingConnection = new PendingConnectionViewModel();
 
-        RunCommand = new AsyncRelayCommand(RunAsync, () => _isConnected() && !IsRunning,
+        RunCommand = new AsyncRelayCommand(RunAsync, () => HasSequence && _isConnected() && !IsRunning,
             ex => _log($"[轴 {Axis}] 序列异常：{ex.Message}", AppLogLevel.Error));
         CancelCommand = new RelayCommand(Cancel, () => IsRunning);
-        SaveCommand = new RelayCommand(Save, () => CanEdit,
+        SaveCommand = new RelayCommand(() => SaveSequence(), () => CanEdit,
             ex => _log($"[轴 {Axis}] 保存序列失败：{ex.Message}", AppLogLevel.Error));
         ValidateCommand = new RelayCommand(Validate, () => CanEdit);
         DeleteNodeCommand = new RelayCommand(
@@ -128,8 +126,6 @@ public sealed class AxisSequenceViewModel : ObservableObject
                 node.IsActive = ReferenceEquals(node.Step, step);
             }
         }));
-
-        LoadSequence();
     }
 
     /// <summary>轴标识：A / B。</summary>
@@ -140,11 +136,27 @@ public sealed class AxisSequenceViewModel : ObservableObject
 
     public string Title => $"轴 {Axis} 测试序列";
 
-    public string FileName => Path.GetFileName(_sequencePath);
+    /// <summary>默认测试序列所在配置目录（供打开/保存对话框作为初始目录）。</summary>
+    public string ConfigDirectory => _configDirectory;
 
-    public string FilePath => _sequencePath;
+    /// <summary>新建后首次保存时建议的文件名。</summary>
+    public string DefaultSuggestedFileName => $"test-sequence-{Axis}.json";
 
-    public string Subtitle => $"流程图编辑：拖入节点、连线控制执行顺序；当前文件 {FileName}，与其他轴独立并行。";
+    /// <summary>当前轴是否已经新建或打开了测试序列；未打开时页面显示空状态，不展示流程图编辑器。</summary>
+    public bool HasSequence => _hasSequence;
+
+    public bool HasNoSequence => !_hasSequence;
+
+    /// <summary>已新建但尚未保存到文件（无文件路径）。</summary>
+    public bool IsUntitled => HasSequence && string.IsNullOrWhiteSpace(_sequencePath);
+
+    public string FileName => !HasSequence ? "未打开序列" : IsUntitled ? "未保存" : Path.GetFileName(_sequencePath);
+
+    public string FilePath => HasSequence ? _sequencePath : string.Empty;
+
+    public string Subtitle => HasSequence
+        ? $"流程图编辑：拖入节点、连线控制执行顺序；当前文件 {FileName}，与其他轴独立并行。"
+        : "尚未打开测试序列，可新建或打开已有测试序列文件。";
 
     public ObservableCollection<SequenceNodeViewModel> Nodes { get; } = new();
 
@@ -186,12 +198,17 @@ public sealed class AxisSequenceViewModel : ObservableObject
             if (SetProperty(ref _isRunning, value))
             {
                 OnPropertyChanged(nameof(CanEdit));
+                OnPropertyChanged(nameof(CanManageSequence));
                 CommandRequery.Refresh();
             }
         }
     }
 
-    public bool CanEdit => !IsRunning;
+    /// <summary>编辑/保存/校验等操作需要已打开或新建测试序列，且当前未在运行。</summary>
+    public bool CanEdit => HasSequence && !IsRunning;
+
+    /// <summary>新建/打开操作可用（非运行中）。</summary>
+    public bool CanManageSequence => !IsRunning;
 
     public string Status
     {
@@ -256,6 +273,12 @@ public sealed class AxisSequenceViewModel : ObservableObject
     /// <summary>从步骤库添加节点到画布指定坐标（拖放落点）。</summary>
     public void AddNode(string kind, double x, double y)
     {
+        if (!HasSequence)
+        {
+            EditorMessage = "请先新建或打开测试序列";
+            return;
+        }
+
         if (IsRunning)
         {
             EditorMessage = "序列运行中，停止后才能编辑流程";
@@ -276,30 +299,134 @@ public sealed class AxisSequenceViewModel : ObservableObject
         RefreshGraphState();
     }
 
-    private void LoadSequence()
+    /// <summary>新建空白测试序列（未保存状态）：不自动载入任何默认流程，由用户自行添加步骤与连线。</summary>
+    public void NewSequence()
     {
+        if (!CanManageSequence)
+        {
+            return;
+        }
+
+        _sequence = new TestSequence { Name = Title };
+        _sequencePath = string.Empty;
+        _runningSequenceName = string.Empty;
+        _lastRound = 0;
+        Status = "未运行";
+        _hasSequence = true;
+        NotifySequenceStateChanged();
+        RebuildGraph();
+        EditorMessage = "已新建空白测试序列：添加步骤并连线，点击“保存”选择保存位置";
+        _log($"[轴 {Axis}] 新建空白测试序列。", AppLogLevel.Info);
+        CommandRequery.Refresh();
+    }
+
+    /// <summary>打开指定 JSON 测试序列文件；解析失败时保留当前状态并提示错误。</summary>
+    public bool OpenSequence(string path)
+    {
+        if (!CanManageSequence || string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+
         try
         {
-            TestSequence loaded = File.Exists(_sequencePath) ? TestSequence.Load(_sequencePath) : new TestSequence();
+            TestSequence loaded = TestSequence.Load(path);
             TestSequenceGraph.Normalize(loaded);
+            if (string.IsNullOrWhiteSpace(loaded.Name))
+            {
+                loaded.Name = Title;
+            }
+
             _sequence = loaded;
+            _sequencePath = Path.GetFullPath(path);
+            _runningSequenceName = string.Empty;
+            _lastRound = 0;
+            Status = "未运行";
+            _hasSequence = true;
+            NotifySequenceStateChanged();
             RebuildGraph();
-            EditorMessage = $"已加载 {FileName}：{Nodes.Count} 个节点，{Connections.Count} 条连线";
-            _log($"[轴 {Axis}] 测试序列已加载：{Nodes.Count} 个节点，{Connections.Count} 条连线。", AppLogLevel.Debug);
+            EditorMessage = $"已打开 {FileName}：{Nodes.Count} 个节点，{Connections.Count} 条连线";
+            _log($"[轴 {Axis}] 已打开测试序列：{_sequencePath}（{Nodes.Count} 个节点，{Connections.Count} 条连线）。", AppLogLevel.Info);
+            CommandRequery.Refresh();
+            return true;
         }
         catch (Exception ex)
         {
-            _sequence = new TestSequence { Name = Title };
-            Nodes.Clear();
-            Connections.Clear();
-            SelectedNodes.Clear();
-            EditorMessage = "序列文件解析失败：" + ex.Message;
-            _log($"[轴 {Axis}] 测试序列解析失败：{ex.Message}", AppLogLevel.Error);
+            EditorMessage = "打开失败：" + ex.Message;
+            _log($"[轴 {Axis}] 打开测试序列失败：{ex.Message}", AppLogLevel.Error);
+            return false;
         }
+    }
+
+    /// <summary>保存当前测试序列到指定路径；不传路径时保存到已打开的文件（新建未保存时需先选择路径）。</summary>
+    public bool SaveSequence(string? path = null)
+    {
+        if (!CanEdit)
+        {
+            return false;
+        }
+
+        string target = string.IsNullOrWhiteSpace(path) ? _sequencePath : path!;
+        if (string.IsNullOrWhiteSpace(target))
+        {
+            EditorMessage = "请选择保存位置";
+            return false;
+        }
+
+        try
+        {
+            string fullPath = Path.GetFullPath(target);
+            string? directory = Path.GetDirectoryName(fullPath);
+            if (!string.IsNullOrWhiteSpace(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            var sequence = BuildCurrentSequence();
+            if (IsUntitled)
+            {
+                string nameFromFile = Path.GetFileNameWithoutExtension(fullPath);
+                sequence.Name = string.IsNullOrWhiteSpace(nameFromFile) ? Title : nameFromFile;
+            }
+
+            bool valid = TestSequenceGraph.TryValidate(sequence, out string error);
+            sequence.Save(fullPath);
+            _sequence = sequence;
+            _sequencePath = fullPath;
+            NotifySequenceStateChanged();
+            EditorMessage = valid
+                ? $"已保存到 {FileName}：共 {Nodes.Count} 个节点、{Connections.Count} 条连线"
+                : $"已保存草稿到 {FileName}（流程尚未通过校验：{error}）";
+            _log($"[轴 {Axis}] 测试序列已保存：{_sequencePath}（{Nodes.Count} 个节点，{Connections.Count} 条连线）。", AppLogLevel.Info);
+            CommandRequery.Refresh();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            EditorMessage = "保存失败：" + ex.Message;
+            _log($"[轴 {Axis}] 保存测试序列失败：{ex.Message}", AppLogLevel.Error);
+            return false;
+        }
+    }
+
+    private void NotifySequenceStateChanged()
+    {
+        OnPropertyChanged(nameof(HasSequence));
+        OnPropertyChanged(nameof(HasNoSequence));
+        OnPropertyChanged(nameof(IsUntitled));
+        OnPropertyChanged(nameof(CanEdit));
+        OnPropertyChanged(nameof(CanManageSequence));
+        OnPropertyChanged(nameof(FileName));
+        OnPropertyChanged(nameof(FilePath));
+        OnPropertyChanged(nameof(Subtitle));
+        CommandRequery.Refresh();
     }
 
     private void RebuildGraph()
     {
+        PendingConnection.IsVisible = false;
+        PendingConnection.Source = null;
+        PendingConnection.Target = null;
         SelectedNodes.Clear();
         Nodes.Clear();
         Connections.Clear();
@@ -514,6 +641,12 @@ public sealed class AxisSequenceViewModel : ObservableObject
 
     private void Validate()
     {
+        if (!HasSequence)
+        {
+            EditorMessage = "请先新建或打开测试序列";
+            return;
+        }
+
         var sequence = BuildCurrentSequence();
         if (TestSequenceGraph.TryValidate(sequence, out string error))
         {
@@ -527,31 +660,6 @@ public sealed class AxisSequenceViewModel : ObservableObject
         {
             EditorMessage = "校验未通过：" + error;
             _log($"[轴 {Axis}] 流程校验未通过：{error}", AppLogLevel.Warn);
-        }
-    }
-
-    private void Save()
-    {
-        if (!CanEdit)
-        {
-            return;
-        }
-
-        try
-        {
-            var sequence = BuildCurrentSequence();
-            bool valid = TestSequenceGraph.TryValidate(sequence, out string error);
-            sequence.Save(_sequencePath);
-            _sequence = sequence;
-            EditorMessage = valid
-                ? $"已保存到 {FileName}：共 {Nodes.Count} 个节点、{Connections.Count} 条连线"
-                : $"已保存草稿到 {FileName}（流程尚未通过校验：{error}）";
-            _log($"[轴 {Axis}] 测试序列已保存：{_sequencePath}（{Nodes.Count} 个节点，{Connections.Count} 条连线）。", AppLogLevel.Info);
-        }
-        catch (Exception ex)
-        {
-            EditorMessage = "保存失败：" + ex.Message;
-            _log($"[轴 {Axis}] 保存测试序列失败：{ex.Message}", AppLogLevel.Error);
         }
     }
 
@@ -586,6 +694,12 @@ public sealed class AxisSequenceViewModel : ObservableObject
 
     private async Task RunAsync()
     {
+        if (!HasSequence)
+        {
+            EditorMessage = "请先新建或打开测试序列";
+            return;
+        }
+
         TestSequence sequence = BuildCurrentSequence();
         if (!TestSequenceGraph.TryValidate(sequence, out string error))
         {

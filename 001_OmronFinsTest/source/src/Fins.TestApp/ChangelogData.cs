@@ -9,7 +9,17 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.5.5", Date = "2026-12-31", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.4.6.0", Date = "2026-12-31", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "默认不显示", Text = "测试序列页启动后默认不显示、也不自动载入任何测试序列（Windows WPF 与 Linux Avalonia 双端同步）：不再自动生成或加载默认的 test-sequence-A/B.json，轴 A 与轴 B 初始均为空状态，只显示“新建测试序列 / 打开测试序列”引导与顶部“新建 / 打开”按钮；已有序列文件保留在 config 目录，可按需打开。" },
+                new ChangelogItem { Category = "创建与打开", Text = "新增“新建”：创建一个空白的未保存测试序列并进入流程图编辑器，可自由添加步骤、连线并设置轮数，首次保存时选择文件名与位置；新增“打开”：通过文件选择对话框打开任意已保存的测试序列 JSON 文件，打开后自动适配画布并显示节点与连线数量，解析失败时保留当前状态并提示原因。" },
+                new ChangelogItem { Category = "编辑与保存", Text = "新增“保存”：新建的未保存序列首次点击“保存”弹出保存对话框（默认定位到 config 目录并建议文件名 test-sequence-A.json / test-sequence-B.json），之后直接写回当前文件；保存后标题旁文件标签显示实际文件名；运行、校验、保存与编辑操作仅在已新建或打开序列且未运行时可执行，未打开序列时点击运行不会启动。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.5.5", Date = "2026-12-31", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "应用更新", Text = "应用更新下载目录支持两种选择（Windows WPF）：默认仍下载到原目录 %LOCALAPPDATA%\\OmronFinsTest\\updates\\v版本\\；在“更新选项”中新增下载目录设置，可点击“选择目录…”自选文件夹，更新包直接保存到所选目录，并可一键“恢复默认”；选择结果持久化到 config\\update-options.json，下载过程中禁止切换目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载。" },
