@@ -117,26 +117,113 @@ public partial class SequencePage : UserControl
 
     private void OnFitViewClick(object? sender, RoutedEventArgs e) => FitEditor();
 
-    private void OnNewSequenceClick(object? sender, RoutedEventArgs e)
+    private async void OnNewSequenceClick(object? sender, RoutedEventArgs e)
     {
-        if (sender is Control { DataContext: AxisSequenceViewModel axis })
-        {
-            axis.NewSequence();
-            FitEditor();
-            e.Handled = true;
-        }
-    }
-
-    private async void OnOpenSequenceClick(object? sender, RoutedEventArgs e)
-    {
-        if (sender is not Control { DataContext: AxisSequenceViewModel axis } || !axis.CanManageSequence
-            || TopLevel.GetTopLevel(this) is not { } top)
+        if (DataContext is not MainViewModel vm)
         {
             return;
         }
 
-        IStorageFolder? startFolder = Directory.Exists(axis.ConfigDirectory)
-            ? await top.StorageProvider.TryGetFolderFromPathAsync(axis.ConfigDirectory)
+        string? title = await PromptSequenceNameAsync(vm.SuggestNextSequenceName());
+        if (title is not null)
+        {
+            vm.CreateSequence(title);
+        }
+
+        e.Handled = true;
+    }
+
+    /// <summary>新建序列名称输入框：默认填下一个轴代号名称（如“轴 C 测试序列”），用户可改成任意名称。</summary>
+    private async Task<string?> PromptSequenceNameAsync(string defaultName)
+    {
+        var owner = TopLevel.GetTopLevel(this) as Window;
+
+        var box = new TextBox
+        {
+            Text = defaultName,
+            MinWidth = 320,
+            Padding = new Thickness(8, 5, 8, 5),
+            FontSize = 13,
+            VerticalContentAlignment = Avalonia.Layout.VerticalAlignment.Center
+        };
+        var okButton = new Button { Content = "创建", IsDefault = true, MinWidth = 80, Padding = new Thickness(12, 5, 12, 5) };
+        var cancelButton = new Button { Content = "取消", IsCancel = true, MinWidth = 80, Padding = new Thickness(12, 5, 12, 5) };
+        var buttons = new StackPanel
+        {
+            Orientation = Avalonia.Layout.Orientation.Horizontal,
+            HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right,
+            Spacing = 8,
+            Margin = new Thickness(0, 14, 0, 0)
+        };
+        buttons.Children.Add(okButton);
+        buttons.Children.Add(cancelButton);
+
+        var panel = new StackPanel { Margin = new Thickness(20, 18, 20, 18), Spacing = 6 };
+        panel.Children.Add(new TextBlock { Text = "序列名称", FontSize = 12.5, Foreground = Avalonia.Media.Brushes.Gray });
+        panel.Children.Add(box);
+        panel.Children.Add(new TextBlock
+        {
+            Text = "创建后卡片会出现在序列列表中；右键卡片选择“编辑”可设计流程。",
+            FontSize = 11.5,
+            Foreground = Avalonia.Media.Brushes.Gray,
+            TextWrapping = Avalonia.Media.TextWrapping.Wrap
+        });
+        panel.Children.Add(buttons);
+
+        var dialog = new Window
+        {
+            Title = "新建测试序列",
+            Width = 420,
+            SizeToContent = SizeToContent.Height,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            CanResize = false,
+            ShowInTaskbar = false,
+            Content = panel
+        };
+
+        string? result = null;
+        okButton.Click += (_, _) =>
+        {
+            string value = box.Text?.Trim() ?? string.Empty;
+            if (value.Length == 0)
+            {
+                box.Focus();
+                return;
+            }
+
+            result = value;
+            dialog.Close();
+        };
+        cancelButton.Click += (_, _) => dialog.Close();
+        dialog.Opened += (_, _) =>
+        {
+            box.Focus();
+            box.SelectAll();
+        };
+
+        if (owner is not null)
+        {
+            await dialog.ShowDialog(owner);
+        }
+        else
+        {
+            dialog.Show();
+        }
+
+        return result;
+    }
+
+    private async void OnOpenSequenceClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm || TopLevel.GetTopLevel(this) is not { } top)
+        {
+            return;
+        }
+
+        string sequencesDirectory = SequenceLibraryStore.GetSequencesDirectory(vm.ConfigDirectory);
+        string initialDirectory = Directory.Exists(sequencesDirectory) ? sequencesDirectory : vm.ConfigDirectory;
+        IStorageFolder? startFolder = Directory.Exists(initialDirectory)
+            ? await top.StorageProvider.TryGetFolderFromPathAsync(initialDirectory)
             : null;
         var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
         {
@@ -156,8 +243,7 @@ public partial class SequencePage : UserControl
         string? path = files[0].TryGetLocalPath();
         if (!string.IsNullOrWhiteSpace(path))
         {
-            axis.OpenSequence(path);
-            FitEditor();
+            vm.OpenSequenceFromFile(path);
         }
 
         e.Handled = true;
@@ -208,14 +294,35 @@ public partial class SequencePage : UserControl
         e.Handled = true;
     }
 
-    private void OnAxisCardPointerPressed(object? sender, PointerPressedEventArgs e)
+    /// <summary>右键序列卡片弹出菜单：选择“编辑”才显示该序列的流程图画布（运行/停止直接在卡片按钮上操作）。</summary>
+    private void OnSequenceCardContextRequested(object? sender, ContextRequestedEventArgs e)
     {
-        if (e.GetCurrentPoint(null).Properties.IsLeftButtonPressed
-            && sender is Control { Tag: AxisSequenceViewModel axis })
+        if (sender is not Control { DataContext: AxisSequenceViewModel axis } control
+            || DataContext is not MainViewModel vm)
         {
-            axis.SelectCommand.Execute(null);
-            FitEditor();
+            return;
         }
+
+        var menu = new ContextMenu { Placement = PlacementMode.Pointer };
+        var editItem = new MenuItem { Header = "编辑", IsEnabled = axis.CanManageSequence };
+        editItem.Click += (_, _) =>
+        {
+            vm.EditSequence(axis);
+            Dispatcher.UIThread.Post(FitEditor, DispatcherPriority.Background);
+        };
+        menu.Items.Add(editItem);
+        menu.Open(control);
+        e.Handled = true;
+    }
+
+    private void OnCloseSequenceEditorClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            vm.CloseSequenceEditor();
+        }
+
+        e.Handled = true;
     }
 
     private void OnPaletteItemPointerPressed(object? sender, PointerPressedEventArgs e)

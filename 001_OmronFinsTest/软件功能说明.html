@@ -42,7 +42,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>OmronFinsTest 欧姆龙 FINS 变量测试台</h1>
-  <div class="sub">版本 v1.4.6.0（本次改动 Windows WPF 与 Linux Avalonia 双端同步）· Windows：C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0；Linux：C# / .NET 10 / Avalonia 12.1.2 / MVVM / ScottPlot.Avalonia 5.1.59 · POmronFinsTCP.Net 3.4.1 · Nodify 7.3.0 / Nodify.Avalonia 2.0.0 · Serilog 4.4.2</div>
+  <div class="sub">版本 v1.4.7.0（测试版本；本次改动 Windows WPF 与 Linux Avalonia 双端同步）· Windows：C# / .NET 10 / WPF / MVVM / WPF-UI 4.3.0；Linux：C# / .NET 10 / Avalonia 12.1.2 / MVVM / ScottPlot.Avalonia 5.1.59 · POmronFinsTCP.Net 3.4.1 · Nodify 7.3.0 / Nodify.Avalonia 2.0.0 · Serilog 4.4.2</div>
   <div><span class="tag">FINS/TCP</span><span class="tag">Windows WPF</span><span class="tag">Linux Avalonia</span><span class="tag">A/B 双轴控制</span><span class="tag">实时曲线</span><span class="tag">曲线变量可配置</span><span class="tag">多变量同图</span><span class="tag">变量轮询</span><span class="tag">变量界面增删</span><span class="tag">地址诊断</span><span class="tag">测试序列流程图</span><span class="tag">自动重连</span><span class="tag">四级日志落盘</span><span class="tag">日志筛选</span><span class="tag">关键字高亮</span><span class="tag">深/浅/跟随系统主题</span><span class="tag">依赖注入</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -51,12 +51,12 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
-    <tr><td><code>OmronFinsTest-v1.4.6.0\OmronFinsTest.exe</code></td><td>Windows 主程序（win-x64 自包含单文件发布，WPF 测试界面），运行后写入软件目录日志并生成 <code>config\</code> 运行期配置</td></tr>
-    <tr><td><code>OmronFinsTest-v1.4.6.0-linux-x64\</code></td><td>Linux 版目录：自包含单文件可执行程序 <code>OmronFinsTest</code>（Avalonia 跨平台测试界面）与随包 <code>config/</code>；需图形桌面环境（X11 / Wayland）与中文字体</td></tr>
+    <tr><td><code>OmronFinsTest-v1.4.7.0\OmronFinsTest.exe</code></td><td>Windows 主程序（win-x64 自包含单文件发布，WPF 测试界面），运行后写入软件目录日志并生成 <code>config\</code> 运行期配置</td></tr>
+    <tr><td><code>OmronFinsTest-v1.4.7.0-linux-x64\</code></td><td>Linux 版目录：自包含单文件可执行程序 <code>OmronFinsTest</code>（Avalonia 跨平台测试界面）与随包 <code>config/</code>；需图形桌面环境（X11 / Wayland）与中文字体</td></tr>
     <tr><td><code>config\connection.json</code>（Linux 为 <code>config/connection.json</code>）</td><td>连接参数、主题选择、日志目录、日志筛选状态（等级勾选 / 快捷组合 / 关键字）、Linux 版 CPU 核心绑定（<code>CpuCores</code>，默认 <code>2,3</code>）等；界面配置与命令行配置互不影响</td></tr>
-    <tr><td><code>config\tags.json</code>、<code>config\curve.json</code>、<code>test-sequence*.json</code></td><td>变量表、实时曲线监控变量配置与测试序列定义；变量表与曲线配置首次运行自动生成默认内容，也可在界面变量监视页 / 实时曲线页面手动增删变量并自动保存；测试序列页启动默认不加载任何序列，随包附带的样例文件可在页面点击“打开”手动选择，新建或编辑后“保存”写回所选文件（默认定位 <code>config\</code>）</td></tr>
+    <tr><td><code>config\tags.json</code>、<code>config\curve.json</code>、<code>config\test-sequence-library.json</code>、<code>config\sequences\*.json</code>、<code>config\test-sequence-*.json</code></td><td>变量表、实时曲线监控变量配置与测试序列；变量表与曲线配置首次运行自动生成默认内容，也可在界面变量监视页 / 实时曲线页面手动增删变量并自动保存；测试序列页启动时从卡片清单、<code>config\sequences\</code> 与旧版 <code>test-sequence-A/B.json</code> 恢复卡片列表（<code>test-sequence-axisA-once.json</code> 不自动入列，可通过“打开序列”手动加入）；新建序列保存到 <code>config\sequences\</code>，编辑后“保存”写回当前文件</td></tr>
     <tr><td><code>FinsTest-yyyyMMdd.log</code></td><td>界面运行日志，按天滚动保留 31 天；默认写入程序所在目录，可在“运行日志”页单独设置存储目录</td></tr>
-    <tr><td><code>OmronFinsTest-src-v1.4.6.0.zip</code></td><td>完整工程源码分发包：含 <code>README.md</code>、<code>OmronFinsTest\source\</code>（WPF + Avalonia + 核心库 + 后台程序）与同级的 <code>000_Shared\Tools.Wpf.Common\</code> 公共库（排除 bin/obj），解压后可独立编译</td></tr>
+    <tr><td><code>OmronFinsTest-src-v1.4.7.0.zip</code></td><td>完整工程源码分发包：含 <code>README.md</code>、<code>OmronFinsTest\source\</code>（WPF + Avalonia + 核心库 + 后台程序）与同级的 <code>000_Shared\Tools.Wpf.Common\</code> 公共库（排除 bin/obj），解压后可独立编译</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>source\</code></td><td>完整工程源码（解决方案 <code>OmronFinsTest.sln</code>，含 Windows 界面 <code>Fins.TestApp</code>、Linux 界面 <code>Fins.AvaloniaApp</code>、命令行 <code>Fins.BackendHost</code> 与核心库 <code>Fins.Core</code>）；<code>src\Fins.TestApp\Assets\app.ico</code> 与 <code>src\Fins.AvaloniaApp\Assets\app.ico</code> 为正式应用图标（蓝底 FINS 设备，含 16~256 多尺寸）</td></tr>
     <tr><td><code>000_Shared\Tools.Wpf.Common\</code>（源码包同级目录）</td><td>公共 WPF 类库：LogEntry、FileLogService（Serilog 按天滚动）、HighlightTextBlock（日志关键字命中高亮）、ScrollViewerHelper、CommonThemePalette（深浅色板）；<code>Fins.TestApp.csproj</code> 通过相对路径引用，<code>000_Shared</code> 与 <code>OmronFinsTest</code> 需保持同级</td></tr>
@@ -90,7 +90,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>区域自检：自动探测五个区，找出 %M 实际所在区并修正变量表后重连</li>
   </ul></div>
   <div class="card"><h3>测试序列</h3><ul>
-    <li><b>默认空状态与新建 / 打开 / 保存（v1.4.6.0 新增，双端同步）：</b>进入测试序列页默认不显示、不自动载入任何测试序列（轴 A、轴 B 初始均为空状态，只显示“新建测试序列 / 打开测试序列”引导与顶部“新建 / 打开”按钮）；“新建”创建空白未保存序列并进入流程图编辑器，可添加步骤、连线并设置轮数；“打开”通过文件对话框选择已保存的 JSON 测试序列文件（默认定位 <code>config\</code>），加载后自动适配画布；“保存”对已打开文件直接写回当前文件，新建序列首次保存弹出保存对话框（默认建议文件名 <code>test-sequence-A.json</code> / <code>test-sequence-B.json</code>），保存后标题旁显示实际文件名；未新建或未打开序列时不能运行、保存或编辑，解析失败时保留当前状态并提示原因</li>
+    <li><b>动态测试序列卡片库（v1.4.7.0 新增，双端同步，测试版本）：</b>测试序列页不再固定只有轴 A / 轴 B，顶部“新建序列”弹出名称输入框（默认建议下一个未占用轴代号名称，如已有 A/B 则建议“轴 C 测试序列”，可改成任意名称），创建任意多个序列并自动分配 A、B、C、D… 轴代号；也可点“打开序列”把已有 JSON 文件加入卡片列表（同路径去重，解析失败提示原因且不添加）。新建序列保存到 <code>config/sequences/&lt;名称&gt;.json</code>，卡片清单保存到 <code>config/test-sequence-library.json</code>，启动时自动恢复卡片（旧版 <code>config/test-sequence-A/B.json</code> 自动显示为卡片）。已创建的序列以卡片展示轴代号、名称、运行状态，卡片上直接提供“运行 / 停止”按钮，无需进入编辑器即可启动或停止；卡片区单个序列铺满整行、多个序列两列换行排列。默认只显示卡片列表，不显示流程图画布；右键点击序列卡片弹出菜单并选择“编辑”才展开对应流程图（卡片显示“正在编辑”高亮），编辑器工具条新增“返回列表”收起画布；“保存”写回当前文件。</li>
+    <li>新建 / 打开 / 保存（v1.4.6.0 起）：新建空白序列后可在流程图编辑器添加步骤、连线并设置轮数；打开已有 JSON 自动适配画布；保存写回当前文件；解析失败时保留当前状态并提示原因</li>
     <li>流程图编辑器（v1.4.3.0 重做，双端同步）：采用开源 Nodify 7.3.0 / Nodify.Avalonia 2.0.0（MIT）实现可拖拽节点 + 连线控制的测试序列；节点为自定义圆角卡片（类型徽标 + 标题 + 编号 + 单行摘要），连线为细线正交回折、失败分支为红色；左侧步骤库提供写变量（write）/ 按钮脉冲（pulse）/ 延时（delay）/ 等待条件（waitUntil）/ 判定（assert）/ 日志（log）六种节点，拖入画布或点击「+」一键追加，打开 / 新建 / 切换轴 / 添加后自动适配画布，并新增「适应视图」按钮</li>
     <li>竖向紧凑流程图与连线修复（v1.4.4.0 更新）：流程图改为 3 列 × 7 行列优先竖向布局，每列自上而下紧凑排列（节点宽 190，上下间距 88，卡片间隙约 44px），输入端口在顶部居中、输出端口在底部居中，判定/等待条件底部左侧绿点（通过/满足）、右侧红点（不通过/超时）双输出；连线从上一节点底部输出竖直连到下一节点顶部输入，换列时沿列间空白正交回折；端口透明命中区扩大到 24px，支持松手在目标节点卡片上自动接入输入端口；连线完成改用 Nodify 官方 StartedCommand / CompletedCommand 参数直接传递源、目标端口，修复拖动连线时因绑定更新滞后提示“节点不能连接自身”、无法建立连线的问题；旧版横向布局 JSON 加载时自动迁移为竖向，保留节点与连线，保存写入 layoutVersion=2 后保留用户手动拖动位置</li>
     <li>右键删除 / 变量下拉 / 写变量多变量（v1.4.5.0 新增，双端同步）：右键节点卡片选择「删除节点」、右键连线选择「删除连线」，无需先选中即可删除并立即刷新节点编号、连线与提示；右侧属性面板「变量名」由输入框改为下拉选择，选项实时来自变量监视页变量表，变量监视新增/删除变量后同步刷新，旧序列中不在变量表内的变量保留原值；「写变量」节点支持一次写入多个变量：点「+ 添加变量」逐行增加「变量名下拉 + 值」，每行可删除（至少保留 1 行），节点摘要显示「首项 = 值 等 N 个变量」，执行器按行逐项写入并回读校验，序列 JSON 用 <code>writes</code> 列表保存并兼容旧版单变量 <code>tag/value</code> 字段</li>
@@ -101,12 +102,12 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>侧边栏折叠搜索图标与测试序列布局修复（v1.4.5.1，双端同步）：侧边栏折叠后在搜索框同一位置保留 36×36 搜索图标按钮（透明底、圆角 10、悬停浅色底、Search24 图标），点击展开侧边栏并自动聚焦搜索框，同时支持 Ctrl+F 聚焦页面搜索，展开态搜索框占位文字统一为“搜索”；测试序列页普通模式设计画布不再固定 1080×520 居中留白，改为按页面可用区域动态等比缩放并铺满宽高，窗口缩放和侧边栏展开/折叠时自动贴合内容区并重新适应视图，控件仍随窗口等比缩小，测试序列编辑器全屏保持 1600×900</li>
     <li>等待条件节点 1 进 2 出（v1.4.4.0 新增）：等待条件（waitUntil）节点顶部为输入，底部左侧绿点为“满足”、右侧红点为“超时”；超时 ms 设为 0 表示一直等待，直到条件满足或手动取消；超时大于 0 时超时后走“超时”分支，未连线则终止本轮并报错；节点摘要与属性面板对 0 超时显示“一直等待”，旧流程中等待条件的 out 连线自动迁移到“满足”端口</li>
     <li>判定节点 1 进 2 出（v1.4.3.0）：判定（assert）节点左侧为输入，右侧上方绿点为「通过」、下方红点为「不通过」；判定通过走「通过」分支；判定不通过且「不通过」端口已连线则继续执行该分支，未连线则终止本轮并报错；校验规则为每个输出端口最多一条线、每个节点最多一个前驱、唯一开头且全部节点可达、无环，允许分支各自结束，非法流程点「校验流程」或运行时给出中文原因</li>
-    <li>按轴拆分为轴 A / 轴 B 两张等宽卡片，各自新建或打开独立序列文件（随包样例为 <code>config/test-sequence-A.json</code>、<code>config/test-sequence-B.json</code>，可在“打开”中选择，默认不加载）；各自拥有“运行序列 / 取消 / 轮数 / 状态”，两个轴的运行按钮互不锁定，可同时启动并行运行，日志按 <code>[轴 A]</code> / <code>[轴 B]</code> 前缀区分</li>
+    <li>动态卡片按序列独立运行：每张序列卡片拥有独立的“运行 / 停止 / 轮数 / 状态”，各自使用独立 JSON 文件（随包样例 <code>config/test-sequence-A.json</code>、<code>config/test-sequence-B.json</code> 启动即显示为 A/B 卡片；<code>test-sequence-axisA-once.json</code> 不自动入列，可在“打开序列”中选择）；多个序列的运行按钮互不锁定，可同时启动并行运行，日志按 <code>[轴 A]</code> / <code>[轴 B]</code> / <code>[轴 C]</code> 等前缀区分</li>
     <li>界面可设本轴运行轮数：1 只跑一遍、0 无限循环（可取消）、N 运行 N 轮；可拖入节点、端口连线、右侧属性编辑、删除节点/连线，点“保存”写回当前序列文件，点“校验流程”检查连线合法性</li>
     <li>全屏与缩放（v1.4.4.0 更新）：测试序列页采用固定设计画布的等比缩放布局，窗口缩小或放大时标题、轴条、工具栏、步骤库、画布与节点属性同步缩放、不被裁切；测试序列页右上角新增“全屏”按钮，点击后隐藏主界面连接设置卡、侧边栏导航与状态栏，仅保留窗口标题栏，让测试序列编辑器占满软件内容区（不是操作系统/窗口全屏），设计画布同步扩展为 1600×900 并整体放大；点击“退出全屏 (Esc)”、按 Esc 或 F11 退出并恢复原布局；F11 在普通状态仍用于最大化 / 还原窗口</li>
-    <li>随包样例脚本（默认不加载，可按需打开）：轴 A、轴 B 各自 0↔100 往返循环（速度 10，到位公差 0.5，到位后定位按钮写 0 并等待 1 秒再发下一个位置）；另附 <code>test-sequence-axisA-once.json</code> 单轴点检样例</li>
-    <li>序列运行期间连接断开（通讯中断自动重连或手动断开）会同时取消两轴正在运行的序列，状态显示“连接已断开，已取消序列（完成 N 轮）”；重连成功后不自动重启，需手动再次点击“运行序列”重新开始</li>
-    <li>任一轴启动序列即恢复曲线监控；A/B 两轴序列全部停止后才开始曲线自动停止倒计时并刷新一次变量</li>
+    <li>随包样例脚本（<code>test-sequence-A.json</code>、<code>test-sequence-B.json</code> 启动自动显示为卡片；<code>test-sequence-axisA-once.json</code> 不自动入列，可按需打开）：轴 A、轴 B 各自 0↔100 往返循环（速度 10，到位公差 0.5，到位后定位按钮写 0 并等待 1 秒再发下一个位置）；另附 <code>test-sequence-axisA-once.json</code> 单轴点检样例</li>
+    <li>序列运行期间连接断开（通讯中断自动重连或手动断开）会同时取消所有正在运行的序列，状态显示“连接已断开，已取消序列（完成 N 轮）”；重连成功后不自动重启，需手动再次点击卡片上的“运行”重新开始</li>
+    <li>任一序列启动即恢复曲线监控；所有序列全部停止后才开始曲线自动停止倒计时并刷新一次变量</li>
   </ul></div>
   <div class="card"><h3>实时曲线（ScottPlot 5 开源库）</h3><ul>
     <li><b>监控操作与监控时间：</b>工具栏提供“开始监控 / 停止监控 / 清空曲线”，旁边实时显示 <code>监控时间 HH:mm:ss</code>，语义与 002 一致：开始监控需先连接 PLC，点击后清空轴 A / 轴 B 旧曲线、监控时间从 00:00:00 重新计时并恢复自动跟随；停止监控停止采集并保留已采集曲线与监控时间（时间冻结）；清空曲线清空数据并归零监控时间（监控中重新计时并继续采集）；断开连接自动停止监控并保留曲线</li>
@@ -156,7 +157,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>更新内容</th></tr>
-<tr><td><code>v1.4.6.0</code></td><td>2026-12-31</td><td>功能新增（当前版本，双端同步）</td><td>测试序列页默认不显示、不自动加载任何测试序列：轴 A / 轴 B 初始为空状态，不再自动生成或加载默认 <code>test-sequence-A/B.json</code>，只显示“新建测试序列 / 打开测试序列”引导与顶部“新建 / 打开”按钮；新增“新建 / 打开 / 保存”：可新建空白未保存序列并进入流程图编辑器，可打开已有 JSON 测试序列（默认定位 <code>config/</code>），首次保存弹出保存对话框选择文件名与位置、之后直接写回当前文件，保存后标题旁显示实际文件名；未新建或未打开序列时运行/保存/校验/编辑不可用，打开解析失败时保留当前状态并提示原因。Windows WPF 与 Linux Avalonia 双端同步。</td></tr>
+<tr><td><code>v1.4.7.0</code></td><td>2026-12-31</td><td>功能新增（当前版本，测试版本，双端同步）</td><td>测试序列改为动态卡片库：可创建任意多个序列（自动分配 A/B/C/D… 轴代号，新建时输入自定义名称），可“打开序列”把已有 JSON 加入列表；新建序列保存到 <code>config/sequences/</code>，清单保存到 <code>config/test-sequence-library.json</code>，启动时自动恢复卡片（旧版 <code>test-sequence-A/B.json</code> 自动入列）；卡片直接显示“运行 / 停止”按钮，无需进入编辑器即可运行；默认只显示卡片列表不显示流程图画布，右键点击卡片选择“编辑”才展开对应编辑器（卡片高亮“正在编辑”），编辑器新增“返回列表”收起画布。Windows WPF 与 Linux Avalonia 双端同步；本版本尚未完成现场实机测试，按测试版本发布。</td></tr>
+<tr><td><code>v1.4.6.0</code></td><td>2026-12-31</td><td>功能新增（双端同步）</td><td>测试序列页默认不显示、不自动加载任何测试序列：轴 A / 轴 B 初始为空状态，不再自动生成或加载默认 <code>test-sequence-A/B.json</code>，只显示“新建测试序列 / 打开测试序列”引导与顶部“新建 / 打开”按钮；新增“新建 / 打开 / 保存”：可新建空白未保存序列并进入流程图编辑器，可打开已有 JSON 测试序列（默认定位 <code>config/</code>），首次保存弹出保存对话框选择文件名与位置、之后直接写回当前文件，保存后标题旁显示实际文件名；未新建或未打开序列时运行/保存/校验/编辑不可用，打开解析失败时保留当前状态并提示原因。Windows WPF 与 Linux Avalonia 双端同步。</td></tr>
 <tr><td><code>v1.4.5.5</code></td><td>2026-12-31</td><td>Bug 更新（Windows WPF）</td><td>应用更新下载目录支持两种选择：默认仍下载到 <code>%LOCALAPPDATA%\OmronFinsTest\updates\v版本\</code>；在“更新选项”中新增下载目录设置，可点击“选择目录…”自选文件夹，更新包直接保存到所选目录，并可一键“恢复默认”；选择结果持久化到 <code>config\update-options.json</code>，下载过程中禁止切换目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载。Linux Avalonia 同步版本号。</td></tr>
 <tr><td><code>v1.4.5.4</code></td><td>2026-12-31</td><td>Bug 更新</td><td>连接成功后连接参数灰显锁定（Windows WPF 与 Linux Avalonia 双端同步）：服务器 IP、端口、协议、目标节点、本机节点、轮询周期、自动重连开关及重连间隔/次数在点击连接进入连接中即灰显禁用，连接成功及断线自动重连期间保持灰色不可修改，手动断开或首次连接失败后恢复可编辑；该规则已写入项目说明，作为所有软件统一的界面规范。</td></tr>
 <tr><td><code>v1.4.5.3</code></td><td>2026-12-30</td><td>Bug 更新</td><td>界面文案精简（Windows WPF 与 Linux Avalonia 双端同步）：隐藏连接区与各功能页说明性副标题、静态操作指引和长提示，测试序列画布提示、日志页与地址诊断页说明精简为必要状态；关于页删除应用介绍与整块功能说明，应用更新面板启用紧凑显示；曲线监控、自动重连、变量读写等状态文案改为简短事实，保留必要控件标签、状态/进度、错误原因、版本与更新信息。</td></tr>
@@ -263,7 +265,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>测试序列中的定位、使能、同步等命令会直接驱动轴动作，请在设备安全状态下运行，确认急停与限位有效。</li>
     <li>日志文件与 <code>connection.json</code> 为运行期产物，升级或移动软件时无需拷贝；需要保留配置时一并备份即可。</li>
     <li>替换软件图标：用新的多尺寸 <code>app.ico</code> 覆盖 <code>source\src\Fins.TestApp\Assets\app.ico</code>（Linux 版同时覆盖 <code>source\src\Fins.AvaloniaApp\Assets\app.ico</code>）后重新编译发布即可，exe、标题栏、任务栏图标会同步更新。</li>
-    <li>Linux 版运行：将 <code>OmronFinsTest-v1.4.6.0-linux-x64\</code>（或压缩包）拷到目标机器，压缩包已带可执行权限，图形文件管理器中解压后双击 <code>OmronFinsTest</code> 即可；若复制过程丢失执行权限，终端执行 <code>chmod +x OmronFinsTest &amp;&amp; ./OmronFinsTest</code>。需图形桌面环境（X11 / Wayland）与中文字体（如 Noto CJK）。</li>
+    <li>Linux 版运行：将 <code>OmronFinsTest-v1.4.7.0-linux-x64\</code>（或压缩包）拷到目标机器，压缩包已带可执行权限，图形文件管理器中解压后双击 <code>OmronFinsTest</code> 即可；若复制过程丢失执行权限，终端执行 <code>chmod +x OmronFinsTest &amp;&amp; ./OmronFinsTest</code>。需图形桌面环境（X11 / Wayland）与中文字体（如 Noto CJK）。</li>
   </ul>
 </div>
 <footer>AI生成软件 · 软件功能与程序框架说明</footer>

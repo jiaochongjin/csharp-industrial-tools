@@ -177,33 +177,96 @@ public partial class SequencePage : Page
 
     private void OnNewSequenceClick(object sender, RoutedEventArgs e)
     {
-        if (sender is FrameworkElement { DataContext: AxisSequenceViewModel axis })
-        {
-            axis.NewSequence();
-            FitEditor();
-            e.Handled = true;
-        }
-    }
-
-    private void OnOpenSequenceClick(object sender, RoutedEventArgs e)
-    {
-        if (sender is not FrameworkElement { DataContext: AxisSequenceViewModel axis } || !axis.CanManageSequence)
+        if (DataContext is not MainViewModel vm)
         {
             return;
         }
 
+        string? title = PromptSequenceName(vm.SuggestNextSequenceName());
+        if (title is not null)
+        {
+            vm.CreateSequence(title);
+        }
+
+        e.Handled = true;
+    }
+
+    /// <summary>新建序列名称输入框：默认填下一个轴代号名称（如“轴 C 测试序列”），用户可改成任意名称。</summary>
+    private string? PromptSequenceName(string defaultName)
+    {
+        var box = new TextBox
+        {
+            Text = defaultName,
+            MinWidth = 320,
+            Padding = new Thickness(8, 5, 8, 5),
+            FontSize = 13,
+            VerticalContentAlignment = VerticalAlignment.Center
+        };
+        var okButton = new Button { Content = "创建", IsDefault = true, MinWidth = 80, Padding = new Thickness(12, 5, 12, 5), Margin = new Thickness(0, 0, 8, 0) };
+        var cancelButton = new Button { Content = "取消", IsCancel = true, MinWidth = 80, Padding = new Thickness(12, 5, 12, 5) };
+        var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Margin = new Thickness(0, 14, 0, 0) };
+        buttons.Children.Add(okButton);
+        buttons.Children.Add(cancelButton);
+
+        var panel = new StackPanel { Margin = new Thickness(20, 18, 20, 18) };
+        panel.Children.Add(new TextBlock { Text = "序列名称", FontSize = 12.5, Foreground = Brushes.Gray, Margin = new Thickness(0, 0, 0, 6) });
+        panel.Children.Add(box);
+        panel.Children.Add(new TextBlock { Text = "创建后卡片会出现在序列列表中；右键卡片选择“编辑”可设计流程。", FontSize = 11.5, Foreground = Brushes.Gray, Margin = new Thickness(0, 8, 0, 0) });
+        panel.Children.Add(buttons);
+
+        var dialog = new Window
+        {
+            Title = "新建测试序列",
+            Owner = Window.GetWindow(this),
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            SizeToContent = SizeToContent.WidthAndHeight,
+            ResizeMode = ResizeMode.NoResize,
+            ShowInTaskbar = false,
+            Content = panel
+        };
+
+        string? result = null;
+        okButton.Click += (_, _) =>
+        {
+            string value = box.Text.Trim();
+            if (value.Length == 0)
+            {
+                box.Focus();
+                return;
+            }
+
+            result = value;
+            dialog.DialogResult = true;
+        };
+        dialog.Loaded += (_, _) =>
+        {
+            box.Focus();
+            box.SelectAll();
+        };
+
+        return dialog.ShowDialog() == true ? result : null;
+    }
+
+    private void OnOpenSequenceClick(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel vm)
+        {
+            return;
+        }
+
+        string sequencesDirectory = SequenceLibraryStore.GetSequencesDirectory(vm.ConfigDirectory);
         var dialog = new OpenFileDialog
         {
             Title = "打开测试序列",
             Filter = "测试序列 (*.json)|*.json|所有文件 (*.*)|*.*",
-            InitialDirectory = Directory.Exists(axis.ConfigDirectory) ? axis.ConfigDirectory : string.Empty,
+            InitialDirectory = Directory.Exists(sequencesDirectory) ? sequencesDirectory
+                : Directory.Exists(vm.ConfigDirectory) ? vm.ConfigDirectory : string.Empty,
             CheckFileExists = true,
             Multiselect = false
         };
         if (dialog.ShowDialog(Window.GetWindow(this)) == true)
         {
-            axis.OpenSequence(dialog.FileName);
-            FitEditor();
+            vm.OpenSequenceFromFile(dialog.FileName);
         }
 
         e.Handled = true;
@@ -243,13 +306,39 @@ public partial class SequencePage : Page
         e.Handled = true;
     }
 
-    private void OnAxisCardMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    /// <summary>右键序列卡片弹出菜单：选择“编辑”才显示该序列的流程图画布（运行/停止直接在卡片按钮上操作）。</summary>
+    private void OnSequenceCardMouseRightButtonUp(object sender, MouseButtonEventArgs e)
     {
-        if (sender is FrameworkElement { Tag: AxisSequenceViewModel axis })
+        if (sender is not FrameworkElement { DataContext: AxisSequenceViewModel axis } element
+            || DataContext is not MainViewModel vm)
         {
-            axis.SelectCommand.Execute(null);
-            FitEditor();
+            return;
         }
+
+        var menu = new ContextMenu
+        {
+            PlacementTarget = element,
+            Placement = PlacementMode.MousePoint
+        };
+        var editItem = new MenuItem { Header = "编辑", IsEnabled = axis.CanManageSequence };
+        editItem.Click += (_, _) =>
+        {
+            vm.EditSequence(axis);
+            Dispatcher.BeginInvoke(new Action(FitEditor), DispatcherPriority.Loaded);
+        };
+        menu.Items.Add(editItem);
+        menu.IsOpen = true;
+        e.Handled = true;
+    }
+
+    private void OnCloseSequenceEditorClick(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel vm)
+        {
+            vm.CloseSequenceEditor();
+        }
+
+        e.Handled = true;
     }
 
     private void OnPaletteItemMouseMove(object sender, MouseEventArgs e)

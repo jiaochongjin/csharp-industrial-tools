@@ -35,6 +35,7 @@ public sealed class AxisSequenceViewModel : ObservableObject
     private readonly Action _onStopped;
 
     private TestSequence _sequence = new();
+    private string _displayName = string.Empty;
     private CancellationTokenSource? _cts;
     private string? _cancelReason;
     private bool _isRunning;
@@ -55,7 +56,6 @@ public sealed class AxisSequenceViewModel : ObservableObject
         Dispatcher dispatcher,
         Action onStarted,
         Action onStopped,
-        Action<AxisSequenceViewModel>? onSelected = null,
         ObservableCollection<string>? variableOptions = null)
     {
         Axis = axis.Trim().ToUpperInvariant();
@@ -110,7 +110,6 @@ public sealed class AxisSequenceViewModel : ObservableObject
         RemoveConnectionCommand = new RelayCommand(OnRemoveConnection, p => CanEdit && p is SequenceConnectionViewModel);
         RemoveIncomingCommand = new RelayCommand(OnRemoveIncoming, p => CanEdit && p is SequenceNodeViewModel n && n.HasIncoming);
         RemoveOutgoingCommand = new RelayCommand(OnRemoveOutgoing, p => CanEdit && p is SequenceNodeViewModel n && n.HasOutgoing);
-        SelectCommand = new RelayCommand(() => onSelected?.Invoke(this));
 
         _runner.RoundStarted += round => _dispatcher.BeginInvoke(new Action(() =>
         {
@@ -129,13 +128,14 @@ public sealed class AxisSequenceViewModel : ObservableObject
         }));
     }
 
-    /// <summary>轴标识：A / B。</summary>
+    /// <summary>轴代号：A / B / C ……由测试序列库分配，用于卡片徽标与日志前缀。</summary>
     public string Axis { get; }
 
     /// <summary>变量监视页当前变量表的变量名列表（与主窗口共享，变量表增删后下拉选项实时同步）。</summary>
     public ObservableCollection<string> VariableOptions { get; }
 
-    public string Title => $"轴 {Axis} 测试序列";
+    /// <summary>序列显示名称：优先使用创建时填写的名称或 JSON 中的 name，缺省为“轴 X 测试序列”。</summary>
+    public string Title => string.IsNullOrWhiteSpace(_displayName) ? $"轴 {Axis} 测试序列" : _displayName;
 
     /// <summary>默认测试序列所在配置目录（供打开/保存对话框作为初始目录）。</summary>
     public string ConfigDirectory => _configDirectory;
@@ -253,8 +253,6 @@ public sealed class AxisSequenceViewModel : ObservableObject
 
     public ICommand RemoveOutgoingCommand { get; }
 
-    public ICommand SelectCommand { get; }
-
     /// <summary>连接断开时取消本轴正在运行的序列（重连成功后不自动重启，需手动再次点击运行）。</summary>
     public void CancelForDisconnect()
     {
@@ -300,31 +298,52 @@ public sealed class AxisSequenceViewModel : ObservableObject
         RefreshGraphState();
     }
 
-    /// <summary>新建空白测试序列（未保存状态）：不自动载入任何默认流程，由用户自行添加步骤与连线。</summary>
-    public void NewSequence()
+    /// <summary>创建空白测试序列并立即写入序列库文件（Repeat 默认 1，可在编辑或运行前修改）。</summary>
+    public bool InitializeNewSequence(string title, string path)
     {
-        if (!CanManageSequence)
+        if (IsRunning || string.IsNullOrWhiteSpace(path))
         {
-            return;
+            return false;
         }
 
-        _sequence = new TestSequence { Name = Title };
-        _sequencePath = string.Empty;
-        _runningSequenceName = string.Empty;
-        _lastRound = 0;
-        Status = "未运行";
-        _hasSequence = true;
-        NotifySequenceStateChanged();
-        RebuildGraph();
-        EditorMessage = "已新建空白测试序列：添加步骤并连线，点击“保存”选择保存位置";
-        _log($"[轴 {Axis}] 新建空白测试序列。", AppLogLevel.Info);
-        CommandManager.InvalidateRequerySuggested();
+        string name = string.IsNullOrWhiteSpace(title) ? $"轴 {Axis} 测试序列" : title.Trim();
+        try
+        {
+            string fullPath = Path.GetFullPath(path);
+            string? directory = Path.GetDirectoryName(fullPath);
+            if (!string.IsNullOrWhiteSpace(directory))
+            {
+                Directory.CreateDirectory(directory);
+            }
+
+            var sequence = new TestSequence { Name = name, Repeat = 1 };
+            sequence.Save(fullPath);
+            _sequence = sequence;
+            _sequencePath = fullPath;
+            _displayName = name;
+            _runningSequenceName = string.Empty;
+            _lastRound = 0;
+            Status = "未运行";
+            _hasSequence = true;
+            NotifySequenceStateChanged();
+            RebuildGraph();
+            EditorMessage = "空白测试序列已创建：右键序列卡片选择“编辑”添加步骤并保存";
+            _log($"[轴 {Axis}] 已创建测试序列「{name}」：{_sequencePath}", AppLogLevel.Info);
+            CommandManager.InvalidateRequerySuggested();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            EditorMessage = "创建失败：" + ex.Message;
+            _log($"[轴 {Axis}] 创建测试序列失败：{ex.Message}", AppLogLevel.Error);
+            return false;
+        }
     }
 
-    /// <summary>打开指定 JSON 测试序列文件；解析失败时保留当前状态并提示错误。</summary>
-    public bool OpenSequence(string path)
+    /// <summary>从序列库或用户选择的文件加载测试序列；解析失败时保留当前状态并提示错误。</summary>
+    public bool OpenSequence(string path, bool fromLibrary = false)
     {
-        if (!CanManageSequence || string.IsNullOrWhiteSpace(path))
+        if (IsRunning || string.IsNullOrWhiteSpace(path))
         {
             return false;
         }
@@ -337,6 +356,10 @@ public sealed class AxisSequenceViewModel : ObservableObject
             {
                 loaded.Name = Title;
             }
+            else
+            {
+                _displayName = loaded.Name.Trim();
+            }
 
             _sequence = loaded;
             _sequencePath = Path.GetFullPath(path);
@@ -346,8 +369,11 @@ public sealed class AxisSequenceViewModel : ObservableObject
             _hasSequence = true;
             NotifySequenceStateChanged();
             RebuildGraph();
-            EditorMessage = $"已打开 {FileName}：{Nodes.Count} 个节点，{Connections.Count} 条连线";
-            _log($"[轴 {Axis}] 已打开测试序列：{_sequencePath}（{Nodes.Count} 个节点，{Connections.Count} 条连线）。", AppLogLevel.Info);
+            EditorMessage = $"已载入 {FileName}：{Nodes.Count} 个节点，{Connections.Count} 条连线";
+            _log(fromLibrary
+                    ? $"[轴 {Axis}] 已载入测试序列「{Title}」：{_sequencePath}（{Nodes.Count} 个节点，{Connections.Count} 条连线）。"
+                    : $"[轴 {Axis}] 已打开测试序列「{Title}」：{_sequencePath}（{Nodes.Count} 个节点，{Connections.Count} 条连线）。",
+                fromLibrary ? AppLogLevel.Debug : AppLogLevel.Info);
             CommandManager.InvalidateRequerySuggested();
             return true;
         }
@@ -384,11 +410,7 @@ public sealed class AxisSequenceViewModel : ObservableObject
             }
 
             var sequence = BuildCurrentSequence();
-            if (IsUntitled)
-            {
-                string nameFromFile = Path.GetFileNameWithoutExtension(fullPath);
-                sequence.Name = string.IsNullOrWhiteSpace(nameFromFile) ? Title : nameFromFile;
-            }
+            sequence.Name = Title;
 
             bool valid = TestSequenceGraph.TryValidate(sequence, out string error);
             sequence.Save(fullPath);
@@ -419,6 +441,7 @@ public sealed class AxisSequenceViewModel : ObservableObject
         OnPropertyChanged(nameof(CanManageSequence));
         OnPropertyChanged(nameof(FileName));
         OnPropertyChanged(nameof(FilePath));
+        OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(Subtitle));
         CommandManager.InvalidateRequerySuggested();
     }
@@ -725,7 +748,7 @@ public sealed class AxisSequenceViewModel : ObservableObject
         _lastRound = 0;
         EditorMessage = $"按流程执行 {sequence.Name}：{Nodes.Count} 个节点、{Connections.Count} 条连线";
         Status = sequence.Repeat <= 0
-            ? $"运行中：{sequence.Name}（循环，点取消停止）"
+            ? $"运行中：{sequence.Name}（循环，点停止结束）"
             : $"运行中：{sequence.Name}（{sequence.Repeat} 轮）";
         var token = _cts.Token;
 

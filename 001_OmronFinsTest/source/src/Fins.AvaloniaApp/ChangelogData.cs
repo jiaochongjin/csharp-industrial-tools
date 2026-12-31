@@ -9,7 +9,17 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.6.0", Date = "2026-12-31", Type = "功能新增", IsCurrent = true,
+            Version = "1.4.7.0", Date = "2026-12-31", Type = "功能新增", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "动态序列库", Text = "测试序列改为动态卡片列表（Windows WPF 与 Linux Avalonia 双端同步）：不再固定只有轴 A / 轴 B，可点击顶部“新建序列”输入自定义名称创建任意多个序列（自动分配 A、B、C、D… 轴代号），也可点击“打开序列”把已有 JSON 文件加入列表；新建序列保存在 config/sequences/ 下，序列清单持久化到 config/test-sequence-library.json，启动时自动恢复卡片；旧版 config 下的 test-sequence-A/B.json 仍自动显示为卡片。" },
+                new ChangelogItem { Category = "卡片运行", Text = "已创建的测试序列以卡片展示，卡片上直接显示轴代号、名称、运行状态及“运行 / 停止”按钮，无需打开编辑画布即可启动或停止；卡片区按两列换行排列，单个序列时铺满整行。" },
+                new ChangelogItem { Category = "右键编辑", Text = "默认只显示序列卡片列表，不显示流程图画布；右键点击序列卡片弹出菜单并选择“编辑”后才展开对应序列的流程图画布，卡片显示“正在编辑”高亮；编辑器工具条新增“返回列表”按钮可收起画布，运行入口与“取消”按钮统一改为“停止”。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.6.0", Date = "2026-12-31", Type = "功能新增", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "默认不显示", Text = "测试序列页启动后默认不显示、也不自动载入任何测试序列（Windows WPF 与 Linux Avalonia 双端同步）：不再自动生成或加载默认的 test-sequence-A/B.json，轴 A 与轴 B 初始均为空状态，只显示“新建测试序列 / 打开测试序列”引导与顶部“新建 / 打开”按钮；已有序列文件保留在 config 目录，可按需打开。" },

@@ -225,14 +225,9 @@ public sealed class MainViewModel : ObservableObject
         _polling.Updated += OnPollUpdated;
         _polling.Log += (_, message) => AppLog(message, AppLogLevel.Info);
 
-        // 轴 A / 轴 B 测试序列各自使用独立脚本与执行器，可同时启动并行运行
-        var runnerA = new TestSequenceRunner(channel, message =>
-            _dispatcher.BeginInvoke(new Action(() => AppLogAuto($"[轴 A] {message}"))));
-        var runnerB = new TestSequenceRunner(channel, message =>
-            _dispatcher.BeginInvoke(new Action(() => AppLogAuto($"[轴 B] {message}"))));
-        SequenceA = new AxisSequenceViewModel("A", configDirectory, runnerA, () => IsConnected, AppLog, _dispatcher, OnSequenceStarted, OnSequenceStopped, SelectSequence, TagNames);
-        SequenceB = new AxisSequenceViewModel("B", configDirectory, runnerB, () => IsConnected, AppLog, _dispatcher, OnSequenceStarted, OnSequenceStopped, SelectSequence, TagNames);
-        SelectSequence(SequenceA);
+        // 测试序列库：每个序列持有独立脚本与执行器，卡片可直接运行/停止，右键“编辑”才显示流程图编辑画布
+        Sequences.CollectionChanged += OnSequencesChanged;
+        LoadSequenceLibrary();
 
         ConnectCommand = new AsyncRelayCommand(ConnectAsync, () => !IsConnected, ex => AppLog("连接异常：" + ex.Message, AppLogLevel.Error));
         DisconnectCommand = new AsyncRelayCommand(DisconnectAsync, () => IsConnected || _wantConnected, ex => AppLog("断开异常：" + ex.Message, AppLogLevel.Error));
@@ -268,8 +263,9 @@ public sealed class MainViewModel : ObservableObject
         AppLog($"日志存储目录：{_logService.Directory}（{LogDirectoryModeText}）；当前文件：{_logService.CurrentFilePath}", AppLogLevel.Debug);
         AppLog($"变量表已加载：{Tags.Count} 个变量（远程可读写 {Tags.Count(t => !t.Tag.IsInternal)} 个）。", AppLogLevel.Info);
         AppLog($"实时曲线配置已加载：{_curvePath}（{_curveConfig.CountSeries()} 个监控变量）。", AppLogLevel.Info);
-        AppLog($"测试序列（轴 A）：{(string.IsNullOrWhiteSpace(SequenceA.FilePath) ? "未打开" : SequenceA.FilePath)}", AppLogLevel.Debug);
-        AppLog($"测试序列（轴 B）：{(string.IsNullOrWhiteSpace(SequenceB.FilePath) ? "未打开" : SequenceB.FilePath)}", AppLogLevel.Debug);
+        AppLog($"测试序列库已加载：{Sequences.Count} 个序列" +
+               (Sequences.Count > 0 ? $"（{string.Join("、", Sequences.Select(s => s.Title))}）" : "（暂无，可新建或打开）"),
+            AppLogLevel.Debug);
     }
 
     #region 视图模型属性
@@ -775,15 +771,22 @@ public sealed class MainViewModel : ObservableObject
         }
     }
 
-    /// <summary>轴 A 测试序列（独立脚本、独立运行/取消，可与轴 B 并行）。</summary>
-    public AxisSequenceViewModel SequenceA { get; }
+    /// <summary>配置目录（序列库与测试序列 JSON 的存放根目录）。</summary>
+    public string ConfigDirectory => _configDirectory;
 
-    /// <summary>轴 B 测试序列（独立脚本、独立运行/取消，可与轴 A 并行）。</summary>
-    public AxisSequenceViewModel SequenceB { get; }
+    /// <summary>测试序列库：可动态创建任意多个序列（A/B/C/D…），每个序列有独立运行器，卡片可直接运行/停止。</summary>
+    public ObservableCollection<AxisSequenceViewModel> Sequences { get; } = new();
+
+    public bool HasSequences => Sequences.Count > 0;
+
+    public bool HasNoSequences => Sequences.Count == 0;
+
+    /// <summary>卡片区域排列宽度：单个序列铺满一行，多个序列两列换行排列。</summary>
+    public double SequenceCardWidth => Sequences.Count == 1 ? 1480 : 760;
 
     private AxisSequenceViewModel? _selectedSequence;
 
-    /// <summary>当前下方流程图编辑器正在编辑/显示的轴序列。</summary>
+    /// <summary>当前下方流程图编辑画布正在编辑的序列；为空时默认只显示序列卡片列表（不显示编辑画布）。</summary>
     public AxisSequenceViewModel? SelectedSequence
     {
         get => _selectedSequence;
@@ -791,13 +794,213 @@ public sealed class MainViewModel : ObservableObject
         {
             if (SetProperty(ref _selectedSequence, value))
             {
-                SequenceA.IsSelected = ReferenceEquals(value, SequenceA);
-                SequenceB.IsSelected = ReferenceEquals(value, SequenceB);
+                foreach (var sequence in Sequences)
+                {
+                    sequence.IsSelected = ReferenceEquals(sequence, value);
+                }
+
+                OnPropertyChanged(nameof(IsEditingSequence));
+                OnPropertyChanged(nameof(IsSequenceOverviewVisible));
             }
         }
     }
 
-    private void SelectSequence(AxisSequenceViewModel sequence) => SelectedSequence = sequence;
+    public bool IsEditingSequence => SelectedSequence is not null;
+
+    public bool IsSequenceOverviewVisible => HasSequences && SelectedSequence is null;
+
+    private string _sequenceMessage = string.Empty;
+
+    /// <summary>测试序列页卡片列表区域的状态/错误提示（打开失败、新建成功等）。</summary>
+    public string SequenceMessage
+    {
+        get => _sequenceMessage;
+        private set => SetProperty(ref _sequenceMessage, value);
+    }
+
+    private void OnSequencesChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        OnPropertyChanged(nameof(HasSequences));
+        OnPropertyChanged(nameof(HasNoSequences));
+        OnPropertyChanged(nameof(SequenceCardWidth));
+        OnPropertyChanged(nameof(IsSequenceOverviewVisible));
+    }
+
+    private AxisSequenceViewModel CreateSequenceViewModel(string axisCode)
+    {
+        string code = axisCode.Trim().ToUpperInvariant();
+        var runner = new TestSequenceRunner(_channel, message =>
+            _dispatcher.BeginInvoke(new Action(() => AppLogAuto($"[轴 {code}] {message}"))));
+        return new AxisSequenceViewModel(code, _configDirectory, runner, () => IsConnected, AppLog, _dispatcher,
+            OnSequenceStarted, OnSequenceStopped, TagNames);
+    }
+
+    /// <summary>启动时恢复序列库：清单记录的序列、config/sequences/ 新序列，以及旧版 config 下的 test-sequence-A/B 脚本；只显示卡片，不自动打开编辑画布。</summary>
+    private void LoadSequenceLibrary()
+    {
+        var candidates = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+        void AddCandidate(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return;
+            }
+
+            try
+            {
+                string full = Path.GetFullPath(path);
+                if (seen.Add(full) && File.Exists(full))
+                {
+                    candidates.Add(full);
+                }
+            }
+            catch
+            {
+                // 非法路径忽略
+            }
+        }
+
+        string sequencesDirectory = SequenceLibraryStore.GetSequencesDirectory(_configDirectory);
+        foreach (string path in SequenceLibraryStore.LoadPaths(_configDirectory))
+        {
+            AddCandidate(path);
+        }
+
+        if (Directory.Exists(sequencesDirectory))
+        {
+            foreach (string path in Directory.GetFiles(sequencesDirectory, "*.json").OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
+            {
+                AddCandidate(path);
+            }
+        }
+
+        // 兼容旧版随包/已保存的 A/B 轴测试序列（轴 A 单次点检样例不自动入列）
+        IEnumerable<string> legacyFiles = Directory.Exists(_configDirectory)
+            ? Directory.GetFiles(_configDirectory, "test-sequence-*.json").OrderBy(p => p, StringComparer.OrdinalIgnoreCase)
+            : Enumerable.Empty<string>();
+        foreach (string path in legacyFiles)
+        {
+            string fileName = Path.GetFileName(path);
+            if (fileName.Equals("test-sequence-axisA-once.json", StringComparison.OrdinalIgnoreCase)
+                || fileName.Equals(SequenceLibraryStore.IndexFileName, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            AddCandidate(path);
+        }
+
+        foreach (string path in candidates)
+        {
+            string code = SequenceLibraryStore.NextAxisCode(Sequences.Select(s => s.Axis));
+            var viewModel = CreateSequenceViewModel(code);
+            if (!viewModel.OpenSequence(path, fromLibrary: true))
+            {
+                AppLog($"测试序列库跳过无法解析的文件：{path}（{viewModel.EditorMessage}）", AppLogLevel.Warn);
+                continue;
+            }
+
+            Sequences.Add(viewModel);
+        }
+
+        SaveSequenceLibraryIndex();
+    }
+
+    private void SaveSequenceLibraryIndex()
+    {
+        try
+        {
+            SequenceLibraryStore.SavePaths(_configDirectory, Sequences.Select(s => s.FilePath));
+        }
+        catch (Exception ex)
+        {
+            AppLog("保存测试序列库清单失败：" + ex.Message, AppLogLevel.Warn);
+        }
+    }
+
+    /// <summary>新建序列对话框的默认名称：取下一个未占用轴代号，如已有 A/B 则建议“轴 C 测试序列”。</summary>
+    public string SuggestNextSequenceName() => $"轴 {SequenceLibraryStore.NextAxisCode(Sequences.Select(s => s.Axis))} 测试序列";
+
+    /// <summary>创建新的空白测试序列并立即写入序列库（不自动打开编辑画布，可在卡片上直接运行或右键“编辑”）。</summary>
+    public AxisSequenceViewModel? CreateSequence(string title)
+    {
+        string name = string.IsNullOrWhiteSpace(title) ? SuggestNextSequenceName() : title.Trim();
+        string code = SequenceLibraryStore.NextAxisCode(Sequences.Select(s => s.Axis));
+        string path = SequenceLibraryStore.CreateSequenceFilePath(_configDirectory, code, name, Sequences.Select(s => s.FilePath));
+        var viewModel = CreateSequenceViewModel(code);
+        if (!viewModel.InitializeNewSequence(name, path))
+        {
+            SequenceMessage = viewModel.EditorMessage;
+            return null;
+        }
+
+        Sequences.Add(viewModel);
+        SaveSequenceLibraryIndex();
+        SequenceMessage = $"已创建「{name}」，右键点击卡片选择“编辑”可设计流程";
+        AppLog($"测试序列已创建：{name}（轴 {code}，{path}）；编辑请右键卡片选择“编辑”。", AppLogLevel.Info);
+        return viewModel;
+    }
+
+    /// <summary>打开外部 JSON 测试序列并加入序列库卡片列表；不自动打开编辑画布。</summary>
+    public bool OpenSequenceFromFile(string path)
+    {
+        if (string.IsNullOrWhiteSpace(path))
+        {
+            return false;
+        }
+
+        string fullPath;
+        try
+        {
+            fullPath = Path.GetFullPath(path);
+        }
+        catch (Exception ex)
+        {
+            SequenceMessage = "打开失败：" + ex.Message;
+            return false;
+        }
+
+        var existing = Sequences.FirstOrDefault(s => string.Equals(s.FilePath, fullPath, StringComparison.OrdinalIgnoreCase));
+        if (existing is not null)
+        {
+            SequenceMessage = $"序列已存在：{existing.Title}（右键点击卡片选择“编辑”）";
+            return true;
+        }
+
+        string code = SequenceLibraryStore.NextAxisCode(Sequences.Select(s => s.Axis));
+        var viewModel = CreateSequenceViewModel(code);
+        if (!viewModel.OpenSequence(fullPath))
+        {
+            SequenceMessage = viewModel.EditorMessage;
+            return false;
+        }
+
+        Sequences.Add(viewModel);
+        SaveSequenceLibraryIndex();
+        SequenceMessage = $"已添加到序列列表：{viewModel.Title}（右键点击卡片选择“编辑”可打开画布）";
+        return true;
+    }
+
+    /// <summary>右键卡片选择“编辑”后显示该序列的流程图画布。</summary>
+    public void EditSequence(AxisSequenceViewModel sequence)
+    {
+        if (!Sequences.Contains(sequence))
+        {
+            return;
+        }
+
+        SelectedSequence = sequence;
+        SequenceMessage = $"正在编辑：{sequence.Title}";
+    }
+
+    /// <summary>关闭流程图画布，回到只显示序列卡片的概览。</summary>
+    public void CloseSequenceEditor()
+    {
+        SelectedSequence = null;
+        SequenceMessage = HasSequences ? "右键点击序列卡片，选择“编辑”可再次打开流程图画布" : string.Empty;
+    }
 
     public double LastCycleMs
     {
@@ -1029,11 +1232,13 @@ public sealed class MainViewModel : ObservableObject
         StatusText = "已断开";
     }
 
-    /// <summary>连接断开时直接取消 A/B 轴正在运行的测试序列（重连后不会自动恢复，需手动再次点击运行）。</summary>
+    /// <summary>连接断开时直接取消所有正在运行的测试序列（重连后不会自动恢复，需手动再次点击运行）。</summary>
     private void CancelRunningSequencesForDisconnect()
     {
-        SequenceA.CancelForDisconnect();
-        SequenceB.CancelForDisconnect();
+        foreach (var sequence in Sequences)
+        {
+            sequence.CancelForDisconnect();
+        }
     }
 
     /// <summary>自动重连定时检查：按设定间隔（最小 5 秒）和次数（0=一直尝试）发起重连。</summary>
@@ -1864,10 +2069,10 @@ public sealed class MainViewModel : ObservableObject
         ResumeCurveForSequence();
     }
 
-    /// <summary>A/B 两轴序列全部停止后，才开始曲线自动停止倒计时并刷新一次变量。</summary>
+    /// <summary>序列库中所有正在运行的序列全部停止后，才开始曲线自动停止倒计时并刷新一次变量。</summary>
     private void OnSequenceStopped()
     {
-        if (SequenceA.IsRunning || SequenceB.IsRunning)
+        if (Sequences.Any(s => s.IsRunning))
         {
             return;
         }
@@ -2262,8 +2467,10 @@ public sealed class MainViewModel : ObservableObject
         try
         {
             AppLog("应用关闭。", AppLogLevel.Info);
-            SequenceA.CancelForShutdown();
-            SequenceB.CancelForShutdown();
+            foreach (var sequence in Sequences)
+            {
+                sequence.CancelForShutdown();
+            }
             _polling.Stop();
             _channel.Disconnect();
             _channel.Dispose();
