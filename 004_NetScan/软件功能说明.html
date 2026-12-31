@@ -44,7 +44,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>NetScan 局域网扫描工具</h1>
-  <div class="sub">版本 v1.2.2.2 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
+  <div class="sub">版本 v1.2.2.3 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
   <div><span class="tag">网卡选择</span><span class="tag">活跃 IP 扫描</span><span class="tag">ICMP + ARP 双阶段</span><span class="tag">TCP / UDP 端口扫描</span><span class="tag">远程桌面（VNC）</span><span class="tag">SFTP 文件与文件夹上传</span><span class="tag">日志分级与筛选</span><span class="tag">日志落盘与目录设置</span><span class="tag">侧边栏搜索与快捷键</span><span class="tag">深色 / 浅色 / 跟随系统</span><span class="tag">高对比度</span><span class="tag">清空可撤销</span><span class="tag">关于页与联网更新</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -54,7 +54,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>NetScan.exe</code></td><td>主程序（自包含单文件，约 78 MB，免安装、无需预装 .NET 运行时）；运行时在软件目录写入 <code>NetScan-yyyyMMdd.log</code> 日志</td></tr>
-    <tr><td><code>NetScan-src-v1.2.2.2.zip</code></td><td>源码分发包（单层根 <code>NetScan-源码分发包/</code>，含 <code>source\</code>、<code>000_Shared</code>、README、本说明；不含 bin / obj / 日志 / 可执行产物）</td></tr>
+    <tr><td><code>NetScan-src-v1.2.2.3.zip</code></td><td>源码分发包（单层根 <code>NetScan-源码分发包/</code>，含 <code>source\</code>、<code>000_Shared</code>、README、本说明；不含 bin / obj / 日志 / 可执行产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择（深色 / 浅色 / 跟随系统）、自定义日志目录、日志筛选条件（等级多选 / 关键字）以及远程桌面 / SFTP 连接参数（VNC 目标 IP、端口、密码；SFTP SSH 端口、用户名、密码、远端目录）</td></tr>
 <tr><td><code>config\update-options.json</code></td><td>应用更新选项（自动检查 / 自动下载更新 / 显示更新通知，默认全部开启），由公共库 <code>Tools.Wpf.Common</code> 的 <code>UpdateOptionsStore</code> 读写，首次保存时生成</td></tr>
@@ -92,7 +92,10 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>UDP 大范围扫描（如 1-65535）默认只统计“开放或过滤”数量、不逐条加入结果和日志；勾选“显示开放或过滤”可列出，最多显示前 2000 个；结果集合整体批量替换刷新，仅对确认开放端口逐条写日志</li>
     <li>可设置探测超时与并发数（折叠在“高级探测参数”中，头部显示当前值摘要），支持停止与清空结果；清空后就地显示“撤销 / 关闭”并恢复结果列表；结果列：端口、服务、协议、状态、耗时、说明；实时进度与统计（TCP：开放 / 关闭；UDP：确认开放 / 开放或过滤 / 关闭）；扫描设置卡内包含目标 IP 摘要与协议、预设、端口范围，结果主卡无结果时显示图标、标题与下一步引导</li>
   </ul></div>
-  <div class="card"><h3>远程桌面（VNC）与文件传输（SFTP）</h3><ul>
+  <div class="card"><h3>连接参数锁定</h3><ul>
+<li>连接成功后连接参数灰显锁定（v1.2.2.3）：VNC 目标 IP、端口、密码与 SFTP 目标 IP、端口、用户名、密码在各自连接中或已连接期间灰显不可修改，手动断开或失败后恢复；VNC 与 SFTP 共用目标 IP 时任一连接占用期间共享 IP 锁定；远端目录仅在上传/连接过程中临时禁用。</li>
+</ul></div>
+<div class="card"><h3>远程桌面（VNC）与文件传输（SFTP）</h3><ul>
     <li>端口扫描识别到 TCP 5900–5910 或 VNC 服务时显示“远程桌面”按钮，自动带入目标 IP 与端口；也可在“远程桌面”页手动填写目标 IP、端口与 VNC 密码连接；默认参数：目标 IP <code>192.168.1.200</code>、VNC 端口 <code>5900</code>、VNC 密码 <code>1</code></li>
     <li>支持远程画面显示、鼠标与键盘操作、发送 Ctrl+Alt+Del、断开连接；连接状态胶囊按“已连接=绿、未连接=灰、连接中=黄、连接失败=红”显示，连接成功后“连接”按钮保持禁用</li>
     <li>远程画面支持 50%–600% 缩放、适应窗口与全屏模式（F11 切换、Esc 退出）；全屏时隐藏左侧导航栏、标题栏与状态栏，切换到其他页面时保留 VNC 连接与后台画面刷新，不再断开</li>
@@ -133,9 +136,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>检查更新、下载均在后台异步执行（HttpClient + 取消令牌），不阻塞界面；支持页面底部功能边界说明</li>
   </ul></div>
   <div class="card"><h3>版本号</h3><ul>
-    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.2.2.2</code>（发布日期 2026-12-30）</li>
+    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.2.2.3</code>（发布日期 2026-12-31）</li>
     <li>标题栏、底部状态栏与“关于”页均显示版本；每个版本均标注发布日期（<code>YYYY-MM-DD</code>），并标注当前版本 / 初版发布</li>
-    <li>每次版本变更后在 GitHub 仓库发布对应 Release（tag 形如 <code>NetScan-v1.2.2.2</code>，附 <code>NetScan.exe</code> 资产与更新内容），软件内“检查更新”即可发现新版本</li>
+    <li>每次版本变更后在 GitHub 仓库发布对应 Release（tag 形如 <code>NetScan-v1.2.2.3</code>，附 <code>NetScan.exe</code> 资产与更新内容），软件内“检查更新”即可发现新版本</li>
   </ul></div>
 </div>
 
@@ -154,7 +157,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>类型</th><th>发布日期</th><th>更新内容</th></tr>
-<tr><td><code>v1.2.2.2</code></td><td>Bug 更新（当前版本）</td><td>2026-12-30</td><td>移除各页面副标题、说明性提示、长 ToolTip、空状态第二步引导和关于页功能说明整块内容，只保留必需的控件标签、状态、进度与错误信息；关于页“应用更新”卡片启用紧凑模式（公共面板新增 <code>ShowHints</code> 开关），隐藏说明文字与按钮悬停提示。</td></tr>
+<tr><td><code>v1.2.2.3</code></td><td>Bug 更新（当前版本）</td><td>2026-12-31</td><td>连接成功后连接参数灰显锁定：远程桌面页 VNC 目标 IP、端口、密码与 SFTP 目标 IP、端口、用户名、密码在各自连接中/已连接期间灰显不可修改，手动断开或失败后恢复；VNC 与 SFTP 共用目标 IP 时任一连接占用期间共享 IP 锁定；远端目录仅在上传/连接过程中临时禁用，连接成功后可继续修改上传目录。该规则已写入项目说明，作为所有软件统一的界面规范。</td></tr>
+<tr><td><code>v1.2.2.2</code></td><td>Bug 更新</td><td>2026-12-30</td><td>移除各页面副标题、说明性提示、长 ToolTip、空状态第二步引导和关于页功能说明整块内容，只保留必需的控件标签、状态、进度与错误信息；关于页“应用更新”卡片启用紧凑模式（公共面板新增 <code>ShowHints</code> 开关），隐藏说明文字与按钮悬停提示。</td></tr>
 <tr><td><code>v1.2.2.1</code></td><td>Bug 更新</td><td>2026-12-30</td><td>修复应用更新下载长时间卡在 0% 或下载到 95% 后提示“所有下载源均失败”的问题：公共下载器新增并优先使用实测高速的备用镜像 <code>https://gh-proxy.org/</code>，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底；保持 4 MB 分段、最多 6 并发与 SHA256 强校验。</td></tr>
 <tr><td><code>v1.2.2.0</code></td><td>功能新增</td><td>2026-12-30</td><td>公共 <code>UpdateDownloader</code> 升级：下载新版本时优先使用 HTTP Range 多线程分段下载（4 MB 分段、最多 6 并发），服务端不支持 Range 时自动回退单流；GitHub 直连失败、连续 15 秒无进度或直连平均速度低于 48 KB/s 时按顺序回退备用镜像（<code>gh-proxy.com</code> / <code>ghproxy.net</code>），每次切换写入运行日志；合并后按 GitHub Release 资产 <code>digest</code> 的 SHA256 校验，通过后才改名交付，校验失败清理损坏临时文件并尝试下一源；失败或取消保留已完成分段与元数据，再次下载按分段已有字节续传。</td></tr>
 <tr><td><code>v1.2.1.4</code></td><td>Bug 更新</td><td>2026-12-30</td><td>活跃 IP 扫描的 ICMP Ping 改为 Windows <code>IcmpSendEcho2Ex</code> 并绑定所选网卡源 IPv4，ARP 补充探测的 <code>SendARP</code> 同步传入所选网卡源 IPv4；多网卡同网段时严格从所选网卡发出，不再由系统默认路由挑选网卡，也不再扫出本机另一块网卡的地址。活跃设备列表与日志中同机其他网卡 IP 标注“本机（网卡名）”并使用对应网卡真实 MAC；扫描提示与开始扫描日志补充绑定源地址说明；首次生成配置文件即规范化默认连接参数（VNC / SFTP 密码默认 1），远程桌面页未显示前不写回空密码。</td></tr>

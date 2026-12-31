@@ -700,6 +700,7 @@ public sealed class MainViewModel : ObservableObject
             {
                 OnPropertyChanged(nameof(FooterText));
                 OnPropertyChanged(nameof(ConnectionState));
+                OnPropertyChanged(nameof(IsConnectionSettingsEditable));
                 if (!value && IsCurveMonitoring)
                 {
                     StopCurveMonitoringInternal("连接已断开，已停止监控（保留已采集曲线）", AppLogLevel.Warn);
@@ -715,6 +716,11 @@ public sealed class MainViewModel : ObservableObject
             }
         }
     }
+
+    /// <summary>
+    /// 连接参数是否可编辑：未连接时允许编辑；正在连接、连接成功（含保持会话的自动重连过程）时锁定为灰显不可修改，手动断开或首次连接失败后恢复。
+    /// </summary>
+    public bool IsConnectionSettingsEditable => !IsConnected && !_wantConnected && !_connecting;
 
     public bool IsPolling
     {
@@ -975,17 +981,20 @@ public sealed class MainViewModel : ObservableObject
         }
 
         _wantConnected = false;   // 首次连接成功后才允许断线自动重连
+        OnPropertyChanged(nameof(IsConnectionSettingsEditable));
         _reconnectSuppressed = false;
         _reconnectAttempts = 0;
         _lastReconnectAttemptUtc = DateTime.MinValue;
         _consecutivePollFailures = 0;
         _connecting = true;
+        OnPropertyChanged(nameof(IsConnectionSettingsEditable));
         StatusText = "正在连接…";
 
         try
         {
             await _channel.ConnectAsync();
             _wantConnected = true;   // 连接成功后才进入“保持连接/异常断开可重连”状态
+            OnPropertyChanged(nameof(IsConnectionSettingsEditable));
             IsConnected = true;
             StatusText = $"已连接 {options.EndpointText}（源节点 {_channel.Client.SourceNodeInUse}）";
             StartPolling();
@@ -994,6 +1003,7 @@ public sealed class MainViewModel : ObservableObject
         catch (Exception ex)
         {
             _wantConnected = false;
+            OnPropertyChanged(nameof(IsConnectionSettingsEditable));
             IsConnected = false;
             StatusText = "连接失败";
             AppLog("连接失败：" + ex.Message, AppLogLevel.Error);
@@ -1001,12 +1011,14 @@ public sealed class MainViewModel : ObservableObject
         finally
         {
             _connecting = false;
+            OnPropertyChanged(nameof(IsConnectionSettingsEditable));
         }
     }
 
     private async Task DisconnectAsync()
     {
         _wantConnected = false;
+        OnPropertyChanged(nameof(IsConnectionSettingsEditable));
         _reconnectSuppressed = false;
         _reconnectAttempts = 0;
         _lastReconnectAttemptUtc = DateTime.MinValue;

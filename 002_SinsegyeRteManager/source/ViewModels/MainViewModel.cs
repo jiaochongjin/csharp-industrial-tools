@@ -126,6 +126,7 @@ public partial class MainViewModel : ObservableObject
     /// <summary>用户主动连接后为 true（表示希望保持连接），手动断开或放弃重连后为 false。</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DisconnectCommand))]
+    [NotifyPropertyChangedFor(nameof(IsConnectionSettingsEditable))]
     private bool _wantConnected;
 
     private async void OnReconnectTimerTick(object? sender, EventArgs e)
@@ -520,6 +521,7 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(SubmitCommandInputCommand))]
     [NotifyCanExecuteChangedFor(nameof(ReadCpuConfigCommand))]
     [NotifyCanExecuteChangedFor(nameof(ApplyCpuProfileCommand))]
+    [NotifyPropertyChangedFor(nameof(IsConnectionSettingsEditable))]
     private bool _isConnected;
 
     [ObservableProperty]
@@ -536,6 +538,7 @@ public partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ReadCpuConfigCommand))]
     [NotifyCanExecuteChangedFor(nameof(ApplyCpuProfileCommand))]
     [NotifyPropertyChangedFor(nameof(StatusSummaryText))]
+    [NotifyPropertyChangedFor(nameof(IsConnectionSettingsEditable))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -545,6 +548,11 @@ public partial class MainViewModel : ObservableObject
     /// <summary>连接状态（统一配色）：未连接 / 连接中 / 已连接 / 连接失败。</summary>
     [ObservableProperty]
     private string _connectionState = "未连接";
+
+    /// <summary>
+    /// SSH 连接参数是否可编辑：未连接时允许编辑；正在连接、连接成功（含保持会话的自动重连过程）时锁定为灰显不可修改，手动断开后恢复。
+    /// </summary>
+    public bool IsConnectionSettingsEditable => !IsConnected && !IsBusy && !WantConnected;
 
     /// <summary>底部状态栏右侧：连接状态、是否处理中与版本号汇总。</summary>
     public string StatusSummaryText => IsBusy ? $"{StatusText} · 处理中… · {AppVersion}" : $"{StatusText} · {AppVersion}";

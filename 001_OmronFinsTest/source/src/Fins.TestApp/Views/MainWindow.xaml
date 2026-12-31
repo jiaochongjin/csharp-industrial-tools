@@ -106,34 +106,43 @@
                         <WrapPanel Margin="0,0,0,8">
                             <TextBlock Text="服务器 IP" Style="{StaticResource CaptionStyle}" />
                             <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="160" AutomationProperties.Name="服务器IP"
+                                     IsEnabled="{Binding IsConnectionSettingsEditable}"
  />
 
                             <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
-                            <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="76" AutomationProperties.Name="端口" />
+                            <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="76" AutomationProperties.Name="端口"
+                                     IsEnabled="{Binding IsConnectionSettingsEditable}" />
 
                             <TextBlock Text="协议" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
-                            <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex}" Width="150" />
+                            <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex}" Width="150"
+                                      IsEnabled="{Binding IsConnectionSettingsEditable}" />
 
                             <TextBlock Text="目标节点" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
                             <TextBox Text="{Binding DestinationNodeText, UpdateSourceTrigger=PropertyChanged}" Width="64"
+                                     IsEnabled="{Binding IsConnectionSettingsEditable}"
  />
 
                             <TextBlock Text="本机节点" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
                             <TextBox Text="{Binding SourceNodeText, UpdateSourceTrigger=PropertyChanged}" Width="64"
+                                     IsEnabled="{Binding IsConnectionSettingsEditable}"
  />
 
                             <TextBlock Text="轮询(ms)" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
-                            <TextBox Text="{Binding PeriodText, UpdateSourceTrigger=PropertyChanged}" Width="80" Margin="0" />
+                            <TextBox Text="{Binding PeriodText, UpdateSourceTrigger=PropertyChanged}" Width="80" Margin="0"
+                                     IsEnabled="{Binding IsConnectionSettingsEditable}" />
                         </WrapPanel>
 
                         <WrapPanel>
                             <CheckBox Content="自动重连" IsChecked="{Binding AutoReconnect}" VerticalAlignment="Center" Margin="0,0,12,0"
+                                      IsEnabled="{Binding IsConnectionSettingsEditable}"
  />
                             <TextBlock Text="重连间隔(s)" Style="{StaticResource CaptionStyle}" />
                             <TextBox Text="{Binding ReconnectIntervalSeconds, UpdateSourceTrigger=LostFocus}" Width="70"
+                                     IsEnabled="{Binding IsConnectionSettingsEditable}"
  />
                             <TextBlock Text="次数(0=一直尝试)" Style="{StaticResource CaptionStyle}" Margin="12,0,6,0" />
                             <TextBox Text="{Binding ReconnectMaxAttempts, UpdateSourceTrigger=LostFocus}" Width="70" Margin="0"
+                                     IsEnabled="{Binding IsConnectionSettingsEditable}"
  />
                         </WrapPanel>
                     </StackPanel>

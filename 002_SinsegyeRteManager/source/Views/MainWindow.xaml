@@ -112,42 +112,42 @@
                         <TextBlock Text="IP 地址" Style="{StaticResource CaptionStyle}" />
                         <TextBox Width="126" Margin="0,0,10,0"
                                  Text="{Binding Settings.Host, UpdateSourceTrigger=PropertyChanged}"
-                                 IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                                 IsEnabled="{Binding IsConnectionSettingsEditable}"
                                  Tag="Connect" KeyDown="OnFieldKeyDown"
                                  AutomationProperties.Name="IP 地址" />
 
                         <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
                         <TextBox Width="56" Margin="0,0,10,0"
                                  Text="{Binding Settings.Port, UpdateSourceTrigger=LostFocus}"
-                                 IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                                 IsEnabled="{Binding IsConnectionSettingsEditable}"
                                  Tag="Connect" KeyDown="OnFieldKeyDown"
                                  AutomationProperties.Name="端口" />
 
                         <TextBlock Text="用户名" Style="{StaticResource CaptionStyle}" />
                         <TextBox Width="104" Margin="0,0,10,0"
                                  Text="{Binding Settings.UserName, UpdateSourceTrigger=PropertyChanged}"
-                                 IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                                 IsEnabled="{Binding IsConnectionSettingsEditable}"
                                  Tag="Connect" KeyDown="OnFieldKeyDown"
                                  AutomationProperties.Name="用户名" />
 
                         <TextBlock Text="密码" Style="{StaticResource CaptionStyle}" />
                         <PasswordBox Width="104" Margin="0,0,10,0"
                                      behaviors:PasswordBoxHelper.BoundPassword="{Binding Settings.Password, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBoolean}}"
+                                     IsEnabled="{Binding IsConnectionSettingsEditable}"
                                      Tag="Connect" KeyDown="OnFieldKeyDown"
                                      AutomationProperties.Name="密码" />
 
                         <CheckBox Content="自动重连" IsChecked="{Binding Settings.AutoReconnect}"
- />
+                                  IsEnabled="{Binding IsConnectionSettingsEditable}" />
                         <TextBlock Text="重连间隔(秒)" Style="{StaticResource CaptionStyle}" />
                         <TextBox Width="46" Margin="0,0,10,0"
                                  Text="{Binding Settings.ReconnectIntervalSeconds, UpdateSourceTrigger=LostFocus}"
-
+                                 IsEnabled="{Binding IsConnectionSettingsEditable}"
                                  AutomationProperties.Name="重连间隔秒数" />
                         <TextBlock Text="重连次数(0=不限)" Style="{StaticResource CaptionStyle}" />
                         <TextBox Width="46" Margin="0,0,10,0"
                                  Text="{Binding Settings.ReconnectMaxAttempts, UpdateSourceTrigger=LostFocus}"
-
+                                 IsEnabled="{Binding IsConnectionSettingsEditable}"
                                  AutomationProperties.Name="重连次数" />
 
                         <Button Content="连接" Style="{StaticResource AccentButtonStyle}"

@@ -76,27 +76,36 @@
             <WrapPanel Margin="0,0,0,8">
               <TextBlock Text="服务器 IP" Classes="caption" />
               <TextBox Text="{Binding Host, Mode=TwoWay}" Width="160"
+                       IsEnabled="{Binding IsConnectionSettingsEditable}"
  />
               <TextBlock Text="端口" Classes="caption" Margin="12,0,6,0" />
-              <TextBox Text="{Binding PortText, Mode=TwoWay}" Width="76" />
+              <TextBox Text="{Binding PortText, Mode=TwoWay}" Width="76"
+                       IsEnabled="{Binding IsConnectionSettingsEditable}" />
               <TextBlock Text="协议" Classes="caption" Margin="12,0,6,0" />
-              <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex, Mode=TwoWay}" Width="140" />
+              <ComboBox ItemsSource="{Binding Protocols}" SelectedIndex="{Binding ProtocolIndex, Mode=TwoWay}" Width="140"
+                        IsEnabled="{Binding IsConnectionSettingsEditable}" />
               <TextBlock Text="目标节点" Classes="caption" Margin="12,0,6,0" />
-              <TextBox Text="{Binding DestinationNodeText, Mode=TwoWay}" Width="60" />
+              <TextBox Text="{Binding DestinationNodeText, Mode=TwoWay}" Width="60"
+                       IsEnabled="{Binding IsConnectionSettingsEditable}" />
               <TextBlock Text="本机节点" Classes="caption" Margin="12,0,6,0" />
-              <TextBox Text="{Binding SourceNodeText, Mode=TwoWay}" Width="60" />
+              <TextBox Text="{Binding SourceNodeText, Mode=TwoWay}" Width="60"
+                       IsEnabled="{Binding IsConnectionSettingsEditable}" />
               <TextBlock Text="轮询(ms)" Classes="caption" Margin="12,0,6,0" />
-              <TextBox Text="{Binding PeriodText, Mode=TwoWay}" Width="76" Margin="0" />
+              <TextBox Text="{Binding PeriodText, Mode=TwoWay}" Width="76" Margin="0"
+                       IsEnabled="{Binding IsConnectionSettingsEditable}" />
             </WrapPanel>
 
             <WrapPanel>
               <CheckBox Content="自动重连" IsChecked="{Binding AutoReconnect, Mode=TwoWay}" VerticalAlignment="Center" Margin="0,0,12,0"
+                        IsEnabled="{Binding IsConnectionSettingsEditable}"
  />
               <TextBlock Text="重连间隔(s)" Classes="caption" />
               <TextBox Text="{Binding ReconnectIntervalSeconds, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" Width="70"
+                       IsEnabled="{Binding IsConnectionSettingsEditable}"
  />
               <TextBlock Text="次数(0=一直尝试)" Classes="caption" Margin="12,0,6,0" />
               <TextBox Text="{Binding ReconnectMaxAttempts, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" Width="70" Margin="0"
+                       IsEnabled="{Binding IsConnectionSettingsEditable}"
  />
             </WrapPanel>
           </StackPanel>

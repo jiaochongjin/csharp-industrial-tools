@@ -210,6 +210,7 @@ public partial class RemoteDesktopPage : Page
             // 从端口扫描跳转带来的目标，以及自动修正后的远端目录，都写入配置。
             SaveRemoteSettings();
             UpdateSftpIdleState();
+            UpdateConnectionInputsEnabled();
             if (!string.IsNullOrWhiteSpace(_viewModel.RemoteDesktopHost))
             {
                 _viewModel.RemoteDesktopHost = string.Empty;
@@ -281,6 +282,27 @@ public partial class RemoteDesktopPage : Page
 
     private bool IsSftpConnected => _sftpClient is { IsConnected: true };
 
+    private bool IsVncLocked => _isConnecting || _hasFrame || _client is { IsConnected: true };
+
+    private bool IsSftpLocked => _sftpConnecting || _sftpBusy || IsSftpConnected;
+
+    /// <summary>
+    /// 连接参数成功后灰显锁定：VNC / SFTP 各自在连接中、已连接期间禁用对应连接参数，手动断开或失败后恢复可编辑；
+    /// 共享的目标 IP 在任一连接（VNC 或 SFTP）占用期间锁定。远端目录属于上传运行参数，仅在 SFTP 连接/上传过程中临时禁用。
+    /// </summary>
+    private void UpdateConnectionInputsEnabled()
+    {
+        bool vncLocked = IsVncLocked;
+        bool sftpLocked = IsSftpLocked;
+        HostInput.IsEnabled = !vncLocked && !sftpLocked;
+        PortInput.IsEnabled = !vncLocked;
+        PasswordInput.IsEnabled = !vncLocked;
+        SftpPortInput.IsEnabled = !sftpLocked;
+        SftpUserInput.IsEnabled = !sftpLocked;
+        SftpPasswordInput.IsEnabled = !sftpLocked;
+        RemoteDirInput.IsEnabled = !(_sftpConnecting || _sftpBusy);
+    }
+
     private void UpdateSftpActionButtons()
     {
         bool busy = _sftpBusy || _sftpConnecting;
@@ -289,10 +311,7 @@ public partial class RemoteDesktopPage : Page
         SftpDisconnectButton.IsEnabled = !busy && connected;
         SftpUploadButton.IsEnabled = !busy && connected;
         SftpUploadFolderButton.IsEnabled = !busy && connected;
-        SftpPortInput.IsEnabled = !busy;
-        SftpUserInput.IsEnabled = !busy;
-        SftpPasswordInput.IsEnabled = !busy;
-        RemoteDirInput.IsEnabled = !busy;
+        UpdateConnectionInputsEnabled();
     }
 
     private void ShowSftpConnectedState()
@@ -405,6 +424,7 @@ public partial class RemoteDesktopPage : Page
         _targetPort = port;
         _isConnecting = true;
         _hasFrame = false;
+        UpdateConnectionInputsEnabled();
 
         ConnectButton.IsEnabled = false;
         DisconnectButton.IsEnabled = true;
@@ -464,6 +484,7 @@ public partial class RemoteDesktopPage : Page
             if (generation == _connectionGeneration)
             {
                 _isConnecting = false;
+                UpdateConnectionInputsEnabled();
                 if (_client is null)
                 {
                     // 仅连接失败时恢复“连接”按钮；连接成功后保持灰色禁用。
@@ -537,6 +558,7 @@ public partial class RemoteDesktopPage : Page
         ConnectButton.IsEnabled = true;
         DisconnectButton.IsEnabled = false;
         CtrlAltDelButton.IsEnabled = false;
+        UpdateConnectionInputsEnabled();
         UpdateSftpIdleState();
         _viewModel.ReportRemoteDesktopLog(AppLogLevel.Warn, $"VNC 连接失败（{host}:{port}）：{message}");
     }
@@ -602,6 +624,7 @@ public partial class RemoteDesktopPage : Page
                 _zoomFactor = 1.0;
                 StartRefreshLoop(client, generation);
                 _isConnecting = false;
+                UpdateConnectionInputsEnabled();
                 UpdateZoomLabels();
                 UpdateViewerZoomLayout();
                 Dispatcher.BeginInvoke(UpdateViewerZoomLayout, DispatcherPriority.Loaded);
@@ -1262,6 +1285,7 @@ public partial class RemoteDesktopPage : Page
         ConnectButton.IsEnabled = true;
         DisconnectButton.IsEnabled = false;
         CtrlAltDelButton.IsEnabled = false;
+        UpdateConnectionInputsEnabled();
         UpdateSftpIdleState();
 
         if (log)

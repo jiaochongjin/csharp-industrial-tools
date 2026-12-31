@@ -7,10 +7,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.6.2.6</Version>
-    <AssemblyVersion>1.6.2.6</AssemblyVersion>
-    <FileVersion>1.6.2.6</FileVersion>
-    <InformationalVersion>1.6.2.6</InformationalVersion>
+    <Version>1.6.2.7</Version>
+    <AssemblyVersion>1.6.2.7</AssemblyVersion>
+    <FileVersion>1.6.2.7</FileVersion>
+    <InformationalVersion>1.6.2.7</InformationalVersion>
   </PropertyGroup>
 
   <ItemGroup>

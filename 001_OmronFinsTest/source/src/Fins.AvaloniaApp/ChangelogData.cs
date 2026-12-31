@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.5.3", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.4.5.4", Date = "2026-12-31", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "连接参数锁定", Text = "连接成功后连接参数灰显锁定（Windows WPF 与 Linux Avalonia 双端同步）：服务器 IP、端口、协议、目标节点、本机节点、轮询周期、自动重连开关及重连间隔/次数在点击连接进入连接中即灰显禁用，连接成功及断线自动重连期间保持灰色不可修改，手动断开或首次连接失败后恢复可编辑；该规则已写入项目说明，作为所有软件统一的界面规范。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.5.3", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面精简", Text = "界面文案精简（Windows WPF 与 Linux Avalonia 双端同步）：隐藏连接区与各功能页说明性副标题、静态操作指引和长提示，测试序列画布提示、日志页与地址诊断页说明精简为必要状态；关于页删除应用介绍与整块功能说明，应用更新面板启用紧凑显示；曲线监控、自动重连、变量读写等状态文案改为简短事实，保留必要控件标签、状态/进度、错误原因、版本与更新信息。" },

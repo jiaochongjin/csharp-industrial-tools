@@ -268,6 +268,7 @@ public partial class RemoteDesktopPage : Page
         ConnectButton.IsEnabled = false;
         DisconnectButton.IsEnabled = true;
         CtrlAltDelButton.IsEnabled = false;
+        PortInput.IsEnabled = false;
         EmptyPanel.Visibility = Visibility.Visible;
         EmptyTitleText.Text = "正在连接…";
         ConnectionStateBadge.Text = "连接中";
@@ -324,9 +325,10 @@ public partial class RemoteDesktopPage : Page
                 _isConnecting = false;
                 if (_client is null)
                 {
-                    // 仅连接失败时恢复“连接”按钮；连接成功后保持灰色禁用。
+                    // 仅连接失败时恢复“连接”按钮与端口输入；连接成功后保持灰色禁用。
                     ConnectButton.IsEnabled = true;
                     DisconnectButton.IsEnabled = false;
+                    PortInput.IsEnabled = true;
                 }
             }
         }
@@ -390,6 +392,7 @@ public partial class RemoteDesktopPage : Page
         ConnectButton.IsEnabled = true;
         DisconnectButton.IsEnabled = false;
         CtrlAltDelButton.IsEnabled = false;
+        PortInput.IsEnabled = true;
         ReportLog(AppLogLevel.Warn, $"VNC 连接失败（{host}:{port}）：{message}");
     }
 
@@ -464,6 +467,7 @@ public partial class RemoteDesktopPage : Page
                 ConnectButton.IsEnabled = false;
                 DisconnectButton.IsEnabled = true;
                 CtrlAltDelButton.IsEnabled = true;
+                PortInput.IsEnabled = false;
                 ReportLog(AppLogLevel.Info,
                     $"VNC 远程桌面已连接：{_targetHost}:{_targetPort}，分辨率 {_bitmap.PixelWidth}×{_bitmap.PixelHeight}");
                 FocusViewerInput();
@@ -967,6 +971,7 @@ public partial class RemoteDesktopPage : Page
         ConnectButton.IsEnabled = true;
         DisconnectButton.IsEnabled = false;
         CtrlAltDelButton.IsEnabled = false;
+        PortInput.IsEnabled = true;
 
         if (log)
         {

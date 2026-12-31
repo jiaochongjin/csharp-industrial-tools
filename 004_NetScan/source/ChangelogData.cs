@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.2.2.2", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = true,
+            Version = "1.2.2.3", Date = "2026-12-31", Type = "Bug 更新", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "连接参数锁定", Text = "连接成功后连接参数灰显锁定：远程桌面页 VNC 目标 IP、端口、密码与 SFTP 目标 IP、端口、用户名、密码在各自连接中/已连接期间灰显不可修改，手动断开或失败后恢复；VNC 与 SFTP 共用目标 IP 时任一连接占用期间共享 IP 锁定；远端目录仅在上传/连接过程中临时禁用，连接成功后可继续修改上传目录。该规则已写入项目说明，作为所有软件统一的界面规范。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.2.2.2", Date = "2026-12-30", Type = "Bug 更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "界面精简", Text = "移除各页面副标题、说明性提示、长 ToolTip、空状态第二步引导和关于页功能说明整块内容；保留必要的控件标签、状态、进度、错误原因与更新信息。" },
