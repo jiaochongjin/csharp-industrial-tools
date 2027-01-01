@@ -28,10 +28,27 @@ public sealed partial class SessionItem<TVm> : ObservableObject where TVm : Prot
     private bool _isActive;
 }
 
+/// <summary>会话描述：供左侧导航栏列出某协议的已有实例。</summary>
+public sealed record SessionDescriptor(string Tag, string Title, bool IsActive);
+
+/// <summary>多会话宿主的非泛型接口：供导航栏右键“新建实例 / 切换实例”跨页面调用。</summary>
+public interface ISessionHost
+{
+    string ProtocolTitle { get; }
+
+    IReadOnlyList<SessionDescriptor> DescribeSessions();
+
+    /// <summary>新建一个实例并切换为当前激活会话。</summary>
+    void CreateAndActivate();
+
+    /// <summary>按实例标识切换到指定会话。</summary>
+    bool ActivateByTag(string instanceTag);
+}
+
 /// <summary>
 /// 协议页多会话宿主：同一协议页可同时存在多个互不干扰的调试实例（新建 / 关闭 / 切换 / 重命名）。
 /// </summary>
-public abstract partial class SessionHostViewModel<TVm> : ObservableObject, IDisposable where TVm : ProtocolViewModelBase
+public abstract partial class SessionHostViewModel<TVm> : ObservableObject, IDisposable, ISessionHost where TVm : ProtocolViewModelBase
 {
     private readonly Func<string, TVm> _factory;
     private readonly string _tagPrefix;
@@ -39,12 +56,32 @@ public abstract partial class SessionHostViewModel<TVm> : ObservableObject, IDis
     private int _seq;
     private bool _disposed;
 
-    protected SessionHostViewModel(Func<string, TVm> factory, string tagPrefix, string titlePrefix = "会话")
+    protected SessionHostViewModel(Func<string, TVm> factory, string tagPrefix, string titlePrefix = "会话", string protocolTitle = "")
     {
         _factory = factory;
         _tagPrefix = tagPrefix;
         _titlePrefix = titlePrefix;
+        ProtocolTitle = string.IsNullOrEmpty(protocolTitle) ? tagPrefix : protocolTitle;
         AddSession();
+    }
+
+    public string ProtocolTitle { get; }
+
+    public IReadOnlyList<SessionDescriptor> DescribeSessions()
+        => Sessions.Select(s => new SessionDescriptor(s.InstanceTag, s.Title, s.IsActive)).ToList();
+
+    public void CreateAndActivate() => AddSession();
+
+    public bool ActivateByTag(string instanceTag)
+    {
+        SessionItem<TVm>? item = Sessions.FirstOrDefault(s => string.Equals(s.InstanceTag, instanceTag, StringComparison.OrdinalIgnoreCase));
+        if (item is null)
+        {
+            return false;
+        }
+
+        ActiveSession = item;
+        return true;
     }
 
     public ObservableCollection<SessionItem<TVm>> Sessions { get; } = new();

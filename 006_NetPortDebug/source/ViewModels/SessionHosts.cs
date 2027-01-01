@@ -8,7 +8,7 @@ namespace NetPortDebug.ViewModels;
 public sealed class GenericDebugHostViewModel : SessionHostViewModel<GenericDebugViewModel>
 {
     public GenericDebugHostViewModel(IAppLogService log, IFrameLogService frames)
-        : base(tag => new GenericDebugViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "G")
+        : base(tag => new GenericDebugViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "G", protocolTitle: "通用 TCP/UDP")
     {
     }
 }
@@ -16,7 +16,7 @@ public sealed class GenericDebugHostViewModel : SessionHostViewModel<GenericDebu
 public sealed class ModbusHostViewModel : SessionHostViewModel<ModbusViewModel>
 {
     public ModbusHostViewModel(IAppLogService log, IFrameLogService frames)
-        : base(tag => new ModbusViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "M")
+        : base(tag => new ModbusViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "M", protocolTitle: "Modbus TCP")
     {
     }
 }
@@ -24,7 +24,7 @@ public sealed class ModbusHostViewModel : SessionHostViewModel<ModbusViewModel>
 public sealed class S7HostViewModel : SessionHostViewModel<S7ViewModel>
 {
     public S7HostViewModel(IAppLogService log, IFrameLogService frames)
-        : base(tag => new S7ViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "S7")
+        : base(tag => new S7ViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "S7", protocolTitle: "西门子 S7")
     {
     }
 }
@@ -32,7 +32,7 @@ public sealed class S7HostViewModel : SessionHostViewModel<S7ViewModel>
 public sealed class FinsHostViewModel : SessionHostViewModel<FinsViewModel>
 {
     public FinsHostViewModel(IAppLogService log, IFrameLogService frames)
-        : base(tag => new FinsViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "F")
+        : base(tag => new FinsViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "F", protocolTitle: "欧姆龙 FINS")
     {
     }
 }
@@ -40,7 +40,7 @@ public sealed class FinsHostViewModel : SessionHostViewModel<FinsViewModel>
 public sealed class McHostViewModel : SessionHostViewModel<McViewModel>
 {
     public McHostViewModel(IAppLogService log, IFrameLogService frames)
-        : base(tag => new McViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "MC")
+        : base(tag => new McViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "MC", protocolTitle: "三菱 MC")
     {
     }
 }
@@ -48,7 +48,7 @@ public sealed class McHostViewModel : SessionHostViewModel<McViewModel>
 public sealed class OpcUaHostViewModel : SessionHostViewModel<OpcUaViewModel>
 {
     public OpcUaHostViewModel(IAppLogService log, IFrameLogService frames)
-        : base(tag => new OpcUaViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "UA")
+        : base(tag => new OpcUaViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "UA", protocolTitle: "OPC UA")
     {
     }
 }
@@ -56,7 +56,7 @@ public sealed class OpcUaHostViewModel : SessionHostViewModel<OpcUaViewModel>
 public sealed class MqttHostViewModel : SessionHostViewModel<MqttViewModel>
 {
     public MqttHostViewModel(IAppLogService log, IFrameLogService frames)
-        : base(tag => new MqttViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "MQ")
+        : base(tag => new MqttViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "MQ", protocolTitle: "MQTT")
     {
     }
 }
@@ -64,7 +64,7 @@ public sealed class MqttHostViewModel : SessionHostViewModel<MqttViewModel>
 public sealed class EtherNetIpHostViewModel : SessionHostViewModel<EtherNetIpViewModel>
 {
     public EtherNetIpHostViewModel(IAppLogService log, IFrameLogService frames)
-        : base(tag => new EtherNetIpViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "EIP")
+        : base(tag => new EtherNetIpViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "EIP", protocolTitle: "EtherNet/IP")
     {
     }
 }
@@ -72,7 +72,7 @@ public sealed class EtherNetIpHostViewModel : SessionHostViewModel<EtherNetIpVie
 public sealed class AdsHostViewModel : SessionHostViewModel<AdsViewModel>
 {
     public AdsHostViewModel(IAppLogService log, IFrameLogService frames)
-        : base(tag => new AdsViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "ADS")
+        : base(tag => new AdsViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "ADS", protocolTitle: "TwinCAT ADS")
     {
     }
 }
@@ -80,7 +80,7 @@ public sealed class AdsHostViewModel : SessionHostViewModel<AdsViewModel>
 public sealed class BacnetHostViewModel : SessionHostViewModel<BacnetViewModel>
 {
     public BacnetHostViewModel(IAppLogService log, IFrameLogService frames)
-        : base(tag => new BacnetViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "BAC")
+        : base(tag => new BacnetViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "BAC", protocolTitle: "BACnet/IP")
     {
     }
 }
@@ -88,7 +88,7 @@ public sealed class BacnetHostViewModel : SessionHostViewModel<BacnetViewModel>
 public sealed class SnmpHostViewModel : SessionHostViewModel<SnmpViewModel>
 {
     public SnmpHostViewModel(IAppLogService log, IFrameLogService frames)
-        : base(tag => new SnmpViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "SNMP")
+        : base(tag => new SnmpViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "SNMP", protocolTitle: "SNMP")
     {
     }
 }
@@ -96,7 +96,7 @@ public sealed class SnmpHostViewModel : SessionHostViewModel<SnmpViewModel>
 public sealed class HttpWebSocketHostViewModel : SessionHostViewModel<HttpWebSocketViewModel>
 {
     public HttpWebSocketHostViewModel(IAppLogService log, IFrameLogService frames)
-        : base(tag => new HttpWebSocketViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "HTTP")
+        : base(tag => new HttpWebSocketViewModel(new SessionLogService(log, tag), new SessionFrameLogService(frames, tag)), "HTTP", protocolTitle: "HTTP / WebSocket")
     {
     }
 }

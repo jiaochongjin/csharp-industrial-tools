@@ -4,6 +4,7 @@ using System.Windows.Automation;
 using System.Windows.Input;
 using System.Windows.Shapes;
 using System.Windows.Threading;
+using Microsoft.Extensions.DependencyInjection;
 using NetPortDebug.Core.Models;
 using NetPortDebug.Services;
 using NetPortDebug.ViewModels;
@@ -11,6 +12,8 @@ using NetPortDebug.Views.Pages;
 using Tools.Wpf.Common.Behaviors;
 using Tools.Wpf.Common.Updates;
 using Wpf.Ui.Controls;
+using ContextMenu = System.Windows.Controls.ContextMenu;
+using MenuItem = System.Windows.Controls.MenuItem;
 
 namespace NetPortDebug.Views;
 
@@ -56,6 +59,7 @@ public partial class MainWindow : FluentWindow
         DataContext = viewModel;
 
         RootNavigation.SetServiceProvider(serviceProvider);
+        AttachInstanceMenus(serviceProvider);
 
         foreach (NavSearchEntry entry in NavEntries)
         {
@@ -88,6 +92,79 @@ public partial class MainWindow : FluentWindow
             _updateManager.PropertyChanged -= OnUpdateManagerPropertyChanged;
             _themeService.DetachWindow();
         };
+    }
+
+    /// <summary>为左侧导航栏的每个协议项挂载右键菜单：新建实例 / 切换实例（列出该协议已创建的实例）。</summary>
+    private void AttachInstanceMenus(IServiceProvider serviceProvider)
+    {
+        var hostByPage = new Dictionary<Type, ISessionHost>
+        {
+            [typeof(GenericDebugPage)] = serviceProvider.GetRequiredService<GenericDebugHostViewModel>(),
+            [typeof(ModbusPage)] = serviceProvider.GetRequiredService<ModbusHostViewModel>(),
+            [typeof(S7Page)] = serviceProvider.GetRequiredService<S7HostViewModel>(),
+            [typeof(FinsPage)] = serviceProvider.GetRequiredService<FinsHostViewModel>(),
+            [typeof(McPage)] = serviceProvider.GetRequiredService<McHostViewModel>(),
+            [typeof(OpcUaPage)] = serviceProvider.GetRequiredService<OpcUaHostViewModel>(),
+            [typeof(MqttPage)] = serviceProvider.GetRequiredService<MqttHostViewModel>(),
+            [typeof(EtherNetIpPage)] = serviceProvider.GetRequiredService<EtherNetIpHostViewModel>(),
+            [typeof(AdsPage)] = serviceProvider.GetRequiredService<AdsHostViewModel>(),
+            [typeof(BacnetPage)] = serviceProvider.GetRequiredService<BacnetHostViewModel>(),
+            [typeof(SnmpPage)] = serviceProvider.GetRequiredService<SnmpHostViewModel>(),
+            [typeof(HttpWebSocketPage)] = serviceProvider.GetRequiredService<HttpWebSocketHostViewModel>()
+        };
+
+        foreach (NavigationViewItem navItem in RootNavigation.MenuItems.OfType<NavigationViewItem>())
+        {
+            Type? pageType = navItem.TargetPageType;
+            if (pageType is null || !hostByPage.TryGetValue(pageType, out ISessionHost? host))
+            {
+                continue;
+            }
+
+            Type capturedPage = pageType;
+            var menu = new ContextMenu();
+            var newInstanceItem = new MenuItem { Header = "新建实例" };
+            newInstanceItem.Click += (_, _) => CreateInstanceAndNavigate(host, capturedPage);
+            menu.Items.Add(newInstanceItem);
+            menu.Items.Add(new System.Windows.Controls.Separator());
+            var switchMenu = new MenuItem { Header = "切换实例" };
+            menu.Items.Add(switchMenu);
+            menu.Opened += (_, _) => RebuildInstanceMenu(switchMenu, host, capturedPage);
+            navItem.ContextMenu = menu;
+        }
+    }
+
+    private void CreateInstanceAndNavigate(ISessionHost host, Type pageType)
+    {
+        host.CreateAndActivate();
+        NavigateToPage(pageType);
+    }
+
+    private void RebuildInstanceMenu(MenuItem switchMenu, ISessionHost host, Type pageType)
+    {
+        switchMenu.Items.Clear();
+        foreach (SessionDescriptor session in host.DescribeSessions())
+        {
+            string tag = session.Tag;
+            string header = $"{(session.IsActive ? "● " : "　　")}{session.Title}（{tag}）";
+            var item = new MenuItem { Header = header };
+            item.Click += (_, _) =>
+            {
+                host.ActivateByTag(tag);
+                NavigateToPage(pageType);
+            };
+            switchMenu.Items.Add(item);
+        }
+    }
+
+    private void NavigateToPage(Type pageType)
+    {
+        RootNavigation.Navigate(pageType);
+        NavSearchEntry? entry = NavEntries.FirstOrDefault(e => e.PageType == pageType);
+        if (entry?.Item is not null)
+        {
+            entry.Item.IsActive = true;
+        }
     }
 
     private void OnWindowPreviewKeyDown(object sender, KeyEventArgs e)
