@@ -1,0 +1,327 @@
+<Page x:Class="NetPortDebug.Views.Pages.OpcUaPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:vm="clr-namespace:NetPortDebug.ViewModels"
+      xmlns:beh="clr-namespace:NetPortDebug.Views.Behaviors"
+      Background="Transparent"
+      Foreground="{DynamicResource Brush.Text}"
+      FontFamily="Microsoft YaHei UI"
+      FontSize="13"
+      UseLayoutRounding="True"
+      beh:PageMotion.IsEnabled="True"
+      Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
+    <Grid Margin="28,18,28,26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="8,0,0,16">
+            <TextBlock Text="OPC UA 客户端调试" Style="{StaticResource PageTitleStyle}" />
+            <TextBlock Text="连接 OPC UA 服务器，浏览地址空间、读写节点数据并订阅监视项变更"
+                       Style="{StaticResource PageSubtitleStyle}" />
+        </StackPanel>
+
+        <!-- 连接设置 -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="24" Margin="0,0,0,14">
+            <StackPanel>
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource SectionIconChipStyle}">
+                            <ui:SymbolIcon Symbol="PlugConnected24" FontSize="16" Foreground="{DynamicResource Brush.Accent}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="连接设置" Style="{StaticResource SectionTitleStyle}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding StatusLineText}"
+                                   Foreground="{DynamicResource Brush.Sub}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   MaxWidth="360"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding StatusLineText}"
+                                   Margin="0,0,12,0" />
+                        <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ConnectionStatePillTemplate}" />
+                    </StackPanel>
+                </Grid>
+
+                <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12">
+                    <StackPanel>
+                        <WrapPanel>
+                            <TextBlock Text="端点 URL" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding EndpointUrl, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="220"
+                                     IsEnabled="{Binding CanEditParameters}"
+                                     AutomationProperties.Name="OPC UA 端点 URL" />
+                            <TextBlock Text="安全策略" Style="{StaticResource CaptionStyle}" />
+                            <ComboBox ItemsSource="{Binding Policies}"
+                                      SelectedItem="{Binding SelectedPolicy, Mode=TwoWay}"
+                                      DisplayMemberPath="DisplayName"
+                                      Width="190"
+                                      IsEnabled="{Binding CanEditParameters}"
+                                      AutomationProperties.Name="安全策略" />
+                            <TextBlock Text="安全模式" Style="{StaticResource CaptionStyle}" />
+                            <ComboBox ItemsSource="{Binding Modes}"
+                                      SelectedItem="{Binding SelectedMode, Mode=TwoWay}"
+                                      DisplayMemberPath="DisplayName"
+                                      Width="130"
+                                      IsEnabled="{Binding CanEditParameters}"
+                                      AutomationProperties.Name="安全模式" />
+                            <TextBlock Text="认证" Style="{StaticResource CaptionStyle}" />
+                            <ComboBox ItemsSource="{Binding AuthOptions}"
+                                      SelectedItem="{Binding SelectedAuth, Mode=TwoWay}"
+                                      DisplayMemberPath="DisplayName"
+                                      Width="120"
+                                      IsEnabled="{Binding CanEditParameters}"
+                                      AutomationProperties.Name="认证方式" />
+                            <TextBlock Text="用户名" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="110"
+                                     IsEnabled="{Binding IsUserNameCredentialsEnabled}"
+                                     AutomationProperties.Name="用户名" />
+                            <TextBlock Text="密码" Style="{StaticResource CaptionStyle}" />
+                            <PasswordBox x:Name="PasswordBox"
+                                         Width="110"
+                                         IsEnabled="{Binding IsUserNameCredentialsEnabled}"
+                                         PasswordChanged="OnPasswordChanged"
+                                         AutomationProperties.Name="密码" />
+                            <TextBlock Text="超时 ms" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding TimeoutText, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="70"
+                                     IsEnabled="{Binding CanEditParameters}"
+                                     AutomationProperties.Name="超时时间" />
+                            <Button Content="获取端点" Command="{Binding DiscoverEndpointsCommand}"
+                                    IsEnabled="{Binding CanDiscover}"
+                                    AutomationProperties.Name="获取端点" />
+                            <Button Content="连接" Command="{Binding ConnectCommand}"
+                                    Style="{StaticResource AccentButtonStyle}"
+                                    IsEnabled="{Binding CanConnectNow}"
+                                    AutomationProperties.Name="连接" />
+                            <Button Content="断开" Command="{Binding DisconnectCommand}"
+                                    IsEnabled="{Binding CanDisconnectNow}"
+                                    AutomationProperties.Name="断开" />
+                        </WrapPanel>
+
+                        <WrapPanel Margin="0,10,0,0">
+                            <TextBlock Text="发现端点" Style="{StaticResource CaptionStyle}" />
+                            <ComboBox ItemsSource="{Binding DiscoveredEndpoints}"
+                                      SelectedItem="{Binding SelectedEndpoint, Mode=TwoWay}"
+                                      DisplayMemberPath="DisplayName"
+                                      Width="460"
+                                      IsEnabled="{Binding CanEditParameters}"
+                                      AutomationProperties.Name="发现端点列表" />
+                            <TextBlock Text="首次连接将在软件目录 config\pki 下生成应用证书；内网调试可接受不受信任证书，生产环境请确认证书已加入信任列表。"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="11"
+                                       Margin="12,2,0,0"
+                                       TextWrapping="Wrap" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- 主内容区 -->
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="24">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource SectionIconChipStyle}">
+                            <ui:SymbolIcon Symbol="DocumentSearch24" FontSize="16" Foreground="{DynamicResource Brush.Accent}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="地址空间 / 读写监视" Style="{StaticResource SectionTitleStyle}" />
+                    </StackPanel>
+                    <ComboBox Grid.Column="1"
+                              ItemsSource="{Binding PageModes}"
+                              SelectedItem="{Binding SelectedPageMode, Mode=TwoWay}"
+                              DisplayMemberPath="DisplayName"
+                              Width="130"
+                              AutomationProperties.Name="页面模式" />
+                </Grid>
+
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="460" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- 左列：地址空间浏览 -->
+                    <Border Grid.Column="0"
+                            Background="{DynamicResource Brush.Input}"
+                            BorderBrush="{DynamicResource Brush.InsetBorder}"
+                            BorderThickness="1"
+                            CornerRadius="16"
+                            Padding="6"
+                            Margin="0,0,14,0">
+                        <TreeView ItemsSource="{Binding RootNodes}"
+                                  SelectedItemChanged="OnTreeSelectedItemChanged"
+                                  Background="Transparent"
+                                  BorderThickness="0"
+                                  FontFamily="Consolas"
+                                  FontSize="12">
+                            <TreeView.ItemTemplate>
+                                <HierarchicalDataTemplate DataType="{x:Type vm:UaNodeItem}"
+                                                          ItemsSource="{Binding Children}">
+                                    <StackPanel Orientation="Horizontal" ToolTip="{Binding NodeIdText}">
+                                        <TextBlock Text="{Binding DisplayName}"
+                                                   Foreground="{DynamicResource Brush.Text}"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding NodeClassText}"
+                                                   Foreground="{DynamicResource Brush.Sub}"
+                                                   FontSize="11"
+                                                   Margin="8,0,0,0"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding NodeIdText}"
+                                                   Foreground="{DynamicResource Brush.Sub}"
+                                                   FontSize="11"
+                                                   Margin="12,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </HierarchicalDataTemplate>
+                            </TreeView.ItemTemplate>
+                        </TreeView>
+                    </Border>
+
+                    <!-- 右列：浏览读写面板 -->
+                    <StackPanel Grid.Column="1"
+                                Visibility="{Binding IsBrowseMode, Converter={StaticResource BoolToVisibility}}">
+                        <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="选中节点" Style="{StaticResource CaptionStyle}" />
+                                <TextBlock Text="{Binding SelectedNode.NodeIdText}"
+                                           Foreground="{DynamicResource Brush.Text}"
+                                           FontFamily="Consolas"
+                                           FontSize="12"
+                                           Margin="0,4,0,0"
+                                           TextTrimming="CharacterEllipsis" />
+                                <WrapPanel Margin="0,10,0,0">
+                                    <Button Content="读取" Command="{Binding ReadCommand}"
+                                            Style="{StaticResource AccentButtonStyle}"
+                                            IsEnabled="{Binding CanReadWrite}"
+                                            AutomationProperties.Name="读取节点" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12" Margin="0,0,0,12">
+                            <StackPanel>
+                                <TextBlock Text="读取结果" Style="{StaticResource CaptionStyle}" />
+                                <Grid Margin="0,6,0,0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="90" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Row="0" Grid.Column="0" Text="值" Foreground="{DynamicResource Brush.Sub}" />
+                                    <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding ReadValueText}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Grid.Row="1" Grid.Column="0" Text="数据类型" Foreground="{DynamicResource Brush.Sub}" Margin="0,4,0,0" />
+                                    <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding ReadDataTypeText}" Margin="0,4,0,0" />
+                                    <TextBlock Grid.Row="2" Grid.Column="0" Text="源时间戳" Foreground="{DynamicResource Brush.Sub}" Margin="0,4,0,0" />
+                                    <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding ReadTimestampText}" Margin="0,4,0,0" />
+                                    <TextBlock Grid.Row="3" Grid.Column="0" Text="状态码" Foreground="{DynamicResource Brush.Sub}" Margin="0,4,0,0" />
+                                    <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding ReadStatusText}" Margin="0,4,0,0" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12">
+                            <StackPanel>
+                                <TextBlock Text="写入值" Style="{StaticResource CaptionStyle}" />
+                                <WrapPanel Margin="0,8,0,0">
+                                    <TextBox Text="{Binding WriteText, UpdateSourceTrigger=PropertyChanged}"
+                                             Width="220"
+                                             IsEnabled="{Binding CanReadWrite}"
+                                             AutomationProperties.Name="写入值" />
+                                    <Button Content="写入" Command="{Binding WriteCommand}"
+                                            IsEnabled="{Binding CanReadWrite}"
+                                            AutomationProperties.Name="写入节点" />
+                                </WrapPanel>
+                                <TextBlock Text="{Binding WriteResultText}"
+                                           Foreground="{DynamicResource Brush.Sub}"
+                                           FontSize="12"
+                                           Margin="2,8,0,0"
+                                           TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- 右列：订阅监视面板 -->
+                    <StackPanel Grid.Column="1"
+                                Visibility="{Binding IsSubscribeMode, Converter={StaticResource BoolToVisibility}}">
+                        <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12" Margin="0,0,0,12">
+                            <WrapPanel>
+                                <TextBlock Text="NodeId" Style="{StaticResource CaptionStyle}" />
+                                <TextBox Text="{Binding NewNodeIdText, UpdateSourceTrigger=PropertyChanged}"
+                                         Width="180"
+                                         IsEnabled="{Binding CanAddMonitor}"
+                                         AutomationProperties.Name="监视节点 NodeId" />
+                                <TextBlock Text="采样 ms" Style="{StaticResource CaptionStyle}" />
+                                <TextBox Text="{Binding NewSamplingText, UpdateSourceTrigger=PropertyChanged}"
+                                         Width="70"
+                                         IsEnabled="{Binding CanAddMonitor}"
+                                         AutomationProperties.Name="采样间隔" />
+                                <TextBlock Text="发布 ms" Style="{StaticResource CaptionStyle}" />
+                                <TextBox Text="{Binding NewPublishingText, UpdateSourceTrigger=PropertyChanged}"
+                                         Width="70"
+                                         IsEnabled="{Binding CanAddMonitor}"
+                                         AutomationProperties.Name="发布间隔" />
+                                <Button Content="添加" Command="{Binding AddMonitorCommand}"
+                                        Style="{StaticResource AccentButtonStyle}"
+                                        AutomationProperties.Name="添加监视项" />
+                                <Button Content="删除" Command="{Binding RemoveMonitorCommand}"
+                                        AutomationProperties.Name="删除监视项" />
+                                <Button Content="清空" Command="{Binding ClearMonitorsCommand}"
+                                        AutomationProperties.Name="清空监视项" />
+                            </WrapPanel>
+                        </Border>
+
+                        <Border Background="{DynamicResource Brush.Input}"
+                                BorderBrush="{DynamicResource Brush.InsetBorder}"
+                                BorderThickness="1"
+                                CornerRadius="16"
+                                Padding="6"
+                                MinHeight="160">
+                            <DataGrid ItemsSource="{Binding MonitorItems}"
+                                      SelectedItem="{Binding SelectedMonitorItem, Mode=TwoWay}"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      MinHeight="160">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="NodeId" Binding="{Binding NodeIdText}" Width="*" />
+                                    <DataGridTextColumn Header="采样 ms" Binding="{Binding SamplingText}" Width="70" />
+                                    <DataGridTextColumn Header="发布 ms" Binding="{Binding PublishingText}" Width="70" />
+                                    <DataGridTextColumn Header="当前值" Binding="{Binding CurrentValue}" Width="*" />
+                                    <DataGridTextColumn Header="时间戳" Binding="{Binding TimestampText}" Width="110" />
+                                    <DataGridTextColumn Header="状态" Binding="{Binding StatusText}" Width="140" />
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

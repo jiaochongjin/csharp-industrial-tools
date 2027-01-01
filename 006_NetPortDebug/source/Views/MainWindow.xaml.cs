@@ -26,6 +26,17 @@ public partial class MainWindow : FluentWindow
     private static readonly NavSearchEntry[] NavEntries =
     {
         new(typeof(GenericDebugPage), "通用 TCP/UDP", new[] { "tcp", "udp", "socket", "客户端", "服务器", "串口", "调试", "通用" }),
+        new(typeof(ModbusPage), "Modbus TCP", new[] { "modbus", "线圈", "寄存器", "保持", "输入", "从站", "主站", "502" }),
+        new(typeof(S7Page), "西门子 S7", new[] { "s7", "siemens", "西门子", "plc", "db", "rack", "slot", "102" }),
+        new(typeof(FinsPage), "欧姆龙 FINS", new[] { "fins", "omron", "欧姆龙", "cio", "dm", "9600" }),
+        new(typeof(McPage), "三菱 MC", new[] { "mc", "mitsubishi", "三菱", "melsec", "5000", "3e", "4e" }),
+        new(typeof(OpcUaPage), "OPC UA", new[] { "opc", "ua", "opcua", "节点", "订阅", "4840", "浏览" }),
+        new(typeof(MqttPage), "MQTT", new[] { "mqtt", "broker", "发布", "订阅", "topic", "1883", "8883" }),
+        new(typeof(EtherNetIpPage), "EtherNet/IP", new[] { "ethernet", "enip", "cip", "allen", "bradley", "logix", "欧姆龙", "nj", "nx", "标签" }),
+        new(typeof(AdsPage), "TwinCAT ADS", new[] { "ads", "twincat", "beckhoff", "倍福", "ams", "851", "plc" }),
+        new(typeof(BacnetPage), "BACnet/IP", new[] { "bacnet", "whois", "对象", "属性", "47808", "楼控" }),
+        new(typeof(SnmpPage), "SNMP", new[] { "snmp", "oid", "walk", "get", "community", "161" }),
+        new(typeof(HttpWebSocketPage), "HTTP / WebSocket", new[] { "http", "websocket", "ws", "rest", "api", "请求" }),
         new(typeof(FrameMonitorPage), "帧抓包", new[] { "抓包", "帧", "frame", "监视", "hex", "报文", "监控" }),
         new(typeof(LogPage), "运行日志", new[] { "日志", "log", "筛选", "级别", "关键字", "目录", "错误" }),
         new(typeof(AboutPage), "关于", new[] { "关于", "版本", "更新", "about", "version", "检查更新", "发布日期" })
@@ -127,6 +138,17 @@ public partial class MainWindow : FluentWindow
     {
         Type pageType = page switch
         {
+            AppPage.Modbus => typeof(ModbusPage),
+            AppPage.S7 => typeof(S7Page),
+            AppPage.Omron => typeof(FinsPage),
+            AppPage.Mc => typeof(McPage),
+            AppPage.OpcUa => typeof(OpcUaPage),
+            AppPage.Mqtt => typeof(MqttPage),
+            AppPage.EtherNetIp => typeof(EtherNetIpPage),
+            AppPage.Ads => typeof(AdsPage),
+            AppPage.Bacnet => typeof(BacnetPage),
+            AppPage.Snmp => typeof(SnmpPage),
+            AppPage.HttpWebSocket => typeof(HttpWebSocketPage),
             AppPage.Logs => typeof(LogPage),
             AppPage.About => typeof(AboutPage),
             AppPage.FrameMonitor => typeof(FrameMonitorPage),

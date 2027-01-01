@@ -58,10 +58,32 @@ public partial class App : Application
         services.AddSingleton<MainWindow>();
 
         // 协议页与其 ViewModel 保持单实例：切换页面后连接与收发状态继续保留。
-        services.AddSingleton<FrameMonitorViewModel>();
         services.AddSingleton<GenericDebugViewModel>();
-        services.AddSingleton<FrameMonitorPage>();
+        services.AddSingleton<ModbusViewModel>();
+        services.AddSingleton<S7ViewModel>();
+        services.AddSingleton<FinsViewModel>();
+        services.AddSingleton<McViewModel>();
+        services.AddSingleton<OpcUaViewModel>();
+        services.AddSingleton<MqttViewModel>();
+        services.AddSingleton<EtherNetIpViewModel>();
+        services.AddSingleton<AdsViewModel>();
+        services.AddSingleton<BacnetViewModel>();
+        services.AddSingleton<SnmpViewModel>();
+        services.AddSingleton<HttpWebSocketViewModel>();
+        services.AddSingleton<FrameMonitorViewModel>();
         services.AddSingleton<GenericDebugPage>();
+        services.AddSingleton<ModbusPage>();
+        services.AddSingleton<S7Page>();
+        services.AddSingleton<FinsPage>();
+        services.AddSingleton<McPage>();
+        services.AddSingleton<OpcUaPage>();
+        services.AddSingleton<MqttPage>();
+        services.AddSingleton<EtherNetIpPage>();
+        services.AddSingleton<AdsPage>();
+        services.AddSingleton<BacnetPage>();
+        services.AddSingleton<SnmpPage>();
+        services.AddSingleton<HttpWebSocketPage>();
+        services.AddSingleton<FrameMonitorPage>();
         services.AddTransient<LogPage>();
         services.AddTransient<AboutPage>();
         _serviceProvider = services.BuildServiceProvider();

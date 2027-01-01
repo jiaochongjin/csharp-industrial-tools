@@ -1,0 +1,99 @@
+# NetPortDebug 网口调试工具 · 源码分发包
+
+- 版本：v1.0.0.0
+- 发布日期：2027-01-01
+- 状态：**测试版本**（已完成编译与界面逐页冒烟、连接失败路径与本地 HTTP 回环验证，尚未完成各协议实机设备联调）
+- 目标框架：.NET 10（`net10.0-windows`，WPF）
+- 界面库：WPF-UI 4.3.0　MVVM：CommunityToolkit.Mvvm 8.4.2　依赖注入：Microsoft.Extensions.DependencyInjection 11.0.1　日志：公共库 `Tools.Wpf.Common`（Serilog 4.4.2）
+- 协议库：FluentModbus 5.3.2（Modbus TCP 主站/从站）、S7netplus 0.20.0（西门子 S7）、POmronFinsTCP.Net 3.4.1（欧姆龙 FINS）、McpX 0.13.0（三菱 MC）、OPCFoundation.NetStandard.Opc.Ua.Client 1.5.378.156（OPC UA）、MQTTnet 5.2.0.1603（MQTT）、libplctag 1.6.0（EtherNet/IP CIP，含欧姆龙 NJ/NX）、Beckhoff.TwinCAT.Ads 8.0.123（TwinCAT ADS）、BACnet 4.0.0（BACnet/IP）、Lextm.SharpSnmpLib 13.0.0（SNMP）；HTTP / WebSocket 使用 .NET 内置 `HttpClient` / `ClientWebSocket`
+
+## 一、功能概览
+
+| 页面 | 主要能力 |
+| --- | --- |
+| 通用 TCP/UDP | TCP 客户端 / TCP 服务器 / UDP 收发，HEX 或文本发送与收发记录 |
+| Modbus TCP | 主站读写 01/02/03/04/05/06/0F/10 功能码，0 基与 PLC 基地址切换，Bool/整型/浮点/字符串 + 4 种字节序，监控表周期轮询；内置从站模拟（监听端口、四区容量、测试值、访问统计） |
+| 西门子 S7 | S7-200/300/400/1200/1500，Rack/Slot，DB/M/I/Q/V/T/C 地址（DB1.DBD0、MW10、M0.0 等），Bool/Byte/Word/DWord/Int/DInt/Real/String 读写与监控表 |
+| 欧姆龙 FINS | FINS/TCP（端口 9600），CIO/W/H/A/D 区，字/位/整型/浮点/字符串/Hex 读写，握手节点号显示，监控表 |
+| 三菱 MC | 3E/4E 帧、TCP/UDP、Binary/ASCII，X/Y/M/L/F/V/B/D/W/T/C/ST 等设备，单点/批量读写、监控表，RUN/STOP/PAUSE/复位（二次确认） |
+| OPC UA | 端点发现、安全策略/模式/匿名或用户名认证、自动生成/使用 `config\pki\` 证书，地址空间懒加载浏览，节点读写，订阅监视 |
+| MQTT | 3.1.1 / 5.0、TLS（可忽略证书校验）、用户名密码、Clean Start、订阅/取消订阅（连接后自动重放）、发布（QoS/Retain/HEX）、消息记录过滤与暂停 |
+| EtherNet/IP | Allen-Bradley ControlLogix / CompactLogix 与欧姆龙 NJ/NX（`Protocol.ab_eip` + `PlcType.Omron`）CIP 标签读写、AB `@tags` 标签列表、监控表 |
+| TwinCAT ADS | 目标/源 AMS NetId 与端口（851），Ads 状态读取，按符号名读写（自动解析类型/长度），按 Group/Offset/Size 地址读写，监控表 |
+| BACnet/IP | 选择本地网卡与 UDP 端口（47808），Who-Is 设备发现，Analog/Binary/MultiState/Device 等对象属性读（ReadProperty）与写（WriteProperty） |
+| SNMP | v1/v2c，GET（最多 10 个 OID）、WALK（上限 1000 条，可取消），常用系统 OID 预设，结果表 |
+| HTTP / WebSocket | HTTP GET/POST/PUT/DELETE/PATCH（Headers 多行、Body、超时、取消、JSON 格式化）；WebSocket 连接/断开、文本或 HEX 二进制收发与消息记录 |
+| 帧抓包 | 各协议上报的 TX/RX 真实报文与信息统一查看（支持抓包开关、清空） |
+| 运行日志 | 分级日志（DEBUG 灰 / INFO 浅色 / WARN 黄 / ERROR 红）、关键字与级别筛选、另设日志目录 |
+| 关于 | 版本号与更新记录、应用更新（公共库 `Tools.Wpf.Common` 提供，GitHub Releases，资产 `NetPortDebug.exe`） |
+
+统一约定：连接成功后连接参数灰显锁定；监控表周期下限 50 ms（Modbus）/100 ms（其余协议），低于下限自动纠正并记 WARN；各协议库只在 `Infrastructure\Protocols\<协议>\` 中引用，ViewModel 只调用适配器；错误信息为中文「原因 + 修复建议」；切页保留各页连接与表格状态（ViewModel 单例）。
+
+## 二、包内结构
+
+```text
+NetPortDebug-源码分发包/
+├─ README.md                         本文件
+├─ 000_Shared/
+│  └─ Tools.Wpf.Common/              公共库（多软件共用，必须与 NetPortDebug 同级）
+└─ NetPortDebug/
+   └─ source/                        主程序工程（MVVM 分层）
+      ├─ NetPortDebug.sln            解决方案（经典格式，含主程序 + 公共库 2 个项目）
+      ├─ NetPortDebug.csproj
+      ├─ App.xaml / App.xaml.cs      启动、依赖注入、主题初始化
+      ├─ Assets/app.ico              应用图标
+      ├─ Views/                      MainWindow、各协议页面、运行日志、关于、帧抓包
+      ├─ ViewModels/                 ProtocolViewModelBase + 各协议 ViewModel + MainViewModel
+      ├─ Services/                   服务接口（日志、帧日志、主题、目录选择）
+      ├─ Core/                       模型、值编解码（ValueCodec）
+      └─ Infrastructure/             协议适配器（Protocols\*）、配置、日志、主题、导航行为
+```
+
+> `NetPortDebug/source/NetPortDebug.csproj` 通过相对路径 `..\..\000_Shared\Tools.Wpf.Common\Tools.Wpf.Common.csproj` 引用公共库，**`000_Shared` 与 `NetPortDebug` 必须保持在同一级目录**，单独拷走无法编译。
+
+## 三、直接运行（免安装）
+
+免安装程序位于软件目录下的 `NetPortDebug-v1.0.0.0\` 文件夹：`NetPortDebug.exe`（自包含单文件，约 85 MB）双击即用，无需安装 .NET 运行时；首次运行会在 exe 同目录生成 `config\` 与日志文件。整个版本文件夹拷走即可运行。
+
+## 四、源码编译
+
+环境要求：Windows 10/11 + .NET 10 SDK。在解压后的 `NetPortDebug-源码分发包` 目录执行：
+
+```powershell
+# 还原 + 编译（Release）
+dotnet build .\NetPortDebug\source\NetPortDebug.sln -c Release
+
+# 生成免安装单文件版（推荐分发给其它机器）
+dotnet publish .\NetPortDebug\source\NetPortDebug.csproj -c Release -r win-x64 --self-contained true `
+  -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+  -p:EnableCompressionInSingleFile=true -p:DebugType=None
+```
+
+编译产物：`NetPortDebug\source\bin\Release\net10.0-windows\`（发布产物在 `publish\`）。构建仅剩 1 条既有告警（`MainViewModel.NavigationRequested` 未使用，CS0067），不影响运行。
+
+## 五、运行时文件位置
+
+| 内容 | 路径 |
+| --- | --- |
+| 配置（主题、日志目录等） | `<软件目录>\config\settings.json`（首次运行/首次保存时生成） |
+| OPC UA 应用证书与信任列表 | `<软件目录>\config\pki\`（首次连接时自动生成） |
+| 应用更新选项 | `<软件目录>\config\update-options.json`（公共库统一管理） |
+| 运行日志（按天滚动） | `<软件目录>\NetPortDebug-yyyyMMdd.log`，可在“运行日志”页另设目录 |
+
+程序不写注册表、不依赖固定安装路径。
+
+## 六、使用前提与限制
+
+- 本工具面向**已获授权**的工业现场与本地网络调试；PLC 远程 RUN/STOP/PAUSE/复位需二次确认，请确认现场安全后再执行。
+- 各协议均通过成熟开源库实现：
+  - Modbus 从站模拟的缓冲区规模由 FluentModbus 固定，页面中的四区数量为参考值，保持寄存器数量用于生成测试值；从站仅统计写入变更事件与连接数，读取请求不计入统计。
+  - S7 的 V 区按 M 区（Memory）访问；S7-1200/1500 需在博途中允许 PUT/GET；String 按 UTF-8 编解码。
+  - 欧姆龙 FINS 首期仅 FINS/TCP 与 CIO/W/H/A/D 五区；NJ/NX 标签通讯（EtherNet/IP CIP，libplctag `Protocol.ab_eip` + `PlcType.Omron`）在 EtherNet/IP 页，变量需在 Sysmac Studio 将 Network Publish 设为 输入/输出。
+  - 三菱 MC 的 McpX 0.13.0 未暴露站号/网络号/PC 号/IO 号路由参数；字符串批量读取需改用单点读取。
+  - OPC UA 使用 1.5.378.156（2.x API 不兼容），内网调试默认接受不受信任证书；每个监视项使用独立订阅。
+  - MQTT 不内置自动重连（掉线后手动重连，已订阅主题在重连成功后自动重放）；密码输入框为普通文本框。
+  - EtherNet/IP 的端口由 libplctag 固定 44818；`UInt` 系列 mapper 1.6.0 未提供；NJ/NX 不支持 `@tags` 列表。
+  - TwinCAT ADS 8.x 连接不接受源 AMS NetId（由本机路由分配），界面保留该字段但不下发。
+  - BACnet 仅支持标量属性读写（不含数组/优先级数组/BitString 编辑、COV、ReadPropertyMultiple、BBMD）。
+  - SNMP 为无连接 UDP，“连接”即参数校验 + sysDescr 探测；SharpSnmpLib 同步调用无法中途强杀，取消在请求返回后生效。
+- **测试版本说明**：本版本已完成编译、界面逐页冒烟（15 个页面全部打开正常）、连接失败路径与本地 HTTP 回环验证，并在验证中发现并修复了 3 个运行时问题（app.ico 未作为 WPF 资源嵌入导致启动异常、连接失败状态行未随状态刷新、后台线程刷新命令可用性触发跨线程异常）；**尚未完成各协议实机设备联调**，按要求标注为测试版本。

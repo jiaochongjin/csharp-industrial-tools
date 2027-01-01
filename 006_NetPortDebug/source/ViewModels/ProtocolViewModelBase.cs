@@ -42,6 +42,7 @@ public abstract partial class ProtocolViewModelBase : ObservableObject, IDisposa
             _state = value;
             OnPropertyChanged(nameof(State));
             OnPropertyChanged(nameof(StateText));
+            OnPropertyChanged(nameof(StatusLineText));
             OnPropertyChanged(nameof(IsConnected));
             OnPropertyChanged(nameof(IsBusy));
             OnPropertyChanged(nameof(IsConnecting));
@@ -99,9 +100,20 @@ public abstract partial class ProtocolViewModelBase : ObservableObject, IDisposa
 
     protected virtual void RefreshCommandStates()
     {
+        if (!IsOnUiThread)
+        {
+            // 后台线程（如 ConfigureAwait(false) 之后的续体）刷新命令可用性时切回 UI 线程，
+            // 否则 NotifyCanExecuteChanged 会触发跨线程访问异常。
+            RunOnUi(RefreshCommandStates);
+            return;
+        }
+
         ConnectCommand.NotifyCanExecuteChanged();
         DisconnectCommand.NotifyCanExecuteChanged();
     }
+
+    /// <summary>当前是否处于 UI 线程（未启动 WPF 消息循环时视为 true）。</summary>
+    protected bool IsOnUiThread => Application.Current?.Dispatcher is not { } dispatcher || dispatcher.CheckAccess();
 
     protected void SetState(ConnectionState state, string message)
     {

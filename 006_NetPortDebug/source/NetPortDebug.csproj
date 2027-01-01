@@ -18,6 +18,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\000_Shared\Tools.Wpf.Common\Tools.Wpf.Common.csproj" />
   </ItemGroup>
 

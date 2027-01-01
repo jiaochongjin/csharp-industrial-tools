@@ -18,6 +18,8 @@
 *.nupkg
 # 001 OmronFinsTest 的 Windows / Linux 免安装分发包目录（含单文件可执行程序，仅通过 Release 发布）
 001_OmronFinsTest/OmronFinsTest-v*/
+# 006 NetPortDebug 免安装分发包目录（仅通过 Release 发布）
+006_NetPortDebug/NetPortDebug-v*/
 
 # 日志与运行期配置
 *.log
@@ -33,6 +35,8 @@ logs/
 003_BatchPrinter/config/
 005_EcatTest/config/
 005_EcatTest/esi/
+006_NetPortDebug/config/
+006_NetPortDebug/source/config/
 
 # 005_EcatTest：源码编译依赖的预编译 SOEM 桥接需随仓库保存；忽略原生构建中间产物
 !005_EcatTest/soem_bridge.dll

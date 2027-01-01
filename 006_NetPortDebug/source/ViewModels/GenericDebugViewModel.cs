@@ -107,6 +107,12 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
 
     protected override void RefreshCommandStates()
     {
+        if (!IsOnUiThread)
+        {
+            RunOnUi(RefreshCommandStates);
+            return;
+        }
+
         base.RefreshCommandStates();
         SendCommand.NotifyCanExecuteChanged();
     }

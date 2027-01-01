@@ -110,6 +110,61 @@
                     <ctrl:HighlightTextBlock DisplayText="通用 TCP/UDP"
                                              Keyword="{Binding Text, ElementName=NavSearchBox}" />
                 </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:ModbusPage}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=ArrowSync24}">
+                    <ctrl:HighlightTextBlock DisplayText="Modbus TCP"
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:S7Page}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=DeveloperBoard24}">
+                    <ctrl:HighlightTextBlock DisplayText="西门子 S7"
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:FinsPage}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=Board24}">
+                    <ctrl:HighlightTextBlock DisplayText="欧姆龙 FINS"
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:McPage}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=Cube24}">
+                    <ctrl:HighlightTextBlock DisplayText="三菱 MC"
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:OpcUaPage}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=Organization24}">
+                    <ctrl:HighlightTextBlock DisplayText="OPC UA"
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:MqttPage}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=Chat24}">
+                    <ctrl:HighlightTextBlock DisplayText="MQTT"
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:EtherNetIpPage}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=Flowchart24}">
+                    <ctrl:HighlightTextBlock DisplayText="EtherNet/IP"
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:AdsPage}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=Toolbox24}">
+                    <ctrl:HighlightTextBlock DisplayText="TwinCAT ADS"
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:BacnetPage}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=Server24}">
+                    <ctrl:HighlightTextBlock DisplayText="BACnet/IP"
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:SnmpPage}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=Globe24}">
+                    <ctrl:HighlightTextBlock DisplayText="SNMP"
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
+                <ui:NavigationViewItem TargetPageType="{x:Type pages:HttpWebSocketPage}" NavigationCacheMode="Enabled"
+                                       Icon="{ui:SymbolIcon Symbol=Window24}">
+                    <ctrl:HighlightTextBlock DisplayText="HTTP / WebSocket"
+                                             Keyword="{Binding Text, ElementName=NavSearchBox}" />
+                </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:FrameMonitorPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=DocumentSearch24}">
                     <ctrl:HighlightTextBlock DisplayText="帧抓包"
