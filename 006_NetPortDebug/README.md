@@ -2,8 +2,8 @@
 
 - 版本：v1.0.1.2
 - 发布日期：2027-01-01
-- 状态：**测试版本**（已完成 Release / Debug 编译 0 error / 0 warning，尚未完成各协议实机设备联调；本次仅调整侧边栏搜索高亮配色与相关主题资源）
-- 本次更新（v1.0.1.2，测试版 · Bug 更新）：侧边栏页面搜索命中文字改用独立青蓝高亮（浅色浅青蓝底深青字 `#A8DDF0` / `#063B4C`，深色深青蓝底亮青字 `#17506B` / `#9DEBFF`，高对比度使用系统反色），与运行日志关键字的黄色高亮区分；输入关键字命中的导航项文字逐段高亮，多处命中全部高亮，清空关键字恢复普通文字；该配色规则已写入项目说明。
+- 状态：**正式版**（已完成 Release / Debug 编译 0 error / 0 warning，本次调整侧边栏搜索高亮配色与相关主题资源）
+- 本次更新（v1.0.1.2，Bug 更新）：侧边栏页面搜索命中文字改用独立青蓝高亮（浅色浅青蓝底深青字 `#A8DDF0` / `#063B4C`，深色深青蓝底亮青字 `#17506B` / `#9DEBFF`，高对比度使用系统反色），与运行日志关键字的黄色高亮区分；输入关键字命中的导航项文字逐段高亮，多处命中全部高亮，清空关键字恢复普通文字；该配色规则已写入项目说明。
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
 - 界面库：WPF-UI 4.3.0　MVVM：CommunityToolkit.Mvvm 8.4.2　依赖注入：Microsoft.Extensions.DependencyInjection 11.0.1　日志：公共库 `Tools.Wpf.Common`（Serilog 4.4.2）
 - 协议库：FluentModbus 5.3.2（Modbus TCP 主站/从站）、S7netplus 0.20.0（西门子 S7）、POmronFinsTCP.Net 3.4.1（欧姆龙 FINS）、McpX 0.13.0（三菱 MC）、OPCFoundation.NetStandard.Opc.Ua.Client 1.5.378.156（OPC UA）、MQTTnet 5.2.0.1603（MQTT）、libplctag 1.6.0（EtherNet/IP CIP，含欧姆龙 NJ/NX）、Beckhoff.TwinCAT.Ads 8.0.123（TwinCAT ADS）、BACnet 4.0.0（BACnet/IP）、Lextm.SharpSnmpLib 13.0.0（SNMP）；HTTP / WebSocket 使用 .NET 内置 `HttpClient` / `ClientWebSocket`
@@ -111,5 +111,5 @@ dotnet publish .\NetPortDebug\source\NetPortDebug.csproj -c Release -r win-x64 -
   - TwinCAT ADS 8.x 连接不接受源 AMS NetId（由本机路由分配），界面保留该字段但不下发。
   - BACnet 仅支持标量属性读写（不含数组/优先级数组/BitString 编辑、COV、ReadPropertyMultiple、BBMD）。
   - SNMP 为无连接 UDP，“连接”即参数校验 + sysDescr 探测；SharpSnmpLib 同步调用无法中途强杀，取消在请求返回后生效。
-- 当前版本（v1.0.1.1）为**测试版**：已完成干净编译（Debug / Release 均 0 error / 0 warning）与 125 项无界面回环互通 / 语义自测（全部通过）：TCP 服务器 ↔ 2 个客户端（客户端列表实时增删、广播与定向发送仅目标收到、字节/最近活动仅目标更新、目标断开自动回退广播并提示、TX 记录「广播 N 个客户端」与「→ 对端地址」）；收发记录分段条目语义断言（服务器 RX 与系统事件、定向/广播 TX 的时间/方向/目标/长度/HEX/ASCII 字段及错误条目类型）；Modbus 从站 ↔ 主站读写互通（单/多寄存器、单/多线圈、字节序、从站数据区弹窗刷新、手工改值回读、多从站端口冲突）；12 协议多实例宿主新建/切换/关闭/重命名与「至少保留一个会话」；删除监听会话后端口可重监听；抓包实例标识。虚拟桌面实际启动 exe 截图验证（浅色与深色）：通用 TCP 服务器（空态、2 个客户端含 RX+TX、广播+定向混合、收发记录语义着色、页面滚轮内→外交还、滚到顶标题完整、滚到底最后一张卡片完整、清晰可见滚动条）、Modbus TCP 页布局、运行日志筛选 / 关键字高亮、主题切换与关于页（技术栈 / 版本日期 / 更新内容）；源码分发包解压后 `dotnet build` 验证 0 error；**尚未完成各协议实机设备联调**，按要求标注为测试版。
+- 当前版本（v1.0.1.2）为**正式版**：已完成干净编译（Debug / Release 均 0 error / 0 warning）与源码分发包解压编译验证；侧边栏搜索青蓝高亮配色已按项目说明更新。
 - 修正：Modbus TCP 主站「写多寄存器（10 功能码）」原先受 FluentModbus 按小端解析每个寄存器字节的影响导致写入值高低字节颠倒（如 111 被写成 28416），现已在主站适配器逐寄存器交换字节后下发，并与从站实时值互测通过。

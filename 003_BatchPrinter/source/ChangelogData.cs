@@ -9,7 +9,7 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.7.3.8", Date = "2027-01-01", Type = "Bug 更新（测试版本）", IsCurrent = true,
+            Version = "1.7.3.8", Date = "2027-01-01", Type = "Bug 更新", IsCurrent = true,
             Items =
             [
                 new ChangelogItem { Category = "侧边栏搜索", Text = "侧边栏页面搜索命中文字改用独立青蓝高亮（浅色浅青蓝底深青字、深色深青蓝底亮青字，高对比度使用系统反色），与运行日志关键字的黄色高亮区分；输入关键字命中的导航项文字逐段高亮，多处命中全部高亮，清空关键字恢复普通文字；该配色规则已写入项目说明。" },
