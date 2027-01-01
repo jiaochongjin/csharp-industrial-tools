@@ -9,17 +9,37 @@ public static class ChangelogData
     {
         new ChangelogEntry
         {
+            Version = "1.0.0.1",
+            Date = "2027-01-01",
+            Type = "测试版 · 界面优化",
+            IsCurrent = true,
+            Items = new[]
+            {
+                new ChangelogItem { Category = "会话标签栏", Text = "标签栏改为自动换行（WrapPanel），会话增多自动折行，不再单行挤压或横向溢出。" },
+                new ChangelogItem { Category = "会话标签栏", Text = "精简标签内容：仅显示实例标识 + 会话名称 + 小 × 图标；单击标签切换，去掉常显的标题按钮、重命名输入框与重命名按钮。" },
+                new ChangelogItem { Category = "会话标签栏", Text = "右键标签弹出菜单：重命名（就地编辑，回车/失焦确认、Esc 取消，编辑完即隐藏）、删除（关闭并释放连接，切换到剩余会话）。" },
+                new ChangelogItem { Category = "会话标签栏", Text = "至少保留 1 个会话：仅剩 1 个时隐藏 × 按钮并禁用右键「删除」，不再自动新建会话；≥2 个时才可关闭/删除。" },
+                new ChangelogItem { Category = "多实例", Text = "左侧导航栏右键「新建实例 / 切换实例」保持不变，12 个协议页统一应用新标签栏样式。" },
+                new ChangelogItem { Category = "通用调试", Text = "TCP 服务器会话新增「已连接客户端」卡片：显示已连接数量与客户端列表（远端 IP:端口、连接时间、接收/发送字节、最近活动），多客户端同时连接实时增删。" },
+                new ChangelogItem { Category = "Modbus TCP", Text = "从站会话新增已连接主站客户端数量与列表（对端地址、连接时间，定时轮询刷新）。" },
+                new ChangelogItem { Category = "Modbus TCP", Text = "从站会话实时展示四类数据区（线圈 / 离散输入 / 保持寄存器 / 输入寄存器）的地址与当前值：可切换数据区、设置起始地址与显示行数（1–128），双击值修改立即回显并写入从站缓冲区，主站写入后界面实时刷新。" },
+                new ChangelogItem { Category = "Modbus TCP", Text = "修复主站「写多寄存器（10 功能码）」字节序：逐寄存器交换后下发，避免写入值高低字节颠倒（如 111 被写成 28416）。" }
+            }
+        },
+        new ChangelogEntry
+        {
             Version = "1.0.0.0",
             Date = "2027-01-01",
             Type = "测试版 · 功能新增",
-            IsCurrent = true,
+            IsCurrent = false,
             Items = new[]
             {
                 new ChangelogItem { Category = "通用调试", Text = "TCP 客户端/服务器、UDP 收发，十六进制/ASCII 收发与连接生命周期管理。" },
                 new ChangelogItem { Category = "Modbus TCP", Text = "客户端（主站）读写线圈/离散输入/保持寄存器/输入寄存器；服务器（从站模拟）寄存器区实时修改。" },
                 new ChangelogItem { Category = "PLC 协议", Text = "西门子 S7、欧姆龙 FINS 与 NJ/NX 标签（EtherNet/IP CIP）、三菱 MC 3E/4E、EtherNet/IP、倍福 ADS。" },
                 new ChangelogItem { Category = "标准协议", Text = "OPC UA、MQTT、BACnet/IP、SNMP、HTTP/WebSocket 调试。" },
-                new ChangelogItem { Category = "公共能力", Text = "统一帧日志抓包页、分级彩色运行日志（落文件、筛选、关键字高亮）、配置持久化与版本更新检查。" }
+                new ChangelogItem { Category = "公共能力", Text = "统一帧日志抓包页、分级彩色运行日志（落文件、筛选、关键字高亮）、配置持久化与版本更新检查。" },
+                new ChangelogItem { Category = "多实例", Text = "12 个协议页统一支持多实例会话（新建/关闭/切换/重命名）、左侧导航栏右键新建/切换实例、抓包与日志标注实例；修复 Modbus 单寄存器写入字节序。" }
             }
         }
     };

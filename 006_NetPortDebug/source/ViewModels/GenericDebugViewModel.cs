@@ -17,11 +17,57 @@ public enum GenericDebugMode
     Udp
 }
 
+/// <summary>TCP 服务器已连接客户端行：远端 IP:端口、连接时间、收发字节与最近活动。</summary>
+public sealed partial class ServerClientRow : ObservableObject
+{
+    public ServerClientRow(string remoteEndpoint, DateTime connectedAt)
+    {
+        RemoteEndpoint = remoteEndpoint;
+        ConnectedAt = connectedAt;
+        ConnectedAtText = connectedAt.ToString("HH:mm:ss");
+    }
+
+    public string RemoteEndpoint { get; }
+
+    public DateTime ConnectedAt { get; }
+
+    public string ConnectedAtText { get; }
+
+    [ObservableProperty]
+    private string _rxBytesText = "0 B";
+
+    [ObservableProperty]
+    private string _txBytesText = "0 B";
+
+    [ObservableProperty]
+    private string _lastActivityText = "—";
+}
+
 /// <summary>通用 TCP 客户端 / TCP 服务器 / UDP 收发调试。</summary>
 public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
 {
+    private sealed class ServerClientEntry
+    {
+        public ServerClientEntry(TcpClient client, string remote, ServerClientRow row)
+        {
+            Client = client;
+            Remote = remote;
+            Row = row;
+        }
+
+        public TcpClient Client { get; }
+
+        public string Remote { get; }
+
+        public ServerClientRow Row { get; }
+
+        public long RxBytes { get; set; }
+
+        public long TxBytes { get; set; }
+    }
+
     private readonly SemaphoreSlim _sendGate = new(1, 1);
-    private readonly List<TcpClient> _serverClients = new();
+    private readonly Dictionary<TcpClient, ServerClientEntry> _serverClients = new();
     private readonly object _clientsLock = new();
 
     private TcpClient? _tcpClient;
@@ -63,6 +109,18 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
     private bool _isHexSend = true;
 
     public ObservableCollection<string> Transcript { get; } = new();
+
+    /// <summary>TCP 服务器模式：当前已连接客户端列表（远端 IP:端口、连接时间、收发字节、最近活动）。</summary>
+    public ObservableCollection<ServerClientRow> ServerClients { get; } = new();
+
+    [ObservableProperty]
+    private int _serverClientCount;
+
+    public string ServerClientCountText => $"{ServerClientCount} 个客户端已连接";
+
+    partial void OnServerClientCountChanged(int value) => OnPropertyChanged(nameof(ServerClientCountText));
+
+    private static string FormatBytes(long bytes) => bytes < 1024 ? $"{bytes} B" : $"{bytes / 1024.0:0.0} KB";
 
     public bool IsTcpClientMode => SelectedMode.Value == GenericDebugMode.TcpClient;
 
@@ -241,25 +299,31 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
             // 忽略
         }
 
-        List<TcpClient> clients;
+        List<ServerClientEntry> clients;
         lock (_clientsLock)
         {
-            clients = _serverClients.ToList();
+            clients = _serverClients.Values.ToList();
             _serverClients.Clear();
         }
 
-        foreach (TcpClient client in clients)
+        foreach (ServerClientEntry entry in clients)
         {
             try
             {
-                client.Close();
-                client.Dispose();
+                entry.Client.Close();
+                entry.Client.Dispose();
             }
             catch
             {
                 // 忽略
             }
         }
+
+        RunOnUi(() =>
+        {
+            ServerClients.Clear();
+            ServerClientCount = 0;
+        });
 
         TcpClient? tcp = _tcpClient;
         _tcpClient = null;
@@ -367,20 +431,34 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
             }
 
             string remote = client.Client.RemoteEndPoint?.ToString() ?? "未知客户端";
+            var row = new ServerClientRow(remote, DateTime.Now);
+            var entry = new ServerClientEntry(client, remote, row);
             lock (_clientsLock)
             {
-                _serverClients.Add(client);
+                _serverClients[client] = entry;
             }
+
+            RunOnUi(() =>
+            {
+                if (generation != _generation)
+                {
+                    return;
+                }
+
+                ServerClients.Add(row);
+                ServerClientCount = ServerClients.Count;
+            });
 
             AddTranscript($"-- 客户端已连接：{remote}");
             Frames.AddInfo("TCP", remote, "客户端已连接");
             UpdateServerClientCount(generation, endpoint);
-            _ = ServerClientReadLoopAsync(client, remote, generation, endpoint, token);
+            _ = ServerClientReadLoopAsync(client, entry, generation, endpoint, token);
         }
     }
 
-    private async Task ServerClientReadLoopAsync(TcpClient client, string remote, int generation, string endpoint, CancellationToken token)
+    private async Task ServerClientReadLoopAsync(TcpClient client, ServerClientEntry entry, int generation, string endpoint, CancellationToken token)
     {
+        string remote = entry.Remote;
         var buffer = new byte[8192];
         try
         {
@@ -392,6 +470,20 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
                 {
                     break;
                 }
+
+                long rxTotal;
+                lock (_clientsLock)
+                {
+                    entry.RxBytes += read;
+                    rxTotal = entry.RxBytes;
+                }
+
+                DateTime now = DateTime.Now;
+                RunOnUi(() =>
+                {
+                    entry.Row.RxBytesText = FormatBytes(rxTotal);
+                    entry.Row.LastActivityText = $"{now:HH:mm:ss} 接收 {read} B";
+                });
 
                 RecordRx(remote, buffer.AsSpan(0, read));
             }
@@ -426,6 +518,11 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
 
             if (!token.IsCancellationRequested && generation == _generation)
             {
+                RunOnUi(() =>
+                {
+                    ServerClients.Remove(entry.Row);
+                    ServerClientCount = ServerClients.Count;
+                });
                 AddTranscript($"-- 客户端已断开：{remote}");
                 Frames.AddInfo("TCP", remote, "客户端断开");
                 UpdateServerClientCount(generation, endpoint);
@@ -517,31 +614,44 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
 
                 case GenericDebugMode.TcpServer:
                 {
-                    List<TcpClient> clients;
+                    List<ServerClientEntry> entries;
                     lock (_clientsLock)
                     {
-                        clients = _serverClients.ToList();
+                        entries = _serverClients.Values.ToList();
                     }
 
-                    if (clients.Count == 0)
+                    if (entries.Count == 0)
                     {
                         Warn("当前没有已连接的客户端，无法发送。");
                         return;
                     }
 
-                    foreach (TcpClient client in clients)
+                    foreach (ServerClientEntry entry in entries)
                     {
                         try
                         {
-                            await client.GetStream().WriteAsync(data);
+                            await entry.Client.GetStream().WriteAsync(data);
+                            long txTotal;
+                            lock (_clientsLock)
+                            {
+                                entry.TxBytes += data.Length;
+                                txTotal = entry.TxBytes;
+                            }
+
+                            DateTime now = DateTime.Now;
+                            RunOnUi(() =>
+                            {
+                                entry.Row.TxBytesText = FormatBytes(txTotal);
+                                entry.Row.LastActivityText = $"{now:HH:mm:ss} 发送 {data.Length} B";
+                            });
                         }
                         catch (Exception ex)
                         {
-                            Warn($"向客户端 {client.Client.RemoteEndPoint} 发送失败：{ex.Message}");
+                            Warn($"向客户端 {entry.Remote} 发送失败：{ex.Message}");
                         }
                     }
 
-                    RecordTx($"广播 {clients.Count} 个客户端", data);
+                    RecordTx($"广播 {entries.Count} 个客户端", data);
                     break;
                 }
 

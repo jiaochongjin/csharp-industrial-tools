@@ -15,6 +15,7 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -82,8 +83,71 @@
             </StackPanel>
         </Border>
 
+        <!-- TCP 服务器：已连接客户端（数量 + 列表，实时增删） -->
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="24" Margin="0,0,0,14"
+                Visibility="{Binding IsTcpServerMode, Converter={StaticResource BoolToVisibility}}">
+            <StackPanel>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Horizontal">
+                        <Border Style="{StaticResource SectionIconChipStyle}">
+                            <ui:SymbolIcon Symbol="Server24" FontSize="16" Foreground="{DynamicResource Brush.Accent}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <TextBlock Text="已连接客户端" Style="{StaticResource SectionTitleStyle}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding ServerClientCountText}"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               FontSize="12"
+                               VerticalAlignment="Center" />
+                </Grid>
+                <Grid>
+                    <Border Background="{DynamicResource Brush.Input}"
+                            BorderBrush="{DynamicResource Brush.InsetBorder}" BorderThickness="1"
+                            CornerRadius="16" Padding="6,4" MinHeight="96" MaxHeight="180">
+                        <DataGrid ItemsSource="{Binding ServerClients}"
+                                  IsReadOnly="True"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False"
+                                  EnableRowVirtualization="True"
+                                  HeadersVisibility="Column"
+                                  AutomationProperties.Name="已连接客户端列表">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="远端 IP:端口" Binding="{Binding RemoteEndpoint}" Width="*" />
+                                <DataGridTextColumn Header="连接时间" Binding="{Binding ConnectedAtText}" Width="110" />
+                                <DataGridTextColumn Header="接收字节" Binding="{Binding RxBytesText}" Width="100" />
+                                <DataGridTextColumn Header="发送字节" Binding="{Binding TxBytesText}" Width="100" />
+                                <DataGridTextColumn Header="最近活动" Binding="{Binding LastActivityText}" Width="190" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                    <TextBlock Text="暂无客户端连接"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               FontSize="12"
+                               Margin="16,14,0,0"
+                               IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ServerClientCount}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </StackPanel>
+        </Border>
+
         <!-- 发送 -->
-        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Padding="24" Margin="0,0,0,14">
+        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Padding="24" Margin="0,0,0,14">
             <StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                     <Border Style="{StaticResource SectionIconChipStyle}">
@@ -120,7 +184,7 @@
         </Border>
 
         <!-- 收发记录 -->
-        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Padding="24">
+        <Border Grid.Row="4" Style="{StaticResource CardStyle}" Padding="24">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />

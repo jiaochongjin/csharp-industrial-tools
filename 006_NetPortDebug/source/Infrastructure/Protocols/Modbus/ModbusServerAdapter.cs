@@ -1,7 +1,12 @@
+using System.Collections.Concurrent;
 using System.Net;
+using System.Net.Sockets;
 using FluentModbus;
 
 namespace NetPortDebug.Infrastructure.Protocols.Modbus;
+
+/// <summary>已连接的主站客户端信息：对端地址与连接时间。</summary>
+public sealed record ModbusServerClientInfo(string RemoteEndpoint, DateTime ConnectedAt);
 
 /// <summary>
 /// Modbus TCP 从站模拟适配器：唯一引用 FluentModbus 的位置之一。
@@ -10,6 +15,7 @@ namespace NetPortDebug.Infrastructure.Protocols.Modbus;
 public sealed class ModbusServerAdapter : IDisposable
 {
     private ModbusTcpServer? _server;
+    private TrackingTcpClientProvider? _provider;
     private bool _disposed;
 
     /// <summary>从站是否正在监听。</summary>
@@ -43,18 +49,31 @@ public sealed class ModbusServerAdapter : IDisposable
         server.EnableRaisingEvents = true;
         server.RegistersChanged += OnRegistersChanged;
         server.CoilsChanged += OnCoilsChanged;
+        TrackingTcpClientProvider? provider = null;
         try
         {
-            server.Start(new IPEndPoint(IPAddress.Any, port));
+            // 使用自带连接跟踪的 TCP 客户端提供器，库本身只暴露 ConnectionCount，不暴露对端地址。
+            provider = new TrackingTcpClientProvider(new IPEndPoint(IPAddress.Any, port));
+            server.Start(provider, leaveOpen: true);
         }
         catch (Exception ex)
         {
             server.RegistersChanged -= OnRegistersChanged;
             server.CoilsChanged -= OnCoilsChanged;
+            try
+            {
+                provider?.Dispose();
+            }
+            catch
+            {
+                // 忽略
+            }
+
             server.Dispose();
             throw new InvalidOperationException($"启动从站监听失败：{ex.Message}。请检查端口 {port} 是否被占用、是否有足够权限。");
         }
 
+        _provider = provider;
         _server = server;
         WriteRequestCount = 0;
         LastAccessSummary = "监听中，等待主站访问";
@@ -62,6 +81,13 @@ public sealed class ModbusServerAdapter : IDisposable
 
     /// <summary>停止监听并释放端口。</summary>
     public void Stop() => StopInternal();
+
+    /// <summary>当前已连接的主站客户端快照（对端地址 + 连接时间，按连接先后排序）。</summary>
+    public IReadOnlyList<ModbusServerClientInfo> GetConnectedClients()
+    {
+        TrackingTcpClientProvider? provider = _provider;
+        return provider is null ? Array.Empty<ModbusServerClientInfo>() : provider.Snapshot();
+    }
 
     /// <summary>向保持寄存器写入大端字节序列（地址以寄存器为单位）。</summary>
     public void WriteHoldingRegisters(byte unitId, ushort address, byte[] data)
@@ -174,6 +200,127 @@ public sealed class ModbusServerAdapter : IDisposable
         }
     }
 
+    /// <summary>某数据区的容量（地址个数，位区按位计；未启动时为 0）。</summary>
+    public int GetAreaCapacity(ModbusArea area, byte unitId)
+    {
+        ModbusTcpServer? server = _server;
+        if (server is null)
+        {
+            return 0;
+        }
+
+        lock (server.Lock)
+        {
+            return area switch
+            {
+                ModbusArea.Coil => server.GetCoilBuffer(unitId).Length * 8,
+                ModbusArea.DiscreteInput => server.GetDiscreteInputBuffer(unitId).Length * 8,
+                ModbusArea.InputRegister => server.GetInputRegisterBuffer(unitId).Length / 2,
+                _ => server.GetHoldingRegisterBuffer(unitId).Length / 2
+            };
+        }
+    }
+
+    /// <summary>读取寄存器区（保持寄存器 / 输入寄存器）当前值，大端字序。</summary>
+    public ushort[] ReadRegisters(ModbusArea area, byte unitId, int startAddress, int count)
+    {
+        ModbusTcpServer? server = _server ?? throw new InvalidOperationException("从站尚未启动。");
+        lock (server.Lock)
+        {
+            Span<byte> buffer = area == ModbusArea.InputRegister
+                ? server.GetInputRegisterBuffer(unitId)
+                : server.GetHoldingRegisterBuffer(unitId);
+            int total = buffer.Length / 2;
+            var result = new ushort[count];
+            for (int i = 0; i < count; i++)
+            {
+                int addr = startAddress + i;
+                if (addr < 0 || addr >= total)
+                {
+                    continue;
+                }
+
+                result[i] = (ushort)((buffer[addr * 2] << 8) | buffer[addr * 2 + 1]);
+            }
+
+            return result;
+        }
+    }
+
+    /// <summary>读取位区（线圈 / 离散输入）当前值。</summary>
+    public bool[] ReadBits(ModbusArea area, byte unitId, int startAddress, int count)
+    {
+        ModbusTcpServer? server = _server ?? throw new InvalidOperationException("从站尚未启动。");
+        lock (server.Lock)
+        {
+            Span<byte> buffer = area == ModbusArea.Coil
+                ? server.GetCoilBuffer(unitId)
+                : server.GetDiscreteInputBuffer(unitId);
+            int totalBits = buffer.Length * 8;
+            var result = new bool[count];
+            for (int i = 0; i < count; i++)
+            {
+                int addr = startAddress + i;
+                if (addr < 0 || addr >= totalBits)
+                {
+                    continue;
+                }
+
+                result[i] = (buffer[addr / 8] & (1 << (addr % 8))) != 0;
+            }
+
+            return result;
+        }
+    }
+
+    /// <summary>写入寄存器区指定地址（保持寄存器对主站可写；输入寄存器为本地模拟修改）。</summary>
+    public void WriteRegisterValue(ModbusArea area, byte unitId, int address, ushort value)
+    {
+        ModbusTcpServer? server = _server ?? throw new InvalidOperationException("从站尚未启动。");
+        lock (server.Lock)
+        {
+            Span<byte> buffer = area == ModbusArea.InputRegister
+                ? server.GetInputRegisterBuffer(unitId)
+                : server.GetHoldingRegisterBuffer(unitId);
+            int total = buffer.Length / 2;
+            if (address < 0 || address >= total)
+            {
+                throw new InvalidOperationException($"寄存器地址 {address} 超出从站范围（0–{total - 1}）。");
+            }
+
+            buffer[address * 2] = (byte)(value >> 8);
+            buffer[address * 2 + 1] = (byte)(value & 0xFF);
+        }
+    }
+
+    /// <summary>写入位区指定地址（线圈对主站可写；离散输入为本地模拟修改）。</summary>
+    public void WriteBitValue(ModbusArea area, byte unitId, int address, bool value)
+    {
+        ModbusTcpServer? server = _server ?? throw new InvalidOperationException("从站尚未启动。");
+        lock (server.Lock)
+        {
+            Span<byte> buffer = area == ModbusArea.Coil
+                ? server.GetCoilBuffer(unitId)
+                : server.GetDiscreteInputBuffer(unitId);
+            int totalBits = buffer.Length * 8;
+            if (address < 0 || address >= totalBits)
+            {
+                throw new InvalidOperationException($"位地址 {address} 超出从站范围（0–{totalBits - 1}）。");
+            }
+
+            int byteIndex = address / 8;
+            int bitIndex = address % 8;
+            if (value)
+            {
+                buffer[byteIndex] |= (byte)(1 << bitIndex);
+            }
+            else
+            {
+                buffer[byteIndex] &= (byte)~(1 << bitIndex);
+            }
+        }
+    }
+
     /// <summary>向保持寄存器填充递增测试值（0、1、2…，按寄存器递增）。</summary>
     public void FillHoldingRamp(byte unitId, int registerCount)
     {
@@ -218,9 +365,20 @@ public sealed class ModbusServerAdapter : IDisposable
     private void StopInternal()
     {
         ModbusTcpServer? server = _server;
+        TrackingTcpClientProvider? provider = _provider;
         _server = null;
+        _provider = null;
         if (server is null)
         {
+            try
+            {
+                provider?.Dispose();
+            }
+            catch
+            {
+                // 忽略
+            }
+
             return;
         }
 
@@ -236,6 +394,126 @@ public sealed class ModbusServerAdapter : IDisposable
         }
 
         server.Dispose();
+        try
+        {
+            provider?.Dispose();
+        }
+        catch
+        {
+            // 忽略
+        }
+    }
+
+    /// <summary>
+    /// 自带连接跟踪的 TCP 提供器：记录每个被接受客户端的对端地址与连接时间，供界面显示连接列表。
+    /// 连接是否已断开通过套接字可读且无数据（对端关闭）判定并自动剔除。
+    /// </summary>
+    private sealed class TrackingTcpClientProvider : ITcpClientProvider
+    {
+        private readonly TcpListener _listener;
+        private readonly ConcurrentDictionary<TcpClient, ClientEntry> _clients = new();
+
+        public TrackingTcpClientProvider(IPEndPoint endpoint)
+        {
+            _listener = new TcpListener(endpoint);
+            _listener.Start();
+        }
+
+        public async Task<TcpClient> AcceptTcpClientAsync()
+        {
+            TcpClient client = await _listener.AcceptTcpClientAsync().ConfigureAwait(false);
+            string remote;
+            try
+            {
+                remote = client.Client.RemoteEndPoint?.ToString() ?? "未知客户端";
+            }
+            catch
+            {
+                remote = "未知客户端";
+            }
+
+            _clients[client] = new ClientEntry(remote, DateTime.Now);
+            return client;
+        }
+
+        public IReadOnlyList<ModbusServerClientInfo> Snapshot()
+        {
+            PruneClosed();
+            return _clients.Values
+                .OrderBy(c => c.ConnectedAt)
+                .Select(c => new ModbusServerClientInfo(c.RemoteEndpoint, c.ConnectedAt))
+                .ToList();
+        }
+
+        private void PruneClosed()
+        {
+            foreach (KeyValuePair<TcpClient, ClientEntry> pair in _clients.ToArray())
+            {
+                if (!IsClosed(pair.Key))
+                {
+                    continue;
+                }
+
+                if (_clients.TryRemove(pair.Key, out _))
+                {
+                    try
+                    {
+                        pair.Key.Dispose();
+                    }
+                    catch
+                    {
+                        // 忽略
+                    }
+                }
+            }
+        }
+
+        private static bool IsClosed(TcpClient client)
+        {
+            try
+            {
+                Socket socket = client.Client;
+                if (!client.Connected)
+                {
+                    return true;
+                }
+
+                // Poll 返回 true 且可读字节为 0 表示对端已关闭连接（FIN）
+                return socket.Poll(0, SelectMode.SelectRead) && socket.Available == 0;
+            }
+            catch
+            {
+                return true;
+            }
+        }
+
+        public void Dispose()
+        {
+            try
+            {
+                _listener.Stop();
+            }
+            catch
+            {
+                // 忽略
+            }
+
+            foreach (TcpClient client in _clients.Keys.ToArray())
+            {
+                try
+                {
+                    client.Dispose();
+                }
+                catch
+                {
+                    // 忽略
+                }
+            }
+
+            _clients.Clear();
+        }
+
+        private sealed record ClientEntry(string RemoteEndpoint, DateTime ConnectedAt);
     }
 
     public void Dispose()

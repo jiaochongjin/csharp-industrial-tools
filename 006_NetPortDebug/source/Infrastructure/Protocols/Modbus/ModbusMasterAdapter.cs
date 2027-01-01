@@ -135,9 +135,23 @@ public sealed class ModbusMasterAdapter : IDisposable
     public Task WriteMultipleCoilsAsync(byte unitId, ushort address, bool[] values, CancellationToken cancellationToken)
         => ExecuteAsync(async c => await c.WriteMultipleCoilsAsync(unitId, address, values, cancellationToken).ConfigureAwait(false), cancellationToken);
 
-    /// <summary>10 写多寄存器（大端字节序列）。</summary>
+    /// <summary>10 写多寄存器（入参为大端字节序列；库按小端解析每个寄存器，故逐寄存器交换字节后传入）。</summary>
     public Task WriteMultipleRegistersAsync(byte unitId, ushort address, byte[] data, CancellationToken cancellationToken)
-        => ExecuteAsync(async c => await c.WriteMultipleRegistersAsync(unitId, address, data, cancellationToken).ConfigureAwait(false), cancellationToken);
+    {
+        if (data.Length < 2 || data.Length % 2 != 0)
+        {
+            throw new ArgumentException("写多寄存器数据须为偶数个字节（每寄存器 2 字节）。", nameof(data));
+        }
+
+        byte[] swapped = new byte[data.Length];
+        for (int i = 0; i < data.Length; i += 2)
+        {
+            swapped[i] = data[i + 1];
+            swapped[i + 1] = data[i];
+        }
+
+        return ExecuteAsync(async c => await c.WriteMultipleRegistersAsync(unitId, address, swapped, cancellationToken).ConfigureAwait(false), cancellationToken);
+    }
 
     private async Task<T> ExecuteAsync<T>(Func<ModbusTcpClient, Task<T>> action, CancellationToken cancellationToken)
     {

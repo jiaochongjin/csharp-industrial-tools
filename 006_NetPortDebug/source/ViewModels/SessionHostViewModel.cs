@@ -5,20 +5,41 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace NetPortDebug.ViewModels;
 
-/// <summary>一个独立的调试会话实例：拥有独立的连接参数、状态、收发记录与实例标识。</summary>
-public sealed partial class SessionItem<TVm> : ObservableObject where TVm : ProtocolViewModelBase
+/// <summary>会话标签的非泛型视图接口：供标签栏交互（切换 / 就地重命名 / 删除）。</summary>
+public interface ISessionItemView
 {
-    public SessionItem(string instanceTag, string title, TVm viewModel)
+    bool IsEditing { get; }
+
+    void Select();
+
+    void BeginEdit();
+
+    void CommitEdit();
+
+    void CancelEdit();
+}
+
+/// <summary>一个独立的调试会话实例：拥有独立的连接参数、状态、收发记录与实例标识。</summary>
+public sealed partial class SessionItem<TVm> : ObservableObject, ISessionItemView where TVm : ProtocolViewModelBase
+{
+    private readonly Action<SessionItem<TVm>> _select;
+    private readonly Action<SessionItem<TVm>> _close;
+    private string _titleBeforeEdit = string.Empty;
+
+    public SessionItem(string instanceTag, string title, TVm viewModel, Action<SessionItem<TVm>> select, Action<SessionItem<TVm>> close)
     {
         InstanceTag = instanceTag;
         _title = title;
+        _titleBeforeEdit = title;
         ViewModel = viewModel;
+        _select = select;
+        _close = close;
     }
 
     /// <summary>实例标识（协议前缀 + 序号，例如 M1、G2），用于日志与抓包区分。</summary>
     public string InstanceTag { get; }
 
-    /// <summary>可重命名的会话标题。</summary>
+    /// <summary>会话标题（可在标签右键“重命名”中就地修改）。</summary>
     [ObservableProperty]
     private string _title;
 
@@ -26,6 +47,59 @@ public sealed partial class SessionItem<TVm> : ObservableObject where TVm : Prot
 
     [ObservableProperty]
     private bool _isActive;
+
+    /// <summary>是否处于就地重命名编辑状态（控制标题文本框显隐，默认隐藏）。</summary>
+    [ObservableProperty]
+    private bool _isEditing;
+
+    /// <summary>右键菜单「重命名」：进入就地编辑状态。</summary>
+    [RelayCommand]
+    private void Rename()
+    {
+        _titleBeforeEdit = Title;
+        IsEditing = true;
+    }
+
+    /// <summary>是否允许关闭/删除：仅当该协议存在 2 个及以上会话时为 true（始终至少保留一个会话，不自动新建）。</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
+    private bool _canDelete;
+
+    /// <summary>右键菜单「删除」/ 标签 ×：仅当存在多个会话时可用；关闭并释放连接后切换到剩余会话。</summary>
+    [RelayCommand(CanExecute = nameof(CanDelete))]
+    private void Delete()
+    {
+        if (!CanDelete)
+        {
+            return;
+        }
+
+        _close(this);
+    }
+
+    /// <summary>点击标签切换为当前会话。</summary>
+    public void Select() => _select(this);
+
+    public void BeginEdit()
+    {
+        _titleBeforeEdit = Title;
+        IsEditing = true;
+    }
+
+    /// <summary>结束编辑：名称为空则恢复原名，编辑完成后隐藏输入框。</summary>
+    public void CommitEdit()
+    {
+        string trimmed = (Title ?? string.Empty).Trim();
+        Title = trimmed.Length == 0 ? _titleBeforeEdit : trimmed;
+        IsEditing = false;
+    }
+
+    /// <summary>取消编辑：恢复原名并隐藏输入框。</summary>
+    public void CancelEdit()
+    {
+        Title = _titleBeforeEdit;
+        IsEditing = false;
+    }
 }
 
 /// <summary>会话描述：供左侧导航栏列出某协议的已有实例。</summary>
@@ -113,11 +187,24 @@ public abstract partial class SessionHostViewModel<TVm> : ObservableObject, IDis
         _seq++;
         string tag = _tagPrefix + _seq.ToString(CultureInfo.InvariantCulture);
         TVm vm = _factory(tag);
-        var item = new SessionItem<TVm>(tag, $"{_titlePrefix} {_seq}", vm);
+        var item = new SessionItem<TVm>(tag, $"{_titlePrefix} {_seq}", vm, SelectSessionItem, CloseSession);
         Sessions.Add(item);
         OnPropertyChanged(nameof(SessionCount));
+        UpdateCloseStates();
         ActiveSession = item;
     }
+
+    /// <summary>仅当存在 2 个及以上会话时才允许关闭/删除（始终至少保留当前这一个会话，关掉最后一个不自动新建）。</summary>
+    private void UpdateCloseStates()
+    {
+        bool canClose = Sessions.Count > 1;
+        foreach (SessionItem<TVm> session in Sessions)
+        {
+            session.CanDelete = canClose;
+        }
+    }
+
+    private void SelectSessionItem(SessionItem<TVm> item) => ActiveSession = item;
 
     [RelayCommand]
     private void SelectSession(SessionItem<TVm>? item)
@@ -132,6 +219,12 @@ public abstract partial class SessionHostViewModel<TVm> : ObservableObject, IDis
     private void CloseSession(SessionItem<TVm>? item)
     {
         if (item is null)
+        {
+            return;
+        }
+
+        // 始终至少保留一个会话：仅剩 1 个时忽略关闭请求，不新建会话。
+        if (Sessions.Count <= 1)
         {
             return;
         }
@@ -153,13 +246,8 @@ public abstract partial class SessionHostViewModel<TVm> : ObservableObject, IDis
 
         Sessions.RemoveAt(index);
         OnPropertyChanged(nameof(SessionCount));
-        if (Sessions.Count == 0)
-        {
-            AddSession();
-            return;
-        }
-
-        if (ReferenceEquals(ActiveSession, item))
+        UpdateCloseStates();
+        if (ReferenceEquals(ActiveSession, item) && Sessions.Count > 0)
         {
             ActiveSession = Sessions[Math.Min(index, Sessions.Count - 1)];
         }
