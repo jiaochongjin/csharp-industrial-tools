@@ -9,10 +9,26 @@ public static class ChangelogData
     {
         new ChangelogEntry
         {
+            Version = "1.0.0.2",
+            Date = "2027-01-01",
+            Type = "测试版 · 界面重做",
+            IsCurrent = true,
+                        Items = new[]
+            {
+                new ChangelogItem { Category = "界面布局", Text = "重做 12 个协议页布局：统一为紧凑折叠卡片（折叠头约 52px、卡片圆角 28、卡片间距 20px、内边距 24px），整页由单一 ScrollViewer 纵向滚动、内容按需占高，去除整页大片空白与拉伸。" },
+                new ChangelogItem { Category = "界面布局", Text = "按「渐进披露」修正默认折叠策略：连接设置、发送 / 读写请求、Modbus 从站数据入口、已连接客户端、设备发现 / 属性读写等核心区块默认展开；仅监控表、收发记录、消息记录、HTTP 响应、结果等次要 / 历史区块默认折叠。" },
+                new ChangelogItem { Category = "界面布局", Text = "折叠头保持简洁（图标 + 标题 + 状态胶囊 / 计数 + 展开箭头），「清空记录」等操作按钮移入展开内容顶部工具条；连接设置卡片头部重复的状态文字去除，仅保留一处规范状态胶囊（已连接绿 / 未连接灰 / 连接中黄 / 失败红）。" },
+                new ChangelogItem { Category = "会话标签栏", Text = "去掉标签栏右侧常显的「＋ 新建会话」大按钮，标签栏改为紧凑轻量的单行；新增 / 重命名 / 删除继续由标签与标签栏空白处右键菜单提供，左侧导航栏右键「新建实例 / 切换实例」保持不变。" },
+                new ChangelogItem { Category = "Modbus TCP", Text = "从站数据区（线圈 / 离散输入 / 保持寄存器 / 输入寄存器）改为独立弹窗表格式展示：可调整大小、宽表多行、数据区切换、起始地址与显示行数可调，表内实时刷新并可直接编辑修改回显；每个从站会话拥有独立数据窗口，切换会话或页面时窗口仍保持所属实例。协议页仅保留精简入口与「查看数据区 / 地址值」按钮。" },
+                new ChangelogItem { Category = "界面修复", Text = "修复 HTTP / WebSocket 页「HTTP 响应」折叠卡片标题为空的问题；深色 / 浅色主题均使用动态资源 token 对齐其余工具（004_NetScan 等同款 Apple 浅色卡片、内嵌分组、胶囊与按钮样式）。" }
+            }
+        },
+        new ChangelogEntry
+        {
             Version = "1.0.0.1",
             Date = "2027-01-01",
             Type = "测试版 · 界面优化",
-            IsCurrent = true,
+            IsCurrent = false,
             Items = new[]
             {
                 new ChangelogItem { Category = "会话标签栏", Text = "标签栏改为自动换行（WrapPanel），会话增多自动折行，不再单行挤压或横向溢出。" },

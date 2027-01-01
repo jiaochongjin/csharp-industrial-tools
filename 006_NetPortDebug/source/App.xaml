@@ -437,6 +437,73 @@
                 <Setter Property="CornerRadius" Value="18" />
                 <Setter Property="Padding" Value="14,12" />
             </Style>
+            <!-- ===== 紧凑可折叠卡片（协议页分区）：折叠头 52px、圆角 28、卡片间距 20，内容按需占高 ===== -->
+            <Style x:Key="SectionCardHeaderToggleStyle" TargetType="ToggleButton">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Padding" Value="24,10,20,10" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="ToggleButton">
+                            <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="28" Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bg" Property="Background" Value="{DynamicResource Brush.BtnBg}" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="SectionCardStyle" TargetType="Expander">
+                <Setter Property="IsExpanded" Value="True" />
+                <Setter Property="Margin" Value="0,0,0,20" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Expander">
+                            <Border Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1" CornerRadius="28" Effect="{DynamicResource Shadow.Card}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <ToggleButton Grid.Row="0" x:Name="HeaderToggle" Focusable="True" Cursor="Hand"
+                                                  IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+                                                  Style="{StaticResource SectionCardHeaderToggleStyle}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <ContentPresenter Grid.Column="0" Content="{TemplateBinding Header}" VerticalAlignment="Center" RecognizesAccessKey="False" />
+                                            <Grid Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                                <ui:SymbolIcon x:Name="ChevronDown" Symbol="ChevronDown24" FontSize="16" Foreground="{DynamicResource Brush.Sub}" />
+                                                <ui:SymbolIcon x:Name="ChevronUp" Symbol="ChevronUp24" FontSize="16" Foreground="{DynamicResource Brush.Sub}" Visibility="Collapsed" />
+                                            </Grid>
+                                        </Grid>
+                                    </ToggleButton>
+                                    <Border Grid.Row="1" x:Name="ContentHost" Padding="24,0,24,22" Visibility="Collapsed">
+                                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+                                    </Border>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsExpanded" Value="True">
+                                    <Setter TargetName="ContentHost" Property="Visibility" Value="Visible" />
+                                    <Setter TargetName="ChevronDown" Property="Visibility" Value="Collapsed" />
+                                    <Setter TargetName="ChevronUp" Property="Visibility" Value="Visible" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
 
             <!-- ===== 进度条 ===== -->
             <Style x:Key="ThinProgressBarStyle" TargetType="ProgressBar">

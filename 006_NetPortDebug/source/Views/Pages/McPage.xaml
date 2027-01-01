@@ -17,7 +17,7 @@
         </Grid.RowDefinitions>
 
         <!-- 会话标签栏：自动换行；单击标签切换，标签右键可新增 / 重命名 / 删除（仅剩 1 个时禁用删除），标签栏空白处右键可新增；标签仅显示实例标识 + 名称，不常显关闭按钮 -->
-        <Border Grid.Row="0" Style="{StaticResource InsetGroupStyle}" Padding="10,6,10,2" Margin="0,0,0,12">
+        <Border Grid.Row="0" Style="{StaticResource InsetGroupStyle}" Padding="8,6,8,0" Margin="0,0,0,10">
             <Border.ContextMenu>
                 <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
                     <MenuItem Header="新增" Command="{Binding AddSessionCommand}" />
@@ -36,7 +36,7 @@
                     </ItemsControl.ItemsPanel>
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border CornerRadius="12" Margin="0,0,8,8" BorderThickness="1" Cursor="Hand"
+                            <Border CornerRadius="12" Margin="0,0,8,6" BorderThickness="1" Cursor="Hand"
                                     beh:SessionTabBehavior.SelectOnClick="True"
                                     ToolTip="单击切换会话，右键可新增 / 重命名 / 删除">
                                 <Border.Style>
@@ -95,13 +95,6 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <Button Grid.Column="1"
-                        Content="＋ 新建会话"
-                        Command="{Binding AddSessionCommand}"
-                        Style="{StaticResource AccentButtonStyle}"
-                        Margin="10,0,0,8"
-                        VerticalAlignment="Top"
-                        AutomationProperties.Name="新建会话" />
             </Grid>
         </Border>
 
