@@ -417,6 +417,19 @@
                 <Setter Property="Effect" Value="{DynamicResource Shadow.Card}" />
             </Style>
 
+            <!-- ===== 可折叠卡片（协议页功能分区 Expander）：卡片外观与 CardStyle 对齐，标题行可点击展开/折叠 ===== -->
+            <Style x:Key="CardExpanderStyle" TargetType="Expander" BasedOn="{StaticResource {x:Type Expander}}">
+                <Setter Property="IsExpanded" Value="True" />
+                <Setter Property="Background" Value="{DynamicResource Brush.Panel}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource Brush.Line}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                <Setter Property="Padding" Value="24,18,24,20" />
+                <Setter Property="Margin" Value="0,0,0,14" />
+                <Setter Property="Effect" Value="{DynamicResource Shadow.Card}" />
+                <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
+            </Style>
+
             <Style x:Key="InfoStripStyle" TargetType="Border">
                 <Setter Property="Background" Value="{DynamicResource Brush.Inset}" />
                 <Setter Property="BorderBrush" Value="{DynamicResource Brush.InsetBorder}" />

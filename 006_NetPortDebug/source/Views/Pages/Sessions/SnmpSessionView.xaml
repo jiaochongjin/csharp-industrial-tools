@@ -1,15 +1,4 @@
-<UserControl x:Class="NetPortDebug.Views.Pages.Sessions.SnmpSessionView"
-      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
-      xmlns:beh="clr-namespace:NetPortDebug.Views.Behaviors"
-      Background="Transparent"
-      Foreground="{DynamicResource Brush.Text}"
-      FontFamily="Microsoft YaHei UI"
-      FontSize="13"
-      UseLayoutRounding="True"
-      beh:PageMotion.IsEnabled="True"
-      Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
+<UserControl x:Class="NetPortDebug.Views.Pages.Sessions.SnmpSessionView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml" xmlns:beh="clr-namespace:NetPortDebug.Views.Behaviors" Background="Transparent" Foreground="{DynamicResource Brush.Text}" FontFamily="Microsoft YaHei UI" FontSize="13" UseLayoutRounding="True" beh:PageMotion.IsEnabled="True" Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
     <Grid Margin="28,18,28,26">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -19,83 +8,47 @@
 
         <StackPanel Grid.Row="0" Margin="8,0,0,16">
             <TextBlock Text="SNMP 调试" Style="{StaticResource PageTitleStyle}" />
-            <TextBlock Text="对 SNMP 设备执行 GET 查询与 MIB 子树 WALK 遍历"
-                       Style="{StaticResource PageSubtitleStyle}" />
+            <TextBlock Text="对 SNMP 设备执行 GET 查询与 MIB 子树 WALK 遍历" Style="{StaticResource PageSubtitleStyle}" />
         </StackPanel>
 
         <!-- 连接设置 -->
-        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="24" Margin="0,0,0,14">
-            <StackPanel>
-                <Grid Margin="0,0,0,14">
+        <Expander Grid.Row="1" Style="{StaticResource CardExpanderStyle}" Padding="24" Margin="0,0,0,14"><Expander.Header><Grid Margin="0,0,0,14">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Orientation="Horizontal">
                         <Border Style="{StaticResource SectionIconChipStyle}">
-                            <ui:SymbolIcon Symbol="PlugConnected24" FontSize="16" Foreground="{DynamicResource Brush.Accent}"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <ui:SymbolIcon Symbol="PlugConnected24" FontSize="16" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                         <TextBlock Text="连接设置" Style="{StaticResource SectionTitleStyle}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding StatusLineText}"
-                                   Foreground="{DynamicResource Brush.Sub}"
-                                   FontSize="12"
-                                   VerticalAlignment="Center"
-                                   MaxWidth="360"
-                                   TextTrimming="CharacterEllipsis"
-                                   ToolTip="{Binding StatusLineText}"
-                                   Margin="0,0,12,0" />
+                        <TextBlock Text="{Binding StatusLineText}" Foreground="{DynamicResource Brush.Sub}" FontSize="12" VerticalAlignment="Center" MaxWidth="360" TextTrimming="CharacterEllipsis" ToolTip="{Binding StatusLineText}" Margin="0,0,12,0" />
                         <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ConnectionStatePillTemplate}" />
                     </StackPanel>
-                </Grid>
+                </Grid></Expander.Header><Expander.Content><StackPanel>
+                
 
                 <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12">
                     <WrapPanel>
                         <TextBlock Text="主机" Style="{StaticResource CaptionStyle}" />
-                        <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}"
-                                 Width="150"
-                                 IsEnabled="{Binding CanEditParameters}"
-                                 AutomationProperties.Name="目标主机地址" />
+                        <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="150" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="目标主机地址" />
                         <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
-                        <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}"
-                                 Width="76"
-                                 IsEnabled="{Binding CanEditParameters}"
-                                 AutomationProperties.Name="SNMP 端口" />
+                        <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="SNMP 端口" />
                         <TextBlock Text="版本" Style="{StaticResource CaptionStyle}" />
-                        <ComboBox ItemsSource="{Binding VersionOptions}"
-                                  SelectedItem="{Binding SelectedVersion, Mode=TwoWay}"
-                                  DisplayMemberPath="DisplayName"
-                                  Width="80"
-                                  IsEnabled="{Binding CanEditParameters}"
-                                  AutomationProperties.Name="SNMP 版本" />
+                        <ComboBox ItemsSource="{Binding VersionOptions}" SelectedItem="{Binding SelectedVersion, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="80" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="SNMP 版本" />
                         <TextBlock Text="Community" Style="{StaticResource CaptionStyle}" />
-                        <TextBox Text="{Binding Community, UpdateSourceTrigger=PropertyChanged}"
-                                 Width="120"
-                                 IsEnabled="{Binding CanEditParameters}"
-                                 AutomationProperties.Name="Community 团体名" />
+                        <TextBox Text="{Binding Community, UpdateSourceTrigger=PropertyChanged}" Width="120" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="Community 团体名" />
                         <TextBlock Text="超时 ms" Style="{StaticResource CaptionStyle}" />
-                        <TextBox Text="{Binding TimeoutText, UpdateSourceTrigger=PropertyChanged}"
-                                 Width="76"
-                                 IsEnabled="{Binding CanEditParameters}"
-                                 AutomationProperties.Name="超时时间" />
+                        <TextBox Text="{Binding TimeoutText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="超时时间" />
                         <TextBlock Text="重试" Style="{StaticResource CaptionStyle}" />
-                        <TextBox Text="{Binding RetryText, UpdateSourceTrigger=PropertyChanged}"
-                                 Width="60"
-                                 IsEnabled="{Binding CanEditParameters}"
-                                 AutomationProperties.Name="重试次数" />
-                        <Button Content="连接" Command="{Binding ConnectCommand}"
-                                Style="{StaticResource AccentButtonStyle}"
-                                IsEnabled="{Binding CanConnectNow}"
-                                AutomationProperties.Name="连接" />
-                        <Button Content="断开" Command="{Binding DisconnectCommand}"
-                                IsEnabled="{Binding CanDisconnectNow}"
-                                AutomationProperties.Name="断开" />
+                        <TextBox Text="{Binding RetryText, UpdateSourceTrigger=PropertyChanged}" Width="60" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="重试次数" />
+                        <Button Content="连接" Command="{Binding ConnectCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanConnectNow}" AutomationProperties.Name="连接" />
+                        <Button Content="断开" Command="{Binding DisconnectCommand}" IsEnabled="{Binding CanDisconnectNow}" AutomationProperties.Name="断开" />
                     </WrapPanel>
                 </Border>
-            </StackPanel>
-        </Border>
+            </StackPanel></Expander.Content></Expander>
 
         <!-- 主内容区 -->
         <Grid Grid.Row="2">
@@ -107,114 +60,72 @@
             <!-- 左列：GET / WALK 操作 -->
             <StackPanel Grid.Column="0" Margin="0,0,14,0">
                 <!-- GET -->
-                <Border Style="{StaticResource CardStyle}" Padding="24" Margin="0,0,0,14">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <Expander Style="{StaticResource CardExpanderStyle}" Padding="24" Margin="0,0,0,14"><Expander.Header><StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                             <Border Style="{StaticResource SectionIconChipStyle}">
-                                <ui:SymbolIcon Symbol="Search24" FontSize="16" Foreground="{DynamicResource Brush.Accent}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <ui:SymbolIcon Symbol="Search24" FontSize="16" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="GET 查询" Style="{StaticResource SectionTitleStyle}" />
-                        </StackPanel>
+                        </StackPanel></Expander.Header><Expander.Content><StackPanel>
+                        
 
                         <WrapPanel Margin="0,0,0,10">
                             <TextBlock Text="常用 OID" Style="{StaticResource CaptionStyle}" />
-                            <ComboBox ItemsSource="{Binding Presets}"
-                                      SelectedItem="{Binding SelectedPreset, Mode=TwoWay}"
-                                      DisplayMemberPath="DisplayName"
-                                      Width="250"
-                                      IsEnabled="{Binding IsConnected}"
-                                      AutomationProperties.Name="常用 OID 预设" />
+                            <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="250" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="常用 OID 预设" />
                         </WrapPanel>
 
-                        <TextBox Text="{Binding OidText, UpdateSourceTrigger=PropertyChanged}"
-                                 AcceptsReturn="True"
-                                 TextWrapping="Wrap"
-                                 MinHeight="64"
-                                 MaxHeight="120"
-                                 VerticalScrollBarVisibility="Auto"
-                                 FontFamily="Consolas"
-                                 IsEnabled="{Binding IsConnected}"
-                                 Margin="0,0,0,10"
-                                 AutomationProperties.Name="查询 OID（多个用逗号或换行分隔）" />
+                        <TextBox Text="{Binding OidText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="120" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" IsEnabled="{Binding IsConnected}" Margin="0,0,0,10" AutomationProperties.Name="查询 OID（多个用逗号或换行分隔）" />
 
                         <WrapPanel>
-                            <Button Content="GET" Command="{Binding GetCommand}"
-                                    Style="{StaticResource AccentButtonStyle}"
-                                    IsEnabled="{Binding IsConnected}"
-                                    AutomationProperties.Name="GET 查询" />
-                            <TextBlock Text="最多 10 个 OID，逗号或换行分隔"
-                                       Style="{StaticResource CaptionStyle}"
-                                       VerticalAlignment="Center" />
+                            <Button Content="GET" Command="{Binding GetCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="GET 查询" />
+                            <TextBlock Text="最多 10 个 OID，逗号或换行分隔" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
                         </WrapPanel>
-                    </StackPanel>
-                </Border>
+                    </StackPanel></Expander.Content></Expander>
 
                 <!-- WALK -->
-                <Border Style="{StaticResource CardStyle}" Padding="24">
-                    <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <Expander Style="{StaticResource CardExpanderStyle}" Padding="24"><Expander.Header><StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                             <Border Style="{StaticResource SectionIconChipStyle}">
-                                <ui:SymbolIcon Symbol="ArrowSync24" FontSize="16" Foreground="{DynamicResource Brush.Accent}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <ui:SymbolIcon Symbol="ArrowSync24" FontSize="16" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="WALK 遍历" Style="{StaticResource SectionTitleStyle}" />
-                        </StackPanel>
+                        </StackPanel></Expander.Header><Expander.Content><StackPanel>
+                        
 
                         <WrapPanel Margin="0,0,0,10">
                             <TextBlock Text="起始 OID" Style="{StaticResource CaptionStyle}" />
-                            <TextBox Text="{Binding RootOidText, UpdateSourceTrigger=PropertyChanged}"
-                                     Width="200"
-                                     FontFamily="Consolas"
-                                     IsEnabled="{Binding IsConnected}"
-                                     AutomationProperties.Name="WALK 起始 OID" />
+                            <TextBox Text="{Binding RootOidText, UpdateSourceTrigger=PropertyChanged}" Width="200" FontFamily="Consolas" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="WALK 起始 OID" />
                             <TextBlock Text="最大条数" Style="{StaticResource CaptionStyle}" />
-                            <TextBox Text="{Binding MaxCountText, UpdateSourceTrigger=PropertyChanged}"
-                                     Width="76"
-                                     IsEnabled="{Binding IsConnected}"
-                                     AutomationProperties.Name="WALK 最大条数" />
+                            <TextBox Text="{Binding MaxCountText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="WALK 最大条数" />
                         </WrapPanel>
 
                         <WrapPanel>
-                            <Button Content="开始 WALK" Command="{Binding WalkCommand}"
-                                    Style="{StaticResource AccentButtonStyle}"
-                                    IsEnabled="{Binding IsConnected}"
-                                    AutomationProperties.Name="开始 WALK" />
-                            <Button Content="取消" Command="{Binding CancelWalkCommand}"
-                                    IsEnabled="{Binding CanCancelWalk}"
-                                    AutomationProperties.Name="取消 WALK" />
+                            <Button Content="开始 WALK" Command="{Binding WalkCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="开始 WALK" />
+                            <Button Content="取消" Command="{Binding CancelWalkCommand}" IsEnabled="{Binding CanCancelWalk}" AutomationProperties.Name="取消 WALK" />
                         </WrapPanel>
-                    </StackPanel>
-                </Border>
+                    </StackPanel></Expander.Content></Expander>
             </StackPanel>
 
             <!-- 右列：结果表 -->
-            <Border Grid.Column="1" Style="{StaticResource CardStyle}" Padding="24">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                    </Grid.RowDefinitions>
-
-                    <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Expander Grid.Column="1" Style="{StaticResource CardExpanderStyle}" Padding="24" IsExpanded="False"><Expander.Header><Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
                         <StackPanel Orientation="Horizontal">
                             <Border Style="{StaticResource SectionIconChipStyle}">
-                                <ui:SymbolIcon Symbol="DocumentText24" FontSize="16" Foreground="{DynamicResource Brush.Accent}"
-                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <ui:SymbolIcon Symbol="DocumentText24" FontSize="16" Foreground="{DynamicResource Brush.Accent}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                             </Border>
                             <TextBlock Text="结果" Style="{StaticResource SectionTitleStyle}" />
                         </StackPanel>
-                        <Button Grid.Column="1" Content="清空结果" Command="{Binding ClearResultsCommand}"
-                                AutomationProperties.Name="清空结果" />
-                    </Grid>
+                        <Button Grid.Column="1" Content="清空结果" Command="{Binding ClearResultsCommand}" AutomationProperties.Name="清空结果" />
+                    </Grid></Expander.Header><Expander.Content><Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
 
-                    <DataGrid Grid.Row="1"
-                              ItemsSource="{Binding Results}"
-                              MinHeight="160">
+                    
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding Results}" MinHeight="160">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="OID" Binding="{Binding Oid}" Width="260" />
                             <DataGridTextColumn Header="类型" Binding="{Binding TypeName}" Width="110" />
@@ -222,8 +133,7 @@
                             <DataGridTextColumn Header="错误" Binding="{Binding Error}" Width="120" />
                         </DataGrid.Columns>
                     </DataGrid>
-                </Grid>
-            </Border>
+                </Grid></Expander.Content></Expander>
         </Grid>
     </Grid>
 </UserControl>
