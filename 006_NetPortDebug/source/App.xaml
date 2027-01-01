@@ -46,6 +46,13 @@
             <SolidColorBrush x:Key="Brush.LogError" Color="#FF6B61" />
             <SolidColorBrush x:Key="Brush.LogHighlightBg" Color="#5C4A0A" />
             <SolidColorBrush x:Key="Brush.LogHighlightFg" Color="#FFE45C" />
+            <SolidColorBrush x:Key="Brush.Tx" Color="#64B5FF" />
+            <SolidColorBrush x:Key="Brush.Rx" Color="#3DDC6A" />
+            <SolidColorBrush x:Key="Brush.Target" Color="#C4A1FF" />
+            <SolidColorBrush x:Key="Brush.TxLength" Color="#FFC857" />
+            <SolidColorBrush x:Key="Brush.Hex" Color="#F5F5F7" />
+            <SolidColorBrush x:Key="Brush.Ascii" Color="#5AD8E6" />
+            <SolidColorBrush x:Key="Brush.Sep" Color="#7A7A85" />
             <SolidColorBrush x:Key="Brush.BadgeBg" Color="#2E2E34" />
             <SolidColorBrush x:Key="Brush.PillBg" Color="#33333C" />
             <SolidColorBrush x:Key="Brush.PillBorder" Color="#4C4C58" />
@@ -523,6 +530,41 @@
             </Style>
 
             <!-- ===== 表格 ===== -->
+                        <Style x:Key="AppDataGridRowStyle" TargetType="DataGridRow">
+                            <Setter Property="Background" Value="{DynamicResource Brush.Row}" />
+                            <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                            <Setter Property="BorderThickness" Value="0" />
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="DataGridRow">
+                                        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" SnapsToDevicePixels="True">
+                                            <SelectiveScrollingGrid>
+                                                <SelectiveScrollingGrid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </SelectiveScrollingGrid.ColumnDefinitions>
+                                                <SelectiveScrollingGrid.RowDefinitions>
+                                                    <RowDefinition Height="*" />
+                                                    <RowDefinition Height="Auto" />
+                                                </SelectiveScrollingGrid.RowDefinitions>
+                                                <DataGridCellsPresenter Grid.Column="1" ItemsPanel="{TemplateBinding ItemsPanel}" SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                                <DataGridDetailsPresenter Grid.Column="1" Grid.Row="1" Visibility="{TemplateBinding DetailsVisibility}" SelectiveScrollingGrid.SelectiveScrollingOrientation="Vertical" />
+                                                <DataGridRowHeader Grid.RowSpan="2" Visibility="Collapsed" />
+                                            </SelectiveScrollingGrid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                            <Style.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource Brush.LogHover}" />
+                                </Trigger>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource Brush.RowSelected}" />
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+
             <Style TargetType="DataGrid">
                 <Setter Property="FocusVisualStyle" Value="{StaticResource AppFocusVisual}" />
                 <Setter Property="beh:ScrollViewerHelper.IsWheelScrollEnabled" Value="True" />
@@ -584,20 +626,7 @@
                         </Style>
                     </Setter.Value>
                 </Setter>
-                <Setter Property="RowStyle">
-                    <Setter.Value>
-                        <Style TargetType="DataGridRow">
-                            <Style.Triggers>
-                                <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource Brush.LogHover}" />
-                                </Trigger>
-                                <Trigger Property="IsSelected" Value="True">
-                                    <Setter Property="Background" Value="{DynamicResource Brush.RowSelected}" />
-                                </Trigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Setter.Value>
-                </Setter>
+                <Setter Property="RowStyle" Value="{StaticResource AppDataGridRowStyle}" />
             </Style>
 
             <Style TargetType="ListBox">
@@ -696,6 +725,86 @@
                         </Style>
                     </Setter.Value>
                 </Setter>
+            </Style>
+        
+            <!-- ===== 滚动条（可见、易抓取：14px 轨道，可拖动滑块 / 点击轨道翻页，深浅主题随 Brush token） ===== -->
+            <Style x:Key="ScrollBarPageButtonStyle" TargetType="RepeatButton">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="IsTabStop" Value="False" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="RepeatButton">
+                            <Border Background="Transparent" />
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <Style x:Key="ScrollBarThumbStyle" TargetType="Thumb">
+                <Setter Property="Focusable" Value="False" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Thumb">
+                            <Border x:Name="ThumbBd" Background="{DynamicResource Brush.Sub}" CornerRadius="4" Margin="2" Opacity="0.9" />
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="ThumbBd" Property="Background" Value="{DynamicResource Brush.Text}" />
+                                    <Setter TargetName="ThumbBd" Property="Opacity" Value="1" />
+                                </Trigger>
+                                <Trigger Property="IsDragging" Value="True">
+                                    <Setter TargetName="ThumbBd" Property="Background" Value="{DynamicResource Brush.Accent}" />
+                                    <Setter TargetName="ThumbBd" Property="Opacity" Value="1" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+            <ControlTemplate x:Key="VerticalScrollBarTemplate" TargetType="ScrollBar">
+                <Grid Background="Transparent">
+                    <Track x:Name="PART_Track" IsDirectionReversed="True">
+                        <Track.DecreaseRepeatButton>
+                            <RepeatButton Command="{x:Static ScrollBar.PageUpCommand}" Style="{StaticResource ScrollBarPageButtonStyle}" />
+                        </Track.DecreaseRepeatButton>
+                        <Track.Thumb>
+                            <Thumb Style="{StaticResource ScrollBarThumbStyle}" MinHeight="36" />
+                        </Track.Thumb>
+                        <Track.IncreaseRepeatButton>
+                            <RepeatButton Command="{x:Static ScrollBar.PageDownCommand}" Style="{StaticResource ScrollBarPageButtonStyle}" />
+                        </Track.IncreaseRepeatButton>
+                    </Track>
+                </Grid>
+            </ControlTemplate>
+            <ControlTemplate x:Key="HorizontalScrollBarTemplate" TargetType="ScrollBar">
+                <Grid Background="Transparent">
+                    <Track x:Name="PART_Track" Orientation="Horizontal" IsDirectionReversed="False">
+                        <Track.DecreaseRepeatButton>
+                            <RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}" Style="{StaticResource ScrollBarPageButtonStyle}" />
+                        </Track.DecreaseRepeatButton>
+                        <Track.Thumb>
+                            <Thumb Style="{StaticResource ScrollBarThumbStyle}" MinWidth="36" />
+                        </Track.Thumb>
+                        <Track.IncreaseRepeatButton>
+                            <RepeatButton Command="{x:Static ScrollBar.PageRightCommand}" Style="{StaticResource ScrollBarPageButtonStyle}" />
+                        </Track.IncreaseRepeatButton>
+                    </Track>
+                </Grid>
+            </ControlTemplate>
+            <Style TargetType="ScrollBar">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="Width" Value="14" />
+                <Setter Property="MinWidth" Value="14" />
+                <Setter Property="Margin" Value="2,0,2,0" />
+                <Setter Property="Template" Value="{StaticResource VerticalScrollBarTemplate}" />
+                <Style.Triggers>
+                    <Trigger Property="Orientation" Value="Horizontal">
+                        <Setter Property="Width" Value="Auto" />
+                        <Setter Property="MinWidth" Value="0" />
+                        <Setter Property="Height" Value="14" />
+                        <Setter Property="MinHeight" Value="14" />
+                        <Setter Property="Margin" Value="0,2,0,2" />
+                        <Setter Property="Template" Value="{StaticResource HorizontalScrollBarTemplate}" />
+                    </Trigger>
+                </Style.Triggers>
             </Style>
         </ResourceDictionary>
     </Application.Resources>

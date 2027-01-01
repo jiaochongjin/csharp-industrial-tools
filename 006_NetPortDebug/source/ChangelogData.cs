@@ -9,10 +9,27 @@ public static class ChangelogData
     {
         new ChangelogEntry
         {
+            Version = "1.0.1.0",
+            Date = "2027-01-01",
+            Type = "测试版 · 功能新增",
+            IsCurrent = true,
+            Items = new[]
+            {
+                new ChangelogItem { Category = "通用调试", Text = "TCP 服务器会话新增定向发送：发送区提供「发送目标」下拉，默认「广播（全部客户端）」并动态列出全部已连接客户端；选中某客户端后仅该客户端收到数据，其余客户端收不到。" },
+                new ChangelogItem { Category = "通用调试", Text = "已连接客户端列表新增「发送目标」标识与「发送数据到该客户端」行内按钮 / 右键菜单；选中列表行与发送目标双向联动、当前定向目标整行高亮；客户端断开时提示并自动回退到广播，下拉选项同步移除。" },
+                new ChangelogItem { Category = "通用调试", Text = "收发记录明确区分广播与定向发送：广播记为「广播 N 个客户端」，定向记为「→ 对端地址」；只有目标客户端的发送字节数与最近活动更新。" },
+                new ChangelogItem { Category = "收发记录", Text = "收发记录按语义分段着色（深浅主题各一套高对比度 token）：时间戳次级灰、TX 蓝色加粗、RX 绿色加粗、系统事件次级灰、错误红色 ERR、长度琥珀色、HEX 与 ASCII 分别使用独立颜色、目标地址紫色（定向加粗）；数据收发条目采用轻量分段模型，不重建元素、保持列表虚拟化流畅；MQTT 与 WebSocket 消息记录表同步按方向 / 长度 / 内容 / HEX 着色。" },
+                new ChangelogItem { Category = "界面滚动", Text = "新增页面级滚轮行为 PageWheelBehavior：鼠标悬停在卡片、表格、多行输入框、收发记录等内层可滚动控件上时先滚内层，到顶 / 底后同一次滚轮交还外层页面，不再吞滚轮；页面加载自动复位到顶部，修复大标题被标签栏 / 滚动区域裁切一半的问题。" },
+                new ChangelogItem { Category = "界面滚动", Text = "全局滚动条样式对齐 004_NetScan 等旧软件：14px 常显轨道与高对比滑块、可拖动滑块、点击轨道翻页（PageUp / PageDown）、支持 PageUp / PageDown / Home / End；浅色与深色主题分别使用清晰可见的滑轨 / 滑块配色，Modbus 从站数据弹窗、帧抓包与运行日志长列表滚动正常。" },
+                new ChangelogItem { Category = "界面修复", Text = "修复 TCP 服务器客户端列表空态提示「暂无客户端连接」压住表头的问题；修复深色主题下 DataGrid 行（交替行）默认白底导致文字看不清的问题（统一使用主题 DataGridRow 样式与控件模板）。" }
+            }
+        },
+        new ChangelogEntry
+        {
             Version = "1.0.0.2",
             Date = "2027-01-01",
             Type = "测试版 · 界面重做",
-            IsCurrent = true,
+            IsCurrent = false,
                         Items = new[]
             {
                 new ChangelogItem { Category = "界面布局", Text = "重做 12 个协议页布局：统一为紧凑折叠卡片（折叠头约 52px、卡片圆角 28、卡片间距 20px、内边距 24px），整页由单一 ScrollViewer 纵向滚动、内容按需占高，去除整页大片空白与拉伸。" },

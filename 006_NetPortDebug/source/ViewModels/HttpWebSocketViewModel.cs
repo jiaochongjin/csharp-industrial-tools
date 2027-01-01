@@ -416,7 +416,7 @@ public sealed class WsMessageRow
     {
         TimeText = DateTime.Now.ToString("HH:mm:ss.fff");
         DirectionText = direction;
-        LengthText = length.ToString();
+        LengthText = $"{length} B";
         ContentText = content;
         HexText = hex;
         KindText = isText ? "文本" : "二进制";
@@ -425,6 +425,8 @@ public sealed class WsMessageRow
     public string TimeText { get; }
 
     public string DirectionText { get; }
+
+    public bool IsTx => string.Equals(DirectionText, "TX", StringComparison.Ordinal);
 
     public string LengthText { get; }
 

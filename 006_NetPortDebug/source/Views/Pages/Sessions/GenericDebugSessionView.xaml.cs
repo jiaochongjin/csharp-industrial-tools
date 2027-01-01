@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.Windows;
 using System.Windows.Controls;
 using NetPortDebug.ViewModels;
 
@@ -39,6 +40,16 @@ public partial class GenericDebugSessionView : UserControl
         if (e.Action == NotifyCollectionChangedAction.Add && TranscriptList.Items.Count > 0)
         {
             TranscriptList.ScrollIntoView(TranscriptList.Items[^1]);
+        }
+    }
+
+    private void OnSendToClientClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement element && element.DataContext is ServerClientRow row && DataContext is GenericDebugViewModel viewModel)
+        {
+            viewModel.SendToClientCommand.Execute(row);
+            SendInputBox.Focus();
+            SendInputBox.BringIntoView();
         }
     }
 }

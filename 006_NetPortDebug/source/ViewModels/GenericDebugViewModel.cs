@@ -41,6 +41,29 @@ public sealed partial class ServerClientRow : ObservableObject
 
     [ObservableProperty]
     private string _lastActivityText = "—";
+
+    [ObservableProperty]
+    private bool _isSendTarget;
+
+    public string SendTargetBadge => IsSendTarget ? "● 定向目标" : string.Empty;
+
+    partial void OnIsSendTargetChanged(bool value) => OnPropertyChanged(nameof(SendTargetBadge));
+}
+
+/// <summary>TCP 服务器发送目标选项：广播（全部客户端）或某个已连接客户端。</summary>
+public sealed class SendTargetOption
+{
+    public SendTargetOption(string displayName, ServerClientRow? client)
+    {
+        DisplayName = displayName;
+        Client = client;
+    }
+
+    public string DisplayName { get; }
+
+    public ServerClientRow? Client { get; }
+
+    public bool IsBroadcast => Client is null;
 }
 
 /// <summary>通用 TCP 客户端 / TCP 服务器 / UDP 收发调试。</summary>
@@ -89,9 +112,30 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
             new OptionItem<GenericDebugMode>("UDP 收发", GenericDebugMode.Udp)
         };
         _selectedMode = Modes[0];
+        SendTargetOptions.Add(_broadcastSendTarget);
+        _selectedSendTarget = _broadcastSendTarget;
     }
 
     public IReadOnlyList<OptionItem<GenericDebugMode>> Modes { get; }
+
+    private readonly SendTargetOption _broadcastSendTarget = new("广播（全部客户端）", null);
+    private bool _syncingSendTarget;
+
+    /// <summary>TCP 服务器模式下的发送目标选择：广播（全部客户端）+ 当前已连接客户端（实时增删）。</summary>
+    public ObservableCollection<SendTargetOption> SendTargetOptions { get; } = new();
+
+    [ObservableProperty]
+    private SendTargetOption? _selectedSendTarget;
+
+    /// <summary>已连接客户端列表当前选中行（与发送目标双向联动）。</summary>
+    [ObservableProperty]
+    private ServerClientRow? _selectedServerClient;
+
+    public bool IsTargetedSend => IsTcpServerMode && SelectedSendTarget?.Client is not null;
+
+    public string SendTargetSummaryText => SelectedSendTarget?.Client is null
+        ? "广播（全部客户端）"
+        : $"定向 → {SelectedSendTarget.Client.RemoteEndpoint}";
 
     [ObservableProperty]
     private OptionItem<GenericDebugMode> _selectedMode;
@@ -108,7 +152,7 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
     [ObservableProperty]
     private bool _isHexSend = true;
 
-    public ObservableCollection<string> Transcript { get; } = new();
+    public ObservableCollection<TranscriptEntry> Transcript { get; } = new();
 
     /// <summary>TCP 服务器模式：当前已连接客户端列表（远端 IP:端口、连接时间、收发字节、最近活动）。</summary>
     public ObservableCollection<ServerClientRow> ServerClients { get; } = new();
@@ -132,6 +176,117 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
 
     public string HostHint => IsTcpServerMode ? "0.0.0.0 或留空表示监听全部网卡" : "目标设备 IP 或主机名";
 
+    partial void OnSelectedSendTargetChanged(SendTargetOption? value)
+    {
+        if (_syncingSendTarget)
+        {
+            return;
+        }
+
+        _syncingSendTarget = true;
+        try
+        {
+            ServerClientRow? targetRow = value?.Client;
+            foreach (ServerClientRow row in ServerClients)
+            {
+                row.IsSendTarget = ReferenceEquals(row, targetRow);
+            }
+
+            if (!ReferenceEquals(SelectedServerClient, targetRow))
+            {
+                SelectedServerClient = targetRow;
+            }
+        }
+        finally
+        {
+            _syncingSendTarget = false;
+        }
+
+        OnPropertyChanged(nameof(IsTargetedSend));
+        OnPropertyChanged(nameof(SendTargetSummaryText));
+    }
+
+    partial void OnSelectedServerClientChanged(ServerClientRow? value)
+    {
+        if (_syncingSendTarget)
+        {
+            return;
+        }
+
+        _syncingSendTarget = true;
+        try
+        {
+            SendTargetOption option = value is null
+                ? _broadcastSendTarget
+                : SendTargetOptions.FirstOrDefault(o => ReferenceEquals(o.Client, value)) ?? _broadcastSendTarget;
+            if (!ReferenceEquals(SelectedSendTarget, option))
+            {
+                SelectedSendTarget = option;
+            }
+
+            foreach (ServerClientRow row in ServerClients)
+            {
+                row.IsSendTarget = ReferenceEquals(row, value);
+            }
+        }
+        finally
+        {
+            _syncingSendTarget = false;
+        }
+
+        OnPropertyChanged(nameof(IsTargetedSend));
+        OnPropertyChanged(nameof(SendTargetSummaryText));
+    }
+
+    /// <summary>把发送目标锁定到指定客户端（供客户端列表行内「发送数据到该客户端」与选中行使用）。</summary>
+    [RelayCommand]
+    private void SendToClient(ServerClientRow? row)
+    {
+        if (row is null)
+        {
+            return;
+        }
+
+        SendTargetOption? option = SendTargetOptions.FirstOrDefault(o => ReferenceEquals(o.Client, row));
+        if (option is null)
+        {
+            return;
+        }
+
+        SelectedSendTarget = option;
+        SelectedServerClient = row;
+    }
+
+    private void RemoveSendTargetForRow(ServerClientRow row)
+    {
+        row.IsSendTarget = false;
+        SendTargetOption? option = SendTargetOptions.FirstOrDefault(o => ReferenceEquals(o.Client, row));
+        if (option is null)
+        {
+            return;
+        }
+
+        bool wasSelected = ReferenceEquals(SelectedSendTarget, option);
+        if (wasSelected)
+        {
+            SelectedSendTarget = _broadcastSendTarget;
+            SelectedServerClient = null;
+        }
+
+        SendTargetOptions.Remove(option);
+        if (wasSelected)
+        {
+            string message = $"发送目标 {row.RemoteEndpoint} 已断开，已自动切换为广播（全部客户端）。";
+            Warn(message);
+            AddTranscript("-- " + message);
+        }
+    }
+
+    private void NotifySendTargetState()
+    {
+        OnPropertyChanged(nameof(IsTargetedSend));
+        OnPropertyChanged(nameof(SendTargetSummaryText));
+    }
     public bool CanSend => IsConnected;
 
     partial void OnSelectedModeChanged(OptionItem<GenericDebugMode> value)
@@ -146,6 +301,7 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
         OnPropertyChanged(nameof(IsUdpMode));
         OnPropertyChanged(nameof(HostCaption));
         OnPropertyChanged(nameof(HostHint));
+        NotifySendTargetState();
         if (value.Value == GenericDebugMode.TcpServer)
         {
             Host = "0.0.0.0";
@@ -321,8 +477,17 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
 
         RunOnUi(() =>
         {
+            foreach (ServerClientRow row in ServerClients)
+            {
+                row.IsSendTarget = false;
+            }
+
             ServerClients.Clear();
             ServerClientCount = 0;
+            SendTargetOptions.Clear();
+            SendTargetOptions.Add(_broadcastSendTarget);
+            SelectedSendTarget = _broadcastSendTarget;
+            SelectedServerClient = null;
         });
 
         TcpClient? tcp = _tcpClient;
@@ -447,6 +612,7 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
 
                 ServerClients.Add(row);
                 ServerClientCount = ServerClients.Count;
+                SendTargetOptions.Add(new SendTargetOption(row.RemoteEndpoint, row));
             });
 
             AddTranscript($"-- 客户端已连接：{remote}");
@@ -522,6 +688,7 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
                 {
                     ServerClients.Remove(entry.Row);
                     ServerClientCount = ServerClients.Count;
+                    RemoveSendTargetForRow(entry.Row);
                 });
                 AddTranscript($"-- 客户端已断开：{remote}");
                 Frames.AddInfo("TCP", remote, "客户端断开");
@@ -614,16 +781,63 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
 
                 case GenericDebugMode.TcpServer:
                 {
+                    SendTargetOption? target = SelectedSendTarget;
+                    ServerClientEntry? targeted = null;
                     List<ServerClientEntry> entries;
                     lock (_clientsLock)
                     {
                         entries = _serverClients.Values.ToList();
+                        if (target?.Client is not null)
+                        {
+                            targeted = entries.FirstOrDefault(e => ReferenceEquals(e.Row, target.Client));
+                        }
                     }
 
                     if (entries.Count == 0)
                     {
                         Warn("当前没有已连接的客户端，无法发送。");
                         return;
+                    }
+
+                    // 定向发送：仅发往选中的客户端；若目标已断开则提示并自动回退为广播（全部客户端）。
+                    if (target?.Client is not null)
+                    {
+                        if (targeted is null)
+                        {
+                            string fallenRemote = target.Client.RemoteEndpoint;
+                            FallbackToBroadcast(target);
+                            Warn($"发送目标 {fallenRemote} 已断开，已回退为广播（全部客户端）。");
+                            AddTranscript($"-- 发送目标 {fallenRemote} 已断开，回退为广播（全部客户端）");
+                        }
+                        else
+                        {
+                            try
+                            {
+                                await targeted.Client.GetStream().WriteAsync(data);
+                                long txTotal;
+                                lock (_clientsLock)
+                                {
+                                    targeted.TxBytes += data.Length;
+                                    txTotal = targeted.TxBytes;
+                                }
+
+                                DateTime now = DateTime.Now;
+                                RunOnUi(() =>
+                                {
+                                    targeted.Row.TxBytesText = FormatBytes(txTotal);
+                                    targeted.Row.LastActivityText = $"{now:HH:mm:ss} 发送 {data.Length} B";
+                                });
+                                RecordTx($"→ {targeted.Remote}", data);
+                                break;
+                            }
+                            catch (Exception ex)
+                            {
+                                string fallenRemote = targeted.Remote;
+                                FallbackToBroadcast(target);
+                                Warn($"向客户端 {fallenRemote} 定向发送失败：{ex.Message}，已回退为广播（全部客户端）。");
+                                AddTranscript($"-- 向客户端 {fallenRemote} 定向发送失败，回退为广播（全部客户端）");
+                            }
+                        }
                     }
 
                     foreach (ServerClientEntry entry in entries)
@@ -654,7 +868,6 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
                     RecordTx($"广播 {entries.Count} 个客户端", data);
                     break;
                 }
-
                 case GenericDebugMode.Udp:
                 {
                     UdpClient udp = _udp ?? throw new InvalidOperationException("UDP 尚未就绪。");
@@ -676,11 +889,22 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
         }
     }
 
+    private void FallbackToBroadcast(SendTargetOption target)
+    {
+        RunOnUi(() =>
+        {
+            if (ReferenceEquals(SelectedSendTarget, target))
+            {
+                SelectedSendTarget = _broadcastSendTarget;
+                SelectedServerClient = null;
+            }
+        });
+    }
     private void RecordTx(string remote, byte[] data)
     {
         string hex = ValueCodec.ToHex(data);
         string ascii = ValueCodec.ToAscii(data);
-        AddTranscript($"TX  {remote}  {data.Length} B  {hex}  | {ascii}");
+        AppendTranscript(TranscriptEntry.Message(DateTime.Now, true, remote, data.Length, hex, ascii));
         Frames.AddFrame(SelectedMode.Value == GenericDebugMode.Udp ? "UDP" : "TCP", FrameDirection.Send, remote, data, $"发送 {data.Length} 字节");
     }
 
@@ -688,16 +912,22 @@ public sealed partial class GenericDebugViewModel : ProtocolViewModelBase
     {
         string hex = ValueCodec.ToHex(data);
         string ascii = ValueCodec.ToAscii(data);
-        AddTranscript($"RX  {remote}  {data.Length} B  {hex}  | {ascii}");
+        AppendTranscript(TranscriptEntry.Message(DateTime.Now, false, remote, data.Length, hex, ascii));
         Frames.AddFrame(SelectedMode.Value == GenericDebugMode.Udp ? "UDP" : "TCP", FrameDirection.Receive, remote, data, $"接收 {data.Length} 字节");
     }
 
     private void AddTranscript(string text)
     {
-        string line = $"{DateTime.Now:HH:mm:ss.fff}  {text}";
+        string message = text.StartsWith("-- ", StringComparison.Ordinal) ? text[3..] : text;
+        bool isError = message.Contains("失败", StringComparison.Ordinal) || message.Contains("异常", StringComparison.Ordinal);
+        AppendTranscript(TranscriptEntry.Event(DateTime.Now, message, isError));
+    }
+
+    private void AppendTranscript(TranscriptEntry entry)
+    {
         RunOnUi(() =>
         {
-            Transcript.Add(line);
+            Transcript.Add(entry);
             while (Transcript.Count > 500)
             {
                 Transcript.RemoveAt(0);
