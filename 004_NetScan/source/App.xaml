@@ -24,11 +24,11 @@
             <SolidColorBrush x:Key="Brush.Line" Color="#3E3E48" />
             <SolidColorBrush x:Key="Brush.Text" Color="#F2F2F4" />
             <SolidColorBrush x:Key="Brush.Sub" Color="#A1A1AA" />
-            <SolidColorBrush x:Key="Brush.Accent" Color="#4CA6FF" />
-            <SolidColorBrush x:Key="Brush.AccentFill" Color="#0A6AD8" />
-            <SolidColorBrush x:Key="Brush.AccentFillBorder" Color="#2F8BF0" />
+            <SolidColorBrush x:Key="Brush.Accent" Color="#2997FF" />
+            <SolidColorBrush x:Key="Brush.AccentFill" Color="#0066CC" />
+            <SolidColorBrush x:Key="Brush.AccentFillBorder" Color="#0071E3" />
             <SolidColorBrush x:Key="Brush.OnAccent" Color="#FFFFFF" />
-            <SolidColorBrush x:Key="Brush.AccentBorder" Color="#409CFF" />
+            <SolidColorBrush x:Key="Brush.AccentBorder" Color="#2997FF" />
             <SolidColorBrush x:Key="Brush.Ok" Color="#30D158" />
             <SolidColorBrush x:Key="Brush.Err" Color="#FF6B61" />
             <SolidColorBrush x:Key="Brush.Warn" Color="#FFD60A" />
@@ -53,14 +53,14 @@
             <SolidColorBrush x:Key="Brush.IconChipBg" Color="#273B57" />
             <SolidColorBrush x:Key="Brush.IconChipBorder" Color="#3B5E8E" />
             <RadialGradientBrush x:Key="Brush.GlowA" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
-                <GradientStop Color="#404C8CFF" Offset="0" />
-                <GradientStop Color="#1C4C8CFF" Offset="0.55" />
-                <GradientStop Color="#004C8CFF" Offset="1" />
+                <GradientStop Color="#402997FF" Offset="0" />
+                <GradientStop Color="#1C2997FF" Offset="0.55" />
+                <GradientStop Color="#002997FF" Offset="1" />
             </RadialGradientBrush>
             <RadialGradientBrush x:Key="Brush.GlowB" Center="0.5,0.5" GradientOrigin="0.5,0.5" RadiusX="0.5" RadiusY="0.5">
-                <GradientStop Color="#304F7DFF" Offset="0" />
-                <GradientStop Color="#144F7DFF" Offset="0.55" />
-                <GradientStop Color="#004F7DFF" Offset="1" />
+                <GradientStop Color="#300066CC" Offset="0" />
+                <GradientStop Color="#140066CC" Offset="0.55" />
+                <GradientStop Color="#000066CC" Offset="1" />
             </RadialGradientBrush>
             <SolidColorBrush x:Key="Brush.FooterPath" Color="#A1A1AA" />
             <SolidColorBrush x:Key="Brush.BtnBg" Color="#2C2C31" />
@@ -73,10 +73,10 @@
             <SolidColorBrush x:Key="Brush.BtnDisabledBg" Color="#232327" />
             <SolidColorBrush x:Key="Brush.BtnDisabledBorder" Color="#303035" />
             <SolidColorBrush x:Key="Brush.BtnDisabledText" Color="#8E8E96" />
-            <SolidColorBrush x:Key="Brush.AccentHover" Color="#0F72DE" />
-            <SolidColorBrush x:Key="Brush.AccentHoverBorder" Color="#55A5FF" />
-            <SolidColorBrush x:Key="Brush.AccentPressed" Color="#0058B8" />
-            <SolidColorBrush x:Key="Brush.AccentPressedBorder" Color="#004A9C" />
+            <SolidColorBrush x:Key="Brush.AccentHover" Color="#0071E3" />
+            <SolidColorBrush x:Key="Brush.AccentHoverBorder" Color="#2997FF" />
+            <SolidColorBrush x:Key="Brush.AccentPressed" Color="#0052AD" />
+            <SolidColorBrush x:Key="Brush.AccentPressedBorder" Color="#0052AD" />
             <SolidColorBrush x:Key="Brush.AccentDisabledBg" Color="#223A55" />
             <SolidColorBrush x:Key="Brush.AccentDisabledBorder" Color="#2D4C70" />
             <SolidColorBrush x:Key="Brush.AccentDisabledText" Color="#A8C2E2" />
@@ -142,7 +142,7 @@
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="10"
+                        CornerRadius="13"
                         SnapsToDevicePixels="True">
                     <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}"

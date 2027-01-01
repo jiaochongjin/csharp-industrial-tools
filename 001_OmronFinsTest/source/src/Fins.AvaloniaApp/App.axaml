@@ -53,7 +53,7 @@
       <Setter Property="Background" Value="{DynamicResource Brush.BadgeBg}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.PillBorder}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="CornerRadius" Value="999" />
       <Setter Property="Padding" Value="9,3" />
     </Style>
 
@@ -127,6 +127,7 @@
       <Setter Property="Background" Value="{DynamicResource Brush.AccentFill}" />
       <Setter Property="Foreground" Value="{DynamicResource Brush.OnAccent}" />
       <Setter Property="BorderBrush" Value="{DynamicResource Brush.AccentFillBorder}" />
+      <Setter Property="CornerRadius" Value="15" />
     </Style>
 
     <Style Selector="Button.accent:pointerover /template/ ContentPresenter">

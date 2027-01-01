@@ -9,10 +9,21 @@ public static class ChangelogData
     {
         new ChangelogEntry
         {
-            Version = "1.0.1.2",
+            Version = "1.0.1.3",
             Date = "2027-01-01",
             Type = "测试版 · Bug 更新",
             IsCurrent = true,
+            Items = new[]
+            {
+                new ChangelogItem { Category = "视觉规范", Text = "按《项目说明》Apple 官网参考五项原则统一视觉：强调色统一为 Apple Action Blue（浅色 #0066CC / 深色 #2997FF），主按钮与胶囊标签统一 pill 圆角；亮色主题以羊皮纸 #F5F5F7、纯白画布与近黑 #1D1D1F 校准中性色层次；预着色环境光同步强调色，保留柔和卡片阴影，不引入装饰性渐变；参数表单、日志与表格维持紧凑布局。" }
+            }
+        },
+        new ChangelogEntry
+        {
+            Version = "1.0.1.2",
+            Date = "2027-01-01",
+            Type = "测试版 · Bug 更新",
+            IsCurrent = false,
             Items = new[]
             {
                 new ChangelogItem { Category = "界面统一版式", Text = "按《项目说明》第 4 章「连接设置 / 参数卡片统一版式（多协议通用）」整改全部 12 个协议页及 Modbus 数据区弹窗：连接设置与读写 / 发送 / 订阅发布 / HTTP 请求 / WALK / 从站配置等参数卡片全部改用显式分组 Grid / StackPanel，取消 WrapPanel 随机折行；连接 / 断开等操作按钮成组相邻、统一右对齐同一行，不再出现单个按钮孤立折行；标签与输入控件同一基线、控件高度 26px、间距统一，默认 1280 窗口与 1920 最大化下均整齐无挤压、无截断。" },

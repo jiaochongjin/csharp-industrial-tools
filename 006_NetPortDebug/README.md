@@ -1,9 +1,10 @@
 # NetPortDebug 网口调试工具 · 源码分发包
 
-- 版本：v1.0.1.2
+- 版本：v1.0.1.3
 - 发布日期：2027-01-01
+- 本次更新（v1.0.1.3，测试版 · Bug 更新）：按《项目说明》Apple 官网参考五项原则统一视觉：强调色统一为 Apple Action Blue（浅色 #0066CC / 深色 #2997FF），主按钮与胶囊标签统一 pill 圆角；亮色主题以羊皮纸 #F5F5F7、纯白画布与近黑 #1D1D1F 校准中性色层次；环境光同步强调色，保留柔和卡片阴影；参数表单、日志与表格维持紧凑布局。
 - 状态：**测试版本**（Debug / Release 编译 0 error / 0 warning，已完成 125 项无界面自测与豆包虚拟桌面逐页界面复核，各协议实机联调尚未完成；测试版标记见发布说明）
-- 本次更新（v1.0.1.2，测试版 · Bug 更新）：按《项目说明》第 4 章「连接设置 / 参数卡片统一版式（多协议通用）」统一整改 12 个协议页与 Modbus 从站数据区弹窗——连接设置及读写 / 发送 / 订阅发布 / HTTP 请求 / WALK / 从站配置等参数卡片全部改为显式分组 Grid / StackPanel（不再由 WrapPanel 随机折行），连接 / 断开等按钮成组相邻、右对齐同一行，标签与控件同一基线、高 26px、间距统一，默认 1280 与最大化 1920 窗口均整齐无挤压；无内容的状态 / 结果 / 错误 / 提示条一律 Collapsed（修复 FINS 握手空条、Modbus 空结果条、MC / S7 / ADS / EtherNet/IP / BACnet / OPC UA / MQTT 空结果与空错误占位，Modbus 从站客户端空态提示不再压住表头）；ADS 重构为符号名 / 索引组两张独立卡片并补「组号」标签；修复 HTTP 响应头 / 响应体行错位并预留响应体高度，补齐 WebSocket「发送内容」标签与按钮右对齐；重做 CheckBox 主题模板（16px 圆角方框 + 白色对勾，修复未勾选仅显细竖线的问题）；保留侧边栏搜索青蓝高亮规则。
+- 上一版更新（v1.0.1.2，测试版 · Bug 更新）：按《项目说明》第 4 章「连接设置 / 参数卡片统一版式（多协议通用）」统一整改 12 个协议页与 Modbus 从站数据区弹窗——连接设置及读写 / 发送 / 订阅发布 / HTTP 请求 / WALK / 从站配置等参数卡片全部改为显式分组 Grid / StackPanel（不再由 WrapPanel 随机折行），连接 / 断开等按钮成组相邻、右对齐同一行，标签与控件同一基线、高 26px、间距统一，默认 1280 与最大化 1920 窗口均整齐无挤压；无内容的状态 / 结果 / 错误 / 提示条一律 Collapsed（修复 FINS 握手空条、Modbus 空结果条、MC / S7 / ADS / EtherNet/IP / BACnet / OPC UA / MQTT 空结果与空错误占位，Modbus 从站客户端空态提示不再压住表头）；ADS 重构为符号名 / 索引组两张独立卡片并补「组号」标签；修复 HTTP 响应头 / 响应体行错位并预留响应体高度，补齐 WebSocket「发送内容」标签与按钮右对齐；重做 CheckBox 主题模板（16px 圆角方框 + 白色对勾，修复未勾选仅显细竖线的问题）；保留侧边栏搜索青蓝高亮规则。
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
 - 界面库：WPF-UI 4.3.0　MVVM：CommunityToolkit.Mvvm 8.4.2　依赖注入：Microsoft.Extensions.DependencyInjection 11.0.1　日志：公共库 `Tools.Wpf.Common`（Serilog 4.4.2）
 - 协议库：FluentModbus 5.3.2（Modbus TCP 主站/从站）、S7netplus 0.20.0（西门子 S7）、POmronFinsTCP.Net 3.4.1（欧姆龙 FINS）、McpX 0.13.0（三菱 MC）、OPCFoundation.NetStandard.Opc.Ua.Client 1.5.378.156（OPC UA）、MQTTnet 5.2.0.1603（MQTT）、libplctag 1.6.0（EtherNet/IP CIP，含欧姆龙 NJ/NX）、Beckhoff.TwinCAT.Ads 8.0.123（TwinCAT ADS）、BACnet 4.0.0（BACnet/IP）、Lextm.SharpSnmpLib 13.0.0（SNMP）；HTTP / WebSocket 使用 .NET 内置 `HttpClient` / `ClientWebSocket`
@@ -68,7 +69,7 @@ NetPortDebug-源码分发包/
 
 ## 三、直接运行（免安装）
 
-免安装程序位于软件目录下的 `NetPortDebug-v1.0.1.2\` 文件夹：`NetPortDebug.exe`（自包含单文件，约 85 MB）双击即用，无需安装 .NET 运行时；首次运行会在 exe 同目录生成 `config\` 与日志文件。整个版本文件夹拷走即可运行。
+免安装程序位于软件目录下的 `NetPortDebug-v1.0.1.3\` 文件夹：`NetPortDebug.exe`（自包含单文件，约 85 MB）双击即用，无需安装 .NET 运行时；首次运行会在 exe 同目录生成 `config\` 与日志文件。整个版本文件夹拷走即可运行。
 
 ## 四、源码编译
 
@@ -111,5 +112,5 @@ dotnet publish .\NetPortDebug\source\NetPortDebug.csproj -c Release -r win-x64 -
   - TwinCAT ADS 8.x 连接不接受源 AMS NetId（由本机路由分配），界面保留该字段但不下发。
   - BACnet 仅支持标量属性读写（不含数组/优先级数组/BitString 编辑、COV、ReadPropertyMultiple、BBMD）。
   - SNMP 为无连接 UDP，“连接”即参数校验 + sysDescr 探测；SharpSnmpLib 同步调用无法中途强杀，取消在请求返回后生效。
-- 当前版本（v1.0.1.2）为**测试版本**：已完成干净编译（Debug / Release 均 0 error / 0 warning）、125 项无界面自测与源码分发包解压编译验证，并在豆包虚拟桌面完成浅色 / 深色、默认窗口 / 最大化逐页界面复核；**尚未完成各协议实机设备联调**，在实机测试通过前发布说明与标签均保留「测试版」标记。
+- 当前版本（v1.0.1.3）为**测试版本**：已完成干净编译（Debug / Release 均 0 error / 0 warning）、125 项无界面自测与源码分发包解压编译验证，并在豆包虚拟桌面完成浅色 / 深色、默认窗口 / 最大化逐页界面复核；**尚未完成各协议实机设备联调**，在实机测试通过前发布说明与标签均保留「测试版」标记。
 - 修正：Modbus TCP 主站「写多寄存器（10 功能码）」原先受 FluentModbus 按小端解析每个寄存器字节的影响导致写入值高低字节颠倒（如 111 被写成 28416），现已在主站适配器逐寄存器交换字节后下发，并与从站实时值互测通过。

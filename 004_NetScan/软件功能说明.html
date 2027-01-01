@@ -44,7 +44,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <body><div class="wrap">
 <header>
   <h1>NetScan 局域网扫描工具</h1>
-  <div class="sub">版本 v1.2.2.4 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
+  <div class="sub">版本 v1.2.2.6 · C# / .NET 10 / WPF / MVVM · Windows 10/11 x64 免安装单文件</div>
   <div><span class="tag">网卡选择</span><span class="tag">活跃 IP 扫描</span><span class="tag">ICMP + ARP 双阶段</span><span class="tag">TCP / UDP 端口扫描</span><span class="tag">远程桌面（VNC）</span><span class="tag">SFTP 文件与文件夹上传</span><span class="tag">日志分级与筛选</span><span class="tag">日志落盘与目录设置</span><span class="tag">侧边栏搜索与快捷键</span><span class="tag">深色 / 浅色 / 跟随系统</span><span class="tag">高对比度</span><span class="tag">清空可撤销</span><span class="tag">关于页与联网更新</span></div>
 </header>
 <p><a href="../软件功能说明.html">← 返回软件总览</a></p>
@@ -54,7 +54,7 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
     <tr><td><code>NetScan.exe</code></td><td>主程序（自包含单文件，约 78 MB，免安装、无需预装 .NET 运行时）；运行时在软件目录写入 <code>NetScan-yyyyMMdd.log</code> 日志</td></tr>
-    <tr><td><code>NetScan-src-v1.2.2.4.zip</code></td><td>源码分发包（单层根 <code>NetScan-源码分发包/</code>，含 <code>source\</code>、<code>000_Shared</code>、README、本说明；不含 bin / obj / 日志 / 可执行产物）</td></tr>
+    <tr><td><code>NetScan-src-v1.2.2.6.zip</code></td><td>源码分发包（单层根 <code>NetScan-源码分发包/</code>，含 <code>source\</code>、<code>000_Shared</code>、README、本说明；不含 bin / obj / 日志 / 可执行产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档</td></tr>
     <tr><td><code>config\settings.json</code></td><td>运行时生成：保存主题选择（深色 / 浅色 / 跟随系统）、自定义日志目录、日志筛选条件（等级多选 / 关键字）以及远程桌面 / SFTP 连接参数（VNC 目标 IP、端口、密码；SFTP SSH 端口、用户名、密码、远端目录）</td></tr>
 <tr><td><code>config\update-options.json</code></td><td>应用更新选项（自动检查 / 自动下载更新 / 显示更新通知 / 下载目录，三个开关默认全部开启，下载目录默认留空即使用默认目录），由公共库 <code>Tools.Wpf.Common</code> 的 <code>UpdateOptionsStore</code> 读写，首次保存时生成</td></tr>
@@ -137,9 +137,9 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
     <li>检查更新、下载均在后台异步执行（HttpClient + 取消令牌），不阻塞界面；支持页面底部功能边界说明</li>
   </ul></div>
   <div class="card"><h3>版本号</h3><ul>
-    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.2.2.4</code>（发布日期 2026-12-31）</li>
+    <li>四段版本号 <code>主版本.框架更新.功能新增.Bug更新</code>，当前 <code>v1.2.2.6</code>（发布日期 2027-01-01）</li>
     <li>标题栏、底部状态栏与“关于”页均显示版本；每个版本均标注发布日期（<code>YYYY-MM-DD</code>），并标注当前版本 / 初版发布</li>
-    <li>每次版本变更后在 GitHub 仓库发布对应 Release（tag 形如 <code>NetScan-v1.2.2.4</code>，附 <code>NetScan.exe</code> 资产与更新内容），软件内“检查更新”即可发现新版本</li>
+    <li>每次版本变更后在 GitHub 仓库发布对应 Release（tag 形如 <code>NetScan-v1.2.2.6</code>，附 <code>NetScan.exe</code> 资产与更新内容），软件内“检查更新”即可发现新版本</li>
   </ul></div>
 </div>
 
@@ -158,7 +158,8 @@ footer{margin-top:34px;color:#6c7a8c;font-size:12px;text-align:center}
 <div class="card">
   <table>
     <tr><th>版本</th><th>类型</th><th>发布日期</th><th>更新内容</th></tr>
-<tr><td><code>v1.2.2.4</code></td><td>Bug 更新（当前版本）</td><td>2026-12-31</td><td>应用更新下载目录支持两种选择：默认仍下载到 <code>%LOCALAPPDATA%\NetScan\updates\v版本\</code>；在“更新选项”中新增下载目录设置，可点击“选择目录…”自选文件夹，更新包直接保存到所选目录，并可一键“恢复默认”；选择结果持久化到 <code>config\update-options.json</code>，下载过程中禁止切换目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载。</td></tr>
+<tr><td><code>v1.2.2.6</code></td><td>Bug 更新（当前版本）</td><td>2027-01-01</td><td>按《项目说明》Apple 官网参考五项原则统一视觉：强调色统一为 Apple Action Blue（浅色 <code>#0066CC</code> / 深色 <code>#2997FF</code>），主按钮与胶囊标签统一 pill 圆角；亮色主题以羊皮纸 <code>#F5F5F7</code>、纯白画布与近黑 <code>#1D1D1F</code> 校准中性色层次；环境光同步强调色，保留柔和卡片阴影；参数表单、日志与表格维持紧凑布局。</td></tr>
+<tr><td><code>v1.2.2.4</code></td><td>Bug 更新</td><td>2026-12-31</td><td>应用更新下载目录支持两种选择：默认仍下载到 <code>%LOCALAPPDATA%\NetScan\updates\v版本\</code>；在“更新选项”中新增下载目录设置，可点击“选择目录…”自选文件夹，更新包直接保存到所选目录，并可一键“恢复默认”；选择结果持久化到 <code>config\update-options.json</code>，下载过程中禁止切换目录，修改目录后清空旧的已下载/失败状态以便按新目录重新下载。</td></tr>
 <tr><td><code>v1.2.2.3</code></td><td>Bug 更新</td><td>2026-12-31</td><td>连接成功后连接参数灰显锁定：远程桌面页 VNC 目标 IP、端口、密码与 SFTP 目标 IP、端口、用户名、密码在各自连接中/已连接期间灰显不可修改，手动断开或失败后恢复；VNC 与 SFTP 共用目标 IP 时任一连接占用期间共享 IP 锁定；远端目录仅在上传/连接过程中临时禁用，连接成功后可继续修改上传目录。该规则已写入项目说明，作为所有软件统一的界面规范。</td></tr>
 <tr><td><code>v1.2.2.2</code></td><td>Bug 更新</td><td>2026-12-30</td><td>移除各页面副标题、说明性提示、长 ToolTip、空状态第二步引导和关于页功能说明整块内容，只保留必需的控件标签、状态、进度与错误信息；关于页“应用更新”卡片启用紧凑模式（公共面板新增 <code>ShowHints</code> 开关），隐藏说明文字与按钮悬停提示。</td></tr>
 <tr><td><code>v1.2.2.1</code></td><td>Bug 更新</td><td>2026-12-30</td><td>修复应用更新下载长时间卡在 0% 或下载到 95% 后提示“所有下载源均失败”的问题：公共下载器新增并优先使用实测高速的备用镜像 <code>https://gh-proxy.org/</code>，直连平均速度低于 512 KB/s 时自动切换镜像；镜像中途偶发停滞时原地重试当前源并从已完成分段续传，所有镜像均失败时最终回退不限速 GitHub 直连兜底；保持 4 MB 分段、最多 6 并发与 SHA256 强校验。</td></tr>
