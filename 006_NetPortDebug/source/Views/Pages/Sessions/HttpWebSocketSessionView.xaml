@@ -26,14 +26,27 @@
                 <Expander.Content>
                     <StackPanel>
                         <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12">
-                            <WrapPanel>
-                                <TextBlock Text="模式" Style="{StaticResource CaptionStyle}" />
-                                <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="150" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="页面模式" />
-                                <TextBox Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}" Width="260" IsEnabled="{Binding CanEditParameters}" Visibility="{Binding IsHttpMode, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="HTTP 请求 URL" />
-                                <TextBox Text="{Binding WsUrl, UpdateSourceTrigger=PropertyChanged}" Width="260" IsEnabled="{Binding CanEditParameters}" Visibility="{Binding IsWebSocketMode, Converter={StaticResource BoolToVisibility}}" AutomationProperties.Name="WebSocket 地址" />
-                                <Button Content="连接" Command="{Binding ConnectCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanConnectNow}" AutomationProperties.Name="连接" />
-                                <Button Content="断开" Command="{Binding DisconnectCommand}" IsEnabled="{Binding CanDisconnectNow}" AutomationProperties.Name="断开" />
-                            </WrapPanel>
+                            <StackPanel>
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="模式" Style="{StaticResource CaptionStyle}" />
+                                    <ComboBox Grid.Column="1" ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="150" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="页面模式" />
+                                    <TextBlock Grid.Column="2" Text="URL" Style="{StaticResource CaptionStyle}" />
+                                    <Grid Grid.Column="3">
+                                        <TextBox Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditParameters}" Visibility="{Binding IsHttpMode, Converter={StaticResource BoolToVisibility}}" HorizontalAlignment="Stretch" Margin="0" AutomationProperties.Name="HTTP 请求 URL" />
+                                        <TextBox Text="{Binding WsUrl, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditParameters}" Visibility="{Binding IsWebSocketMode, Converter={StaticResource BoolToVisibility}}" HorizontalAlignment="Stretch" Margin="0" AutomationProperties.Name="WebSocket 地址" />
+                                    </Grid>
+                                </Grid>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
+                                    <Button Content="连接" Command="{Binding ConnectCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanConnectNow}" AutomationProperties.Name="连接" />
+                                    <Button Content="断开" Command="{Binding DisconnectCommand}" IsEnabled="{Binding CanDisconnectNow}" Margin="0" AutomationProperties.Name="断开" />
+                                </StackPanel>
+                            </StackPanel>
                         </Border>
                     </StackPanel>
                 </Expander.Content>
@@ -48,22 +61,24 @@
                     </StackPanel>
                 </Expander.Header>
                 <Expander.Content>
-                    <StackPanel>
-                        <WrapPanel Margin="0,0,0,10">
-                            <TextBlock Text="方法" Style="{StaticResource CaptionStyle}" />
-                            <ComboBox ItemsSource="{Binding Methods}" SelectedItem="{Binding SelectedMethod, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="100" AutomationProperties.Name="HTTP 方法" />
-                            <TextBlock Text="超时 ms" Style="{StaticResource CaptionStyle}" />
-                            <TextBox Text="{Binding TimeoutText, UpdateSourceTrigger=PropertyChanged}" Width="76" AutomationProperties.Name="请求超时时间" />
-                        </WrapPanel>
-                        <TextBlock Text="请求头（每行 Key: Value，空行与 # 注释行忽略）" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
-                        <TextBox Text="{Binding HeadersText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="100" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Margin="0,0,0,10" AutomationProperties.Name="HTTP 请求头" />
-                        <TextBlock Text="请求体" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
-                        <TextBox Text="{Binding BodyText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="140" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Margin="0,0,0,10" AutomationProperties.Name="HTTP 请求体" />
-                        <WrapPanel>
-                            <Button Content="发送请求" Command="{Binding SendHttpRequestCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanSendHttp}" AutomationProperties.Name="发送 HTTP 请求" />
-                            <Button Content="取消" Command="{Binding CancelRequestCommand}" IsEnabled="{Binding CanCancelRequest}" AutomationProperties.Name="取消 HTTP 请求" />
-                        </WrapPanel>
-                    </StackPanel>
+                    <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12">
+                        <StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                <TextBlock Text="方法" Style="{StaticResource CaptionStyle}" />
+                                <ComboBox ItemsSource="{Binding Methods}" SelectedItem="{Binding SelectedMethod, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="100" AutomationProperties.Name="HTTP 方法" />
+                                <TextBlock Text="超时 ms" Style="{StaticResource CaptionStyle}" />
+                                <TextBox Text="{Binding TimeoutText, UpdateSourceTrigger=PropertyChanged}" Width="76" Margin="0" AutomationProperties.Name="请求超时时间" />
+                            </StackPanel>
+                            <TextBlock Text="请求头（每行 Key: Value，空行与 # 注释行忽略）" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding HeadersText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="100" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Margin="0,0,0,10" AutomationProperties.Name="HTTP 请求头" />
+                            <TextBlock Text="请求体" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding BodyText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="140" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Margin="0,0,0,10" AutomationProperties.Name="HTTP 请求体" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
+                                <Button Content="发送请求" Command="{Binding SendHttpRequestCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanSendHttp}" AutomationProperties.Name="发送 HTTP 请求" />
+                                <Button Content="取消" Command="{Binding CancelRequestCommand}" IsEnabled="{Binding CanCancelRequest}" Margin="0" AutomationProperties.Name="取消 HTTP 请求" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
                 </Expander.Content>
             </Expander>
             <Expander Style="{StaticResource SectionCardStyle}" Visibility="{Binding IsWebSocketMode, Converter={StaticResource BoolToVisibility}}" IsExpanded="True">
@@ -76,15 +91,18 @@
                     </StackPanel>
                 </Expander.Header>
                 <Expander.Content>
-                    <StackPanel>
-                        <TextBlock Text="请求头（可选，每行 Key: Value）" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
-                        <TextBox Text="{Binding WsHeadersText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="48" MaxHeight="90" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" IsEnabled="{Binding CanEditParameters}" Margin="0,0,0,10" AutomationProperties.Name="WebSocket 请求头" />
-                        <TextBox Text="{Binding SendText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="140" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" IsEnabled="{Binding IsWsConnected}" Margin="0,0,0,10" AutomationProperties.Name="WebSocket 发送内容" />
-                        <WrapPanel>
-                            <CheckBox Content="HEX 二进制" IsChecked="{Binding IsHexSend, Mode=TwoWay}" IsEnabled="{Binding IsWsConnected}" AutomationProperties.Name="十六进制发送" />
-                            <Button Content="发送" Command="{Binding SendWsCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanSendWs}" AutomationProperties.Name="发送 WebSocket 消息" />
-                        </WrapPanel>
-                    </StackPanel>
+                    <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12">
+                        <StackPanel>
+                            <TextBlock Text="请求头（可选，每行 Key: Value）" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding WsHeadersText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="48" MaxHeight="90" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" IsEnabled="{Binding CanEditParameters}" Margin="0,0,0,10" AutomationProperties.Name="WebSocket 请求头" />
+                            <TextBlock Text="发送内容" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding SendText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="80" MaxHeight="140" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" IsEnabled="{Binding IsWsConnected}" Margin="0,0,0,10" AutomationProperties.Name="WebSocket 发送内容" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
+                                <CheckBox Content="HEX 二进制" IsChecked="{Binding IsHexSend, Mode=TwoWay}" IsEnabled="{Binding IsWsConnected}" AutomationProperties.Name="十六进制发送" />
+                                <Button Content="发送" Command="{Binding SendWsCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanSendWs}" Margin="0" AutomationProperties.Name="发送 WebSocket 消息" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
                 </Expander.Content>
             </Expander>
             <Expander Style="{StaticResource SectionCardStyle}" Visibility="{Binding IsHttpMode, Converter={StaticResource BoolToVisibility}}" IsExpanded="False">
@@ -108,10 +126,10 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
-                        <TextBlock Text="响应头" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
-                        <TextBox Text="{Binding ResponseHeadersText}" AcceptsReturn="True" IsReadOnly="True" MinHeight="48" MaxHeight="100" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Margin="0,0,0,10" AutomationProperties.Name="HTTP 响应头" />
-                        <TextBlock Text="响应体" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
-                        <TextBox Grid.Row="3" Text="{Binding ResponseBodyText}" AcceptsReturn="True" IsReadOnly="True" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Margin="0" AutomationProperties.Name="HTTP 响应体" />
+                        <TextBlock Grid.Row="0" Text="响应头" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+                        <TextBox Grid.Row="1" Text="{Binding ResponseHeadersText}" AcceptsReturn="True" IsReadOnly="True" MinHeight="48" MaxHeight="100" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Margin="0,0,0,10" AutomationProperties.Name="HTTP 响应头" />
+                        <TextBlock Grid.Row="2" Text="响应体" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+                        <TextBox Grid.Row="3" Text="{Binding ResponseBodyText}" AcceptsReturn="True" IsReadOnly="True" MinHeight="140" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Margin="0" AutomationProperties.Name="HTTP 响应体" />
                     </Grid>
                 </Expander.Content>
             </Expander>

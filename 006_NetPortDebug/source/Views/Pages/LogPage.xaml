@@ -39,24 +39,30 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <WrapPanel Grid.Column="0" VerticalAlignment="Center">
-                            <TextBlock Text="日志目录" Style="{StaticResource CaptionStyle}" />
-                            <TextBox Text="{Binding LogDirectoryText, UpdateSourceTrigger=PropertyChanged}"
-                                     Width="360"
+                        <Grid Grid.Column="0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="日志目录" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Grid.Column="1" Text="{Binding LogDirectoryText, UpdateSourceTrigger=PropertyChanged}"
+                                     HorizontalAlignment="Stretch"
                                      AutomationProperties.Name="日志目录"
                                      ToolTip="{Binding LogDirectoryText}"
                                      ToolTipService.ShowOnDisabled="True" />
-                            <Button Content="应用" Command="{Binding ApplyLogDirectoryCommand}" MinWidth="52"
-                                    
+                            <Button Grid.Column="2" Content="应用" Command="{Binding ApplyLogDirectoryCommand}" MinWidth="52"
                                     AutomationProperties.Name="应用日志目录" />
-                            <Button Content="选择目录…" Command="{Binding SelectLogDirectoryCommand}" MinWidth="86"
+                            <Button Grid.Column="3" Content="选择目录…" Command="{Binding SelectLogDirectoryCommand}" MinWidth="86"
                                     AutomationProperties.Name="选择日志目录" />
-                            <Button Content="恢复默认" Command="{Binding ResetLogDirectoryCommand}" MinWidth="76"
-                                    
+                            <Button Grid.Column="4" Content="恢复默认" Command="{Binding ResetLogDirectoryCommand}" MinWidth="76"
                                     AutomationProperties.Name="恢复默认日志目录" />
-                            <Button Content="打开目录" Command="{Binding OpenLogDirectoryCommand}" MinWidth="76" Margin="0"
+                            <Button Grid.Column="5" Content="打开目录" Command="{Binding OpenLogDirectoryCommand}" MinWidth="76" Margin="0"
                                     AutomationProperties.Name="打开日志目录" />
-                        </WrapPanel>
+                        </Grid>
                         <Button Grid.Column="1"
                                 Content="清空日志"
                                 Command="{Binding ClearLogsCommand}"
@@ -85,30 +91,41 @@
                 <!-- 日志筛选：等级多选 / 快捷组合 / 关键字，持久化到 config/settings.json -->
                 <Border Grid.Row="2" Style="{StaticResource InfoStripStyle}" Margin="0,0,0,14" Padding="16,14">
                     <StackPanel>
-                        <WrapPanel Margin="0,0,0,8">
-                            <TextBlock Text="日志等级" Style="{StaticResource CaptionStyle}" />
-                            <CheckBox Content="DEBUG"
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="日志等级" Style="{StaticResource CaptionStyle}" />
+                            <CheckBox Grid.Column="1" Content="DEBUG"
                                       IsChecked="{Binding IsDebugLogEnabled, Mode=TwoWay}"
                                       AutomationProperties.Name="筛选等级 DEBUG" />
-                            <CheckBox Content="INFO"
+                            <CheckBox Grid.Column="2" Content="INFO"
                                       IsChecked="{Binding IsInfoLogEnabled, Mode=TwoWay}"
                                       AutomationProperties.Name="筛选等级 INFO" />
-                            <CheckBox Content="WARN"
+                            <CheckBox Grid.Column="3" Content="WARN"
                                       IsChecked="{Binding IsWarnLogEnabled, Mode=TwoWay}"
                                       AutomationProperties.Name="筛选等级 WARN" />
-                            <CheckBox Content="ERROR"
+                            <CheckBox Grid.Column="4" Content="ERROR"
                                       IsChecked="{Binding IsErrorLogEnabled, Mode=TwoWay}"
                                       AutomationProperties.Name="筛选等级 ERROR" />
-                            <TextBlock Text="快捷组合" Style="{StaticResource CaptionStyle}" Margin="6,0,6,0" />
-                            <ComboBox ItemsSource="{Binding LogFilterPresets}"
+                            <TextBlock Grid.Column="5" Text="快捷组合" Style="{StaticResource CaptionStyle}" Margin="6,0,6,0" />
+                            <ComboBox Grid.Column="6" ItemsSource="{Binding LogFilterPresets}"
                                       SelectedItem="{Binding SelectedLogFilterPreset, Mode=TwoWay}"
                                       DisplayMemberPath="Name"
                                       Width="210"
                                       AutomationProperties.Name="日志筛选快捷组合" />
-                            <Button Content="重置筛选"
+                            <Button Grid.Column="7" Content="重置筛选"
                                     Command="{Binding ResetLogFilterCommand}"
                                     MinWidth="76" />
-                            <Border Style="{StaticResource PillBadgeStyle}" Margin="6,0,0,0">
+                            <Border Grid.Column="8" Style="{StaticResource PillBadgeStyle}" Margin="6,0,0,0" HorizontalAlignment="Left">
                                 <StackPanel Orientation="Horizontal">
                                     <ui:SymbolIcon Symbol="Filter24"
                                                    FontSize="12"
@@ -121,13 +138,13 @@
                                                VerticalAlignment="Center" />
                                 </StackPanel>
                             </Border>
-                        </WrapPanel>
-                        <WrapPanel>
+                        </Grid>
+                        <StackPanel Orientation="Horizontal">
                             <TextBlock Text="关键字" Style="{StaticResource CaptionStyle}" />
                             <TextBox Text="{Binding LogKeyword, UpdateSourceTrigger=PropertyChanged}"
                                      Width="300"
                                      AutomationProperties.Name="日志筛选关键字" />
-                        </WrapPanel>
+                        </StackPanel>
                     </StackPanel>
                 </Border>
 

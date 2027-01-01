@@ -26,30 +26,38 @@
                 <Expander.Content>
                     <StackPanel>
                         <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12">
-                            <WrapPanel>
-                                <TextBlock Text="Broker" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="150" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="Broker 主机" />
-                                <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="72" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="端口" />
-                                <CheckBox Content="TLS" IsChecked="{Binding UseTls, Mode=TwoWay}" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="启用 TLS" />
-                                <CheckBox Content="忽略证书" IsChecked="{Binding IgnoreCertificateErrors, Mode=TwoWay}" IsEnabled="{Binding CanIgnoreCertErrors}" AutomationProperties.Name="忽略证书校验" />
-                                <TextBlock Text="ClientId" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding ClientId, UpdateSourceTrigger=PropertyChanged}" Width="170" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="ClientId" />
-                                <Button Content="随机" Command="{Binding GenerateClientIdCommand}" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="随机生成 ClientId" />
-                                <TextBlock Text="用户名" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" Width="110" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="用户名" />
-                                <TextBlock Text="密码" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}" Width="110" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="密码" />
-                                <TextBlock Text="KeepAlive s" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding KeepAliveText, UpdateSourceTrigger=PropertyChanged}" Width="64" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="KeepAlive 秒数" />
-                                <CheckBox Content="Clean Start" IsChecked="{Binding CleanStart, Mode=TwoWay}" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="Clean Start" />
-                                <TextBlock Text="版本" Style="{StaticResource CaptionStyle}" />
-                                <ComboBox ItemsSource="{Binding ProtocolVersions}" SelectedItem="{Binding SelectedProtocolVersion, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="120" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="MQTT 版本" />
-                                <TextBlock Text="超时 ms" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding TimeoutText, UpdateSourceTrigger=PropertyChanged}" Width="72" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="超时时间" />
-                                <Button Content="连接" Command="{Binding ConnectCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanConnectNow}" AutomationProperties.Name="连接" />
-                                <Button Content="断开" Command="{Binding DisconnectCommand}" IsEnabled="{Binding CanDisconnectNow}" AutomationProperties.Name="断开" />
-                            </WrapPanel>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="Broker" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="150" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="Broker 主机" />
+                                    <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="72" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="端口" />
+                                    <CheckBox Content="TLS" IsChecked="{Binding UseTls, Mode=TwoWay}" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="启用 TLS" />
+                                    <CheckBox Content="忽略证书" IsChecked="{Binding IgnoreCertificateErrors, Mode=TwoWay}" IsEnabled="{Binding CanIgnoreCertErrors}" Margin="0" AutomationProperties.Name="忽略证书校验" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="ClientId" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding ClientId, UpdateSourceTrigger=PropertyChanged}" Width="170" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="ClientId" />
+                                    <Button Content="随机" Command="{Binding GenerateClientIdCommand}" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="随机生成 ClientId" />
+                                    <TextBlock Text="用户名" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" Width="110" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="用户名" />
+                                    <TextBlock Text="密码" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}" Width="110" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="密码" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="KeepAlive s" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding KeepAliveText, UpdateSourceTrigger=PropertyChanged}" Width="64" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="KeepAlive 秒数" />
+                                    <CheckBox Content="Clean Start" IsChecked="{Binding CleanStart, Mode=TwoWay}" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="Clean Start" />
+                                    <TextBlock Text="版本" Style="{StaticResource CaptionStyle}" />
+                                    <ComboBox ItemsSource="{Binding ProtocolVersions}" SelectedItem="{Binding SelectedProtocolVersion, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="120" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="MQTT 版本" />
+                                    <TextBlock Text="超时 ms" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding TimeoutText, UpdateSourceTrigger=PropertyChanged}" Width="72" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="超时时间" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
+                                    <Button Content="连接" Command="{Binding ConnectCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanConnectNow}" AutomationProperties.Name="连接" />
+                                    <Button Content="断开" Command="{Binding DisconnectCommand}" IsEnabled="{Binding CanDisconnectNow}" Margin="0" AutomationProperties.Name="断开" />
+                                </StackPanel>
+                            </StackPanel>
                         </Border>
                     </StackPanel>
                 </Expander.Content>
@@ -76,14 +84,28 @@
                                 <!-- 订阅管理 -->
                                 <Border Grid.Column="0" Style="{StaticResource InsetGroupStyle}" Padding="16,12">
                                     <StackPanel>
-                                        <WrapPanel Margin="0,0,0,10">
-                                            <TextBlock Text="主题过滤器" Style="{StaticResource CaptionStyle}" />
-                                            <TextBox Text="{Binding SubscribeTopic, UpdateSourceTrigger=PropertyChanged}" Width="180" IsEnabled="{Binding CanSubscribe}" AutomationProperties.Name="订阅主题过滤器" />
-                                            <TextBlock Text="QoS" Style="{StaticResource CaptionStyle}" />
-                                            <ComboBox ItemsSource="{Binding QosOptions}" SelectedItem="{Binding SelectedSubscribeQos, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="90" IsEnabled="{Binding CanSubscribe}" AutomationProperties.Name="订阅 QoS" />
-                                            <Button Content="订阅" Command="{Binding SubscribeCommand}" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="订阅主题" />
-                                            <Button Content="取消订阅" Command="{Binding UnsubscribeCommand}" IsEnabled="{Binding CanUnsubscribe}" AutomationProperties.Name="取消订阅" />
-                                        </WrapPanel>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="主题过滤器" Style="{StaticResource CaptionStyle}" />
+                                            <TextBox Grid.Column="1" Text="{Binding SubscribeTopic, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanSubscribe}" HorizontalAlignment="Stretch" Margin="0" AutomationProperties.Name="订阅主题过滤器" />
+                                        </Grid>
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="QoS" Style="{StaticResource CaptionStyle}" />
+                                            <ComboBox Grid.Column="1" ItemsSource="{Binding QosOptions}" SelectedItem="{Binding SelectedSubscribeQos, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="90" IsEnabled="{Binding CanSubscribe}" AutomationProperties.Name="订阅 QoS" />
+                                            <StackPanel Grid.Column="3" Orientation="Horizontal">
+                                                <Button Content="订阅" Command="{Binding SubscribeCommand}" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="订阅主题" />
+                                                <Button Content="取消订阅" Command="{Binding UnsubscribeCommand}" IsEnabled="{Binding CanUnsubscribe}" Margin="0" AutomationProperties.Name="取消订阅" />
+                                            </StackPanel>
+                                        </Grid>
                                         <Border Background="{DynamicResource Brush.Input}" BorderBrush="{DynamicResource Brush.InsetBorder}" BorderThickness="1" CornerRadius="14" Padding="4" MinHeight="120">
                                             <DataGrid ItemsSource="{Binding Subscriptions}" SelectedItem="{Binding SelectedSubscription, Mode=TwoWay}" Background="Transparent" BorderThickness="0" MinHeight="120">
                                                 <DataGrid.Columns>
@@ -97,17 +119,26 @@
                                 <!-- 发布 -->
                                 <Border Grid.Column="2" Style="{StaticResource InsetGroupStyle}" Padding="16,12">
                                     <StackPanel>
-                                        <WrapPanel Margin="0,0,0,10">
-                                            <TextBlock Text="主题" Style="{StaticResource CaptionStyle}" />
-                                            <TextBox Text="{Binding PublishTopic, UpdateSourceTrigger=PropertyChanged}" Width="170" IsEnabled="{Binding CanPublish}" AutomationProperties.Name="发布主题" />
+                                        <Grid Margin="0,0,0,10">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="主题" Style="{StaticResource CaptionStyle}" />
+                                            <TextBox Grid.Column="1" Text="{Binding PublishTopic, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanPublish}" HorizontalAlignment="Stretch" Margin="0" AutomationProperties.Name="发布主题" />
+                                        </Grid>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                                             <TextBlock Text="QoS" Style="{StaticResource CaptionStyle}" />
                                             <ComboBox ItemsSource="{Binding QosOptions}" SelectedItem="{Binding SelectedPublishQos, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="90" IsEnabled="{Binding CanPublish}" AutomationProperties.Name="发布 QoS" />
                                             <CheckBox Content="Retain" IsChecked="{Binding Retain, Mode=TwoWay}" IsEnabled="{Binding CanPublish}" AutomationProperties.Name="Retain 标记" />
-                                            <CheckBox Content="HEX" IsChecked="{Binding IsHexPayload, Mode=TwoWay}" IsEnabled="{Binding CanPublish}" AutomationProperties.Name="十六进制载荷" />
-                                            <Button Content="发布" Command="{Binding PublishCommand}" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="发布消息" />
-                                        </WrapPanel>
-                                        <TextBox Text="{Binding PayloadText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="90" FontFamily="Consolas" IsEnabled="{Binding CanPublish}" AutomationProperties.Name="发布载荷" />
-                                        <TextBlock Text="{Binding PublishResultText}" Foreground="{DynamicResource Brush.Sub}" FontSize="12" Margin="2,8,0,0" TextWrapping="Wrap" />
+                                            <CheckBox Content="HEX" IsChecked="{Binding IsHexPayload, Mode=TwoWay}" IsEnabled="{Binding CanPublish}" Margin="0" AutomationProperties.Name="十六进制载荷" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,10">
+                                            <Button Content="发布" Command="{Binding PublishCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanPublish}" Margin="0" AutomationProperties.Name="发布消息" />
+                                        </StackPanel>
+                                        <TextBlock Text="发布载荷" Style="{StaticResource CaptionStyle}" Margin="0,0,0,4" />
+                                        <TextBox Text="{Binding PayloadText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="90" FontFamily="Consolas" IsEnabled="{Binding CanPublish}" Margin="0" AutomationProperties.Name="发布载荷" />
+                                        <TextBlock Text="{Binding PublishResultText}" Style="{StaticResource AutoCollapseTextStyle}" Foreground="{DynamicResource Brush.Sub}" FontSize="12" Margin="2,8,0,0" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Border>
                             </Grid>
@@ -118,14 +149,22 @@
                                         <RowDefinition Height="Auto" />
                                         <RowDefinition Height="*" />
                                     </Grid.RowDefinitions>
-                                    <WrapPanel Grid.Row="0" Margin="0,0,0,10">
-                                        <TextBlock Text="过滤" Style="{StaticResource CaptionStyle}" />
-                                        <TextBox Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" Width="150" AutomationProperties.Name="按主题过滤" />
-                                        <CheckBox Content="HEX 显示" IsChecked="{Binding IsHexDisplay, Mode=TwoWay}" AutomationProperties.Name="HEX 显示" />
-                                        <CheckBox Content="暂停" IsChecked="{Binding IsPaused, Mode=TwoWay}" AutomationProperties.Name="暂停追加记录" />
-                                        <Button Content="清空记录" Command="{Binding ClearRecordsCommand}" AutomationProperties.Name="清空消息记录" />
-                                        <TextBlock Text="{Binding RecordCountText}" Foreground="{DynamicResource Brush.Sub}" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0" />
-                                    </WrapPanel>
+                                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="过滤" Style="{StaticResource CaptionStyle}" />
+                                        <TextBox Grid.Column="1" Text="{Binding FilterText, UpdateSourceTrigger=PropertyChanged}" Width="150" AutomationProperties.Name="按主题过滤" />
+                                        <CheckBox Grid.Column="2" Content="HEX 显示" IsChecked="{Binding IsHexDisplay, Mode=TwoWay}" AutomationProperties.Name="HEX 显示" />
+                                        <CheckBox Grid.Column="3" Content="暂停" IsChecked="{Binding IsPaused, Mode=TwoWay}" AutomationProperties.Name="暂停追加记录" />
+                                        <Button Grid.Column="4" Content="清空记录" Command="{Binding ClearRecordsCommand}" Margin="0" AutomationProperties.Name="清空消息记录" />
+                                        <TextBlock Grid.Column="5" Text="{Binding RecordCountText}" Foreground="{DynamicResource Brush.Sub}" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                    </Grid>
                                     <DataGrid Grid.Row="1" x:Name="RecordsGrid" ItemsSource="{Binding FilteredRecords}" Background="Transparent" BorderThickness="0" MinHeight="160">
                                         <DataGrid.Columns>
                                             <DataGridTemplateColumn Header="时间" Width="110">

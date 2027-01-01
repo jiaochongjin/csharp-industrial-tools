@@ -26,22 +26,28 @@
                 <Expander.Content>
                     <StackPanel>
                         <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12">
-                            <WrapPanel>
-                                <TextBlock Text="主机" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="150" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="目标主机地址" />
-                                <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="SNMP 端口" />
-                                <TextBlock Text="版本" Style="{StaticResource CaptionStyle}" />
-                                <ComboBox ItemsSource="{Binding VersionOptions}" SelectedItem="{Binding SelectedVersion, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="80" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="SNMP 版本" />
-                                <TextBlock Text="Community" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding Community, UpdateSourceTrigger=PropertyChanged}" Width="120" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="Community 团体名" />
-                                <TextBlock Text="超时 ms" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding TimeoutText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="超时时间" />
-                                <TextBlock Text="重试" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding RetryText, UpdateSourceTrigger=PropertyChanged}" Width="60" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="重试次数" />
-                                <Button Content="连接" Command="{Binding ConnectCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanConnectNow}" AutomationProperties.Name="连接" />
-                                <Button Content="断开" Command="{Binding DisconnectCommand}" IsEnabled="{Binding CanDisconnectNow}" AutomationProperties.Name="断开" />
-                            </WrapPanel>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="主机" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="150" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="目标主机地址" />
+                                    <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="SNMP 端口" />
+                                    <TextBlock Text="版本" Style="{StaticResource CaptionStyle}" />
+                                    <ComboBox ItemsSource="{Binding VersionOptions}" SelectedItem="{Binding SelectedVersion, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="80" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="SNMP 版本" />
+                                    <TextBlock Text="Community" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding Community, UpdateSourceTrigger=PropertyChanged}" Width="120" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="Community 团体名" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="超时 ms" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding TimeoutText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="超时时间" />
+                                    <TextBlock Text="重试" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding RetryText, UpdateSourceTrigger=PropertyChanged}" Width="60" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="重试次数" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
+                                    <Button Content="连接" Command="{Binding ConnectCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanConnectNow}" AutomationProperties.Name="连接" />
+                                    <Button Content="断开" Command="{Binding DisconnectCommand}" IsEnabled="{Binding CanDisconnectNow}" Margin="0" AutomationProperties.Name="断开" />
+                                </StackPanel>
+                            </StackPanel>
                         </Border>
                     </StackPanel>
                 </Expander.Content>
@@ -57,15 +63,23 @@
                 </Expander.Header>
                 <Expander.Content>
                     <StackPanel>
-                        <WrapPanel Margin="0,0,0,10">
-                            <TextBlock Text="常用 OID" Style="{StaticResource CaptionStyle}" />
-                            <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="250" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="常用 OID 预设" />
-                        </WrapPanel>
-                        <TextBox Text="{Binding OidText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="120" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" IsEnabled="{Binding IsConnected}" Margin="0,0,0,10" AutomationProperties.Name="查询 OID（多个用逗号或换行分隔）" />
-                        <WrapPanel>
-                            <Button Content="GET" Command="{Binding GetCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="GET 查询" />
-                            <TextBlock Text="最多 10 个 OID，逗号或换行分隔" Style="{StaticResource CaptionStyle}" VerticalAlignment="Center" />
-                        </WrapPanel>
+                        <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="常用 OID" Style="{StaticResource CaptionStyle}" />
+                                    <ComboBox ItemsSource="{Binding Presets}" SelectedItem="{Binding SelectedPreset, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="320" IsEnabled="{Binding IsConnected}" Margin="0" AutomationProperties.Name="常用 OID 预设" />
+                                </StackPanel>
+                                <TextBox Text="{Binding OidText, UpdateSourceTrigger=PropertyChanged}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="64" MaxHeight="120" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" IsEnabled="{Binding IsConnected}" Margin="0,0,0,10" AutomationProperties.Name="查询 OID（多个用逗号或换行分隔）" />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="最多 10 个 OID，逗号或换行分隔" Foreground="{DynamicResource Brush.Sub}" FontSize="12" VerticalAlignment="Center" />
+                                    <Button Grid.Column="1" Content="GET" Command="{Binding GetCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding IsConnected}" Margin="0" AutomationProperties.Name="GET 查询" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </Expander.Content>
             </Expander>
@@ -80,16 +94,20 @@
                 </Expander.Header>
                 <Expander.Content>
                     <StackPanel>
-                        <WrapPanel Margin="0,0,0,10">
-                            <TextBlock Text="起始 OID" Style="{StaticResource CaptionStyle}" />
-                            <TextBox Text="{Binding RootOidText, UpdateSourceTrigger=PropertyChanged}" Width="200" FontFamily="Consolas" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="WALK 起始 OID" />
-                            <TextBlock Text="最大条数" Style="{StaticResource CaptionStyle}" />
-                            <TextBox Text="{Binding MaxCountText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="WALK 最大条数" />
-                        </WrapPanel>
-                        <WrapPanel>
-                            <Button Content="开始 WALK" Command="{Binding WalkCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="开始 WALK" />
-                            <Button Content="取消" Command="{Binding CancelWalkCommand}" IsEnabled="{Binding CanCancelWalk}" AutomationProperties.Name="取消 WALK" />
-                        </WrapPanel>
+                        <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="起始 OID" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding RootOidText, UpdateSourceTrigger=PropertyChanged}" Width="200" FontFamily="Consolas" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="WALK 起始 OID" />
+                                    <TextBlock Text="最大条数" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding MaxCountText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="WALK 最大条数" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
+                                    <Button Content="开始 WALK" Command="{Binding WalkCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding IsConnected}" AutomationProperties.Name="开始 WALK" />
+                                    <Button Content="取消" Command="{Binding CancelWalkCommand}" IsEnabled="{Binding CanCancelWalk}" Margin="0" AutomationProperties.Name="取消 WALK" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </Expander.Content>
             </Expander>

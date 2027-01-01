@@ -42,15 +42,17 @@
         </Grid>
 
         <Border Grid.Row="1" Style="{StaticResource InsetGroupStyle}" Padding="14,10" Margin="0,14,0,14">
-            <WrapPanel>
-                <TextBlock Text="数据区" Style="{StaticResource CaptionStyle}" />
-                <ComboBox ItemsSource="{Binding AreaOptions}" SelectedItem="{Binding SelectedSlaveArea, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="200" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="从站数据区" />
-                <TextBlock Text="起始地址" Style="{StaticResource CaptionStyle}" />
-                <TextBox Text="{Binding SlaveStartAddressText, UpdateSourceTrigger=LostFocus}" Width="84" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="从站起始地址" />
-                <TextBlock Text="显示行数" Style="{StaticResource CaptionStyle}" />
-                <TextBox Text="{Binding SlaveRowCountText, UpdateSourceTrigger=LostFocus}" Width="72" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="从站显示行数" />
-                <TextBlock Text="修改「修改值」列后回车或失焦生效，主站写入时本表实时刷新" Style="{StaticResource CaptionStyle}" Foreground="{DynamicResource Brush.Sub}" />
-            </WrapPanel>
+            <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="数据区" Style="{StaticResource CaptionStyle}" />
+                    <ComboBox ItemsSource="{Binding AreaOptions}" SelectedItem="{Binding SelectedSlaveArea, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="200" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="从站数据区" />
+                    <TextBlock Text="起始地址" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Text="{Binding SlaveStartAddressText, UpdateSourceTrigger=LostFocus}" Width="84" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="从站起始地址" />
+                    <TextBlock Text="显示行数" Style="{StaticResource CaptionStyle}" />
+                    <TextBox Text="{Binding SlaveRowCountText, UpdateSourceTrigger=LostFocus}" Width="72" IsEnabled="{Binding CanEditParameters}" Margin="0" AutomationProperties.Name="从站显示行数" />
+                </StackPanel>
+                <TextBlock Text="修改「修改值」列后回车或失焦生效，主站写入时本表实时刷新" Style="{StaticResource CaptionStyle}" Foreground="{DynamicResource Brush.Sub}" TextWrapping="Wrap" />
+            </StackPanel>
         </Border>
 
         <Border Grid.Row="2" Background="{DynamicResource Brush.Panel}" BorderBrush="{DynamicResource Brush.Line}" BorderThickness="1" CornerRadius="24" Padding="12,10" Effect="{DynamicResource Shadow.Card}">

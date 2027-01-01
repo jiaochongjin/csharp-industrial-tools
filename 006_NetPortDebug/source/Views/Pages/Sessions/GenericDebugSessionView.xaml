@@ -25,16 +25,20 @@
                 <Expander.Content>
                     <StackPanel>
                         <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12">
-                            <WrapPanel>
-                                <TextBlock Text="模式" Style="{StaticResource CaptionStyle}" />
-                                <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="210" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="调试模式" />
-                                <TextBlock Text="{Binding HostCaption}" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="160" IsEnabled="{Binding CanEditParameters}" ToolTip="{Binding HostHint}" AutomationProperties.Name="主机地址" />
-                                <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="端口" />
-                                <Button Content="连接" Command="{Binding ConnectCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanConnectNow}" AutomationProperties.Name="连接" />
-                                <Button Content="断开" Command="{Binding DisconnectCommand}" IsEnabled="{Binding CanDisconnectNow}" AutomationProperties.Name="断开" />
-                            </WrapPanel>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="模式" Style="{StaticResource CaptionStyle}" />
+                                    <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectedMode, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="210" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="调试模式" />
+                                    <TextBlock Text="{Binding HostCaption}" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="160" IsEnabled="{Binding CanEditParameters}" ToolTip="{Binding HostHint}" AutomationProperties.Name="主机地址" />
+                                    <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="端口" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                                    <Button Content="连接" Command="{Binding ConnectCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanConnectNow}" AutomationProperties.Name="连接" />
+                                    <Button Content="断开" Command="{Binding DisconnectCommand}" IsEnabled="{Binding CanDisconnectNow}" Margin="0" AutomationProperties.Name="断开" />
+                                </StackPanel>
+                            </StackPanel>
                         </Border>
                     </StackPanel>
                 </Expander.Content>
@@ -125,10 +129,15 @@
                 <Expander.Content>
                     <StackPanel>
                         <Border Style="{StaticResource InsetGroupStyle}" Padding="14,8" Margin="0,0,0,10" Visibility="{Binding IsTcpServerMode, Converter={StaticResource BoolToVisibility}}">
-                            <WrapPanel>
-                                <TextBlock Text="发送目标" Style="{StaticResource CaptionStyle}" />
-                                <ComboBox ItemsSource="{Binding SendTargetOptions}" SelectedItem="{Binding SelectedSendTarget, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="280" AutomationProperties.Name="发送目标" />
-                                <TextBlock Text="{Binding SendTargetSummaryText}" FontSize="12" VerticalAlignment="Center" Margin="4,0,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="发送目标" Style="{StaticResource CaptionStyle}" />
+                                <ComboBox Grid.Column="1" ItemsSource="{Binding SendTargetOptions}" SelectedItem="{Binding SelectedSendTarget, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="280" AutomationProperties.Name="发送目标" />
+                                <TextBlock Grid.Column="2" Text="{Binding SendTargetSummaryText}" FontSize="12" VerticalAlignment="Center" Margin="4,0,0,0" TextTrimming="CharacterEllipsis">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Foreground" Value="{DynamicResource Brush.Sub}" />
@@ -141,7 +150,7 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
-                            </WrapPanel>
+                            </Grid>
                         </Border>
                         <Grid>
                             <Grid.ColumnDefinitions>

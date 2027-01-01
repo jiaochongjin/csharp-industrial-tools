@@ -26,30 +26,37 @@
                 <Expander.Content>
                     <StackPanel>
                         <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12">
-                            <WrapPanel>
-                                <TextBlock Text="模式" Style="{StaticResource CaptionStyle}" />
-                                <ComboBox ItemsSource="{Binding RunModes}" SelectedItem="{Binding SelectedRunMode, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="160" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="运行模式" />
-                                <!-- 主站参数 -->
-                                <WrapPanel Visibility="{Binding IsMasterMode, Converter={StaticResource BoolToVisibility}}">
-                                    <TextBlock Text="主机" Style="{StaticResource CaptionStyle}" />
-                                    <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="150" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="从站 IP 地址" />
-                                    <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
-                                    <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="主站端口" />
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="模式" Style="{StaticResource CaptionStyle}" />
+                                    <ComboBox ItemsSource="{Binding RunModes}" SelectedItem="{Binding SelectedRunMode, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="160" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="运行模式" />
+                                    <!-- 主站参数：第一行 地址 / 端口 -->
+                                    <StackPanel Orientation="Horizontal" Visibility="{Binding IsMasterMode, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="主机" Style="{StaticResource CaptionStyle}" />
+                                        <TextBox Text="{Binding Host, UpdateSourceTrigger=PropertyChanged}" Width="150" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="从站 IP 地址" />
+                                        <TextBlock Text="端口" Style="{StaticResource CaptionStyle}" />
+                                        <TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="主站端口" />
+                                    </StackPanel>
+                                    <!-- 从站参数 -->
+                                    <StackPanel Orientation="Horizontal" Visibility="{Binding IsSlaveMode, Converter={StaticResource BoolToVisibility}}">
+                                        <TextBlock Text="监听端口" Style="{StaticResource CaptionStyle}" />
+                                        <TextBox Text="{Binding SlavePortText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="监听端口" />
+                                        <TextBlock Text="Unit ID" Style="{StaticResource CaptionStyle}" />
+                                        <TextBox Text="{Binding SlaveUnitIdText, UpdateSourceTrigger=PropertyChanged}" Width="60" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="从站 Unit ID" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <!-- 主站参数：第二行 Unit ID / 超时 -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" Visibility="{Binding IsMasterMode, Converter={StaticResource BoolToVisibility}}">
                                     <TextBlock Text="Unit ID" Style="{StaticResource CaptionStyle}" />
                                     <TextBox Text="{Binding UnitIdText, UpdateSourceTrigger=PropertyChanged}" Width="60" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="Unit ID" />
                                     <TextBlock Text="超时 ms" Style="{StaticResource CaptionStyle}" />
                                     <TextBox Text="{Binding TimeoutText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="超时时间" />
-                                </WrapPanel>
-                                <!-- 从站参数 -->
-                                <WrapPanel Visibility="{Binding IsSlaveMode, Converter={StaticResource BoolToVisibility}}">
-                                    <TextBlock Text="监听端口" Style="{StaticResource CaptionStyle}" />
-                                    <TextBox Text="{Binding SlavePortText, UpdateSourceTrigger=PropertyChanged}" Width="76" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="监听端口" />
-                                    <TextBlock Text="Unit ID" Style="{StaticResource CaptionStyle}" />
-                                    <TextBox Text="{Binding SlaveUnitIdText, UpdateSourceTrigger=PropertyChanged}" Width="60" IsEnabled="{Binding CanEditParameters}" AutomationProperties.Name="从站 Unit ID" />
-                                </WrapPanel>
-                                <Button Content="连接" Command="{Binding ConnectCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanConnectNow}" AutomationProperties.Name="连接" />
-                                <Button Content="断开" Command="{Binding DisconnectCommand}" IsEnabled="{Binding CanDisconnectNow}" AutomationProperties.Name="断开" />
-                            </WrapPanel>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
+                                    <Button Content="连接" Command="{Binding ConnectCommand}" Style="{StaticResource AccentButtonStyle}" IsEnabled="{Binding CanConnectNow}" AutomationProperties.Name="连接" />
+                                    <Button Content="断开" Command="{Binding DisconnectCommand}" IsEnabled="{Binding CanDisconnectNow}" Margin="0" AutomationProperties.Name="断开" />
+                                </StackPanel>
+                            </StackPanel>
                         </Border>
                     </StackPanel>
                 </Expander.Content>
@@ -66,36 +73,55 @@
                 <Expander.Content>
                     <StackPanel>
                         <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12" Margin="0,0,0,12">
-                            <WrapPanel>
-                                <TextBlock Text="区域" Style="{StaticResource CaptionStyle}" />
-                                <ComboBox ItemsSource="{Binding AreaOptions}" SelectedItem="{Binding SelectedArea, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="180" AutomationProperties.Name="数据区域" />
-                                <TextBlock Text="地址基" Style="{StaticResource CaptionStyle}" />
-                                <ComboBox ItemsSource="{Binding BasisOptions}" SelectedItem="{Binding SelectedBasis, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="230" AutomationProperties.Name="地址基" />
-                                <TextBlock Text="起始地址" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding AddressText, UpdateSourceTrigger=PropertyChanged}" Width="110" AutomationProperties.Name="起始地址" />
-                                <TextBlock Text="数量" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding CountText, UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.Name="读取数量" />
-                                <TextBlock Text="类型" Style="{StaticResource CaptionStyle}" />
-                                <ComboBox ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding SelectedType, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="100" AutomationProperties.Name="数据类型" />
-                                <TextBlock Text="字节序" Style="{StaticResource CaptionStyle}" />
-                                <ComboBox ItemsSource="{Binding OrderOptions}" SelectedItem="{Binding SelectedOrder, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="150" AutomationProperties.Name="字节序" />
-                                <Button Content="读取" Command="{Binding ReadCommand}" Style="{StaticResource AccentButtonStyle}" AutomationProperties.Name="读取所选区域" />
-                            </WrapPanel>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="区域" Style="{StaticResource CaptionStyle}" />
+                                    <ComboBox ItemsSource="{Binding AreaOptions}" SelectedItem="{Binding SelectedArea, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="160" AutomationProperties.Name="数据区域" />
+                                    <TextBlock Text="起始地址" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding AddressText, UpdateSourceTrigger=PropertyChanged}" Width="100" AutomationProperties.Name="起始地址" />
+                                    <TextBlock Text="数量" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding CountText, UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.Name="读取数量" />
+                                    <TextBlock Text="类型" Style="{StaticResource CaptionStyle}" />
+                                    <ComboBox ItemsSource="{Binding TypeOptions}" SelectedItem="{Binding SelectedType, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="110" AutomationProperties.Name="数据类型" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="地址基" Style="{StaticResource CaptionStyle}" />
+                                    <ComboBox ItemsSource="{Binding BasisOptions}" SelectedItem="{Binding SelectedBasis, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="230" AutomationProperties.Name="地址基" />
+                                    <TextBlock Text="字节序" Style="{StaticResource CaptionStyle}" />
+                                    <ComboBox ItemsSource="{Binding OrderOptions}" SelectedItem="{Binding SelectedOrder, Mode=TwoWay}" DisplayMemberPath="DisplayName" Width="150" AutomationProperties.Name="字节序" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
+                                    <Button Content="读取" Command="{Binding ReadCommand}" Style="{StaticResource AccentButtonStyle}" Margin="0" AutomationProperties.Name="读取所选区域" />
+                                </StackPanel>
+                            </StackPanel>
                         </Border>
                         <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12" Margin="0,0,0,12">
-                            <WrapPanel>
-                                <CheckBox Content="单线圈值 ON" IsChecked="{Binding WriteCoilValue, Mode=TwoWay}" AutomationProperties.Name="单线圈写入值" />
-                                <Button Content="写单线圈" Command="{Binding WriteSingleCoilCommand}" AutomationProperties.Name="写单线圈" />
-                                <TextBlock Text="多线圈 / 多寄存器值" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding WriteValueText, UpdateSourceTrigger=PropertyChanged}" Width="220" AutomationProperties.Name="写入值" />
-                                <Button Content="写多线圈" Command="{Binding WriteMultipleCoilsCommand}" AutomationProperties.Name="写多线圈" />
-                                <Button Content="写单寄存器" Command="{Binding WriteSingleRegisterCommand}" AutomationProperties.Name="写单寄存器" />
-                                <Button Content="写多寄存器" Command="{Binding WriteMultipleRegistersCommand}" AutomationProperties.Name="写多寄存器" />
-                            </WrapPanel>
-                        </Border>
-                        <Border Style="{StaticResource InfoStripStyle}" Padding="16,10">
                             <StackPanel>
-                                <TextBlock Text="{Binding LastResultText}" TextWrapping="Wrap" Margin="0,0,0,4">
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <CheckBox Content="单线圈值 ON" IsChecked="{Binding WriteCoilValue, Mode=TwoWay}" AutomationProperties.Name="单线圈写入值" />
+                                    <TextBlock Text="多线圈 / 多寄存器值" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding WriteValueText, UpdateSourceTrigger=PropertyChanged}" Width="240" Margin="0" AutomationProperties.Name="写入值" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
+                                    <Button Content="写单线圈" Command="{Binding WriteSingleCoilCommand}" AutomationProperties.Name="写单线圈" />
+                                    <Button Content="写多线圈" Command="{Binding WriteMultipleCoilsCommand}" AutomationProperties.Name="写多线圈" />
+                                    <Button Content="写单寄存器" Command="{Binding WriteSingleRegisterCommand}" AutomationProperties.Name="写单寄存器" />
+                                    <Button Content="写多寄存器" Command="{Binding WriteMultipleRegistersCommand}" Margin="0" AutomationProperties.Name="写多寄存器" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Padding="16,10">
+                            <Border.Style>
+                                <Style TargetType="Border" BasedOn="{StaticResource InfoStripStyle}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding LastResultText}" Value="">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                            <StackPanel>
+                                <TextBlock Text="{Binding LastResultText}" TextWrapping="Wrap">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
                                             <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
@@ -107,7 +133,7 @@
                                         </Style>
                                     </TextBlock.Style>
                                 </TextBlock>
-                                <TextBlock Text="{Binding LastResultHex}" Foreground="{DynamicResource Brush.Sub}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" />
+                                <TextBlock Text="{Binding LastResultHex}" Style="{StaticResource AutoCollapseTextStyle}" Foreground="{DynamicResource Brush.Sub}" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0" />
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -125,27 +151,39 @@
                 <Expander.Content>
                     <StackPanel>
                         <Border Style="{StaticResource InsetGroupStyle}" Padding="16,12" Margin="0,0,0,12">
-                            <WrapPanel>
-                                <TextBlock Text="线圈数量" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding CoilCountText, UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.Name="线圈数量" />
-                                <TextBlock Text="离散输入数量" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding DiscreteCountText, UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.Name="离散输入数量" />
-                                <TextBlock Text="保持寄存器数量" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding HoldingCountText, UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.Name="保持寄存器数量" />
-                                <TextBlock Text="输入寄存器数量" Style="{StaticResource CaptionStyle}" />
-                                <TextBox Text="{Binding InputCountText, UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.Name="输入寄存器数量" />
-                                <Button Content="写入测试值" Command="{Binding FillTestValuesCommand}" AutomationProperties.Name="写入保持寄存器测试值" />
-                            </WrapPanel>
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <TextBlock Text="线圈数量" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding CoilCountText, UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.Name="线圈数量" />
+                                    <TextBlock Text="离散输入数量" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding DiscreteCountText, UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.Name="离散输入数量" />
+                                    <TextBlock Text="保持寄存器数量" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding HoldingCountText, UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.Name="保持寄存器数量" />
+                                    <TextBlock Text="输入寄存器数量" Style="{StaticResource CaptionStyle}" />
+                                    <TextBox Text="{Binding InputCountText, UpdateSourceTrigger=PropertyChanged}" Width="70" AutomationProperties.Name="输入寄存器数量" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,0,0">
+                                    <Button Content="写入测试值" Command="{Binding FillTestValuesCommand}" Margin="0" AutomationProperties.Name="写入保持寄存器测试值" />
+                                </StackPanel>
+                            </StackPanel>
                         </Border>
                         <Border Style="{StaticResource InfoStripStyle}" Padding="16,12">
-                            <WrapPanel>
-                                <TextBlock Style="{StaticResource CaptionStyle}" Text="客户端连接数" />
-                                <TextBlock Text="{Binding SlaveConnectionCountText}" Style="{StaticResource ValueTextStyle}" />
-                                <TextBlock Style="{StaticResource CaptionStyle}" Text="写入请求次数" />
-                                <TextBlock Text="{Binding SlaveWriteCountText}" Style="{StaticResource ValueTextStyle}" />
-                                <TextBlock Style="{StaticResource CaptionStyle}" Text="最近访问" />
-                                <TextBlock Text="{Binding SlaveLastAccessText}" Foreground="{DynamicResource Brush.Text}" />
-                            </WrapPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Style="{StaticResource CaptionStyle}" Text="客户端连接数" />
+                                <TextBlock Grid.Column="1" Text="{Binding SlaveConnectionCountText}" Style="{StaticResource ValueTextStyle}" />
+                                <TextBlock Grid.Column="2" Style="{StaticResource CaptionStyle}" Text="写入请求次数" />
+                                <TextBlock Grid.Column="3" Text="{Binding SlaveWriteCountText}" Style="{StaticResource ValueTextStyle}" />
+                                <TextBlock Grid.Column="4" Style="{StaticResource CaptionStyle}" Text="最近访问" />
+                                <TextBlock Grid.Column="5" Text="{Binding SlaveLastAccessText}" Foreground="{DynamicResource Brush.Text}" TextTrimming="CharacterEllipsis" />
+                            </Grid>
                         </Border>
                         <!-- 已连接主站客户端：实时数量与列表 -->
                         <StackPanel Orientation="Horizontal" Margin="0,12,0,8">
@@ -153,7 +191,7 @@
                             <TextBlock Text="{Binding SlaveClients.Count, StringFormat={}{0} 个}" Foreground="{DynamicResource Brush.Text}" FontSize="12" VerticalAlignment="Center" Margin="8,0,0,0" />
                         </StackPanel>
                         <Grid Margin="0,0,0,12">
-                            <Border Background="{DynamicResource Brush.Input}" BorderBrush="{DynamicResource Brush.InsetBorder}" BorderThickness="1" CornerRadius="16" Padding="6,4" MaxHeight="140">
+                            <Border Background="{DynamicResource Brush.Input}" BorderBrush="{DynamicResource Brush.InsetBorder}" BorderThickness="1" CornerRadius="16" Padding="6,4" MinHeight="78" MaxHeight="140">
                                 <DataGrid ItemsSource="{Binding SlaveClients}" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" HeadersVisibility="Column" AutomationProperties.Name="已连接主站客户端">
                                     <DataGrid.Columns>
                                         <DataGridTextColumn Header="对端地址" Binding="{Binding RemoteEndpoint}" Width="*" />
@@ -161,7 +199,7 @@
                                     </DataGrid.Columns>
                                 </DataGrid>
                             </Border>
-                            <TextBlock Text="暂无主站客户端连接" Foreground="{DynamicResource Brush.Sub}" FontSize="12" Margin="16,14,0,0" IsHitTestVisible="False">
+                            <TextBlock Text="暂无主站客户端连接" Foreground="{DynamicResource Brush.Sub}" FontSize="12" Margin="16,40,0,0" IsHitTestVisible="False">
                                 <TextBlock.Style>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="Visibility" Value="Collapsed" />
@@ -227,11 +265,11 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
                             <Border Grid.Row="1" Style="{StaticResource InsetGroupStyle}" Padding="12,8" Margin="0,0,0,10">
-                                <WrapPanel>
+                                <StackPanel Orientation="Horizontal">
                                     <Button Content="添加变量" Command="{Binding AddMonitorRowCommand}" AutomationProperties.Name="添加监控变量" />
                                     <Button Content="删除选中" Command="{Binding RemoveMonitorRowCommand}" AutomationProperties.Name="删除选中变量" />
-                                    <Button Content="清空" Command="{Binding ClearMonitorRowsCommand}" AutomationProperties.Name="清空监控表" />
-                                </WrapPanel>
+                                    <Button Content="清空" Command="{Binding ClearMonitorRowsCommand}" Margin="0" AutomationProperties.Name="清空监控表" />
+                                </StackPanel>
                             </Border>
                             <Border Grid.Row="2" Background="{DynamicResource Brush.Input}" BorderBrush="{DynamicResource Brush.InsetBorder}" BorderThickness="1" CornerRadius="16" Padding="6,4" ClipToBounds="True" MinHeight="160">
                                 <DataGrid ItemsSource="{Binding MonitorRows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" AutomationProperties.Name="监控表">

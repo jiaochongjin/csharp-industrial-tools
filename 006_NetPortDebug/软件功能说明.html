@@ -81,9 +81,9 @@ a{color:var(--accent-text)}
 <div class="wrap">
 <header>
   <h1>NetPortDebug 网口调试工具</h1>
-  <div class="sub">版本 v1.0.1.1 · 测试版本 · C# / .NET 10 / WPF / MVVM / WPF-UI · Windows 10/11 x64 免安装单文件</div>
+  <div class="sub">版本 v1.0.1.2 · 测试版本 · C# / .NET 10 / WPF / MVVM / WPF-UI · Windows 10/11 x64 免安装单文件</div>
   <div>
-    <span class="badge cur">当前版本 v1.0.1.1</span>
+    <span class="badge cur">当前版本 v1.0.1.2</span>
     <span class="badge test">测试版本（尚未完成各协议实机联调）</span>
     <span class="badge">12 协议 + 帧抓包 + 运行日志 + 关于</span>
     <span class="badge">多实例会话</span>
@@ -122,8 +122,8 @@ a{color:var(--accent-text)}
 <div class="card">
   <table>
     <tr><th>文件 / 目录</th><th>说明</th></tr>
-    <tr><td><code>NetPortDebug.exe</code></td><td>免安装主程序（位于 <code>NetPortDebug-v1.0.1.1\</code> 文件夹，自包含单文件约 85 MB）；首次运行在 exe 同目录生成 <code>config\</code> 与 <code>NetPortDebug-yyyyMMdd.log</code></td></tr>
-    <tr><td><code>NetPortDebug-src-v1.0.1.1.zip</code></td><td>源码分发包（单层根目录 <code>NetPortDebug-源码分发包/</code>：<code>README.md</code>、<code>000_Shared/Tools.Wpf.Common</code>、<code>NetPortDebug/软件功能说明.html</code>、<code>NetPortDebug/source</code>；不含 bin / obj / config / 日志 / exe 等构建与运行产物）</td></tr>
+    <tr><td><code>NetPortDebug.exe</code></td><td>免安装主程序（位于 <code>NetPortDebug-v1.0.1.2\</code> 文件夹，自包含单文件约 85 MB）；首次运行在 exe 同目录生成 <code>config\</code> 与 <code>NetPortDebug-yyyyMMdd.log</code></td></tr>
+    <tr><td><code>NetPortDebug-src-v1.0.1.2.zip</code></td><td>源码分发包（单层根目录 <code>NetPortDebug-源码分发包/</code>：<code>README.md</code>、<code>000_Shared/Tools.Wpf.Common</code>、<code>NetPortDebug/软件功能说明.html</code>、<code>NetPortDebug/source</code>；不含 bin / obj / config / 日志 / exe 等构建与运行产物）</td></tr>
     <tr><td><code>软件功能说明.html</code></td><td>本说明文档（可离线直接用浏览器打开，支持浅色 / 深色外观）</td></tr>
     <tr><td><code>config\settings.json</code></td><td>运行时生成：主题选择（深色 / 浅色 / 跟随系统）、日志目录、日志筛选条件（四级开关 / 快捷组合 / 关键字）</td></tr>
     <tr><td><code>config\update-options.json</code></td><td>应用更新选项（自动检查 / 自动下载更新 / 显示更新通知 / 下载目录），公共库 <code>Tools.Wpf.Common</code> 统一管理</td></tr>
@@ -243,6 +243,8 @@ a{color:var(--accent-text)}
     <li>侧边栏搜索：放大镜 + 清空按钮 + 占位「搜索」，按页面名 / 关键词（如 tcp、modbus、日志、版本）过滤导航、命中高亮、无匹配显示「没有匹配的页面」，回车进入首个匹配页、Esc 清空；折叠时原位保留 36×36 搜索图标按钮，点击展开并聚焦，快捷键 <b>Ctrl+F</b> 同效；<b>Ctrl+1..9</b> 切换前 9 个页面</li>
     <li>深浅主题各一套语义色 token（背景 / 卡片 / 输入 / 描边 / 文字 / 强调 / 状态 / 日志 / 收发记录语义色），正文对比度 ≥ 4.5:1；统一 2px 强调色焦点环、键盘可达；控件默认 26px 高、间距 ≥ 8px，标签与输入框 MinHeight 34 不裁切；状态同时用颜色、图标与文字表达</li>
     <li>应用图标：<code>Assets\app.ico</code>（16/24/32/48/64/128/256）接入 <code>&lt;ApplicationIcon&gt;</code> + <code>&lt;Resource&gt;</code> + 主窗口 <code>Icon</code>，同名覆盖即可替换</li>
+    <li><strong>参数卡片统一版式（v1.0.1.2）</strong>：12 个协议页的连接设置及读写 / 发送 / 订阅发布 / HTTP 请求 / WALK / 从站配置等参数卡片采用同一套版式——标签与输入控件同一基线、控件高 26px、间距 ≥ 8px；连接 / 断开等操作按钮成组相邻并右对齐同一行，不会出现单个按钮孤立折行；参数较多时按逻辑拆为明确的多行 Grid / StackPanel 分组（必要时包入内嵌分组框），不交给 WrapPanel 随机折行，默认 1280 窗口与最大化 1920 下均整齐、不挤压、不截断</li>
+    <li><strong>空条折叠与复选框（v1.0.1.2）</strong>：状态 / 结果 / 错误 / 提示条无内容时自动 Collapsed，不渲染空白圆角条或空标签；无数据表格显示居中占位文案；CheckBox 使用自绘 16px 圆角方框 + 白色对勾模板，浅色与深色主题下未勾选 / 勾选状态均清晰可辨</li>
   </ul>
 </div>
 
@@ -262,7 +264,7 @@ a{color:var(--accent-text)}
 
 <h2>九、已知限制</h2>
 <div class="card"><ul>
-  <li>本版本为 <strong>v1.0.1.1 测试版本</strong>：已完成干净编译、125 项无界面回环互通与语义自测及浅色 / 深色界面截图核查，<strong>尚未完成各协议实机设备联调</strong>；未实机测试通过前，提交说明与 Release 均标注测试版</li>
+  <li>本版本为 <strong>v1.0.1.2 测试版本</strong>：已完成干净编译、125 项无界面回环互通与语义自测，并在豆包虚拟桌面完成浅色 / 深色、默认窗口 / 最大化逐页界面复核，<strong>尚未完成各协议实机设备联调</strong>；未实机测试通过前，提交说明与 Release 均标注测试版</li>
   <li>Modbus 从站缓冲区规模由 FluentModbus 固定，页面四区数量为参考值，保持寄存器数量用于生成测试值；从站仅统计写入变更事件与连接数，读取请求不计入统计</li>
   <li>S7 的 V 区按 M 区（Memory）访问；S7-1200/1500 需在博途中允许 PUT/GET；String 按 UTF-8 编解码</li>
   <li>欧姆龙 FINS 首期仅 FINS/TCP 与 CIO/W/H/A/D 五区；NJ/NX 标签通讯走 EtherNet/IP 页，变量需在 Sysmac Studio 将 Network Publish 设为输入 / 输出</li>
@@ -280,17 +282,18 @@ a{color:var(--accent-text)}
 <div class="card">
   <table>
     <tr><th>版本</th><th>发布日期</th><th>类型</th><th>主要更新</th></tr>
-    <tr><td><code>v1.0.1.1</code> <span class="pill acc">当前版本</span> <span class="pill warn">测试版</span></td><td>2027-01-01</td><td>测试版 · 合规整改</td><td>架构分层整改（ViewModel 仅依赖 Services 接口 + DI 工厂，不引用 Infrastructure）；补齐软件功能说明；About 页技术栈 / 版本日期派生 / 状态栏版本摘要；清理编译警告；文档与分包结构规范化</td></tr>
+    <tr><td><code>v1.0.1.2</code> <span class="pill acc">当前版本</span> <span class="pill warn">测试版</span></td><td>2027-01-01</td><td>测试版 · Bug 更新</td><td>统一整改 12 协议页与 Modbus 从站弹窗参数卡片版式（显式分组、按钮成组右对齐、标签基线一致、去除 WrapPanel 随机折行）；FINS 空条、Modbus 空结果条、S7 / ADS / EtherNet/IP / BACnet / OPC UA / MQTT 空占位 Collapsed；ADS 重构为两张卡片并补「组号」标签；HTTP 响应行错位修复、WebSocket 补「发送内容」标签；CheckBox 自绘模板修复未勾选竖线；侧边栏搜索青蓝高亮</td></tr>
+    <tr><td><code>v1.0.1.1</code> <span class="pill warn">测试版</span></td><td>2027-01-01</td><td>测试版 · 合规整改</td><td>架构分层整改（ViewModel 仅依赖 Services 接口 + DI 工厂，不引用 Infrastructure）；补齐软件功能说明；About 页技术栈 / 版本日期派生 / 状态栏版本摘要；清理编译警告；文档与分包结构规范化</td></tr>
     <tr><td><code>v1.0.1.0</code></td><td>2027-01-01</td><td>测试版 · 功能新增</td><td>TCP 服务器定向发送；收发记录 / MQTT / WebSocket 消息记录语义着色；滚轮内外交还、全局 14px 滚动条、标题裁切与 DataGrid 深色行修复</td></tr>
     <tr><td><code>v1.0.0.2</code></td><td>2027-01-01</td><td>测试版 · 界面重做</td><td>按 Apple 风格重做 12 协议页；紧凑折叠卡片；去除「＋ 新建会话」；Modbus 从站数据区独立弹窗表格；标签栏右键新增 / 重命名 / 删除</td></tr>
     <tr><td><code>v1.0.0.1</code></td><td>2027-01-01</td><td>测试版 · Bug 修复</td><td>多实例界面与布局修复</td></tr>
     <tr><td><code>v1.0.0.0</code></td><td>2027-01-01</td><td>测试版 · 初版发布</td><td>12 协议调试 + 帧抓包 + 运行日志 + 关于更新首个可用版本</td></tr>
   </table>
-  <p class="muted">四段版本号规则：<code>主版本.框架更新.功能新增.Bug更新</code>，某位 +1 后低位归零；每次版本变更推送 Git 仓库并发布 GitHub Release（tag 形如 <code>NetPortDebug-v1.0.1.1</code>，附 exe 与源码包）。</p>
+  <p class="muted">四段版本号规则：<code>主版本.框架更新.功能新增.Bug更新</code>，某位 +1 后低位归零；每次版本变更推送 Git 仓库并发布 GitHub Release（tag 形如 <code>NetPortDebug-v1.0.1.2</code>，附 exe 与源码包）。</p>
 </div>
 
 <footer>
-  NetPortDebug 网口调试工具 · v1.0.1.1（测试版本 · 2027-01-01）<br>
+  NetPortDebug 网口调试工具 · v1.0.1.2（测试版本 · 2027-01-01）<br>
   源码与发布：<a href="https://github.com/jiaochongjin/csharp-industrial-tools" target="_blank" rel="noopener">github.com/jiaochongjin/csharp-industrial-tools</a>
 </footer>
 </div>

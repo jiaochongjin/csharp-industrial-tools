@@ -11,11 +11,16 @@ public static class ChangelogData
         {
             Version = "1.0.1.2",
             Date = "2027-01-01",
-            Type = "Bug 更新",
+            Type = "测试版 · Bug 更新",
             IsCurrent = true,
             Items = new[]
             {
-                new ChangelogItem { Category = "侧边栏搜索", Text = "侧边栏页面搜索命中文字改用独立青蓝高亮（浅色浅青蓝底深青字、深色深青蓝底亮青字，高对比度使用系统反色），与运行日志关键字的黄色高亮区分；输入关键字命中的导航项文字逐段高亮，多处命中全部高亮，清空关键字恢复普通文字；该配色规则已写入项目说明。" }
+                new ChangelogItem { Category = "界面统一版式", Text = "按《项目说明》第 4 章「连接设置 / 参数卡片统一版式（多协议通用）」整改全部 12 个协议页及 Modbus 数据区弹窗：连接设置与读写 / 发送 / 订阅发布 / HTTP 请求 / WALK / 从站配置等参数卡片全部改用显式分组 Grid / StackPanel，取消 WrapPanel 随机折行；连接 / 断开等操作按钮成组相邻、统一右对齐同一行，不再出现单个按钮孤立折行；标签与输入控件同一基线、控件高度 26px、间距统一，默认 1280 窗口与 1920 最大化下均整齐无挤压、无截断。" },
+                new ChangelogItem { Category = "空条与占位", Text = "已无内容的状态 / 结果 / 错误 / 提示条一律 Collapsed，不渲染空白圆角条与空标签：修复 FINS 握手信息空条、Modbus 空读取结果条、MC 空读取结果与批量读取空框、S7 / ADS / EtherNet/IP / BACnet / OPC UA / MQTT 空结果与空错误文本；OPC UA 树与监视表、BACnet 设备表、MC 批量列表无数据时显示居中占位文案；Modbus 从站客户端列表空态提示下移不再压住表头。" },
+                new ChangelogItem { Category = "页面专项修复", Text = "TwinCAT ADS 重构为「按符号名读写」「按索引组地址读写」两张独立卡片，补全自定义「组号」标签并调整 Group / 组号 / Offset / Size / 类型宽度，连接后设备状态无内容时自动折叠；HTTP / WebSocket 修复 HTTP 响应头 / 响应体 Grid 行错位并给响应体预留最小高度，WebSocket 补齐「发送内容」标签、HEX 与发送按钮右对齐；OPC UA、MQTT、SNMP、S7、EtherNet/IP、Modbus 从站等卡片完成显式分行与按钮右对齐。" },
+                new ChangelogItem { Category = "复选框与控件", Text = "重做 CheckBox 主题模板：自绘 16px 圆角方框与白色对勾，修复浅色 / 深色主题下未勾选复选框仅显示一条细竖线、勾选态不清晰的问题；全选框（日志等级筛选、HEX / TLS / 清洁会话 / Retain / JSON 格式化等）在浅色与深色下均清晰可辨。" },
+                new ChangelogItem { Category = "侧边栏搜索", Text = "侧边栏页面搜索命中文字改用独立青蓝高亮（浅色浅青蓝底深青字、深色深青蓝底亮青字，高对比度使用系统反色），与运行日志关键字的黄色高亮区分；输入关键字命中的导航项文字逐段高亮，多处命中全部高亮，清空关键字恢复普通文字；该配色规则已写入项目说明。" },
+                new ChangelogItem { Category = "界面复核", Text = "在豆包虚拟桌面实际启动软件并逐页点击 12 个协议页、运行日志、帧抓包、关于及 WebSocket / HTTP 响应 / Modbus 从站弹窗，完成浅色与深色主题、默认窗口与最大化截图复核；运行日志工具栏与筛选行改自适应 Grid，关键字筛选与黄色高亮保持正常。" }
             }
         },
         new ChangelogEntry
