@@ -9,7 +9,8 @@ namespace Tools.Wpf.Common.Behaviors;
 
 /// <summary>
 /// 侧边栏“搜索页面”公共行为：给导航项配好搜索框后，输入关键字即按页面名称 / 关键词过滤左侧导航项，
-/// 命中的文字由 HighlightTextBlock 高亮；无匹配时显示“没有匹配的页面”；回车进入第一个匹配页，Esc 清空。
+/// 命中的文字由 HighlightTextBlock 高亮，并强制切到导航搜索专用配色（与日志搜索高亮颜色区分）；
+/// 无匹配时显示“没有匹配的页面”；回车进入第一个匹配页，Esc 清空。
 /// 各软件只需在 MainWindow 构造函数里调用一次：
 /// <c>NavSearchHelper.Attach(RootNavigation, NavSearchBox, NavSearchEmptyHint);</c>
 /// </summary>
@@ -28,6 +29,12 @@ public static class NavSearchHelper
         foreach (NavigationViewItem item in nav.MenuItems.OfType<NavigationViewItem>())
         {
             string label = ResolveLabel(item);
+            if (item.Content is DependencyObject contentRoot && FindHighlightTextBlock(contentRoot) is { } highlight)
+            {
+                // 导航高亮必须使用独立于日志高亮的配色，避免同一控件在日志页与侧边栏混用黄色高亮。
+                highlight.UseNavigationHighlight = true;
+            }
+
             entries.Add((item, label, item.TargetPageType));
         }
 

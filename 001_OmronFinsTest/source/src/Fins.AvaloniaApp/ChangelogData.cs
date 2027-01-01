@@ -9,7 +9,15 @@ public static class ChangelogData
     [
         new ChangelogEntry
         {
-            Version = "1.4.7.2", Date = "2026-12-31", Type = "Bug更新", IsCurrent = true,
+            Version = "1.4.7.3", Date = "2027-01-01", Type = "Bug更新（测试版本）", IsCurrent = true,
+            Items =
+            [
+                new ChangelogItem { Category = "侧边栏搜索", Text = "侧边栏页面搜索命中文字改用独立青蓝高亮（浅色浅青蓝底深青字、深色深青蓝底亮青字，高对比度使用系统反色），与运行日志关键字的黄色高亮区分；输入关键字命中的导航项文字逐段高亮，多处命中全部高亮，清空关键字恢复普通文字。该配色规则已写入项目说明，Windows WPF 与 Linux Avalonia 双端同步。" },
+            ]
+        },
+        new ChangelogEntry
+        {
+            Version = "1.4.7.2", Date = "2026-12-31", Type = "Bug更新", IsCurrent = false,
             Items =
             [
                 new ChangelogItem { Category = "配置整理", Text = "随包 A/B 轴测试序列配置迁移到 config/sequences/ 并通过 config/test-sequence-library.json 清单加载（轴A 0-100 往返循环.json、轴B 0-100 往返循环.json），与新建的 C/D… 序列保持一致；A/B 脚本同时规范化为当前流程图 JSON 格式，旧版根目录 test-sequence-A/B.json 不再随包保留。" },

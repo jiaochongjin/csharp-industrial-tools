@@ -61,6 +61,8 @@ internal static class HighContrastPalette
         Set("Brush.LogError", windowText);
         Set("Brush.LogHighlightBg", highlight);
         Set("Brush.LogHighlightFg", highlightText);
+        Set("Brush.NavSearchHighlightBg", windowText);
+        Set("Brush.NavSearchHighlightFg", window);
         Set("Brush.Tx", hotTrack);
         Set("Brush.Rx", windowText);
         Set("Brush.Target", hotTrack);

@@ -1,8 +1,9 @@
 # NetPortDebug 网口调试工具 · 源码分发包
 
-- 版本：v1.0.1.1
+- 版本：v1.0.1.2
 - 发布日期：2027-01-01
-- 状态：**测试版本**（已完成干净编译 0 error / 0 warning、界面截图核查（浅色 / 深色）、125 项回环互通与界面语义自测、源码分包解压编译验证及连接失败路径验证，尚未完成各协议实机设备联调）
+- 状态：**测试版本**（已完成 Release / Debug 编译 0 error / 0 warning，尚未完成各协议实机设备联调；本次仅调整侧边栏搜索高亮配色与相关主题资源）
+- 本次更新（v1.0.1.2，测试版 · Bug 更新）：侧边栏页面搜索命中文字改用独立青蓝高亮（浅色浅青蓝底深青字 `#A8DDF0` / `#063B4C`，深色深青蓝底亮青字 `#17506B` / `#9DEBFF`，高对比度使用系统反色），与运行日志关键字的黄色高亮区分；输入关键字命中的导航项文字逐段高亮，多处命中全部高亮，清空关键字恢复普通文字；该配色规则已写入项目说明。
 - 目标框架：.NET 10（`net10.0-windows`，WPF）
 - 界面库：WPF-UI 4.3.0　MVVM：CommunityToolkit.Mvvm 8.4.2　依赖注入：Microsoft.Extensions.DependencyInjection 11.0.1　日志：公共库 `Tools.Wpf.Common`（Serilog 4.4.2）
 - 协议库：FluentModbus 5.3.2（Modbus TCP 主站/从站）、S7netplus 0.20.0（西门子 S7）、POmronFinsTCP.Net 3.4.1（欧姆龙 FINS）、McpX 0.13.0（三菱 MC）、OPCFoundation.NetStandard.Opc.Ua.Client 1.5.378.156（OPC UA）、MQTTnet 5.2.0.1603（MQTT）、libplctag 1.6.0（EtherNet/IP CIP，含欧姆龙 NJ/NX）、Beckhoff.TwinCAT.Ads 8.0.123（TwinCAT ADS）、BACnet 4.0.0（BACnet/IP）、Lextm.SharpSnmpLib 13.0.0（SNMP）；HTTP / WebSocket 使用 .NET 内置 `HttpClient` / `ClientWebSocket`

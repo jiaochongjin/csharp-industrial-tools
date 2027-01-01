@@ -42,6 +42,9 @@ public static class CommonThemePalette
         // 日志关键字命中：暗黄底 + 亮黄字
         ["Brush.LogHighlightBg"] = "#5C4A0A",
         ["Brush.LogHighlightFg"] = "#FFE45C",
+        // 侧边栏搜索命中：深青蓝底 + 亮青字（与日志黄色高亮区分）
+        ["Brush.NavSearchHighlightBg"] = "#17506B",
+        ["Brush.NavSearchHighlightFg"] = "#9DEBFF",
         ["Brush.BadgeBg"] = "#2A313C",
         ["Brush.FooterPath"] = "#6C7686",
         ["Brush.ChartBg"] = "#141920",
@@ -114,6 +117,9 @@ public static class CommonThemePalette
         // 日志关键字命中：浅黄底 + 深色字
         ["Brush.LogHighlightBg"] = "#FFE066",
         ["Brush.LogHighlightFg"] = "#1F1A05",
+        // 侧边栏搜索命中：浅青蓝底 + 深青字（与日志黄色高亮区分）
+        ["Brush.NavSearchHighlightBg"] = "#A8DDF0",
+        ["Brush.NavSearchHighlightFg"] = "#063B4C",
         ["Brush.BadgeBg"] = "#E8EDF4",
         ["Brush.FooterPath"] = "#7A8594",
         ["Brush.ChartBg"] = "#FFFFFF",

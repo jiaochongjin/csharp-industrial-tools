@@ -221,42 +221,42 @@
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:RteServicePage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=PlugConnected24}"
 >
-                    <ctrl:HighlightTextBlock DisplayText="RTE 服务操作" Keyword="{Binding NavSearchText}" />
+                    <ctrl:HighlightTextBlock DisplayText="RTE 服务操作" Keyword="{Binding NavSearchText}" UseNavigationHighlight="True" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:DebInstallPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=ArrowDownload24}"
 >
-                    <ctrl:HighlightTextBlock DisplayText="安装 DEB 包" Keyword="{Binding NavSearchText}" />
+                    <ctrl:HighlightTextBlock DisplayText="安装 DEB 包" Keyword="{Binding NavSearchText}" UseNavigationHighlight="True" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:AssetInfoPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Settings24}"
 >
-                    <ctrl:HighlightTextBlock DisplayText="资产信息写入" Keyword="{Binding NavSearchText}" />
+                    <ctrl:HighlightTextBlock DisplayText="资产信息写入" Keyword="{Binding NavSearchText}" UseNavigationHighlight="True" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:CpuAllocationPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=List24}"
 >
-                    <ctrl:HighlightTextBlock DisplayText="CPU 分配（GRUB）" Keyword="{Binding NavSearchText}" />
+                    <ctrl:HighlightTextBlock DisplayText="CPU 分配（GRUB）" Keyword="{Binding NavSearchText}" UseNavigationHighlight="True" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:PerformanceMonitorPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Pulse24}"
 >
-                    <ctrl:HighlightTextBlock DisplayText="性能监控" Keyword="{Binding NavSearchText}" />
+                    <ctrl:HighlightTextBlock DisplayText="性能监控" Keyword="{Binding NavSearchText}" UseNavigationHighlight="True" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:RemoteDesktopPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Desktop24}"
 >
-                    <ctrl:HighlightTextBlock DisplayText="远程桌面" Keyword="{Binding NavSearchText}" />
+                    <ctrl:HighlightTextBlock DisplayText="远程桌面" Keyword="{Binding NavSearchText}" UseNavigationHighlight="True" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:TerminalPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=WindowConsole20}"
 >
-                    <ctrl:HighlightTextBlock DisplayText="命令行终端" Keyword="{Binding NavSearchText}" />
+                    <ctrl:HighlightTextBlock DisplayText="命令行终端" Keyword="{Binding NavSearchText}" UseNavigationHighlight="True" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem TargetPageType="{x:Type pages:LogPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=DocumentText24}"
 >
-                    <ctrl:HighlightTextBlock DisplayText="运行日志" Keyword="{Binding NavSearchText}" />
+                    <ctrl:HighlightTextBlock DisplayText="运行日志" Keyword="{Binding NavSearchText}" UseNavigationHighlight="True" />
                 </ui:NavigationViewItem>
                 <ui:NavigationViewItem x:Name="AboutNavItem" TargetPageType="{x:Type pages:AboutPage}" NavigationCacheMode="Enabled"
                                        Icon="{ui:SymbolIcon Symbol=Info24}"
@@ -266,7 +266,7 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <ctrl:HighlightTextBlock Grid.Column="0" DisplayText="关于" Keyword="{Binding NavSearchText}" />
+                        <ctrl:HighlightTextBlock Grid.Column="0" DisplayText="关于" Keyword="{Binding NavSearchText}" UseNavigationHighlight="True" />
                         <!-- 更新状态提示：发现新版本 / 正在下载 / 已下载待安装，状态由全局 UpdateManager 驱动 -->
                         <Border x:Name="AboutUpdateIndicator"
                                 Grid.Column="1"

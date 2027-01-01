@@ -276,8 +276,9 @@ public partial class MainWindow : Window
             return panel;
         }
 
-        IBrush highlightBg = ThemeManager.GetBrush("Brush.LogHighlightBg");
-        IBrush highlightFg = ThemeManager.GetBrush("Brush.LogHighlightFg");
+        // 侧边栏搜索命中使用独立于日志搜索高亮的青蓝配色，避免与日志页黄色高亮混淆。
+        IBrush highlightBg = ThemeManager.GetBrush("Brush.NavSearchHighlightBg");
+        IBrush highlightFg = ThemeManager.GetBrush("Brush.NavSearchHighlightFg");
         int index = 0;
         while (index < title.Length)
         {

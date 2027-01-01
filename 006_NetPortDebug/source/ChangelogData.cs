@@ -9,10 +9,21 @@ public static class ChangelogData
     {
         new ChangelogEntry
         {
+            Version = "1.0.1.2",
+            Date = "2027-01-01",
+            Type = "测试版 · Bug 更新",
+            IsCurrent = true,
+            Items = new[]
+            {
+                new ChangelogItem { Category = "侧边栏搜索", Text = "侧边栏页面搜索命中文字改用独立青蓝高亮（浅色浅青蓝底深青字、深色深青蓝底亮青字，高对比度使用系统反色），与运行日志关键字的黄色高亮区分；输入关键字命中的导航项文字逐段高亮，多处命中全部高亮，清空关键字恢复普通文字；该配色规则已写入项目说明。本版本为测试版本，尚未完成各协议实机设备联调。" }
+            }
+        },
+        new ChangelogEntry
+        {
             Version = "1.0.1.1",
             Date = "2027-01-01",
             Type = "测试版 · 合规整改",
-            IsCurrent = true,
+            IsCurrent = false,
             Items = new[]
             {
                 new ChangelogItem { Category = "架构分层", Text = "整改分层边界：新增 Services\\Contracts\\ProtocolServices.cs（IAdsService / IBacnetService / IEtherNetIpService / IFinsService / IHttpService / IWebSocketService / IMcService / IModbusMasterService / IModbusServerService / IMqttService / IOpcUaService / IS7Service / ISnmpService 与 IProtocolServiceFactory），协议 DTO 移入 Services\\Protocols；协议适配器实现 Service 接口由 ProtocolServiceFactory 经 DI 注入各会话宿主，11 个协议 ViewModel 不再引用 Infrastructure.Protocols.* 也不再直接 new 适配器；MainViewModel 仅依赖 IAppSettingsService 与 Core.Models.AppSettings；AppSettingsService / ThemeService 仍由 Infrastructure 内部实现。" },

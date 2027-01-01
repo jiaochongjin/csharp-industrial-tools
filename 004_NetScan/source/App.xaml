@@ -45,6 +45,8 @@
             <SolidColorBrush x:Key="Brush.LogError" Color="#FF6B61" />
             <SolidColorBrush x:Key="Brush.LogHighlightBg" Color="#5C4A0A" />
             <SolidColorBrush x:Key="Brush.LogHighlightFg" Color="#FFE45C" />
+            <SolidColorBrush x:Key="Brush.NavSearchHighlightBg" Color="#17506B" />
+            <SolidColorBrush x:Key="Brush.NavSearchHighlightFg" Color="#9DEBFF" />
             <SolidColorBrush x:Key="Brush.BadgeBg" Color="#2E2E34" />
             <SolidColorBrush x:Key="Brush.PillBg" Color="#33333C" />
             <SolidColorBrush x:Key="Brush.PillBorder" Color="#4C4C58" />
