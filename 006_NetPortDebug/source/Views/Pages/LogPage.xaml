@@ -1,0 +1,208 @@
+<Page x:Class="NetPortDebug.Views.Pages.LogPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+      xmlns:beh="clr-namespace:NetPortDebug.Views.Behaviors"
+      Background="Transparent"
+      Foreground="{DynamicResource Brush.Text}"
+      FontFamily="Microsoft YaHei UI"
+      FontSize="13"
+      UseLayoutRounding="True"
+      beh:PageMotion.IsEnabled="True"
+      Height="{Binding ViewportHeight, RelativeSource={RelativeSource AncestorType={x:Type ScrollViewer}}}">
+    <Grid Margin="28,18,28,26">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ===== 页面大标题 ===== -->
+        <StackPanel Grid.Row="0" Margin="8,0,0,16">
+            <TextBlock Text="运行日志" Style="{StaticResource PageTitleStyle}" />
+        </StackPanel>
+
+        <!-- ===== 唯一主视觉：日志列表 ===== -->
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Padding="24">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- 目录工具栏：分组内嵌卡片 -->
+                <Border Grid.Row="0" Style="{StaticResource InsetGroupStyle}" Margin="0,0,0,14" Padding="16,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="日志目录" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding LogDirectoryText, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="360"
+                                     AutomationProperties.Name="日志目录"
+                                     ToolTip="{Binding LogDirectoryText}"
+                                     ToolTipService.ShowOnDisabled="True" />
+                            <Button Content="应用" Command="{Binding ApplyLogDirectoryCommand}" MinWidth="52"
+                                    
+                                    AutomationProperties.Name="应用日志目录" />
+                            <Button Content="选择目录…" Command="{Binding SelectLogDirectoryCommand}" MinWidth="86"
+                                    AutomationProperties.Name="选择日志目录" />
+                            <Button Content="恢复默认" Command="{Binding ResetLogDirectoryCommand}" MinWidth="76"
+                                    
+                                    AutomationProperties.Name="恢复默认日志目录" />
+                            <Button Content="打开目录" Command="{Binding OpenLogDirectoryCommand}" MinWidth="76" Margin="0"
+                                    AutomationProperties.Name="打开日志目录" />
+                        </WrapPanel>
+                        <Button Grid.Column="1"
+                                Content="清空日志"
+                                Command="{Binding ClearLogsCommand}"
+                                VerticalAlignment="Center"
+                                Margin="12,0,0,0"
+                                
+                                ToolTipService.ShowOnDisabled="True"
+                                AutomationProperties.Name="清空日志" />
+                    </Grid>
+                </Border>
+
+                <!-- 当前日志文件信息 -->
+                <Grid Grid.Row="1" Margin="4,0,4,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0"
+                               Text="{Binding LogFilePathText, StringFormat='当前日志文件：{0}'}"
+                               Foreground="{DynamicResource Brush.Sub}"
+                               FontSize="12"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding LogFilePathText}" />
+                </Grid>
+
+                <!-- 日志筛选：等级多选 / 快捷组合 / 关键字，持久化到 config/settings.json -->
+                <Border Grid.Row="2" Style="{StaticResource InfoStripStyle}" Margin="0,0,0,14" Padding="16,14">
+                    <StackPanel>
+                        <WrapPanel Margin="0,0,0,8">
+                            <TextBlock Text="日志等级" Style="{StaticResource CaptionStyle}" />
+                            <CheckBox Content="DEBUG"
+                                      IsChecked="{Binding IsDebugLogEnabled, Mode=TwoWay}"
+                                      AutomationProperties.Name="筛选等级 DEBUG" />
+                            <CheckBox Content="INFO"
+                                      IsChecked="{Binding IsInfoLogEnabled, Mode=TwoWay}"
+                                      AutomationProperties.Name="筛选等级 INFO" />
+                            <CheckBox Content="WARN"
+                                      IsChecked="{Binding IsWarnLogEnabled, Mode=TwoWay}"
+                                      AutomationProperties.Name="筛选等级 WARN" />
+                            <CheckBox Content="ERROR"
+                                      IsChecked="{Binding IsErrorLogEnabled, Mode=TwoWay}"
+                                      AutomationProperties.Name="筛选等级 ERROR" />
+                            <TextBlock Text="快捷组合" Style="{StaticResource CaptionStyle}" Margin="6,0,6,0" />
+                            <ComboBox ItemsSource="{Binding LogFilterPresets}"
+                                      SelectedItem="{Binding SelectedLogFilterPreset, Mode=TwoWay}"
+                                      DisplayMemberPath="Name"
+                                      Width="210"
+                                      AutomationProperties.Name="日志筛选快捷组合" />
+                            <Button Content="重置筛选"
+                                    Command="{Binding ResetLogFilterCommand}"
+                                    MinWidth="76" />
+                            <Border Style="{StaticResource PillBadgeStyle}" Margin="6,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Filter24"
+                                                   FontSize="12"
+                                                   Foreground="{DynamicResource Brush.Accent}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="0,0,6,0" />
+                                    <TextBlock Text="{Binding LogFilterSummaryText}"
+                                               Foreground="{DynamicResource Brush.Sub}"
+                                               FontSize="12"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Border>
+                        </WrapPanel>
+                        <WrapPanel>
+                            <TextBlock Text="关键字" Style="{StaticResource CaptionStyle}" />
+                            <TextBox Text="{Binding LogKeyword, UpdateSourceTrigger=PropertyChanged}"
+                                     Width="300"
+                                     AutomationProperties.Name="日志筛选关键字" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- 清空日志后的就地反馈与撤销 -->
+                <Border Grid.Row="3"
+                        Style="{StaticResource InfoStripStyle}"
+                        Margin="0,0,0,14"
+                        Padding="16,10"
+                        Visibility="{Binding HasLogClearNotice, Converter={StaticResource BoolToVisibility}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding LogClearNotice}"
+                                   Foreground="{DynamicResource Brush.Sub}"
+                                   FontSize="12"
+                                   VerticalAlignment="Center" />
+                        <Button Grid.Column="1"
+                                Content="撤销"
+                                Command="{Binding UndoClearLogsCommand}"
+                                Margin="12,0,8,0"
+                                AutomationProperties.Name="撤销清空日志" />
+                        <Button Grid.Column="2"
+                                Content="关闭"
+                                Command="{Binding DismissLogClearNoticeCommand}"
+                                Margin="0"
+                                AutomationProperties.Name="关闭清空提示" />
+                    </Grid>
+                </Border>
+
+                <!-- 日志列表：最新在底部，加载时自动滚动到底部 -->
+                <Grid Grid.Row="4">
+                    <Border Background="{DynamicResource Brush.Input}"
+                            BorderBrush="{DynamicResource Brush.InsetBorder}"
+                            BorderThickness="1"
+                            CornerRadius="16"
+                            Padding="6,4"
+                            ClipToBounds="True">
+                        <ListBox x:Name="LogList"
+                                 ItemsSource="{Binding VisibleLogs}"
+                                 Style="{StaticResource LogListBoxStyle}"
+                                 Background="Transparent"
+                                 BorderThickness="0" />
+                    </Border>
+
+                    <!-- 空状态：筛选无结果或已清空时引导下一步 -->
+                    <StackPanel HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                IsHitTestVisible="False">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding VisibleLogs.Count}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <ui:SymbolIcon Symbol="DocumentText24"
+                                       FontSize="28"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,10" />
+                        <TextBlock Text="没有可显示的日志"
+                                   Foreground="{DynamicResource Brush.Text}"
+                                   FontSize="14"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Border>
+    </Grid>
+</Page>

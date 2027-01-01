@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>NetPortDebug</RootNamespace>
+    <AssemblyName>NetPortDebug</AssemblyName>
+    <Version>1.0.0.0</Version>
+    <FileVersion>1.0.0.0</FileVersion>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\000_Shared\Tools.Wpf.Common\Tools.Wpf.Common.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+    <PackageReference Include="WPF-UI" Version="4.3.0" />
+    <PackageReference Include="FluentModbus" Version="5.3.2" />
+    <PackageReference Include="S7netplus" Version="0.20.0" />
+    <PackageReference Include="POmronFinsTCP.Net" Version="3.4.1" />
+    <PackageReference Include="McpX" Version="0.13.0" />
+    <PackageReference Include="OPCFoundation.NetStandard.Opc.Ua.Client" Version="1.5.378.156" />
+    <PackageReference Include="MQTTnet" Version="5.2.0.1603" />
+    <PackageReference Include="libplctag" Version="1.6.0" />
+    <PackageReference Include="Beckhoff.TwinCAT.Ads" Version="8.0.123" />
+    <PackageReference Include="BACnet" Version="4.0.0" />
+    <!-- Lextm.SharpSnmpLib 的 buildTransitive targets 会向全项目注入全局 using（含 Messaging.TimeoutException），与 System 类型冲突；排除构建资产，由 SNMP 适配器显式 using -->
+    <PackageReference Include="Lextm.SharpSnmpLib" Version="13.0.0" ExcludeAssets="build;buildTransitive" />
+  </ItemGroup>
+
+</Project>
