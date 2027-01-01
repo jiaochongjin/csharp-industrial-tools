@@ -16,13 +16,13 @@ public static class ChangelogData
             Items = new[]
             {
                 new ChangelogItem { Category = "会话标签栏", Text = "标签栏改为自动换行（WrapPanel），会话增多自动折行，不再单行挤压或横向溢出。" },
-                new ChangelogItem { Category = "会话标签栏", Text = "精简标签内容：仅显示实例标识 + 会话名称 + 小 × 图标；单击标签切换，去掉常显的标题按钮、重命名输入框与重命名按钮。" },
-                new ChangelogItem { Category = "会话标签栏", Text = "右键标签弹出菜单：重命名（就地编辑，回车/失焦确认、Esc 取消，编辑完即隐藏）、删除（关闭并释放连接，切换到剩余会话）。" },
-                new ChangelogItem { Category = "会话标签栏", Text = "至少保留 1 个会话：仅剩 1 个时隐藏 × 按钮并禁用右键「删除」，不再自动新建会话；≥2 个时才可关闭/删除。" },
+                new ChangelogItem { Category = "会话标签栏", Text = "精简标签内容：仅显示实例标识 + 会话名称，不常显关闭 / 删除按钮与重命名输入框；单击标签切换会话。" },
+                new ChangelogItem { Category = "会话标签栏", Text = "右键标签弹出菜单：新增（新建该协议会话并切换过去）、重命名（就地编辑，回车/失焦确认、Esc 取消，编辑完即隐藏）、删除（关闭并释放连接，切换到剩余会话）；标签栏空白处右键同样可新增。" },
+                new ChangelogItem { Category = "会话标签栏", Text = "至少保留 1 个会话：仅剩 1 个时右键「删除」禁用并提示「至少保留一个会话」，不再自动新建会话；≥2 个时才可关闭/删除。" },
                 new ChangelogItem { Category = "多实例", Text = "左侧导航栏右键「新建实例 / 切换实例」保持不变，12 个协议页统一应用新标签栏样式。" },
                 new ChangelogItem { Category = "通用调试", Text = "TCP 服务器会话新增「已连接客户端」卡片：显示已连接数量与客户端列表（远端 IP:端口、连接时间、接收/发送字节、最近活动），多客户端同时连接实时增删。" },
                 new ChangelogItem { Category = "Modbus TCP", Text = "从站会话新增已连接主站客户端数量与列表（对端地址、连接时间，定时轮询刷新）。" },
-                new ChangelogItem { Category = "Modbus TCP", Text = "从站会话实时展示四类数据区（线圈 / 离散输入 / 保持寄存器 / 输入寄存器）的地址与当前值：可切换数据区、设置起始地址与显示行数（1–128），双击值修改立即回显并写入从站缓冲区，主站写入后界面实时刷新。" },
+                new ChangelogItem { Category = "Modbus TCP", Text = "从站会话以表格展示四类数据区（线圈 / 离散输入 / 保持寄存器 / 输入寄存器）：地址（0x / 十进制）、当前值（十进制或 ON/OFF 开关状态 / 0x）、修改值列（回车或失焦生效）；可切换数据区、设置起始地址与显示行数（1–128），主站写入后对应行实时刷新。" },
                 new ChangelogItem { Category = "Modbus TCP", Text = "修复主站「写多寄存器（10 功能码）」字节序：逐寄存器交换后下发，避免写入值高低字节颠倒（如 111 被写成 28416）。" }
             }
         },

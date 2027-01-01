@@ -25,24 +25,96 @@ public sealed class ModbusServerClientRow
 }
 
 /// <summary>从站保持寄存器表行：地址 + 可编辑的当前值（写回从站缓冲区）。</summary>
+/// <summary>从站数据区表行：地址（0x / 十进制）、当前值（十进制或开关状态 / 0x）、修改值输入框。</summary>
 public sealed partial class ModbusRegisterRow : ObservableObject
 {
     private readonly Action<ModbusRegisterRow, string> _apply;
+    private bool _syncing;
 
-    public ModbusRegisterRow(ushort address, Action<ModbusRegisterRow, string> apply)
+    public ModbusRegisterRow(ushort address, bool isBit, Action<ModbusRegisterRow, string> apply)
     {
         Address = address;
+        IsBit = isBit;
         _apply = apply;
     }
 
     public ushort Address { get; }
 
+    /// <summary>是否位区（线圈 / 离散输入）。</summary>
+    public bool IsBit { get; }
+
+    /// <summary>十进制地址。</summary>
     public string AddressText => Address.ToString(CultureInfo.InvariantCulture);
 
+    /// <summary>十六进制地址（0x0000 形式）。</summary>
+    public string AddressHexText => "0x" + Address.ToString("X4", CultureInfo.InvariantCulture);
+
+    /// <summary>数据区当前值（与从站缓冲区同步）：寄存器为十进制，位为 1/0。</summary>
     [ObservableProperty]
     private string _valueText = "0";
 
-    partial void OnValueTextChanged(string value) => _apply(this, value);
+    /// <summary>当前值显示：寄存器十进制，位显示 ON / OFF 开关状态。</summary>
+    public string ValueDisplayText => IsBit ? (ValueText == "1" ? "ON" : "OFF") : ValueText;
+
+    /// <summary>当前值十六进制显示（位区显示 —）。</summary>
+    public string ValueHexText => IsBit
+        ? "—"
+        : ushort.TryParse(ValueText, NumberStyles.Integer, CultureInfo.InvariantCulture, out ushort v)
+            ? "0x" + v.ToString("X4", CultureInfo.InvariantCulture)
+            : "—";
+
+    /// <summary>位区是否为 ON（供状态着色）。</summary>
+    public bool IsOn => IsBit && ValueText == "1";
+
+    /// <summary>表格「修改值」列输入文本（失焦或回车生效，写回从站缓冲区后回显）。</summary>
+    [ObservableProperty]
+    private string _editText = "0";
+
+    /// <summary>由缓冲区同步值（同时刷新编辑框，不触发写回）。</summary>
+    public void ApplyFromBuffer(string text)
+    {
+        _syncing = true;
+        try
+        {
+            ValueText = text;
+            EditText = text;
+        }
+        finally
+        {
+            _syncing = false;
+        }
+    }
+
+    partial void OnValueTextChanged(string value)
+    {
+        OnPropertyChanged(nameof(ValueDisplayText));
+        OnPropertyChanged(nameof(ValueHexText));
+        OnPropertyChanged(nameof(IsOn));
+        if (_syncing)
+        {
+            return;
+        }
+
+        _syncing = true;
+        try
+        {
+            EditText = value;
+        }
+        finally
+        {
+            _syncing = false;
+        }
+
+        _apply(this, value);
+    }
+
+    partial void OnEditTextChanged(string value)
+    {
+        if (!_syncing)
+        {
+            _apply(this, value);
+        }
+    }
 }
 
 /// <summary>监控表行：名称、区域、地址、类型、字节序、当前值、更新时间、错误。</summary>
@@ -171,6 +243,9 @@ public sealed partial class ModbusViewModel : ProtocolViewModelBase
     /// <summary>未运行从站模拟时数据区表只读。</summary>
     public bool SlaveRegisterReadOnly => !(IsConnected && IsSlaveMode);
 
+    /// <summary>从站数据区表「修改值」列是否可编辑（取 SlaveRegisterReadOnly 的反值，供 DataGrid 单元格绑定）。</summary>
+    public bool SlaveRegisterEditable => !SlaveRegisterReadOnly;
+
     /// <summary>从站当前已连接的主站客户端列表（对端地址 + 连接时间，500 ms 刷新）。</summary>
     public ObservableCollection<ModbusServerClientRow> SlaveClients { get; } = new();
 
@@ -215,7 +290,7 @@ public sealed partial class ModbusViewModel : ProtocolViewModelBase
                     break;
                 }
 
-                SlaveRegisters.Add(new ModbusRegisterRow((ushort)address, OnSlaveRegisterEdited));
+                SlaveRegisters.Add(new ModbusRegisterRow((ushort)address, SelectedSlaveArea.Value is ModbusArea.Coil or ModbusArea.DiscreteInput, OnSlaveRegisterEdited));
             }
         }
         finally
@@ -381,7 +456,7 @@ public sealed partial class ModbusViewModel : ProtocolViewModelBase
             {
                 if (force || SlaveRegisters[i].ValueText != texts[i])
                 {
-                    SlaveRegisters[i].ValueText = texts[i];
+                    SlaveRegisters[i].ApplyFromBuffer(texts[i]);
                 }
             }
         }
@@ -629,6 +704,7 @@ public sealed partial class ModbusViewModel : ProtocolViewModelBase
         StopPollingCommand.NotifyCanExecuteChanged();
         FillTestValuesCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(SlaveRegisterReadOnly));
+        OnPropertyChanged(nameof(SlaveRegisterEditable));
     }
 
     // ===== 主站读写 =====

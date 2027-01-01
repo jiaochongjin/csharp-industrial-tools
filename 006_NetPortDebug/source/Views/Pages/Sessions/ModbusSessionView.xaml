@@ -325,21 +325,79 @@
                 </Border>
                 <Border Background="{DynamicResource Brush.Input}"
                         BorderBrush="{DynamicResource Brush.InsetBorder}" BorderThickness="1"
-                        CornerRadius="16" Padding="6,4" MinHeight="200" MaxHeight="320">
+                        CornerRadius="16" Padding="10,8" MinHeight="220" MaxHeight="340">
                     <DataGrid ItemsSource="{Binding SlaveRegisters}"
-                              IsReadOnly="{Binding SlaveRegisterReadOnly}"
+                              IsReadOnly="False"
                               AutoGenerateColumns="False"
                               CanUserAddRows="False"
                               CanUserDeleteRows="False"
+                              CanUserReorderColumns="False"
+                              CanUserResizeRows="False"
+                              CanUserSortColumns="False"
+                              SelectionUnit="FullRow"
+                              SelectionMode="Single"
+                              HeadersVisibility="Column"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="{DynamicResource Brush.InsetBorder}"
+                              Background="Transparent"
+                              RowBackground="Transparent"
+                              BorderThickness="0"
+                              RowHeight="32"
                               EnableRowVirtualization="True"
                               EnableColumnVirtualization="True"
                               VirtualizingPanel.IsVirtualizing="True"
                               VirtualizingPanel.VirtualizationMode="Recycling"
-                              HeadersVisibility="Column"
-                              AutomationProperties.Name="从站数据区表">
+                              ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              AutomationProperties.Name="从站数据区表格">
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="地址" Binding="{Binding AddressText}" Width="90" IsReadOnly="True" />
-                            <DataGridTextColumn Header="值（双击修改）" Binding="{Binding ValueText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" Width="*" />
+                            <DataGridTextColumn Header="地址（0x）"
+                                                Binding="{Binding AddressHexText}"
+                                                Width="96"
+                                                IsReadOnly="True" />
+                            <DataGridTextColumn Header="地址（十进制）"
+                                                Binding="{Binding AddressText}"
+                                                Width="110"
+                                                IsReadOnly="True" />
+                            <DataGridTemplateColumn Header="当前值（十进制 / 开关状态）" Width="*" MinWidth="150">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding ValueDisplayText}"
+                                                   VerticalAlignment="Center"
+                                                   Margin="4,0"
+                                                   FontWeight="SemiBold">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource Brush.Text}" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsOn}" Value="True">
+                                                            <Setter Property="Foreground" Value="{DynamicResource Brush.Accent}" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTextColumn Header="当前值（0x）"
+                                                Binding="{Binding ValueHexText}"
+                                                Width="120"
+                                                IsReadOnly="True" />
+                            <DataGridTemplateColumn Header="修改值（回车 / 失焦生效）" Width="190" MinWidth="150">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBox Text="{Binding EditText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}"
+                                                 beh:SessionTabBehavior.EnterCommits="True"
+                                                 IsEnabled="{Binding DataContext.SlaveRegisterEditable, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                 Margin="4,2"
+                                                 Padding="6,2"
+                                                 VerticalAlignment="Center"
+                                                 ToolTip="寄存器：十进制或 0x 十六进制；线圈 / 离散输入：1/0、true/false 或 ON/OFF"
+                                                 AutomationProperties.Name="修改值" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                         </DataGrid.Columns>
                     </DataGrid>
                 </Border>

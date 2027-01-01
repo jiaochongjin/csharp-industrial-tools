@@ -34,6 +34,43 @@ public static class SessionTabBehavior
 
     public static bool GetEditOnVisible(DependencyObject element) => (bool)element.GetValue(EditOnVisibleProperty);
 
+    public static readonly DependencyProperty EnterCommitsProperty = DependencyProperty.RegisterAttached(
+        "EnterCommits",
+        typeof(bool),
+        typeof(SessionTabBehavior),
+        new PropertyMetadata(false, OnEnterCommitsChanged));
+
+    public static void SetEnterCommits(DependencyObject element, bool value) => element.SetValue(EnterCommitsProperty, value);
+
+    public static bool GetEnterCommits(DependencyObject element) => (bool)element.GetValue(EnterCommitsProperty);
+
+    private static void OnEnterCommitsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is not TextBox box)
+        {
+            return;
+        }
+
+        box.KeyDown -= OnCommitBoxKeyDown;
+        if (e.NewValue is true)
+        {
+            box.KeyDown += OnCommitBoxKeyDown;
+        }
+    }
+
+    private static void OnCommitBoxKeyDown(object sender, KeyEventArgs e)
+    {
+        if (sender is not TextBox box || e.Key != Key.Enter)
+        {
+            return;
+        }
+
+        // 回车立即把输入文本写回绑定源（表格“修改值”列失焦或回车生效）
+        box.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+        box.SelectAll();
+        e.Handled = true;
+    }
+
     private static void OnSelectOnClickChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is not FrameworkElement element)

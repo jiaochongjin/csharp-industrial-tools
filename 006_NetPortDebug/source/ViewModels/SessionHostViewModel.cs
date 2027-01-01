@@ -24,9 +24,10 @@ public sealed partial class SessionItem<TVm> : ObservableObject, ISessionItemVie
 {
     private readonly Action<SessionItem<TVm>> _select;
     private readonly Action<SessionItem<TVm>> _close;
+    private readonly Action _add;
     private string _titleBeforeEdit = string.Empty;
 
-    public SessionItem(string instanceTag, string title, TVm viewModel, Action<SessionItem<TVm>> select, Action<SessionItem<TVm>> close)
+    public SessionItem(string instanceTag, string title, TVm viewModel, Action<SessionItem<TVm>> select, Action<SessionItem<TVm>> close, Action? add = null)
     {
         InstanceTag = instanceTag;
         _title = title;
@@ -34,6 +35,7 @@ public sealed partial class SessionItem<TVm> : ObservableObject, ISessionItemVie
         ViewModel = viewModel;
         _select = select;
         _close = close;
+        _add = add ?? (() => { });
     }
 
     /// <summary>实例标识（协议前缀 + 序号，例如 M1、G2），用于日志与抓包区分。</summary>
@@ -60,12 +62,20 @@ public sealed partial class SessionItem<TVm> : ObservableObject, ISessionItemVie
         IsEditing = true;
     }
 
-    /// <summary>是否允许关闭/删除：仅当该协议存在 2 个及以上会话时为 true（始终至少保留一个会话，不自动新建）。</summary>
+    /// <summary>右键菜单「新增」：为同一协议新建一个会话实例并切换过去。</summary>
+    [RelayCommand]
+    private void Add() => _add();
+
+    /// <summary>右键菜单「删除」：仅当存在多个会话时可用（仅剩 1 个时禁用并提示至少保留一个会话）。</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DeleteCommand))]
+    [NotifyPropertyChangedFor(nameof(DeleteToolTip))]
     private bool _canDelete;
 
-    /// <summary>右键菜单「删除」/ 标签 ×：仅当存在多个会话时可用；关闭并释放连接后切换到剩余会话。</summary>
+    /// <summary>右键菜单「删除」的提示文字：仅剩 1 个会话时提示至少保留一个会话。</summary>
+    public string DeleteToolTip => CanDelete ? "关闭并释放该会话的连接" : "至少保留一个会话";
+
+    /// <summary>右键菜单「删除」：仅当存在多个会话时可用；关闭并释放连接后切换到剩余会话。</summary>
     [RelayCommand(CanExecute = nameof(CanDelete))]
     private void Delete()
     {
@@ -187,7 +197,7 @@ public abstract partial class SessionHostViewModel<TVm> : ObservableObject, IDis
         _seq++;
         string tag = _tagPrefix + _seq.ToString(CultureInfo.InvariantCulture);
         TVm vm = _factory(tag);
-        var item = new SessionItem<TVm>(tag, $"{_titlePrefix} {_seq}", vm, SelectSessionItem, CloseSession);
+        var item = new SessionItem<TVm>(tag, $"{_titlePrefix} {_seq}", vm, SelectSessionItem, CloseSession, AddSession);
         Sessions.Add(item);
         OnPropertyChanged(nameof(SessionCount));
         UpdateCloseStates();
