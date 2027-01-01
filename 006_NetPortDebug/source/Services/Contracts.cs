@@ -20,8 +20,8 @@ public interface IFrameLogService
 {
     System.Collections.ObjectModel.ObservableCollection<FrameRecord> Frames { get; }
     bool IsCaptureEnabled { get; set; }
-    void AddFrame(string protocol, FrameDirection direction, string remote, ReadOnlySpan<byte> data, string summary = "", bool isError = false);
-    void AddInfo(string protocol, string remote, string message, bool isError = false);
+    void AddFrame(string protocol, FrameDirection direction, string remote, ReadOnlySpan<byte> data, string summary = "", bool isError = false, string instance = "");
+    void AddInfo(string protocol, string remote, string message, bool isError = false, string instance = "");
     void Clear();
 }
 

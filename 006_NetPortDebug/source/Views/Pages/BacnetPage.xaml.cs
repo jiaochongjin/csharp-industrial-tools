@@ -5,7 +5,7 @@ namespace NetPortDebug.Views.Pages;
 
 public partial class BacnetPage : Page
 {
-    public BacnetPage(BacnetViewModel viewModel)
+    public BacnetPage(BacnetHostViewModel viewModel)
     {
         InitializeComponent();
         DataContext = viewModel;

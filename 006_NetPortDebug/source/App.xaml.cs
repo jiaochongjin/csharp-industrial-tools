@@ -57,32 +57,33 @@ public partial class App : Application
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
 
-        // 协议页与其 ViewModel 保持单实例：切换页面后连接与收发状态继续保留。
-        services.AddSingleton<GenericDebugViewModel>();
-        services.AddSingleton<ModbusViewModel>();
-        services.AddSingleton<S7ViewModel>();
-        services.AddSingleton<FinsViewModel>();
-        services.AddSingleton<McViewModel>();
-        services.AddSingleton<OpcUaViewModel>();
-        services.AddSingleton<MqttViewModel>();
-        services.AddSingleton<EtherNetIpViewModel>();
-        services.AddSingleton<AdsViewModel>();
-        services.AddSingleton<BacnetViewModel>();
-        services.AddSingleton<SnmpViewModel>();
-        services.AddSingleton<HttpWebSocketViewModel>();
+        // 多会话：协议 ViewModel 不再注册为 DI 单例，由各协议页的会话宿主（单例）按会话创建，
+        // 同一协议页可同时新建/关闭/切换多个互不干扰的调试实例；页面本身按需解析，会话跨页面切换保留。
+        services.AddSingleton<GenericDebugHostViewModel>();
+        services.AddSingleton<ModbusHostViewModel>();
+        services.AddSingleton<S7HostViewModel>();
+        services.AddSingleton<FinsHostViewModel>();
+        services.AddSingleton<McHostViewModel>();
+        services.AddSingleton<OpcUaHostViewModel>();
+        services.AddSingleton<MqttHostViewModel>();
+        services.AddSingleton<EtherNetIpHostViewModel>();
+        services.AddSingleton<AdsHostViewModel>();
+        services.AddSingleton<BacnetHostViewModel>();
+        services.AddSingleton<SnmpHostViewModel>();
+        services.AddSingleton<HttpWebSocketHostViewModel>();
         services.AddSingleton<FrameMonitorViewModel>();
-        services.AddSingleton<GenericDebugPage>();
-        services.AddSingleton<ModbusPage>();
-        services.AddSingleton<S7Page>();
-        services.AddSingleton<FinsPage>();
-        services.AddSingleton<McPage>();
-        services.AddSingleton<OpcUaPage>();
-        services.AddSingleton<MqttPage>();
-        services.AddSingleton<EtherNetIpPage>();
-        services.AddSingleton<AdsPage>();
-        services.AddSingleton<BacnetPage>();
-        services.AddSingleton<SnmpPage>();
-        services.AddSingleton<HttpWebSocketPage>();
+        services.AddTransient<GenericDebugPage>();
+        services.AddTransient<ModbusPage>();
+        services.AddTransient<S7Page>();
+        services.AddTransient<FinsPage>();
+        services.AddTransient<McPage>();
+        services.AddTransient<OpcUaPage>();
+        services.AddTransient<MqttPage>();
+        services.AddTransient<EtherNetIpPage>();
+        services.AddTransient<AdsPage>();
+        services.AddTransient<BacnetPage>();
+        services.AddTransient<SnmpPage>();
+        services.AddTransient<HttpWebSocketPage>();
         services.AddSingleton<FrameMonitorPage>();
         services.AddTransient<LogPage>();
         services.AddTransient<AboutPage>();

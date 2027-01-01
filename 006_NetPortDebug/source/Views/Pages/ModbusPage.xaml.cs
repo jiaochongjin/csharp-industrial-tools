@@ -5,7 +5,7 @@ namespace NetPortDebug.Views.Pages;
 
 public partial class ModbusPage : Page
 {
-    public ModbusPage(ModbusViewModel viewModel)
+    public ModbusPage(ModbusHostViewModel viewModel)
     {
         InitializeComponent();
         DataContext = viewModel;

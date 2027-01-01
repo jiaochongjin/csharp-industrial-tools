@@ -10,6 +10,27 @@ using NetPortDebug.Services;
 
 namespace NetPortDebug.ViewModels;
 
+/// <summary>从站保持寄存器表行：地址 + 可编辑的当前值（写回从站缓冲区）。</summary>
+public sealed partial class ModbusRegisterRow : ObservableObject
+{
+    private readonly Action<ModbusRegisterRow, string> _apply;
+
+    public ModbusRegisterRow(ushort address, Action<ModbusRegisterRow, string> apply)
+    {
+        Address = address;
+        _apply = apply;
+    }
+
+    public ushort Address { get; }
+
+    public string AddressText => Address.ToString(CultureInfo.InvariantCulture);
+
+    [ObservableProperty]
+    private string _valueText = "0";
+
+    partial void OnValueTextChanged(string value) => _apply(this, value);
+}
+
 /// <summary>监控表行：名称、区域、地址、类型、字节序、当前值、更新时间、错误。</summary>
 public sealed partial class ModbusMonitorRow : ObservableObject
 {
@@ -107,6 +128,107 @@ public sealed partial class ModbusViewModel : ProtocolViewModelBase
             new OptionItem<ModbusWordOrder>("CDAB（字节交换）", ModbusWordOrder.Cdab)
         };
         _selectedOrder = OrderOptions[0];
+
+        for (int i = 0; i < SlaveRegisterRowCount; i++)
+        {
+            SlaveRegisters.Add(new ModbusRegisterRow((ushort)i, OnSlaveRegisterEdited));
+        }
+    }
+
+    // ===== 从站寄存器表（实时可见、可直接修改） =====
+
+    private const int SlaveRegisterRowCount = 32;
+    private bool _syncingSlaveRegisters;
+
+    /// <summary>从站保持寄存器表（地址 0 起共 32 个，值随主站写入/轮询实时刷新，可直接编辑写回）。</summary>
+    public ObservableCollection<ModbusRegisterRow> SlaveRegisters { get; } = new();
+
+    /// <summary>未运行从站模拟时寄存器表只读。</summary>
+    public bool SlaveRegisterReadOnly => !(IsConnected && IsSlaveMode);
+
+    private void OnSlaveRegisterEdited(ModbusRegisterRow row, string text)
+    {
+        if (_syncingSlaveRegisters)
+        {
+            return;
+        }
+
+        if (!IsConnected || !IsSlaveMode || !_slave.IsRunning)
+        {
+            SyncSlaveRegisters();
+            return;
+        }
+
+        string input = (text ?? string.Empty).Trim();
+        bool parsed = ushort.TryParse(input, NumberStyles.Integer, CultureInfo.InvariantCulture, out ushort value);
+        if (!parsed && input.StartsWith("0x", StringComparison.OrdinalIgnoreCase))
+        {
+            parsed = ushort.TryParse(input[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture, out value);
+        }
+
+        if (!parsed)
+        {
+            Warn($"寄存器 {row.Address} 的值“{input}”不是有效的 0–65535 整数（支持十进制或 0x 十六进制），已恢复原值。");
+            SyncSlaveRegisters(force: true);
+            return;
+        }
+
+        try
+        {
+            _slave.WriteHoldingRegister(ParseUnit(SlaveUnitIdText), row.Address, value);
+            Info($"从站保持寄存器 {row.Address} 已修改为 {value}（0x{value:X4}）");
+            SyncSlaveRegisters();
+        }
+        catch (Exception ex)
+        {
+            Warn($"写入从站寄存器 {row.Address} 失败：{DescribeError(ex)}");
+            SyncSlaveRegisters(force: true);
+        }
+    }
+
+    private void SyncSlaveRegisters(bool force = false)
+    {
+        if (!_slave.IsRunning)
+        {
+            return;
+        }
+
+        byte unit;
+        try
+        {
+            unit = ParseUnit(SlaveUnitIdText);
+        }
+        catch
+        {
+            return;
+        }
+
+        ushort[] values;
+        try
+        {
+            values = _slave.ReadHoldingRegisters(unit, 0, SlaveRegisters.Count);
+        }
+        catch
+        {
+            return;
+        }
+
+        _syncingSlaveRegisters = true;
+        try
+        {
+            for (int i = 0; i < values.Length && i < SlaveRegisters.Count; i++)
+            {
+                string text = values[i].ToString(CultureInfo.InvariantCulture);
+                if (force || SlaveRegisters[i].ValueText != text)
+                {
+                    SlaveRegisters[i].ValueText = text;
+                }
+            }
+        }
+        finally
+        {
+            _syncingSlaveRegisters = false;
+        }
     }
 
     // ===== 模式与连接参数 =====
@@ -275,6 +397,8 @@ public sealed partial class ModbusViewModel : ProtocolViewModelBase
             SetState(ConnectionState.Connected, $"从站监听中 0.0.0.0:{port}（Unit ID {unit}）");
             Frames.AddInfo("Modbus", $"0.0.0.0:{port}", $"从站监听启动，Unit ID {unit}");
             Info($"从站监听启动：端口 {port}，Unit ID {unit}");
+            RefreshSlaveStats();
+            SyncSlaveRegisters(force: true);
             StartSlaveStatsLoop();
         }
     }
@@ -338,6 +462,7 @@ public sealed partial class ModbusViewModel : ProtocolViewModelBase
         StartPollingCommand.NotifyCanExecuteChanged();
         StopPollingCommand.NotifyCanExecuteChanged();
         FillTestValuesCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(SlaveRegisterReadOnly));
     }
 
     // ===== 主站读写 =====
@@ -793,6 +918,7 @@ public sealed partial class ModbusViewModel : ProtocolViewModelBase
             _slave.FillHoldingRamp(unit, count);
             Info($"已向保持寄存器前 {count} 个地址写入递增测试值");
             Frames.AddInfo("Modbus", $"0.0.0.0:{SlavePortText}", $"写入保持寄存器测试值 {count} 个");
+            SyncSlaveRegisters(force: true);
         }
         catch (Exception ex)
         {
@@ -816,7 +942,7 @@ public sealed partial class ModbusViewModel : ProtocolViewModelBase
 
     private async Task SlaveStatsLoopAsync(CancellationToken ct)
     {
-        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(2));
+        using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(500));
         try
         {
             while (await timer.WaitForNextTickAsync(ct).ConfigureAwait(false))
@@ -837,6 +963,7 @@ public sealed partial class ModbusViewModel : ProtocolViewModelBase
             SlaveConnectionCountText = _slave.ConnectionCount.ToString(CultureInfo.InvariantCulture);
             SlaveWriteCountText = _slave.WriteRequestCount.ToString(CultureInfo.InvariantCulture);
             SlaveLastAccessText = _slave.LastAccessSummary;
+            SyncSlaveRegisters();
         });
     }
 

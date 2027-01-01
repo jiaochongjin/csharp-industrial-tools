@@ -5,7 +5,7 @@ namespace NetPortDebug.Views.Pages;
 
 public partial class AdsPage : Page
 {
-    public AdsPage(AdsViewModel viewModel)
+    public AdsPage(AdsHostViewModel viewModel)
     {
         InitializeComponent();
         DataContext = viewModel;

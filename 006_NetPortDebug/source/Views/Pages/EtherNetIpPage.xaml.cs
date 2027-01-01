@@ -5,7 +5,7 @@ namespace NetPortDebug.Views.Pages;
 
 public partial class EtherNetIpPage : Page
 {
-    public EtherNetIpPage(EtherNetIpViewModel viewModel)
+    public EtherNetIpPage(EtherNetIpHostViewModel viewModel)
     {
         InitializeComponent();
         DataContext = viewModel;

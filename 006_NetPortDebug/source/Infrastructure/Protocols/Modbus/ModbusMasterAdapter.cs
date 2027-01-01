@@ -119,9 +119,17 @@ public sealed class ModbusMasterAdapter : IDisposable
     public Task WriteSingleCoilAsync(byte unitId, ushort address, bool value, CancellationToken cancellationToken)
         => ExecuteAsync(async c => await c.WriteSingleCoilAsync(unitId, address, value, cancellationToken).ConfigureAwait(false), cancellationToken);
 
-    /// <summary>06 写单寄存器（2 字节大端）。</summary>
+    /// <summary>06 写单寄存器（入参为大端 2 字节；库 byte[] 重载按小端解析，故换算为寄存器数值后用 UInt16 重载写入）。</summary>
     public Task WriteSingleRegisterAsync(byte unitId, ushort address, byte[] value, CancellationToken cancellationToken)
-        => ExecuteAsync(async c => await c.WriteSingleRegisterAsync(unitId, address, value, cancellationToken).ConfigureAwait(false), cancellationToken);
+    {
+        if (value.Length < 2)
+        {
+            throw new ArgumentException("单寄存器写入需要 2 字节数据。", nameof(value));
+        }
+
+        ushort registerValue = (ushort)((value[0] << 8) | value[1]);
+        return ExecuteAsync(async c => await c.WriteSingleRegisterAsync(unitId, address, registerValue, cancellationToken).ConfigureAwait(false), cancellationToken);
+    }
 
     /// <summary>0F 写多线圈。</summary>
     public Task WriteMultipleCoilsAsync(byte unitId, ushort address, bool[] values, CancellationToken cancellationToken)

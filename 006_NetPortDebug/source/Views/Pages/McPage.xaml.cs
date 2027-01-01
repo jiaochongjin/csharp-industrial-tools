@@ -5,7 +5,7 @@ namespace NetPortDebug.Views.Pages;
 
 public partial class McPage : Page
 {
-    public McPage(McViewModel viewModel)
+    public McPage(McHostViewModel viewModel)
     {
         InitializeComponent();
         DataContext = viewModel;

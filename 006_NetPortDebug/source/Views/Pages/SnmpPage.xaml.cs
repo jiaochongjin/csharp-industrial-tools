@@ -5,7 +5,7 @@ namespace NetPortDebug.Views.Pages;
 
 public partial class SnmpPage : Page
 {
-    public SnmpPage(SnmpViewModel viewModel)
+    public SnmpPage(SnmpHostViewModel viewModel)
     {
         InitializeComponent();
         DataContext = viewModel;

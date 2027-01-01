@@ -60,6 +60,12 @@ public sealed class FrameRecord
     public DateTime Timestamp { get; init; }
     public string TimeText => Timestamp.ToString("HH:mm:ss.fff");
     public string Protocol { get; init; } = string.Empty;
+
+    /// <summary>所属调试会话实例标识（例如 M1、G2），为空表示公共/全局信息。</summary>
+    public string Instance { get; init; } = string.Empty;
+
+    public string ProtocolDisplay => string.IsNullOrEmpty(Instance) ? Protocol : $"{Protocol}·{Instance}";
+
     public FrameDirection Direction { get; init; }
     public string DirectionText => Direction switch
     {
@@ -74,8 +80,8 @@ public sealed class FrameRecord
     public string Summary { get; init; } = string.Empty;
     public bool IsError { get; init; }
     public string DisplayText => string.IsNullOrEmpty(Hex)
-        ? $"{TimeText}  {DirectionText,-4} {Protocol,-10} {Summary}"
-        : $"{TimeText}  {DirectionText,-4} {Protocol,-10} {Length,4} B  {Hex}";
+        ? $"{TimeText}  {DirectionText,-4} {ProtocolDisplay,-12} {Summary}"
+        : $"{TimeText}  {DirectionText,-4} {ProtocolDisplay,-12} {Length,4} B  {Hex}";
 }
 
 public sealed class ThemeOption

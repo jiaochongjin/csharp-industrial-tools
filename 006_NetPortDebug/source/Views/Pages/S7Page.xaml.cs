@@ -5,7 +5,7 @@ namespace NetPortDebug.Views.Pages;
 
 public partial class S7Page : Page
 {
-    public S7Page(S7ViewModel viewModel)
+    public S7Page(S7HostViewModel viewModel)
     {
         InitializeComponent();
         DataContext = viewModel;

@@ -47,7 +47,7 @@ public sealed class FrameLogService : IFrameLogService
 
     public bool IsCaptureEnabled { get; set; } = true;
 
-    public void AddFrame(string protocol, FrameDirection direction, string remote, ReadOnlySpan<byte> data, string summary = "", bool isError = false)
+    public void AddFrame(string protocol, FrameDirection direction, string remote, ReadOnlySpan<byte> data, string summary = "", bool isError = false, string instance = "")
     {
         if (!IsCaptureEnabled)
         {
@@ -59,6 +59,7 @@ public sealed class FrameLogService : IFrameLogService
             Seq = Interlocked.Increment(ref _seq),
             Timestamp = DateTime.Now,
             Protocol = protocol,
+            Instance = instance,
             Direction = direction,
             Remote = remote,
             Length = data.Length,
@@ -77,7 +78,7 @@ public sealed class FrameLogService : IFrameLogService
         });
     }
 
-    public void AddInfo(string protocol, string remote, string message, bool isError = false)
+    public void AddInfo(string protocol, string remote, string message, bool isError = false, string instance = "")
     {
         if (!IsCaptureEnabled)
         {
@@ -89,6 +90,7 @@ public sealed class FrameLogService : IFrameLogService
             Seq = Interlocked.Increment(ref _seq),
             Timestamp = DateTime.Now,
             Protocol = protocol,
+            Instance = instance,
             Direction = FrameDirection.Info,
             Remote = remote,
             Summary = message,

@@ -5,7 +5,7 @@ namespace NetPortDebug.Views.Pages;
 
 public partial class FinsPage : Page
 {
-    public FinsPage(FinsViewModel viewModel)
+    public FinsPage(FinsHostViewModel viewModel)
     {
         InitializeComponent();
         DataContext = viewModel;

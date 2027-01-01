@@ -117,6 +117,63 @@ public sealed class ModbusServerAdapter : IDisposable
         }
     }
 
+    /// <summary>当前从站单元的保持寄存器容量（寄存器个数，未启动时为 0）。</summary>
+    public int GetHoldingRegisterCount(byte unitId)
+    {
+        ModbusTcpServer? server = _server;
+        if (server is null)
+        {
+            return 0;
+        }
+
+        lock (server.Lock)
+        {
+            return server.GetHoldingRegisterBuffer(unitId).Length / 2;
+        }
+    }
+
+    /// <summary>读取从站保持寄存器当前值（大端字序，地址以寄存器为单位）。</summary>
+    public ushort[] ReadHoldingRegisters(byte unitId, int startAddress, int count)
+    {
+        ModbusTcpServer? server = _server ?? throw new InvalidOperationException("从站尚未启动。");
+        lock (server.Lock)
+        {
+            Span<byte> buffer = server.GetHoldingRegisterBuffer(unitId);
+            int total = buffer.Length / 2;
+            var result = new ushort[count];
+            for (int i = 0; i < count; i++)
+            {
+                int addr = startAddress + i;
+                if (addr < 0 || addr >= total)
+                {
+                    continue;
+                }
+
+                result[i] = (ushort)((buffer[addr * 2] << 8) | buffer[addr * 2 + 1]);
+            }
+
+            return result;
+        }
+    }
+
+    /// <summary>写入单个保持寄存器（地址以寄存器为单位），写回后主站读取即可看到新值。</summary>
+    public void WriteHoldingRegister(byte unitId, int address, ushort value)
+    {
+        ModbusTcpServer? server = _server ?? throw new InvalidOperationException("从站尚未启动。");
+        lock (server.Lock)
+        {
+            Span<byte> buffer = server.GetHoldingRegisterBuffer(unitId);
+            int total = buffer.Length / 2;
+            if (address < 0 || address >= total)
+            {
+                throw new InvalidOperationException($"寄存器地址 {address} 超出从站范围（0–{total - 1}）。");
+            }
+
+            buffer[address * 2] = (byte)(value >> 8);
+            buffer[address * 2 + 1] = (byte)(value & 0xFF);
+        }
+    }
+
     /// <summary>向保持寄存器填充递增测试值（0、1、2…，按寄存器递增）。</summary>
     public void FillHoldingRamp(byte unitId, int registerCount)
     {
