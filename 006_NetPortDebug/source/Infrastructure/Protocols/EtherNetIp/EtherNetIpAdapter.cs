@@ -5,6 +5,9 @@ using System.Net.Sockets;
 using libplctag;
 using libplctag.DataTypes;
 
+using NetPortDebug.Services;
+using NetPortDebug.Services.Protocols.EtherNetIp;
+
 namespace NetPortDebug.Infrastructure.Protocols.EtherNetIp;
 
 /// <summary>
@@ -13,7 +16,7 @@ namespace NetPortDebug.Infrastructure.Protocols.EtherNetIp;
 /// libplctag 以标签为中心：无持久 PLC 级会话，Tag 在首次读写时按需初始化，
 /// 已创建的 Tag 按“类型 + 个数 + 标签名”缓存复用，断开时统一释放。
 /// </summary>
-public sealed class EtherNetIpAdapter : IDisposable
+public sealed class EtherNetIpAdapter : IEtherNetIpService
 {
     private readonly Dictionary<string, CachedTag> _tags = new(StringComparer.Ordinal);
     private EnipConnectionOptions? _options;

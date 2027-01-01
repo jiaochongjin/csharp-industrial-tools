@@ -6,6 +6,9 @@ using Opc.Ua;
 using Opc.Ua.Client;
 using Opc.Ua.Configuration;
 
+using NetPortDebug.Services;
+using NetPortDebug.Services.Protocols.OpcUa;
+
 namespace NetPortDebug.Infrastructure.Protocols.OpcUa;
 
 /// <summary>
@@ -13,7 +16,7 @@ namespace NetPortDebug.Infrastructure.Protocols.OpcUa;
 /// 向上层 VM 暴露纯参数、纯结果对象与中文异常信息。
 /// 所有会话操作通过 <see cref="SemaphoreSlim"/> 串行化；证书存放于软件目录 config\pki。
 /// </summary>
-public sealed class OpcUaAdapter : IDisposable
+public sealed class OpcUaAdapter : IOpcUaService
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly Dictionary<uint, OpcUaMonitoredHandle> _handles = new();

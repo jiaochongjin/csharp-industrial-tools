@@ -1,4 +1,4 @@
-namespace NetPortDebug.Infrastructure.Protocols.Fins;
+namespace NetPortDebug.Services.Protocols.Fins;
 
 /// <summary>FINS 传输方式（首期仅实现 FINS/TCP）。</summary>
 public enum FinsTransport

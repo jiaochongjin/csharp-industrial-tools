@@ -74,7 +74,6 @@ public partial class MainWindow : FluentWindow
             NavSearchEmptyHint,
             NavEntries.ToDictionary(entry => entry.Label, entry => entry.Keywords));
 
-        viewModel.NavigationRequested += OnNavigationRequested;
         PreviewKeyDown += OnWindowPreviewKeyDown;
         SourceInitialized += (_, _) => _themeService.AttachWindow(this);
         Loaded += (_, _) =>
@@ -88,7 +87,6 @@ public partial class MainWindow : FluentWindow
         };
         Closed += (_, _) =>
         {
-            viewModel.NavigationRequested -= OnNavigationRequested;
             _updateManager.PropertyChanged -= OnUpdateManagerPropertyChanged;
             _themeService.DetachWindow();
         };
@@ -209,29 +207,6 @@ public partial class MainWindow : FluentWindow
         {
             entry.Item.IsActive = true;
         }
-    }
-
-    private void OnNavigationRequested(AppPage page)
-    {
-        Type pageType = page switch
-        {
-            AppPage.Modbus => typeof(ModbusPage),
-            AppPage.S7 => typeof(S7Page),
-            AppPage.Omron => typeof(FinsPage),
-            AppPage.Mc => typeof(McPage),
-            AppPage.OpcUa => typeof(OpcUaPage),
-            AppPage.Mqtt => typeof(MqttPage),
-            AppPage.EtherNetIp => typeof(EtherNetIpPage),
-            AppPage.Ads => typeof(AdsPage),
-            AppPage.Bacnet => typeof(BacnetPage),
-            AppPage.Snmp => typeof(SnmpPage),
-            AppPage.HttpWebSocket => typeof(HttpWebSocketPage),
-            AppPage.Logs => typeof(LogPage),
-            AppPage.About => typeof(AboutPage),
-            AppPage.FrameMonitor => typeof(FrameMonitorPage),
-            _ => typeof(GenericDebugPage)
-        };
-        RootNavigation.Navigate(pageType);
     }
 
     private void OnNavSearchCompactClick(object sender, RoutedEventArgs e) => ExpandPaneAndFocusSearch();

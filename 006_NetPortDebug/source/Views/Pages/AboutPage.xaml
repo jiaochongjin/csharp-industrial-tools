@@ -58,6 +58,10 @@
                                        Foreground="{DynamicResource Brush.Sub}"
                                        FontSize="12"
                                        Margin="0,4,0,0" />
+                            <TextBlock Text=".NET 10 · WPF · MVVM · WPF-UI"
+                                       Foreground="{DynamicResource Brush.Sub}"
+                                       FontSize="12"
+                                       Margin="0,4,0,0" />
                         </StackPanel>
 
                         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">

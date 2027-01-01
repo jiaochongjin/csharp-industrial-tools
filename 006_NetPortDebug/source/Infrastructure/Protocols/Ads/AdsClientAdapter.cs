@@ -4,6 +4,9 @@ using TwinCAT.Ads;
 using TwinCAT.Ads.TypeSystem;
 using TwinCAT.TypeSystem;
 
+using NetPortDebug.Services;
+using NetPortDebug.Services.Protocols.Ads;
+
 namespace NetPortDebug.Infrastructure.Protocols.Ads;
 
 /// <summary>
@@ -11,7 +14,7 @@ namespace NetPortDebug.Infrastructure.Protocols.Ads;
 /// 第三方协议库引用仅集中在本目录：负责连接/断开、符号与按地址读写、状态读取，
 /// 并把库异常翻译成中文“原因 + 修复建议”。异步 API 直接配合取消令牌使用，超时由调用方 linked CTS 控制。
 /// </summary>
-public sealed class AdsClientAdapter : IDisposable
+public sealed class AdsClientAdapter : IAdsService
 {
     private AdsClient? _client;
     private bool _disposed;

@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NetPortDebug.Core.Codecs;
 using NetPortDebug.Core.Models;
-using NetPortDebug.Infrastructure.Protocols.Mqtt;
+using NetPortDebug.Services.Protocols.Mqtt;
 using NetPortDebug.Services;
 
 namespace NetPortDebug.ViewModels;
@@ -15,15 +15,16 @@ public sealed partial class MqttViewModel : ProtocolViewModelBase
 {
     private const int MaxRecords = 500;
 
-    private readonly MqttClientAdapter _adapter = new();
+    private readonly IMqttService _adapter;
     private readonly ConcurrentQueue<MqttRecordRow> _pending = new();
     private readonly object _recordsLock = new();
     private CancellationTokenSource? _flushCts;
     private int _totalRecords;
 
-    public MqttViewModel(IAppLogService log, IFrameLogService frames)
+    public MqttViewModel(IAppLogService log, IFrameLogService frames, IMqttService mqttService)
         : base("MQTT", log, frames)
     {
+        _adapter = mqttService;
         ProtocolVersions = new[]
         {
             new OptionItem<MqttProtocolOption>("MQTT 3.1.1", MqttProtocolOption.V311),

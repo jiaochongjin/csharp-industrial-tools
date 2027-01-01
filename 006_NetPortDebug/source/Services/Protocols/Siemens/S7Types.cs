@@ -1,4 +1,4 @@
-namespace NetPortDebug.Infrastructure.Protocols.Siemens;
+namespace NetPortDebug.Services.Protocols.Siemens;
 
 /// <summary>S7 CPU 型号（与 S7.Net.CpuType 对应，映射隔离在适配器内部）。</summary>
 public enum S7CpuKind

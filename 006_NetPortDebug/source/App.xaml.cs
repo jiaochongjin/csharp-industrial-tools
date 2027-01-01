@@ -29,7 +29,6 @@ public partial class App : Application
         _settings = settings;
         var logService = new AppLogService("NetPortDebug", settings.Current.LogDirectory);
         _logService = logService;
-        UpdateLogHub.Sink = logService.Write;
 
         var updateManager = UpdateManager.GetShared(new UpdateAppOptions
         {
@@ -54,6 +53,7 @@ public partial class App : Application
         services.AddSingleton<IFrameLogService, FrameLogService>();
         services.AddSingleton<IFolderPickerService, FolderPickerService>();
         services.AddSingleton<IThemeService, ThemeService>();
+        services.AddSingleton<IProtocolServiceFactory, ProtocolServiceFactory>();
         services.AddSingleton<MainViewModel>();
         services.AddSingleton<MainWindow>();
 

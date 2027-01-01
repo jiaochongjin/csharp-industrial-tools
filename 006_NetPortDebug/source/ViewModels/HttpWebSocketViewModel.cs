@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NetPortDebug.Core.Codecs;
 using NetPortDebug.Core.Models;
-using NetPortDebug.Infrastructure.Protocols.Http;
+using NetPortDebug.Services.Protocols.Http;
 using NetPortDebug.Services;
 
 namespace NetPortDebug.ViewModels;
@@ -25,7 +25,8 @@ public sealed partial class HttpWebSocketViewModel : ProtocolViewModelBase
     private const int MaxWsMessages = 500;
     private const int MaxRecordBodyBytes = 4096;
 
-    private readonly WebSocketClientAdapter _wsAdapter = new();
+    private readonly IWebSocketService _wsAdapter;
+    private readonly IHttpService _http;
     private CancellationTokenSource? _requestCts;
     private CancellationTokenSource? _wsSessionCts;
     private Task? _receiveTask;
@@ -33,9 +34,11 @@ public sealed partial class HttpWebSocketViewModel : ProtocolViewModelBase
     private int _wsGeneration;
     private bool _disposed;
 
-    public HttpWebSocketViewModel(IAppLogService log, IFrameLogService frames)
+    public HttpWebSocketViewModel(IAppLogService log, IFrameLogService frames, IHttpService httpService, IWebSocketService wsService)
         : base("HTTP / WebSocket", log, frames)
     {
+        _http = httpService;
+        _wsAdapter = wsService;
         Modes = new[]
         {
             new OptionItem<HttpWebSocketMode>("HTTP 请求", HttpWebSocketMode.HttpRequest),
@@ -229,7 +232,7 @@ public sealed partial class HttpWebSocketViewModel : ProtocolViewModelBase
 
         try
         {
-            HttpResponse response = await HttpClientAdapter
+            HttpResponse response = await _http
                 .SendAsync(method, url, headers, body, null, timeoutMs, _requestCts.Token)
                 ;
 

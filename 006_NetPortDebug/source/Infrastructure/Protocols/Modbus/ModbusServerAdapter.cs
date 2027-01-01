@@ -3,16 +3,16 @@ using System.Net;
 using System.Net.Sockets;
 using FluentModbus;
 
-namespace NetPortDebug.Infrastructure.Protocols.Modbus;
+using NetPortDebug.Services;
+using NetPortDebug.Services.Protocols.Modbus;
 
-/// <summary>已连接的主站客户端信息：对端地址与连接时间。</summary>
-public sealed record ModbusServerClientInfo(string RemoteEndpoint, DateTime ConnectedAt);
+namespace NetPortDebug.Infrastructure.Protocols.Modbus;
 
 /// <summary>
 /// Modbus TCP 从站模拟适配器：唯一引用 FluentModbus 的位置之一。
 /// 封装监听启停、缓冲区写入与访问计数；事件回调通过 <see cref="Changed"/> 通知上层投递到界面。
 /// </summary>
-public sealed class ModbusServerAdapter : IDisposable
+public sealed class ModbusServerAdapter : IModbusServerService
 {
     private ModbusTcpServer? _server;
     private TrackingTcpClientProvider? _provider;

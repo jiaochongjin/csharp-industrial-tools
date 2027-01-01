@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NetPortDebug.Core.Codecs;
 using NetPortDebug.Core.Models;
-using NetPortDebug.Infrastructure.Protocols.Mc;
+using NetPortDebug.Services.Protocols.Mc;
 using NetPortDebug.Services;
 
 namespace NetPortDebug.ViewModels;
@@ -15,14 +15,15 @@ public sealed partial class McViewModel : ProtocolViewModelBase
     private const int MinPollPeriodMs = 100;
     private const int DefaultPollPeriodMs = 500;
 
-    private readonly McClientAdapter _adapter = new();
+    private readonly IMcService _adapter;
     private CancellationTokenSource? _pollCts;
     private Task? _pollTask;
     private bool _polling;
 
-    public McViewModel(IAppLogService log, IFrameLogService frames)
+    public McViewModel(IAppLogService log, IFrameLogService frames, IMcService mcService)
         : base("三菱 MC", log, frames)
     {
+        _adapter = mcService;
         Transports = new[]
         {
             new OptionItem<McTransport>("TCP", McTransport.Tcp),
@@ -232,7 +233,7 @@ public sealed partial class McViewModel : ProtocolViewModelBase
     [RelayCommand(CanExecute = nameof(CanReadWrite))]
     private async Task ReadSingleAsync()
     {
-        if (!McClientAdapter.TryParseDevice(AddressText, out string code, out string address))
+        if (!_adapter.TryParseDevice(AddressText, out string code, out string address))
         {
             Warn("设备地址格式不正确，示例：D100、M100、X0。");
             return;
@@ -266,7 +267,7 @@ public sealed partial class McViewModel : ProtocolViewModelBase
     [RelayCommand(CanExecute = nameof(CanReadWrite))]
     private async Task WriteSingleAsync()
     {
-        if (!McClientAdapter.TryParseDevice(AddressText, out string code, out string address))
+        if (!_adapter.TryParseDevice(AddressText, out string code, out string address))
         {
             Warn("设备地址格式不正确，示例：D100、M100、X0。");
             return;
@@ -304,7 +305,7 @@ public sealed partial class McViewModel : ProtocolViewModelBase
     [RelayCommand(CanExecute = nameof(CanReadWrite))]
     private async Task ReadBatchAsync()
     {
-        if (!McClientAdapter.TryParseDevice(BatchAddressText, out string code, out string address))
+        if (!_adapter.TryParseDevice(BatchAddressText, out string code, out string address))
         {
             Warn("批量起始地址格式不正确，示例：D100。");
             return;
@@ -351,7 +352,7 @@ public sealed partial class McViewModel : ProtocolViewModelBase
     [RelayCommand]
     private void AddMonitor()
     {
-        if (!McClientAdapter.TryParseDevice(NewAddress, out _, out _))
+        if (!_adapter.TryParseDevice(NewAddress, out _, out _))
         {
             Warn("监控地址格式不正确，示例：D100。");
             return;
@@ -451,7 +452,7 @@ public sealed partial class McViewModel : ProtocolViewModelBase
                 break;
             }
 
-            if (!McClientAdapter.TryParseDevice(item.AddressText, out string code, out string address))
+            if (!_adapter.TryParseDevice(item.AddressText, out string code, out string address))
             {
                 RunOnUi(() => item.SetError("地址格式不正确"));
                 continue;

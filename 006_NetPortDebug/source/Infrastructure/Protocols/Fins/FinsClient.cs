@@ -1,5 +1,8 @@
 using POmronFinsTCP.Net;
 
+using NetPortDebug.Services;
+using NetPortDebug.Services.Protocols.Fins;
+
 namespace NetPortDebug.Infrastructure.Protocols.Fins;
 
 /// <summary>
@@ -8,7 +11,7 @@ namespace NetPortDebug.Infrastructure.Protocols.Fins;
 /// 本类只做三件事：把异常/返回值统一成 FinsException、给同步阻塞调用加超时、把区域枚举映射成库的 PlcMemory。
 /// 单实例内部串行化（SemaphoreSlim 串行门），手动读写与后台轮询共用同一把锁。
 /// </summary>
-public sealed class FinsClient : IDisposable
+public sealed class FinsClient : IFinsService
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private EtherNetPLC? _plc;

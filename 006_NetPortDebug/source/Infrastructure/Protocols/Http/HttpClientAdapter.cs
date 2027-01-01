@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Net.Http;
 
+using NetPortDebug.Services.Protocols.Http;
+
 namespace NetPortDebug.Infrastructure.Protocols.Http;
 
 /// <summary>

@@ -1,4 +1,4 @@
-namespace NetPortDebug.Infrastructure.Protocols.OpcUa;
+namespace NetPortDebug.Services.Protocols.OpcUa;
 
 /// <summary>安全策略 None 的 UA 策略 URI（与 Opc.Ua.SecurityPolicies.None 对应，避免上层引用第三方常量）。</summary>
 public static class OpcUaPolicyUris

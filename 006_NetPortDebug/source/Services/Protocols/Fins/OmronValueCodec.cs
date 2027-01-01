@@ -1,7 +1,7 @@
 using System.Buffers.Binary;
 using System.Text;
 
-namespace NetPortDebug.Infrastructure.Protocols.Fins;
+namespace NetPortDebug.Services.Protocols.Fins;
 
 /// <summary>
 /// 欧姆龙字/字节序转换工具。

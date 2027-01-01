@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NetPortDebug.Core.Models;
-using NetPortDebug.Infrastructure.Protocols.Snmp;
+using NetPortDebug.Services.Protocols.Snmp;
 using NetPortDebug.Services;
 
 namespace NetPortDebug.ViewModels;
@@ -15,13 +15,14 @@ public sealed partial class SnmpViewModel : ProtocolViewModelBase
     private const int DefaultWalkCount = 200;
     private const int MaxWalkCount = 1000;
 
-    private readonly SnmpClientAdapter _adapter = new();
+    private readonly ISnmpService _adapter;
     private CancellationTokenSource? _walkCts;
     private bool _walking;
 
-    public SnmpViewModel(IAppLogService log, IFrameLogService frames)
+    public SnmpViewModel(IAppLogService log, IFrameLogService frames, ISnmpService snmpService)
         : base("SNMP", log, frames)
     {
+        _adapter = snmpService;
         VersionOptions = new[]
         {
             new OptionItem<SnmpProtocolVersion>("v1", SnmpProtocolVersion.V1),

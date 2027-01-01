@@ -5,6 +5,9 @@ using Lextm.SharpSnmpLib.Messaging;
 using Lextm.SharpSnmpLib.Security;
 using SnmpTimeoutException = Lextm.SharpSnmpLib.Messaging.TimeoutException;
 
+using NetPortDebug.Services;
+using NetPortDebug.Services.Protocols.Snmp;
+
 namespace NetPortDebug.Infrastructure.Protocols.Snmp;
 
 /// <summary>
@@ -12,7 +15,7 @@ namespace NetPortDebug.Infrastructure.Protocols.Snmp;
 /// SNMP 基于无连接 UDP，适配器不维护长连接；每次 GET / WALK 按当前参数发起请求。
 /// 库同步阻塞 API 用 <see cref="Task.Run"/> 包裹，带 linked 超时与取消令牌；所有请求经信号量串行化。
 /// </summary>
-public sealed class SnmpClientAdapter : IDisposable
+public sealed class SnmpClientAdapter : ISnmpService
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
 

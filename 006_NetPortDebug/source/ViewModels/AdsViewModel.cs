@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NetPortDebug.Core.Codecs;
 using NetPortDebug.Core.Models;
-using NetPortDebug.Infrastructure.Protocols.Ads;
+using NetPortDebug.Services.Protocols.Ads;
 using NetPortDebug.Services;
 
 namespace NetPortDebug.ViewModels;
@@ -54,14 +54,15 @@ public sealed partial class AdsViewModel : ProtocolViewModelBase
     private const int DefaultPeriodMs = 500;
     private const int MaxPeriodMs = 60000;
 
-    private readonly AdsClientAdapter _adapter = new();
+    private readonly IAdsService _adapter;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private CancellationTokenSource? _pollCts;
     private int _monitorRowSeq;
 
-    public AdsViewModel(IAppLogService log, IFrameLogService frames)
+    public AdsViewModel(IAppLogService log, IFrameLogService frames, IAdsService adsService)
         : base("TwinCAT ADS", log, frames)
     {
+        _adapter = adsService;
         AccessModes = new[]
         {
             new OptionItem<AdsAccessMode>("按符号名", AdsAccessMode.Symbol),

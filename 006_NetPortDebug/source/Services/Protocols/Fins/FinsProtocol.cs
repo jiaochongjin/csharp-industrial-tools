@@ -1,4 +1,4 @@
-namespace NetPortDebug.Infrastructure.Protocols.Fins;
+namespace NetPortDebug.Services.Protocols.Fins;
 
 /// <summary>
 /// FINS 内存区代码（命令 0101/0102 的 Area 字节），按 CS/CJ/CP/NJ/NX 现行代码表：

@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NetPortDebug.Core.Codecs;
 using NetPortDebug.Core.Models;
-using NetPortDebug.Infrastructure.Protocols.Fins;
+using NetPortDebug.Services.Protocols.Fins;
 using NetPortDebug.Services;
 
 namespace NetPortDebug.ViewModels;
@@ -16,13 +16,15 @@ public sealed partial class FinsViewModel : ProtocolViewModelBase
     private const int MinPollPeriodMs = 100;
     private const int MaxWords = 999;
 
-    private FinsClient? _client;
+    private readonly Func<FinsOptions, IFinsService> _clientFactory;
+    private IFinsService? _client;
     private CancellationTokenSource? _pollCts;
     private Task? _pollTask;
 
-    public FinsViewModel(IAppLogService log, IFrameLogService frames)
+    public FinsViewModel(IAppLogService log, IFrameLogService frames, Func<FinsOptions, IFinsService> clientFactory)
         : base("欧姆龙 FINS", log, frames)
     {
+        _clientFactory = clientFactory;
         Areas = new[]
         {
             new OptionItem<FinsMemoryArea>("CIO", FinsMemoryArea.Cio),
@@ -186,7 +188,7 @@ public sealed partial class FinsViewModel : ProtocolViewModelBase
             Transport = FinsTransport.Tcp
         };
 
-        var client = new FinsClient(options);
+        var client = _clientFactory(options);
         await client.ConnectAsync();
 
         _client?.Dispose();
@@ -234,7 +236,7 @@ public sealed partial class FinsViewModel : ProtocolViewModelBase
             return;
         }
 
-        FinsClient? client = _client;
+        IFinsService? client = _client;
         if (client is null)
         {
             return;
@@ -296,7 +298,7 @@ public sealed partial class FinsViewModel : ProtocolViewModelBase
             return;
         }
 
-        FinsClient? client = _client;
+        IFinsService? client = _client;
         if (client is null)
         {
             return;
@@ -436,7 +438,7 @@ public sealed partial class FinsViewModel : ProtocolViewModelBase
 
     private async Task PollOnceAsync(CancellationToken token)
     {
-        FinsClient? client = _client;
+        IFinsService? client = _client;
         if (client is null || Rows.Count == 0)
         {
             return;

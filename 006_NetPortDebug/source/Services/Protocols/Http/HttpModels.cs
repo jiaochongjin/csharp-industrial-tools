@@ -1,4 +1,4 @@
-namespace NetPortDebug.Infrastructure.Protocols.Http;
+namespace NetPortDebug.Services.Protocols.Http;
 
 /// <summary>HTTP 响应（适配器内与 VM 解耦）。</summary>
 public sealed class HttpResponse

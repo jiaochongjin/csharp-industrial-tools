@@ -5,7 +5,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NetPortDebug.Core.Codecs;
 using NetPortDebug.Core.Models;
-using NetPortDebug.Infrastructure.Protocols.Modbus;
+using NetPortDebug.Services.Protocols.Modbus;
 using NetPortDebug.Services;
 
 namespace NetPortDebug.ViewModels;
@@ -157,17 +157,19 @@ public sealed partial class ModbusViewModel : ProtocolViewModelBase
     private const int DefaultPeriodMs = 500;
     private const int MaxPeriodMs = 60000;
 
-    private readonly ModbusMasterAdapter _master = new();
-    private readonly ModbusServerAdapter _slave = new();
+    private readonly IModbusMasterService _master;
+    private readonly IModbusServerService _slave;
 
     private CancellationTokenSource? _sessionCts;
     private CancellationTokenSource? _pollCts;
     private CancellationTokenSource? _slaveStatsCts;
     private int _monitorRowSeq;
 
-    public ModbusViewModel(IAppLogService log, IFrameLogService frames)
+    public ModbusViewModel(IAppLogService log, IFrameLogService frames, IModbusMasterService masterService, IModbusServerService serverService)
         : base("Modbus TCP", log, frames)
     {
+        _master = masterService;
+        _slave = serverService;
         RunModes = new[]
         {
             new OptionItem<ModbusRunMode>("主站读写", ModbusRunMode.Master),

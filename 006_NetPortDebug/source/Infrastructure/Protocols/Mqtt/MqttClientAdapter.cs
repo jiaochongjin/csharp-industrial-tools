@@ -4,13 +4,16 @@ using MQTTnet.Exceptions;
 using MQTTnet.Formatter;
 using MQTTnet.Protocol;
 
+using NetPortDebug.Services;
+using NetPortDebug.Services.Protocols.Mqtt;
+
 namespace NetPortDebug.Infrastructure.Protocols.Mqtt;
 
 /// <summary>
 /// MQTT 客户端适配器：仅在本目录引用 MQTTnet 第三方库，向上层 VM 暴露解耦后的参数、类型与中文异常信息。
 /// 所有请求通过 <see cref="SemaphoreSlim"/> 串行化；回调事件均不在 UI 线程触发。
 /// </summary>
-public sealed class MqttClientAdapter : IDisposable
+public sealed class MqttClientAdapter : IMqttService
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private IMqttClient? _client;

@@ -2,6 +2,9 @@ using System.IO;
 using System.Net.Sockets;
 using FluentModbus;
 
+using NetPortDebug.Services;
+using NetPortDebug.Services.Protocols.Modbus;
+
 namespace NetPortDebug.Infrastructure.Protocols.Modbus;
 
 /// <summary>
@@ -9,7 +12,7 @@ namespace NetPortDebug.Infrastructure.Protocols.Modbus;
 /// 向上层暴露解耦后的读写接口；同一连接上的请求通过 <see cref="SemaphoreSlim"/> 串行化，
 /// 库异常统一翻译为中文可读信息（原因 + 修复建议）。
 /// </summary>
-public sealed class ModbusMasterAdapter : IDisposable
+public sealed class ModbusMasterAdapter : IModbusMasterService
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private ModbusTcpClient? _client;

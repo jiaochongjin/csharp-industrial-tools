@@ -1,13 +1,16 @@
 using System.IO;
 using System.Net.WebSockets;
 
+using NetPortDebug.Services;
+using NetPortDebug.Services.Protocols.Http;
+
 namespace NetPortDebug.Infrastructure.Protocols.Http;
 
 /// <summary>
 /// WebSocket 客户端适配器：封装 <see cref="ClientWebSocket"/>，负责连接、收发与后台接收循环。
 /// 仅使用 .NET 内置类型。
 /// </summary>
-public sealed class WebSocketClientAdapter : IDisposable
+public sealed class WebSocketClientAdapter : IWebSocketService
 {
     private ClientWebSocket? _ws;
 

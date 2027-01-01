@@ -1,4 +1,4 @@
-namespace NetPortDebug.Infrastructure.Protocols.EtherNetIp;
+namespace NetPortDebug.Services.Protocols.EtherNetIp;
 
 /// <summary>PLC 平台类型（EtherNet/IP，CIP 标签）。</summary>
 public enum EnipPlcKind

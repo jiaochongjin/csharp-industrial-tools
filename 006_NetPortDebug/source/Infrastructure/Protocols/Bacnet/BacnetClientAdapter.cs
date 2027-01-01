@@ -3,6 +3,9 @@ using System.Globalization;
 using System.Net.Sockets;
 using System.IO.BACnet;
 
+using NetPortDebug.Services;
+using NetPortDebug.Services.Protocols.Bacnet;
+
 namespace NetPortDebug.Infrastructure.Protocols.Bacnet;
 
 /// <summary>
@@ -10,7 +13,7 @@ namespace NetPortDebug.Infrastructure.Protocols.Bacnet;
 /// 第三方协议库引用仅集中在本目录；负责本地网卡/端口绑定、Who-Is 发现、属性读写，
 /// 并把库异常翻译为中文“原因 + 修复建议”。异步请求使用库自带 Async API 与取消令牌包裹。
 /// </summary>
-public sealed class BacnetClientAdapter : IDisposable
+public sealed class BacnetClientAdapter : IBacnetService
 {
     private readonly ConcurrentDictionary<uint, BacnetDeviceInfo> _discovered = new();
     private BacnetClient? _client;
@@ -434,4 +437,7 @@ public sealed class BacnetClientAdapter : IDisposable
         _disposed = true;
         Cleanup();
     }
-}
+
+    IReadOnlyList<BacnetNamedOption> IBacnetService.ObjectTypeOptions => ObjectTypeOptions;
+
+    IReadOnlyList<BacnetNamedOption> IBacnetService.PropertyOptions => PropertyOptions;}

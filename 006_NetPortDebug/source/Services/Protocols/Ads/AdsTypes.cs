@@ -1,4 +1,4 @@
-namespace NetPortDebug.Infrastructure.Protocols.Ads;
+namespace NetPortDebug.Services.Protocols.Ads;
 
 /// <summary>ADS 连接参数（纯数据，不包含第三方库类型）。</summary>
 public sealed class AdsConnectionParams

@@ -28,7 +28,7 @@ public interface IFrameLogService
 /// <summary>应用设置服务：读写 config/settings.json。</summary>
 public interface IAppSettingsService
 {
-    NetPortDebug.Infrastructure.Settings.AppSettings Current { get; }
+    AppSettings Current { get; }
     string? LastError { get; }
     void Save();
     void QueueSave();

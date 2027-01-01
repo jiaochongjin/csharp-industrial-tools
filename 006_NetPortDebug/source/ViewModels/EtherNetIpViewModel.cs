@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NetPortDebug.Core.Models;
-using NetPortDebug.Infrastructure.Protocols.EtherNetIp;
+using NetPortDebug.Services.Protocols.EtherNetIp;
 using NetPortDebug.Services;
 
 namespace NetPortDebug.ViewModels;
@@ -47,13 +47,14 @@ public sealed partial class EtherNetIpViewModel : ProtocolViewModelBase
     private const int MinPeriodMs = 100;
     private const int DefaultPeriodMs = 500;
 
-    private readonly EtherNetIpAdapter _adapter = new();
+    private readonly IEtherNetIpService _adapter;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private CancellationTokenSource? _pollCts;
 
-    public EtherNetIpViewModel(IAppLogService log, IFrameLogService frames)
+    public EtherNetIpViewModel(IAppLogService log, IFrameLogService frames, IEtherNetIpService etherNetIpService)
         : base("EtherNet/IP", log, frames)
     {
+        _adapter = etherNetIpService;
         KindOptions = new[]
         {
             new OptionItem<EnipPlcKind>("Allen-Bradley ControlLogix", EnipPlcKind.ControlLogix),

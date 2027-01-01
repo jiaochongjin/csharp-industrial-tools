@@ -1,4 +1,4 @@
-namespace NetPortDebug.Infrastructure.Protocols.Mqtt;
+namespace NetPortDebug.Services.Protocols.Mqtt;
 
 /// <summary>MQTT 协议版本（与第三方库解耦）。</summary>
 public enum MqttProtocolOption

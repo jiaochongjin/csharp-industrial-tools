@@ -2,7 +2,6 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NetPortDebug.Core.Collections;
 using NetPortDebug.Core.Models;
-using NetPortDebug.Infrastructure.Settings;
 using NetPortDebug.Services;
 using Tools.Wpf.Common.Logging;
 
@@ -68,11 +67,9 @@ public sealed partial class MainViewModel : ObservableObject
         AppendLog(AppLogLevel.Debug, "协议栈全部基于开源库：FluentModbus / S7netplus / POmronFinsTCP.Net / McpX / libplctag / OPC UA .NET Standard / MQTTnet / TwinCAT.Ads / BACnet / SharpSnmpLib。");
     }
 
-    public event Action<AppPage>? NavigationRequested;
-
     public string VersionText { get; } = ReadAppVersion();
 
-    public string VersionDateText { get; } = "2027-01-01";
+    public string VersionDateText { get; } = ChangelogData.Entries.FirstOrDefault(e => e.IsCurrent)?.Date ?? "2027-01-01";
 
     public string VersionDisplayText => $"v{VersionText}";
 
@@ -418,7 +415,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void UpdateStatusSummary()
     {
-        StatusSummaryText = $"日志 {Logs.Count} 条";
+        StatusSummaryText = $"v{VersionText} · 日志 {Logs.Count} 条";
     }
 
     public void Shutdown()

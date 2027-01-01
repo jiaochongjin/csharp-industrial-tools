@@ -6,7 +6,7 @@ using System.Net.Sockets;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NetPortDebug.Core.Models;
-using NetPortDebug.Infrastructure.Protocols.Bacnet;
+using NetPortDebug.Services.Protocols.Bacnet;
 using NetPortDebug.Services;
 
 namespace NetPortDebug.ViewModels;
@@ -19,20 +19,21 @@ public sealed partial class BacnetViewModel : ProtocolViewModelBase
     private const int MinTimeoutMs = 500;
     private const int MaxTimeoutMs = 60000;
 
-    private readonly BacnetClientAdapter _adapter = new();
+    private readonly IBacnetService _adapter;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private CancellationTokenSource? _discoverCts;
     private bool _discovering;
 
-    public BacnetViewModel(IAppLogService log, IFrameLogService frames)
+    public BacnetViewModel(IAppLogService log, IFrameLogService frames, IBacnetService bacnetService)
         : base("BACnet/IP", log, frames)
     {
+        _adapter = bacnetService;
         LocalIpOptions = EnumerateLocalAddresses();
         _selectedLocalIp = LocalIpOptions.FirstOrDefault(o => !o.Value.Contains("127.0.0.1", StringComparison.Ordinal))
                            ?? LocalIpOptions[0];
 
-        ObjectTypeOptions = BacnetClientAdapter.ObjectTypeOptions;
-        PropertyOptions = BacnetClientAdapter.PropertyOptions;
+        ObjectTypeOptions = _adapter.ObjectTypeOptions;
+        PropertyOptions = _adapter.PropertyOptions;
         _selectedObjectType = ObjectTypeOptions[0];
         _selectedProperty = PropertyOptions[0];
     }

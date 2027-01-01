@@ -5,6 +5,9 @@ using System.Text;
 using NetPortDebug.Core.Codecs;
 using S7.Net;
 
+using NetPortDebug.Services;
+using NetPortDebug.Services.Protocols.Siemens;
+
 namespace NetPortDebug.Infrastructure.Protocols.Siemens;
 
 /// <summary>
@@ -12,7 +15,7 @@ namespace NetPortDebug.Infrastructure.Protocols.Siemens;
 /// 负责：连接/断开、按地址读写、异常翻译为中文“原因 + 修复建议”。
 /// 同步阻塞调用已由库提供的 Async API 包裹；超时/取消令牌由调用方传入。
 /// </summary>
-public sealed class S7ClientAdapter : IDisposable
+public sealed class S7ClientAdapter : IS7Service
 {
     private Plc? _plc;
     private bool _disposed;

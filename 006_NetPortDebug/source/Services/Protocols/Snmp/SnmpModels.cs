@@ -1,4 +1,4 @@
-namespace NetPortDebug.Infrastructure.Protocols.Snmp;
+namespace NetPortDebug.Services.Protocols.Snmp;
 
 /// <summary>SNMP 协议版本（适配器内映射到 SharpSnmpLib 的 VersionCode）。</summary>
 public enum SnmpProtocolVersion

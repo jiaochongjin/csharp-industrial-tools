@@ -3,7 +3,7 @@ using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NetPortDebug.Core.Models;
-using NetPortDebug.Infrastructure.Protocols.OpcUa;
+using NetPortDebug.Services.Protocols.OpcUa;
 using NetPortDebug.Services;
 
 namespace NetPortDebug.ViewModels;
@@ -13,11 +13,12 @@ public sealed partial class OpcUaViewModel : ProtocolViewModelBase
 {
     private const int MaxMonitoredItems = 200;
 
-    private readonly OpcUaAdapter _adapter = new();
+    private readonly IOpcUaService _adapter;
 
-    public OpcUaViewModel(IAppLogService log, IFrameLogService frames)
+    public OpcUaViewModel(IAppLogService log, IFrameLogService frames, IOpcUaService opcUaService)
         : base("OPC UA", log, frames)
     {
+        _adapter = opcUaService;
         Policies = new[]
         {
             new OptionItem<string>("None", OpcUaPolicyUris.None),

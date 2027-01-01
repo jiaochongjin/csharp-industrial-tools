@@ -1,4 +1,4 @@
-namespace NetPortDebug.Infrastructure.Protocols.Bacnet;
+namespace NetPortDebug.Services.Protocols.Bacnet;
 
 /// <summary>通过 I-Am 通告发现到的 BACnet 设备。</summary>
 public sealed record BacnetDeviceInfo(

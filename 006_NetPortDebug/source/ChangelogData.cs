@@ -9,10 +9,25 @@ public static class ChangelogData
     {
         new ChangelogEntry
         {
+            Version = "1.0.1.1",
+            Date = "2027-01-01",
+            Type = "测试版 · 合规整改",
+            IsCurrent = true,
+            Items = new[]
+            {
+                new ChangelogItem { Category = "架构分层", Text = "整改分层边界：新增 Services\\Contracts\\ProtocolServices.cs（IAdsService / IBacnetService / IEtherNetIpService / IFinsService / IHttpService / IWebSocketService / IMcService / IModbusMasterService / IModbusServerService / IMqttService / IOpcUaService / IS7Service / ISnmpService 与 IProtocolServiceFactory），协议 DTO 移入 Services\\Protocols；协议适配器实现 Service 接口由 ProtocolServiceFactory 经 DI 注入各会话宿主，11 个协议 ViewModel 不再引用 Infrastructure.Protocols.* 也不再直接 new 适配器；MainViewModel 仅依赖 IAppSettingsService 与 Core.Models.AppSettings；AppSettingsService / ThemeService 仍由 Infrastructure 内部实现。" },
+                new ChangelogItem { Category = "文档", Text = "新增《软件功能说明.html》：覆盖软件定位与技术栈、12 个协议页功能、多实例会话与标签栏、TCP 服务器定向发送、Modbus 数据区弹窗、收发记录语义着色、帧抓包、运行日志、主题与可访问性、关于与联网更新、已知限制与版本记录；Apple 风格卡片页面并适配浅色 / 深色。" },
+                new ChangelogItem { Category = "源码分包", Text = "源码分发包按规范调整为 NetPortDebug-源码分发包/NetPortDebug/软件功能说明.html 与 NetPortDebug/source 结构，README 补全包内结构、架构分层说明、日志保留 31 天与构建验证（解压后 dotnet build 0 error）。" },
+                new ChangelogItem { Category = "关于与界面", Text = "关于页补充技术栈（.NET 10 · WPF · MVVM · WPF-UI）；当前版本发布日期改为从 ChangelogData 当前版本条目派生避免与更新记录不一致；底部状态栏右侧显示版本号与当前日志条数。" },
+                new ChangelogItem { Category = "构建与文档", Text = "移除未使用的 MainViewModel.NavigationRequested 事件订阅，编译 0 error / 0 warning；修正 README 段落粘连并更新目录结构说明。" }
+            }
+        },
+        new ChangelogEntry
+        {
             Version = "1.0.1.0",
             Date = "2027-01-01",
             Type = "测试版 · 功能新增",
-            IsCurrent = true,
+            IsCurrent = false,
             Items = new[]
             {
                 new ChangelogItem { Category = "通用调试", Text = "TCP 服务器会话新增定向发送：发送区提供「发送目标」下拉，默认「广播（全部客户端）」并动态列出全部已连接客户端；选中某客户端后仅该客户端收到数据，其余客户端收不到。" },

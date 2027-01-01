@@ -2,7 +2,7 @@ using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NetPortDebug.Core.Models;
-using NetPortDebug.Infrastructure.Protocols.Siemens;
+using NetPortDebug.Services.Protocols.Siemens;
 using NetPortDebug.Services;
 
 namespace NetPortDebug.ViewModels;
@@ -50,13 +50,14 @@ public sealed partial class S7ViewModel : ProtocolViewModelBase
     private const int DefaultPeriodMs = 500;
     private const int DefaultStringLength = 254;
 
-    private readonly S7ClientAdapter _adapter = new();
+    private readonly IS7Service _adapter;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private CancellationTokenSource? _pollCts;
 
-    public S7ViewModel(IAppLogService log, IFrameLogService frames)
+    public S7ViewModel(IAppLogService log, IFrameLogService frames, IS7Service s7Service)
         : base("西门子 S7", log, frames)
     {
+        _adapter = s7Service;
         CpuOptions = new[]
         {
             new OptionItem<S7CpuKind>("S7-200", S7CpuKind.S7200),

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace NetPortDebug.Infrastructure.Protocols.Siemens;
+namespace NetPortDebug.Services.Protocols.Siemens;
 
 /// <summary>
 /// S7 地址解析：把区域 + 地址字符串（如 DB1.DBD0、DB1.DBX0.0、MW10、M0.0、I0.0、Q1.1、T37、C0）

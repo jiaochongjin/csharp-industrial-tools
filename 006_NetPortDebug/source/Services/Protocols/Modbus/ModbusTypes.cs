@@ -1,4 +1,4 @@
-namespace NetPortDebug.Infrastructure.Protocols.Modbus;
+namespace NetPortDebug.Services.Protocols.Modbus;
 
 /// <summary>运行模式：主站读写 / 从站模拟。</summary>
 public enum ModbusRunMode
@@ -181,3 +181,6 @@ public static class ModbusTypes
         return result;
     }
 }
+
+/// <summary>已连接的主站客户端信息：对端地址与连接时间。</summary>
+public sealed record ModbusServerClientInfo(string RemoteEndpoint, DateTime ConnectedAt);
